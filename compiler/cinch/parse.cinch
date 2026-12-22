@@ -341,10 +341,13 @@ parse-body-sections:
   List Module ->
   List Module
 parse-body-sections src indexed section-toks acc = case section-toks of
-  [] -> flatten-modules-submodules (reverse acc)
+  [] -> reverse acc
   (mname, start-l, toks) : rest ->
+    -- Flatten before adding the origin marker below. The marker counts as a
+    -- declaration, so a file that only declares modules would otherwise
+    -- become a module itself.
     let ms = case parse-modules 0 (bytes-len src + 1) mname toks src indexed [] [] of
-          POk parsed _ -> parsed
+          POk parsed _ -> flatten-modules-submodules parsed
           PBad -> []
         -- Keep diagnostic spans in bundle coordinates. Trace lines are
         -- relative to the file, including blank lines before its first token.
