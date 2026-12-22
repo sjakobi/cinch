@@ -561,12 +561,12 @@ fn bytes_faults_are_refused_at_compile_time() {
     expect_err(
         "bytes-get-oob",
         common::cinch_corpus::source("primitives", "bytes_faults_are_refused_at_compile_time"),
-        "the obligation `2 < (Data.Bytes.bytes-len b)`",
+        "the obligation `2 < (data/bytes.bytes-len b)`",
     );
     expect_err(
         "bytes-set-oob",
         common::cinch_corpus::source("primitives", "bytes_faults_are_refused_at_compile_time_2"),
-        "the obligation `2 < (Data.Bytes.bytes-len b)`",
+        "the obligation `2 < (data/bytes.bytes-len b)`",
     );
     expect_err(
         "bytes-set-bad-value",

@@ -376,7 +376,7 @@ fn faulting_foreign_path_exits_without_unwinding() {
     expect_err(
         "export-fault",
         common::cinch_corpus::source("ffi", "faulting_foreign_path_exits_without_unwinding"),
-        "the obligation `5 < (Data.Bytes.bytes-len (Data.Bytes.bytes-new 1))`",
+        "the obligation `5 < (data/bytes.bytes-len (data/bytes.bytes-new 1))`",
     );
 }
 

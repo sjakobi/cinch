@@ -1,95 +1,31 @@
-//! Runs every standalone Cinch case under `tests/cinch/<suite>/<case>.cinch`
-//! that declares an expectation, through the selected frontend.
+//! Runs every program in `tests/cinch/` that has an `-- expect:` line:
 //!
-//! The seed runs them by default. With `CINCH_TEST_COMPILER` and
-//! `CINCH_TEST_INTERFACES` set, the same cases run against a bootstrapped
-//! compiler, with no fallback to the Rust frontend:
+//! - `-- expect: check` must check.
+//! - `-- expect: refuse "a" "b"` must be refused, with each quoted string in
+//!   the diagnostics.
+//! - `-- expect: run 3` must build, run and exit with 3. To import other files
+//!   of its suite, list a path for each: `-- modules: data/a.cinch b.cinch`
+//!   provides the suite's `a.cinch` as module `data/a`, and `b.cinch` as `b`.
 //!
-//! ```text
-//! CINCH_TEST_COMPILER=build/bootstrap/stage3/cinch \
-//! CINCH_TEST_INTERFACES=build/bootstrap/stage3/base.cpk \
-//!   cargo test --test cinch_corpus
-//! ```
-//!
-//! A case declares its expectation on one line, as a Cinch comment:
-//!
-//! - `-- expect: check` must check;
-//! - `-- expect: refuse "needle" "needle"` must fail to check, with every
-//!   quoted fragment in its diagnostics;
-//! - `-- expect: run 3` must build and run to exit code 3.
-//!
-//! Files without the directive are fragments that Rust tests load as modules.
-//!
-//! Each case runs in a child process of this test binary. A compiler abort
-//! (a panic inside a destructor aborts the process) then ends only that case,
-//! and the run reports every case's outcome.
+//! The Rust seed is the default. For Stage 3, use
+//! `tooling/run-stage-targets.sh --stage 3 --out DIR cinch_corpus`, which
+//! lists the failures in `DIR/cinch_corpus.log`. To run a single case, set
+//! `CORPUS_CASE` to its absolute path.
 
 mod common;
+#[path = "common/corpus_expect.rs"]
+mod corpus_expect;
 
 use common::source_frontend::{check_sources, run_source};
-use std::path::{Path, PathBuf};
+use corpus_expect::{cases, parse_expect, Expect};
+use std::path::Path;
 use std::process::{Command, Stdio};
 use std::sync::Mutex;
 
-/// Names the one case a child process runs.
-const CASE_ENV: &str = "CINCH_CORPUS_CASE";
-
-#[derive(Debug, PartialEq)]
-enum Expect {
-    Check,
-    Refuse(Vec<String>),
-    Run(i32),
-}
-
-fn parse_expect(text: &str) -> Result<Option<Expect>, String> {
-    let directives: Vec<&str> = text
-        .lines()
-        .filter_map(|line| line.trim_start().strip_prefix("-- expect:"))
-        .collect();
-    let line = match directives.as_slice() {
-        [] => return Ok(None),
-        [one] => one.trim(),
-        _ => return Err("more than one `-- expect:` directive".into()),
-    };
-    if line == "check" {
-        return Ok(Some(Expect::Check));
-    }
-    if let Some(rest) = line.strip_prefix("run ") {
-        let code = rest.trim().parse().map_err(|e| format!("run exit code {rest:?}: {e}"))?;
-        return Ok(Some(Expect::Run(code)));
-    }
-    if let Some(rest) = line.strip_prefix("refuse") {
-        let needles: Vec<String> = rest
-            .split('"')
-            .enumerate()
-            .filter(|(i, _)| i % 2 == 1)
-            .map(|(_, needle)| needle.to_owned())
-            .collect();
-        if needles.is_empty() {
-            return Err("refuse needs at least one quoted fragment".into());
-        }
-        return Ok(Some(Expect::Refuse(needles)));
-    }
-    Err(format!("unknown expectation {line:?}"))
-}
-
-/// Every `tests/cinch/<suite>/<case>.cinch`, sorted.
-fn cases(root: &Path) -> Vec<PathBuf> {
-    let mut out = Vec::new();
-    for suite in std::fs::read_dir(root).expect("tests/cinch").flatten() {
-        if !suite.path().is_dir() {
-            continue;
-        }
-        for case in std::fs::read_dir(suite.path()).expect("suite directory").flatten() {
-            let path = case.path();
-            if path.extension().is_some_and(|ext| ext == "cinch") {
-                out.push(path);
-            }
-        }
-    }
-    out.sort();
-    out
-}
+/// Has no `CINCH_` prefix because the seed keys its base-library cache on every
+/// `CINCH_*` variable, and would rebuild the base for each case.
+const CASE_ENV: &str = "CORPUS_CASE";
+const CORPUS_TEST: &str = "corpus_cases_hold_under_the_selected_frontend";
 
 fn judge(expect: &Expect, text: &str, suite: &str) -> Result<(), String> {
     match expect {
@@ -118,22 +54,24 @@ fn run_case(suite: &str, text: &str) -> Result<i32, String> {
     common::source_frontend::run_project_ir_at_scope(&files, true).map(|(exit, _, _)| exit)
 }
 
-/// Run one case in a child process and describe its outcome, `None` on success.
+/// Runs a case in a child process, so that a compiler abort ends only that
+/// case. Returns what went wrong, if anything.
 fn run_isolated(exe: &Path, case: &Path) -> Option<String> {
     let output = Command::new(exe)
-        .args(["--exact", "one_corpus_case", "--ignored", "--nocapture", "--test-threads=1"])
+        .args(["--exact", CORPUS_TEST, "--nocapture", "--test-threads=1"])
         .env(CASE_ENV, case)
         .stdin(Stdio::null())
         .output()
         .unwrap_or_else(|e| panic!("spawn corpus case {}: {e}", case.display()));
-    if output.status.success() {
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    // If no test is named `CORPUS_TEST`, the child runs nothing and succeeds.
+    if output.status.success() && stdout.contains("1 passed") {
         return None;
     }
     let Some(code) = output.status.code() else {
         return Some(format!("aborted: {}", output.status));
     };
-    let stderr = String::from_utf8_lossy(&output.stderr);
-    let stdout = String::from_utf8_lossy(&output.stdout);
     let reason = stdout
         .lines()
         .chain(stderr.lines())
@@ -145,29 +83,34 @@ fn run_isolated(exe: &Path, case: &Path) -> Option<String> {
 
 #[test]
 fn corpus_cases_hold_under_the_selected_frontend() {
+    if let Some(case) = std::env::var_os(CASE_ENV) {
+        return run_one_case(Path::new(&case));
+    }
     let root = common::cinch_corpus::root();
     let mut selected = Vec::new();
+    let mut failures = Vec::new();
     for path in cases(&root) {
         let text = std::fs::read_to_string(&path)
             .unwrap_or_else(|e| panic!("read {}: {e}", path.display()));
         match parse_expect(&text) {
             Ok(Some(_)) => selected.push(path),
             Ok(None) => {}
-            Err(e) => panic!("{}: {e}", path.display()),
+            Err(e) => failures.push(format!("{}: {e}", case_name(&root, &path))),
         }
     }
+    let total = selected.len() + failures.len();
     assert!(!selected.is_empty(), "no `-- expect:` cases under {}", root.display());
 
     let exe = std::env::current_exe().expect("corpus test binary");
     let workers = std::thread::available_parallelism().map_or(4, |n| n.get()).min(8);
     let next = Mutex::new(selected.iter());
-    let failures = Mutex::new(Vec::new());
+    let failures = Mutex::new(failures);
     std::thread::scope(|scope| {
         for _ in 0..workers {
             scope.spawn(|| loop {
                 let Some(path) = next.lock().expect("case queue").next() else { break };
                 if let Some(outcome) = run_isolated(&exe, path) {
-                    let name = path.strip_prefix(&root).unwrap_or(path).display().to_string();
+                    let name = case_name(&root, path);
                     failures.lock().expect("failures").push(format!("{name}: {outcome}"));
                 }
             });
@@ -179,38 +122,23 @@ fn corpus_cases_hold_under_the_selected_frontend() {
         failures.is_empty(),
         "{} of {} corpus cases failed:\n{}",
         failures.len(),
-        selected.len(),
+        total,
         failures.join("\n")
     );
 }
 
-/// The body of one isolated case, run only by `corpus_cases_hold_under_the_selected_frontend`.
-#[test]
-#[ignore = "run in a child process by corpus_cases_hold_under_the_selected_frontend"]
-fn one_corpus_case() {
-    let path = std::env::var_os(CASE_ENV).expect("set by corpus_cases_hold_under_the_selected_frontend");
-    let path = PathBuf::from(path);
-    let text = std::fs::read_to_string(&path)
+fn case_name(root: &Path, path: &Path) -> String {
+    path.strip_prefix(root).unwrap_or(path).display().to_string()
+}
+
+fn run_one_case(path: &Path) {
+    let text = std::fs::read_to_string(path)
         .unwrap_or_else(|e| panic!("read {}: {e}", path.display()));
     let expect = parse_expect(&text)
         .unwrap_or_else(|e| panic!("{}: {e}", path.display()))
-        .expect("selected case has a directive");
+        .unwrap_or_else(|| panic!("{}: no `-- expect:` line", path.display()));
     let suite = path.parent().unwrap().file_name().unwrap().to_str().unwrap();
     if let Err(e) = judge(&expect, &text, suite) {
         panic!("{e}");
     }
-}
-
-#[test]
-fn expectation_directives_parse() {
-    assert_eq!(parse_expect("main = 0\n").unwrap(), None);
-    assert_eq!(parse_expect("-- expect: check\n").unwrap(), Some(Expect::Check));
-    assert_eq!(parse_expect("-- expect: run 3\n").unwrap(), Some(Expect::Run(3)));
-    assert_eq!(
-        parse_expect("-- expect: refuse \"a b\" \"c\"\n").unwrap(),
-        Some(Expect::Refuse(vec!["a b".into(), "c".into()]))
-    );
-    assert!(parse_expect("-- expect: run x\n").is_err());
-    assert!(parse_expect("-- expect: refuse\n").is_err());
-    assert!(parse_expect("-- expect: check\n-- expect: run 0\n").is_err());
 }

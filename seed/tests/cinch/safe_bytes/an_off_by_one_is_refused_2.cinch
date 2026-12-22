@@ -1,4 +1,4 @@
--- expect: refuse "the obligation `i < (Data.Bytes.bytes-len b)`"
+-- expect: refuse "the obligation `i < (data/bytes.bytes-len b)`"
 walk: (i <= bytes-len b) => (b: Bytes) -> (i: Nat) -> Nat
 walk b i = bytes-get b i
 

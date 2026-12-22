@@ -1,4 +1,4 @@
--- expect: refuse "(0 + n) <= (Data.Bytes.bytes-len src)"
+-- expect: refuse "(0 + n) <= (data/bytes.bytes-len src)"
 take: Bytes -> Bytes -> Nat -> Unit
 take dst src n = if n <= bytes-len dst then bytes-copy-range dst src 0 0 n else ()
 

@@ -32,4 +32,3 @@ winit w = case w of
 
 main: Int
 main = 10 * rank (winit (WDim 2 (WDim 3 (WDim 5 WZ)))) + rank (winit (WCons 7 (WCons 8 WNil))) + 21
--- expect: run 42

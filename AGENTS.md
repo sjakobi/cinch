@@ -40,12 +40,12 @@ self-hosted compiler.
   `source` and `fill` are not `const`: use an accessor function instead of a
   `const` item, and give a renamed `const` used in a format string a named
   format argument.
-- Every standalone program a test checks or runs should carry a
-  `-- expect:` comment (`check`, `refuse "needle" ...`, or `run N`) so
-  `cargo test --test cinch_corpus` exercises it through the selected
-  frontend. The seed runs by default; `CINCH_TEST_COMPILER` and
-  `CINCH_TEST_INTERFACES` (set by `tooling/run-stage-targets.sh --stage 3`)
-  select the bootstrapped compiler.
+- Give every standalone program that a test checks or runs one `-- expect:`
+  line: `check`, `refuse "needle" ...` or `run N`. Templates with `{{name}}`
+  placeholders cannot have one. `cargo test --test cinch_corpus` runs these
+  programs on the seed;
+  `tooling/run-stage-targets.sh --stage 3 --out DIR cinch_corpus` runs them
+  on Stage 3 and writes its logs to `DIR`.
 - Route checking, building, and running through `common::source_frontend::*`
   or `common::drive_with_profile`, never seed-only entry points, so the same
   test passes against both the seed and the Stage 3 compiler. Keep

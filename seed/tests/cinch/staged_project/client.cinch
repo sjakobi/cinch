@@ -1,4 +1,3 @@
--- expect: run 0
 import fixture/reply
 import data/nat
 

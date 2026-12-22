@@ -48,24 +48,24 @@ fn an_unguarded_index_is_refused_naming_the_obligation() {
     expect_err(
         "unguarded-get",
         common::cinch_corpus::source("safe_bytes", "an_unguarded_index_is_refused_naming_the_obligation"),
-        &["the obligation `0 < (Data.Bytes.bytes-len b)`"],
+        &["the obligation `0 < (data/bytes.bytes-len b)`"],
     );
     expect_err(
         "unguarded-set",
         common::cinch_corpus::source("safe_bytes", "an_unguarded_index_is_refused_naming_the_obligation_2"),
-        &["the obligation `i < (Data.Bytes.bytes-len b)`"],
+        &["the obligation `i < (data/bytes.bytes-len b)`"],
     );
     // A guard on another buffer proves nothing about this one.
     expect_err(
         "wrong-buffer",
         common::cinch_corpus::source("safe_bytes", "an_unguarded_index_is_refused_naming_the_obligation_3"),
-        &["the obligation `i < (Data.Bytes.bytes-len b)`"],
+        &["the obligation `i < (data/bytes.bytes-len b)`"],
     );
     // A literal past a fresh buffer's known length is refused as well.
     expect_err(
         "past-fresh",
         common::cinch_corpus::source("safe_bytes", "an_unguarded_index_is_refused_naming_the_obligation_4"),
-        &["2 < (Data.Bytes.bytes-len b)"],
+        &["2 < (data/bytes.bytes-len b)"],
     );
 }
 
@@ -74,12 +74,12 @@ fn an_off_by_one_is_refused() {
     expect_err(
         "le-guard",
         common::cinch_corpus::source("safe_bytes", "an_off_by_one_is_refused"),
-        &["the obligation `i < (Data.Bytes.bytes-len b)`"],
+        &["the obligation `i < (data/bytes.bytes-len b)`"],
     );
     expect_err(
         "own-obligation-le",
         common::cinch_corpus::source("safe_bytes", "an_off_by_one_is_refused_2"),
-        &["the obligation `i < (Data.Bytes.bytes-len b)`"],
+        &["the obligation `i < (data/bytes.bytes-len b)`"],
     );
     expect_err(
         "recursion-overshoots",
@@ -121,12 +121,12 @@ fn a_copy_range_is_proven() {
     expect_err(
         "copy-overruns",
         common::cinch_corpus::source("safe_bytes", "a_copy_range_is_proven_2"),
-        &["the obligation `(1 + (Data.Bytes.bytes-len b)) <= (Data.Bytes.bytes-len b)`"],
+        &["the obligation `(1 + (data/bytes.bytes-len b)) <= (data/bytes.bytes-len b)`"],
     );
     expect_err(
         "copy-source-unchecked",
         common::cinch_corpus::source("safe_bytes", "a_copy_range_is_proven_3"),
-        &["(0 + n) <= (Data.Bytes.bytes-len src)"],
+        &["(0 + n) <= (data/bytes.bytes-len src)"],
     );
 }
 
@@ -201,6 +201,6 @@ fn an_integer_only_contradiction_is_not_used() {
     expect_err(
         "parity",
         common::cinch_corpus::source("safe_bytes", "an_integer_only_contradiction_is_not_used"),
-        &["the obligation `0 < (Data.Bytes.bytes-len b)`"],
+        &["the obligation `0 < (data/bytes.bytes-len b)`"],
     );
 }

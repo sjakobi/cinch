@@ -1,4 +1,4 @@
--- expect: refuse "the obligation `0 < (Data.Bytes.bytes-len b)`"
+-- expect: refuse "the obligation `0 < (data/bytes.bytes-len b)`"
 f: Bytes -> Nat -> Nat -> Nat -> Nat
 f b x y z = if x == 2 * y && x == 2 * z + 1 then bytes-get b 0 else 0
 

@@ -1,4 +1,4 @@
--- expect: refuse "the obligation `(1 + (Data.Bytes.bytes-len b)) <= (Data.Bytes.bytes-len b)`"
+-- expect: refuse "the obligation `(1 + (data/bytes.bytes-len b)) <= (data/bytes.bytes-len b)`"
 shift: Bytes -> Unit
 shift b = bytes-copy-range b b 1 0 (bytes-len b)
 

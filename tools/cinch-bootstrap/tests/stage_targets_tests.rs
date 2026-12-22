@@ -1,5 +1,8 @@
 //! Port of tooling/tests/test_run_stage_targets.py, test_build_slots.py,
 //! and Stage 3 wrapper/status tests from test_verify_bootstrap.py.
+#[path = "../../../seed/tests/common/corpus_expect.rs"]
+mod corpus_expect;
+
 use std::collections::BTreeMap;
 use std::env;
 use std::fs;
@@ -429,4 +432,20 @@ fn packed_contracts_create_module_directories_under_the_output_root() {
             assert!(!temp.path().join("outside.cinchif").exists());
         }
     }
+}
+
+#[test]
+fn every_corpus_expectation_is_valid() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../seed/tests/cinch");
+    let mut declared = 0;
+    let mut errors = Vec::new();
+    for path in corpus_expect::cases(&root) {
+        let text = fs::read_to_string(&path).unwrap_or_else(|e| panic!("read {}: {e}", path.display()));
+        match corpus_expect::parse_expect(&text) {
+            Ok(expect) => declared += usize::from(expect.is_some()),
+            Err(e) => errors.push(format!("{}: {e}", path.display())),
+        }
+    }
+    assert!(errors.is_empty(), "{}", errors.join("\n"));
+    assert!(declared > 0, "no `-- expect:` lines under {}", root.display());
 }

@@ -1,4 +1,4 @@
--- expect: refuse "2 < (Data.Bytes.bytes-len b)"
+-- expect: refuse "2 < (data/bytes.bytes-len b)"
 main: Int
 main =
   let b = bytes-new 2 in

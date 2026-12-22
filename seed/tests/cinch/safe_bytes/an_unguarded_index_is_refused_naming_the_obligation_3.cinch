@@ -1,4 +1,4 @@
--- expect: refuse "the obligation `i < (Data.Bytes.bytes-len b)`"
+-- expect: refuse "the obligation `i < (data/bytes.bytes-len b)`"
 peek: Bytes -> Bytes -> Nat -> Nat
 peek a b i = if i < bytes-len a then bytes-get b i else 0
 
