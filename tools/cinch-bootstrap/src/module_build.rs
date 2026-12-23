@@ -898,20 +898,24 @@ impl ServeObjectPool {
     }
 }
 
-fn layer(module: &str, file: &Path) -> Result<(Row, Json), String> {
+/// The contracts in a module's layer: its own first, then those of the
+/// modules nested in it.
+fn layer(module: &str, file: &Path) -> Result<(Vec<Row>, Json), String> {
     let bytes = io(fs::read(file))?;
     decode_layer(module, &bytes)
 }
 
-fn decode_layer(module: &str, bytes: &[u8]) -> Result<(Row, Json), String> {
+fn decode_layer(module: &str, bytes: &[u8]) -> Result<(Vec<Row>, Json), String> {
     let mut p = PackedInterfaces::parse(bytes)?;
-    let mut docs = p.documents()?;
-    if docs.len() != 1 || docs[0].0 != module {
+    let (own, nested): (Vec<_>, Vec<_>) =
+        p.documents()?.into_iter().partition(|row| row.0 == module);
+    let prefix = format!("{module}/");
+    if own.len() != 1 || !nested.iter().all(|row| row.0.starts_with(&prefix)) {
         return Err(format!(
-            "{module}: packed module layer must contain only its own contract"
+            "{module}: packed module layer must contain its own contract and at most those of its nested modules"
         ));
     }
-    Ok((docs.remove(0), p.metadata()?))
+    Ok((own.into_iter().chain(nested).collect(), p.metadata()?))
 }
 
 #[derive(Clone)]
@@ -946,7 +950,7 @@ struct Config {
 struct Built {
     key: String,
     delta: Json,
-    row: Row,
+    rows: Vec<Row>,
     ir_sha256: String,
     layer_sha256: String,
     objects: Vec<PathBuf>,
@@ -991,28 +995,26 @@ fn merge_manifest_refs(
         let new = list(field(delta, "method_families")?)?;
         families.retain(|old| !new.iter().any(|r| r.get("class") == old.get("class")));
         families.splice(0..0, new.iter().cloned());
-        let module = text(field(delta, "module")?)?;
-        merged
+        let interfaces = merged
             .as_object_mut()
             .unwrap()
             .get_mut("interfaces")
             .ok_or("missing interfaces")?
             .as_array_mut()
-            .ok_or("invalid interfaces")?
-            .insert(
+            .ok_or("invalid interfaces")?;
+        let nested = delta.get("nested").and_then(Json::as_array).into_iter().flatten();
+        for contract in std::iter::once(*delta).chain(nested) {
+            let module = text(field(contract, "module")?)?;
+            let row = rows.get(module).ok_or("missing interface row")?;
+            interfaces.insert(
                 0,
                 json::obj([
                     ("module", s(module)),
-                    ("iface_hash", field(delta, "iface_hash")?.clone()),
-                    (
-                        "interface",
-                        rows.get(module)
-                            .ok_or("missing interface row")?
-                            .2
-                            .clone(),
-                    ),
+                    ("iface_hash", field(contract, "iface_hash")?.clone()),
+                    ("interface", row.2.clone()),
                 ]),
             );
+        }
     }
     set(&mut merged, "method_families", array(families));
     set(&mut merged, "self_describing", Json::Bool(true));
@@ -1035,7 +1037,7 @@ fn provider(
     let mut deltas: Vec<&Json> = Vec::with_capacity(dependencies.len());
     for name in dependencies {
         let b = &built[name];
-        rows.insert(name.as_str(), &b.row);
+        rows.extend(b.rows.iter().map(|row| (row.0.as_str(), row)));
         deltas.push(&b.delta);
     }
     let merged = merge_manifest_refs(&config.base.manifest, &deltas, &rows, &config.base.stub_fnv)?;
@@ -1212,7 +1214,7 @@ fn try_restore_shared_module(
                 objects.push(dst_o);
             }
             shared_cache::touch_mtime(&src_objs);
-            let row = layer(module, &local_cpk).ok()?.0;
+            let rows = layer(module, &local_cpk).ok()?.0;
             let layer_sha256 = sha256::file_hash(&local_cpk).ok()?;
             write_json_atomic(
                 &local_dir.join(objects_list_filename(bk)),
@@ -1223,7 +1225,7 @@ fn try_restore_shared_module(
             return Some(Built {
                 key: key.to_string(),
                 delta,
-                row,
+                rows,
                 ir_sha256,
                 layer_sha256,
                 objects,
@@ -1252,14 +1254,14 @@ fn try_restore_shared_module(
     fs::copy(&src_ir, &local_ir).ok()?;
     fs::write(&local_ir_sha, format!("{ir_sha256}\n")).ok()?;
     shared_cache::touch_mtime(&src_ir);
-    let row = layer(module, &local_cpk).ok()?.0;
+    let rows = layer(module, &local_cpk).ok()?.0;
     let layer_sha256 = sha256::file_hash(&local_cpk).ok()?;
     let (shards, objects) = slice_ir_for_backend(module, &local_ir, local_dir, backend_key).ok()?;
     fs::write(local_dir.join("key"), key).ok()?;
     Some(Built {
         key: key.to_string(),
         delta,
-        row,
+        rows,
         ir_sha256,
         layer_sha256,
         objects,
@@ -1430,7 +1432,7 @@ impl StageModules {
         Ok(Some(Built {
             key: key.to_owned(),
             delta: read_json_strict(&dir.join("delta.json"))?,
-            row: layer(module, &packed)?.0,
+            rows: layer(module, &packed)?.0,
             ir_sha256: ir.clone(),
             layer_sha256: digest.clone(),
             objects: objects.clone(),
@@ -1525,7 +1527,7 @@ fn lookup_module(
                                 return Ok(Front::Ready(Built {
                                     key,
                                     delta: read_json_strict(&saved)?,
-                                    row: layer(module, &packed)?.0,
+                                    rows: layer(module, &packed)?.0,
                                     ir_sha256,
                                     layer_sha256,
                                     objects,
@@ -1551,7 +1553,7 @@ fn lookup_module(
             return Ok(Front::Ready(Built {
                 key,
                 delta: read_json_strict(&saved)?,
-                row: layer(module, &packed)?.0,
+                rows: layer(module, &packed)?.0,
                 ir_sha256,
                 layer_sha256,
                 objects,
@@ -1701,10 +1703,10 @@ fn compile_module(
         (Some(previous), usage, code)
     };
     let bytes = io(fs::read(&packed))?;
-    let (row, metadata) = decode_layer(module, &bytes)?;
+    let (rows, metadata) = decode_layer(module, &bytes)?;
     let layer_sha256 = sha256::digest(&bytes);
-    let delta = if let Some(provider) = previous {
-        delta_of(module, &row.1, &metadata, &provider)?
+    let mut delta = if let Some(provider) = previous {
+        delta_of(module, &rows[0].1, &metadata, &provider)?
     } else {
         let dep_deltas: Vec<&Json> = config.graph.closure[module]
             .iter()
@@ -1712,12 +1714,18 @@ fn compile_module(
             .collect();
         delta_of_from_layers(
             module,
-            &row.1,
+            &rows[0].1,
             &metadata,
             &config.base.manifest,
             &dep_deltas,
         )?
     };
+    if rows.len() > 1 {
+        let nested = rows[1..]
+            .iter()
+            .map(|(name, digest, _)| json::obj([("module", s(name)), ("iface_hash", s(digest))]));
+        set(&mut delta, "nested", array(nested));
+    }
     if let Some(diagnostics) = requested_diagnostics(&directory, code) {
         // Checked and published, but its code calls library variants the
         // library object lacks: dependents compile against its package
@@ -1730,7 +1738,7 @@ fn compile_module(
             Built {
                 key,
                 delta,
-                row,
+                rows,
                 ir_sha256: String::new(),
                 layer_sha256,
                 objects: Vec::new(),
@@ -1754,7 +1762,7 @@ fn compile_module(
     let result = Built {
         key,
         delta,
-        row,
+        rows,
         ir_sha256,
         layer_sha256,
         objects,
@@ -3048,7 +3056,7 @@ pub fn run_pass(
         let result = builder.run().and_then(|()| {
             builder.link(&executable, |modules, main| {
                 package = Some(scope.spawn(move || {
-                    let mut rows: Vec<_> = modules.iter().map(|m| &m.row)
+                    let mut rows: Vec<_> = modules.iter().flat_map(|m| &m.rows)
                         .chain(std::iter::once(&main))
                         .map(|(name, digest, doc)| (name.as_str(), digest.as_str(), doc))
                         .collect();
@@ -3283,7 +3291,7 @@ mod tests {
             Arc::new(Built {
                 key: "kA".into(),
                 delta,
-                row: ("A".into(), "contract".into(), json::obj([])),
+                rows: vec![("A".into(), "contract".into(), json::obj([]))],
                 ir_sha256: "irA".into(),
                 layer_sha256: "layerA".into(),
                 objects: Vec::new(),
@@ -3336,7 +3344,7 @@ mod tests {
         let built = Built {
             key: "fe-key-demo".into(),
             delta: delta.clone(),
-            row,
+            rows: vec![row],
             ir_sha256: "ir-sha-demo".into(),
             layer_sha256: sha256::digest(&packed),
             objects: vec![lane_a.join("objects.bk1/unit.shard0.o")],
@@ -3452,11 +3460,11 @@ mod tests {
             Arc::new(Built {
                 key: "kA".into(),
                 delta,
-                row: (
+                rows: vec![(
                     "A".into(),
                     "contract".into(),
                     json::obj([("source_hash", s("before"))]),
-                ),
+                )],
                 ir_sha256: "irA".into(),
                 layer_sha256: "layerA".into(),
                 objects: Vec::new(),
@@ -3470,7 +3478,7 @@ mod tests {
             }),
         )]);
         let before = frontend_key(&config, "B", &[], &built);
-        Arc::make_mut(built.get_mut("A").unwrap()).row.2 =
+        Arc::make_mut(built.get_mut("A").unwrap()).rows[0].2 =
             json::obj([("source_hash", s("after"))]);
         assert_eq!(before, frontend_key(&config, "B", &[], &built));
         set(
@@ -3562,6 +3570,21 @@ mod tests {
             direct.get("method_families"),
             Some(&array([family("A", "base"), family("A", "old"), family("C", "new")]))
         );
+    }
+
+    #[test]
+    fn a_layer_carries_the_contracts_of_nested_modules() {
+        let docs = |names: &[&str]| -> Vec<Row> {
+            names.iter().map(|name| sample_schema10_row(name)).collect()
+        };
+        let pack = |rows: &[Row]| {
+            let refs: Vec<_> = rows.iter().map(|(n, d, doc)| (n.as_str(), d.as_str(), doc)).collect();
+            pack_interfaces::pack_refs(&refs, Some(&json::obj([]))).unwrap()
+        };
+        let rows = docs(&["app", "app/inner"]);
+        assert_eq!(decode_layer("app", &pack(&rows)).unwrap().0, rows);
+        assert!(decode_layer("app", &pack(&docs(&["app", "other"]))).is_err());
+        assert!(decode_layer("app", &pack(&docs(&["app/inner"]))).is_err());
     }
 
     #[test]

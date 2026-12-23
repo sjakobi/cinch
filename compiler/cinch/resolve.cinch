@@ -21,7 +21,7 @@ import text/lex/token (Span)
 import text/scan (string-drop, string-starts-with, string-strip)
 import cinch/document
 import data/hash-map (HashMap, hash-map-empty, hash-map-insert, hash-map-lookup)
-import data/list (any, filter, find-map, foldl, reverse)
+import data/list (any, filter, filter-map, find-map, foldl, reverse)
 import algebra/semigroup
 import cinch/resolve/scope (QualifiedName, qualified-name, interface-id, GlobalId, binding-symbol, binding-owner, Binding, BindingRows, CallerScope, LexicalScope, NoCaller, PreparedDeclarations, Scoped, Visible)
 import cinch/resolve/scope (annotation-type-locals, binding-index, bound-names, branch-literal, branch-predicate-former)
@@ -1680,8 +1680,14 @@ walk-source-imports pending modules seen visited = case pending of
     let declarations = (case hash-map-lookup name modules of Some m -> module-decls m; None -> []) in
     walk-source-imports (declared-imports declarations [] <> rest) modules (hash-map-insert name True seen) (name : visited)
 
+-- | The module that encloses a nested module. Its names are in scope there.
+nested-parent: List Decl -> List String
+nested-parent = filter-map (\d -> case d of
+  DSource _ "#nested-parent" (JStr parent) -> Some parent
+  other -> None)
+
 module-imports: String -> List Decl -> Option String -> List Binding -> List Binding -> List Decl -> List String
-module-imports name declarations prelude base surface body = declared-imports declarations
+module-imports name declarations prelude base surface body = nested-parent declarations <> declared-imports declarations
   (case prelude of
     Some pname | name /= pname -> [pname]
     other -> case base of

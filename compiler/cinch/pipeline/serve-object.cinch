@@ -15,7 +15,7 @@ import cinch/infer/body (ContractCache, NominalProjection, NominalIndex, add-pro
 import cinch/load (LoadedInterface, ValidatedInterfaces, BaseInterfaceContext, prepare-base-interface-context, extend-validated-interfaces, validate-interfaces, load-packed-contract)
 import cinch/object (RuntimeObject, extend-runtime-object, read-object-unit-roots)
 import cinch/object/admission (read-runtime-object-config)
-import cinch/package (read-package-documents, package-contract)
+import cinch/package (PackageContract, read-package-documents, package-contract)
 import cinch/parallel (CompileTuning, Release, tuning-with-strategy)
 import cinch/pipeline (emit-served-library-object-tuned)
 import cinch/pipeline/cli (
@@ -31,7 +31,7 @@ import cinch/pipeline/cli (
 )
 import cinch/target (TargetProfile)
 import data/hash-map (HashMap, hash-map-empty, hash-map-insert, hash-map-lookup)
-import data/list (map, sort-by)
+import data/list (concat-map, map, sort-by)
 import data/ordering (Ordering, LT, EQ, GT)
 import data/path (path-from-string)
 import data/string (string-compare, string-to-bytes, string-length)
@@ -45,12 +45,17 @@ data LayerDelta
   | LoadedDelta: Json -> LayerDelta
   | AwaitDelta: String -> LayerDelta
 
+-- A layer holds the modules of one source file: its own and the nested ones.
 data CachedLayer = {
   layer-key: String,
-  layer-iface: LoadedInterface,
-  layer-scope: PreparedScope,
+  layer-modules: List LayerModule,
   layer-delta: LayerDelta,
-  layer-projection: NominalProjection,
+}
+
+data LayerModule = {
+  module-iface: LoadedInterface,
+  module-scope: PreparedScope,
+  module-projection: NominalProjection,
 }
 
 data LayerRef = {
@@ -133,20 +138,26 @@ read-layer-delta file = case fs-read (path-from-string file) of
     Parsed doc [] -> Ok doc
     _ -> Err ("invalid JSON in layer delta: " <> file)
 
-load-single-layer: LayerRef -> [IO] Result String CachedLayer
-load-single-layer ref = case read-package-documents (ref.ref-cpk) of
+load-layer: LayerRef -> [IO] Result String CachedLayer
+load-layer ref = case read-package-documents (ref.ref-cpk) of
   Err msg -> Err ("cannot read layer package: " <> msg)
-  Ok [single] ->
-    let (name, hash, payload) = package-contract single in
-    case load-packed-contract name hash payload of
-      Err msg -> Err ("invalid layer contract: " <> msg)
-      Ok iface ->
-        let finish = \delta -> Ok (CachedLayer (ref.ref-key) iface (prepare-interface-scope iface) delta (project-interface iface)) in
-        if ref.ref-pending then finish (AwaitDelta (ref.ref-delta))
-        else case read-layer-delta (ref.ref-delta) of
-          Ok doc -> finish (LoadedDelta doc)
-          Err msg -> Err msg
-  Ok _ -> Err ("layer package must contain a single module: " <> ref.ref-cpk)
+  Ok contracts -> case load-layer-modules contracts of
+    Err msg -> Err ("invalid layer contract: " <> msg)
+    Ok modules ->
+      if ref.ref-pending then Ok (CachedLayer (ref.ref-key) modules (AwaitDelta (ref.ref-delta)))
+      else case read-layer-delta (ref.ref-delta) of
+        Ok doc -> Ok (CachedLayer (ref.ref-key) modules (LoadedDelta doc))
+        Err msg -> Err msg
+
+load-layer-modules: List PackageContract -> Result String (List LayerModule)
+load-layer-modules contracts = case contracts of
+  [] -> Ok []
+  contract : rest ->
+    let (name, hash, payload) = package-contract contract in
+    case (load-packed-contract name hash payload, load-layer-modules rest) of
+      (Err msg, _) -> Err msg
+      (_, Err msg) -> Err msg
+      (Ok iface, Ok more) -> Ok (LayerModule iface (prepare-interface-scope iface) (project-interface iface) : more)
 
 -- Populate the cache outside the per-request arena. Layer documents
 -- and their parsed field syntax have the same worker lifetime.
@@ -160,10 +171,10 @@ load-request-layers refs cache = case refs of
     Some cached -> case load-request-layers rest cache of
       Err msg -> Err msg
       Ok (more, cache1) -> Ok (cached : more, cache1)
-    None -> case load-single-layer ref of
+    None -> case load-layer ref of
       Err msg -> Err msg
       Ok loaded ->
-        let cache1 = if ref.ref-pending then cache else WorkerCache (hash-map-insert (ref.ref-key) loaded (cache.layers)) (cache-interface-contracts (cache.contracts) (loaded.layer-projection)) in
+        let cache1 = if ref.ref-pending then cache else WorkerCache (hash-map-insert (ref.ref-key) loaded (cache.layers)) (foldl (\contracts part -> cache-interface-contracts contracts (part: LayerModule).module-projection) (cache.contracts) (loaded.layer-modules)) in
         case load-request-layers rest cache1 of
           Err msg -> Err msg
           Ok (more, cache2) -> Ok (loaded : more, cache2)
@@ -182,13 +193,19 @@ compare-interface-names left right =
 data LayerPrefix
   | LayerPrefix: String -> LayerIndexes -> LayerPrefix
 
-add-scope: LayerIndexes -> CachedLayer -> LayerIndexes
-add-scope prior layer =
-  let entry = layer.layer-scope
+add-scopes: LayerIndexes -> CachedLayer -> LayerIndexes
+add-scopes prior layer = foldl add-scope prior (layer.layer-modules)
+
+add-scope: LayerIndexes -> LayerModule -> LayerIndexes
+add-scope prior added =
+  let entry = added.module-scope
       header = entry.scope-header
-  in LayerIndexes (prior.indexed-provider) (add-projection (prior.indexed-nominals) (layer.layer-projection))
+  in LayerIndexes (prior.indexed-provider) (add-projection (prior.indexed-nominals) (added.module-projection))
     (add-resolution-scope entry (prior.indexed-scopes))
     (hash-map-insert (header.name) header (prior.indexed-fixities)) (prior.pending-layers)
+
+layer-interfaces: CachedLayer -> List LoadedInterface
+layer-interfaces layer = map (\part -> (part: LayerModule).module-iface) (layer.layer-modules)
 
 -- Only complete prefixes enter the cache. A preview can occur anywhere
 -- in topological order, so defer its entire ABI suffix, in that order.
@@ -196,13 +213,13 @@ request-indexes: LayerIndexes -> List CachedLayer -> List LayerPrefix -> Result 
 request-indexes prior layers previous = case layers of
   [] -> Ok (prior, [])
   layer : rest -> case layer.layer-delta of
-    AwaitDelta _ -> Ok (foldl add-scope (LayerIndexes { ..prior, pending-layers = layers }) layers, [])
+    AwaitDelta _ -> Ok (foldl add-scopes (LayerIndexes { ..prior, pending-layers = layers }) layers, [])
     LoadedDelta delta ->
       let step = case previous of
             LayerPrefix key saved : more | key == layer.layer-key -> Ok (saved, more)
-            _ -> case extend-runtime-object (prior.indexed-provider) (layer.layer-iface) delta of
+            _ -> case extend-runtime-object (prior.indexed-provider) (layer-interfaces layer) delta of
               Err message -> Err message
-              Ok provider -> Ok (add-scope (LayerIndexes { ..prior, indexed-provider = provider }) layer, [])
+              Ok provider -> Ok (add-scopes (LayerIndexes { ..prior, indexed-provider = provider }) layer, [])
       in case step of
         Err message -> Err message
         Ok (next, remaining) -> case request-indexes next rest remaining of
@@ -223,7 +240,7 @@ finish-provider provider layers = case layers of
     result <- case layer.layer-delta of LoadedDelta doc -> Ok doc; AwaitDelta file -> await-delta file
     case result of
       Err msg -> Err msg
-      Ok delta -> case extend-runtime-object provider (layer.layer-iface) delta of
+      Ok delta -> case extend-runtime-object provider (layer-interfaces layer) delta of
         Err msg -> Err msg
         Ok next -> finish-provider next rest
 
@@ -237,7 +254,7 @@ run-served-module base contracts req layers previous =
     LibraryLayer path _ -> replace-object-package (path-from-string path) (string-to-bytes "")) of
     Err _ -> (pipeline-write-failed, previous)
     Ok _ ->
-      let added-ifaces = map (\l -> (l: CachedLayer).layer-iface) layers
+      let added-ifaces = concat-map layer-interfaces layers
           ctx = base.base-ctx
           checked-interfaces = case req.req-output of
             LibraryLayer _ _ -> extend-validated-interfaces ctx added-ifaces

@@ -45,7 +45,7 @@ impl PendingLayer {
         };
         let bytes = io(fs::read(self.dir.join(PREVIEW)))?;
         let rows = PackedInterfaces::parse(&bytes)?.documents()?;
-        if rows.as_slice() != std::slice::from_ref(&layer.row) {
+        if rows.as_slice() != layer.rows.as_slice() {
             return Err(format!(
                 "{}: exported interface changed during emission",
                 self.name

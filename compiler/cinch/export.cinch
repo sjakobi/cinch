@@ -4,7 +4,7 @@ import cinch/soa/index (nat-to-u64-clamped)
 import cinch/builtin (array-plan, mvar-plan, scalar-intrinsic)
 import algebra/semigroup
 import cinch/elaboration (CheckedProgram)
-import cinch/ast (is-safety-fact-hint, Module, Decl, TypeExpr, TypeParam, Expr, EVar, module-decls, DFun, DClass, DInstance, DForeign, DRecord, DTypeFamily, DInlineHint, DUpgrade, DHotpatch, MkUpgradeSyntax, MkHotpatchSpec, DMutateAttr, MkMutateAttrSpec, MutatePluginKind, TName)
+import cinch/ast (is-safety-fact-hint, Module, Decl, TypeExpr, TypeParam, Expr, EVar, module-decls, DFun, DClass, DInstance, DForeign, DRecord, DTypeFamily, DInlineHint, DUpgrade, DHotpatch, MkUpgradeSyntax, MkHotpatchSpec, DMutateAttr, MkMutateAttrSpec, MutatePluginKind, TName, DMeta, MetaFnSig)
 import cinch/elaboration (Elaboration, elaboration-bindings, elaboration-core, elaboration-data, elaboration-effects, elaboration-classes, elaboration-instances, elaboration-declarations, elaboration-law-observations, elaboration-rewrite-assumptions, elaboration-proof-todos, elaboration-repr-assumptions, TemporalRow, elaboration-type-families, elaboration-data-families, elaboration-promoted-ctors, elaboration-data-param-kinds, elaboration-promoted-fns, PromotedDataKind, PDKType, PDKNat, PDKString, PDKList, PDKTuple, PDKData, PDKArg, PDKEnd, PromotedCtorInfo, DataFamilyInfo, CheckedBinding, checked-name, checked-scheme, checked-role, checked-foreign-plan, checked-c-export, checked-intrinsic-symbol, scalar-promise-matches, portable-default-export-table, portable-default-export-lookup)
 import cinch/elaboration (elaboration-divergence, elaboration-unrepresented-contract)
 import cinch/logical (specification-names)
@@ -67,6 +67,10 @@ divergence-hints: Elaboration -> HashMap String (List String)
 divergence-hints typed = foldl (\acc (name, stated) -> hash-map-insert name [stated] acc) hash-map-empty (elaboration-divergence typed)
 guarded-instance-name: String -> List Decl -> Bool
 guarded-instance-name name ds = any (\d -> case d of DInstance sp flag symbol params head members -> symbol == name; other -> False) ds
+meta-function-name: String -> List Decl -> Bool
+meta-function-name name = any (\d -> case d of
+  DMeta _ (MetaFnSig _ label _) -> label == name
+  other -> False)
 indexed-data: String -> ExportIndex -> Option CoreData
 indexed-data name index = hash-map-lookup name (index.datas)
 -- Public labels need their own type row even when no exported value
@@ -112,7 +116,7 @@ exports-with-share typed index interfaces share-usage surface rows = let referen
                     Some eff -> case effect-type-row name eff surface of
                       Ok actual -> Ok (values, insert-row "name" actual types)
                       Err error -> Err error
-                    None -> if equation-method-present symbol (elaboration-classes typed) || guarded-instance-name symbol (index.guarded) || promoted-ctor-present symbol (elaboration-promoted-ctors typed) then Ok (values, types)
+                    None -> if equation-method-present symbol (elaboration-classes typed) || guarded-instance-name symbol (index.guarded) || promoted-ctor-present symbol (elaboration-promoted-ctors typed) || meta-function-name name (elaboration-declarations typed) then Ok (values, types)
                       -- A name re-exported from an imported module keeps its defining row.
                       else if is-imported-symbol symbol then (case imported-value-row interfaces name symbol of
                         Ok actual -> Ok (insert-row "name" actual values, types)

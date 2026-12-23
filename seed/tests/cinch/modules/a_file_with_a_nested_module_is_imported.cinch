@@ -1,0 +1,6 @@
+-- expect: run 2
+-- modules: nested_module_lib.cinch
+import nested_module_lib (size, paint)
+
+main: Int
+main = size (paint/pick 1)

@@ -1,6 +1,4 @@
 -- expect: run 4
--- Stage 3 refuses it with "no retained checked declaration: has-attr".
--- expect-broken: stage3
 import meta/compiler (diag)
 
 signature Codec a

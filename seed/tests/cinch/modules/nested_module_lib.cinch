@@ -1,0 +1,14 @@
+export size, Colour (..)
+data Colour
+  | Red
+  | Blue
+
+size: Colour -> Int
+size c = case c of
+  Red -> 1
+  Blue -> 2
+
+module paint
+  export pick
+  pick: Int -> Colour
+  pick n = if n == 0 then Red else Blue

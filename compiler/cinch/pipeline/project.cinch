@@ -10,12 +10,12 @@ import cinch/ast (Decl, DImport, Module, Program, decls-of, module-decls)
 import cinch/load (LoadedInterface)
 import data/bool (not)
 import data/hash-map (HashMap, hash-map-empty, hash-map-insert, hash-map-lookup)
-import data/list (List, foldl, reverse)
+import data/list (List, foldl, map, reverse)
 import data/option (Option, None, Some)
 import data/path (path-from-string, path-join, path-to-string)
 import effect/fs (fs-read)
 import text/parse (Bundle, Failed, ParseOutcome, Parsed, render-bundle)
-import text/scan (string-ends-with)
+import text/scan (string-ends-with, string-starts-with)
 
 export index-interface-names, load-project-program, extract-module-imports, find-module-source
 
@@ -53,11 +53,11 @@ find-module-source roots mod-name = case roots of
       Ok bs -> Some (full, bs)
       Err _ -> find-module-source rest mod-name
 
+-- | Names the module of a file after the file. A module nested in it keeps its
+-- name, `file/nested`.
 rename-modules: String -> List Module -> List Module
-rename-modules mod-name mods = case mods of
-  [] -> []
-  m : rest ->
-    Module { span = m.span, name = mod-name, decls = m.decls } : rename-modules mod-name rest
+rename-modules mod-name = map (\m -> case m of
+  Module span name decls -> if string-starts-with (mod-name <> "/") name then m else Module span mod-name decls)
 
 #[diverges]
 load-import-list:
@@ -91,8 +91,8 @@ load-one-import roots known parse-fn mod-name rest visited acc =
     None ->
       -- Defer missing module errors to name resolution for accurate spans.
       load-import-list roots known parse-fn rest (hash-map-insert mod-name () visited) acc
-    Some (full-path, bs) -> case parse-fn full-path bs of
-      Failed bundle -> Err (render-bundle bundle)
+    Some (full-path, bs) -> case parse-fn (mod-name <> ".cinch") bs of
+      Failed (Bundle _ text errors) -> Err (render-bundle (Bundle full-path text errors))
       Parsed _ (_ : _) -> Err (full-path <> ": parse errors")
       Parsed dep-prog [] ->
         let renamed = rename-modules mod-name dep-prog.modules

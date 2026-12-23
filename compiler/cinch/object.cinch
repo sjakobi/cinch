@@ -700,11 +700,11 @@ merge-json-objects newer older = case newer of
 
 -- Apply one delta in dependency order. The worker retains the resulting
 -- persistent indexes for the next request sharing this exact prefix.
-extend-runtime-object: RuntimeObject -> LoadedInterface -> Json -> Result String RuntimeObject
-extend-runtime-object base iface delta =
+extend-runtime-object: RuntimeObject -> List LoadedInterface -> Json -> Result String RuntimeObject
+extend-runtime-object base interfaces delta =
   let
-    exports1 = exported-symbols [iface] (base.exports)
-    instances1 = exported-instances [iface] (base.instances)
+    exports1 = exported-symbols interfaces (base.exports)
+    instances1 = exported-instances interfaces (base.instances)
     units-doc = field "units" delta
     dicts-doc = field "dictionaries" delta
     families1 = merge-families (field "method_families" delta) (base.families)
