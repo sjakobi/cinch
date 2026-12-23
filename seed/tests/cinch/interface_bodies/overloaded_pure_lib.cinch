@@ -1,0 +1,19 @@
+import data/list (List, Nil, Cons)
+import effect/throw (Throw)
+
+export Visit, visit, Visit_List, visit-all
+
+signature Visit a
+  visit: a -> (I64 -> [Throw String] Unit) -> [Throw String] Unit
+
+-- `pure` stands for a method of several classes. This body reaches importers
+-- only if the interface names the one that the checker chose.
+visit-all: forall a. Visit a => List a -> (I64 -> [Throw String] Unit) -> [Throw String] Unit
+visit-all xs f = case xs of
+  Nil -> pure ()
+  Cons x rest -> do
+    visit x f
+    visit-all rest f
+
+instance Visit_List: Visit a => Visit (List a)
+  visit xs f = visit-all xs f

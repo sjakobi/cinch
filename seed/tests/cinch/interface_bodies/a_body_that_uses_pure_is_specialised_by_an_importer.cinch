@@ -1,0 +1,17 @@
+-- expect: run 7
+-- modules: overloaded_pure_lib.cinch
+import data/list (Nil, Cons)
+import data/result (Ok, Err)
+import effect/throw (Throw, throw, try-result)
+import overloaded_pure_lib
+
+instance Visit_I64: Visit I64
+  visit x f = f x
+
+check: I64 -> [Throw String] Unit
+check x = if x == (3: I64) then throw "three" else pure ()
+
+main: Int
+main = case try-result (visit (Cons (1: I64) (Cons (3: I64) Nil)) check) of
+  Err _ -> 7
+  Ok _ -> 0

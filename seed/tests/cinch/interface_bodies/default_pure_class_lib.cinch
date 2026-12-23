@@ -1,0 +1,7 @@
+import category/applicative
+export Score, as-int, score
+
+signature Score a
+  as-int: forall f. Applicative f => a -> f Int
+  as-int x = pure 1
+  score: a -> Int

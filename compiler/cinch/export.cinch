@@ -18,6 +18,7 @@ import cinch/type (scheme-body)
 import cinch/promote (PromotedFn, promoted-fn-json)
 import cinch/export-type
 import cinch/export/slots (public-slot-contracts)
+import cinch/export/overload (chosen-globals)
 import cinch/foreign (ForeignPlan, foreign-document, foreign-primitive-assumptions, foreign-trust-contract, foreign-primitive-selection, foreign-primitive-proof, foreign-primitive-cache-entries)
 import cinch/prim-verify/types (prim-proof-fact-to-json)
 import cinch/export-nominal
@@ -723,7 +724,7 @@ native-declaration-rows typed index globals interfaces home declarations = case 
       Some symbol -> case export-global symbol of
         Err error -> Ok (more, bindings, unsupported)
         Ok identity -> if nominal-owner identity /= home then Ok (more, bindings, unsupported) else
-          case native-declaration-document globals declaration of
+          case native-declaration-document (chosen-globals typed index declaration globals) declaration of
             None -> if is-mutator-symbol symbol index then Err ("native mutator has unsupported portable syntax: " <> identity)
               else (case declaration of
                 DFun sp name clauses -> Ok (more, bindings, JArr (JStr identity) unsupported)

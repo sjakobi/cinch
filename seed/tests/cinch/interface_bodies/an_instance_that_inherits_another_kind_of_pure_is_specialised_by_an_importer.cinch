@@ -1,0 +1,16 @@
+-- expect: run 7
+-- Stage 3 cannot publish the instance in `default_pure_instance_lib.cinch`,
+-- which says why.
+-- expect-broken: stage3
+-- modules: default_pure_class_lib.cinch default_pure_instance_lib.cinch
+import data/list (List, Nil, Cons)
+import default_pure_class_lib
+import default_pure_instance_lib
+
+data Box = { n: Int }
+
+instance Score_Box: Score Box
+  score b = b.n
+
+main: Int
+main = score (Cons (Box { n = 7 }) Nil)

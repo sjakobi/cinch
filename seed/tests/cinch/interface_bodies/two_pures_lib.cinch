@@ -1,0 +1,19 @@
+import data/list (List, Nil, Cons)
+import effect/stm
+import effect/throw (Throw)
+
+export Count, count, save, Count_List
+
+signature Count a
+  count: a -> [Throw String] Nat
+  save: (seq: StmSequencing) => a -> STM Nat
+
+-- `pure` means one method in `count` and another in `save`, where it comes
+-- from `StmSequencing`. Stage 3 cannot publish an instance that uses both yet.
+instance Count_List: Count a => Count (List a)
+  count xs = case xs of
+    Nil -> pure 0
+    Cons x rest -> count x
+  save xs = case xs of
+    Nil -> pure 0
+    Cons x rest -> save x

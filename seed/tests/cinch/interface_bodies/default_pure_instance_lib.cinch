@@ -1,0 +1,11 @@
+import data/list (List, Nil, Cons)
+import default_pure_class_lib
+export Score_List
+
+-- The inherited default of `as-int` uses the `pure` of `Applicative`, and
+-- `score` uses another one. Stage 3 counts both, so it cannot publish this
+-- instance yet.
+instance Score_List: Score a => Score (List a)
+  score xs = case xs of
+    Nil -> pure 0
+    Cons x _ -> score x

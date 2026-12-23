@@ -1,0 +1,59 @@
+-- Names for overloads in published function bodies.
+--
+-- An interface stores a body as source syntax. There, `pure` can stand for a
+-- method of several classes, and an importer cannot tell which one is meant.
+-- The checked body shows which one, so the published name comes from there.
+import algebra/semigroup
+import data/core (Option, Some, None, Result, Ok, Err)
+import data/list (all, concat-map, elem, filter, map)
+import cinch/ast (Decl, DFun, DInstance)
+import cinch/core/ops (CoreClause, CoreDefinition)
+import cinch/core/syntax (CMethod, CoreTerm, core-term-children)
+import cinch/elaboration (Elaboration, elaboration-instances, MkOverloadBinding)
+import cinch/export/index (ExportIndex, indexed-binding)
+import cinch/export-type (export-global)
+import cinch/instance (CoreDictionaryField, CoreInstance, find-instance)
+import cinch/nominal (dotted-member, interface-global)
+import data/hash-map (hash-map-lookup)
+
+export chosen-globals
+
+-- `globals`, extended to overloaded names. An overloaded name has a global
+-- name only if all its uses in `declaration` mean the same candidate. It has
+-- none if a use means a method outside the candidates, such as the `pure` of
+-- a sequencing dictionary: importers have no name for that one.
+chosen-globals: Elaboration -> ExportIndex -> Decl -> (String -> Option String) -> String -> Option String
+chosen-globals typed index declaration globals =
+  let used = concat-map definition-methods (checked-bodies typed index declaration) in
+  \name -> case indexed-binding name index of
+    Some (MkOverloadBinding _ candidates) ->
+      let members = map dotted-member candidates in
+      (case filter (\method -> elem (dotted-member method) members) used of
+        chosen : others | elem chosen candidates && all (\other -> other == chosen) others ->
+          Some (interface-global chosen)
+        _ -> None)
+    _ -> globals name
+
+checked-bodies: Elaboration -> ExportIndex -> Decl -> List CoreDefinition
+checked-bodies typed index declaration = case declaration of
+  DFun _ name _ -> (case hash-map-lookup name (index.core-defs) of
+    Some definition -> [definition]
+    None -> [])
+  DInstance _ _ name _ _ _ -> (case find-instance name (elaboration-instances typed) of
+    Some dictionary -> map (\field -> field.field-definition) (dictionary.fields)
+    None -> [])
+  _ -> []
+
+definition-methods: CoreDefinition -> List String
+definition-methods definition =
+  concat-map (\(CoreClause _ _ body) -> term-methods body) (definition.clauses)
+
+#[diverges]
+term-methods: CoreTerm -> List String
+term-methods term =
+  let nested = concat-map term-methods (core-term-children term) in
+  case term of
+    CMethod _ _ name _ _ _ _ -> (case export-global name of
+      Ok identity -> identity : nested
+      Err _ -> nested)
+    _ -> nested

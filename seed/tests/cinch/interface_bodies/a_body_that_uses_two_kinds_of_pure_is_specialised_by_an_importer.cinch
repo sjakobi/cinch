@@ -1,0 +1,21 @@
+-- expect: run 7
+-- Stage 3 cannot publish the instance in `two_pures_lib.cinch`, which says why.
+-- expect-broken: stage3
+-- modules: two_pures_lib.cinch
+import data/list (List, Nil, Cons)
+import effect/stm
+import effect/throw (Throw)
+import two_pures_lib
+
+data Box = { n: Nat }
+
+instance Count_Box: Count Box
+  count b = b.n
+  save b = pure (b.n)
+
+both: (seq: StmSequencing) => List Box -> STM Nat
+both xs = save xs
+
+#[diverges]
+main: [STM] Int
+main = if atomically (both (Cons (Box { n = 3 }) Nil)) == 3 then 7 else 1
