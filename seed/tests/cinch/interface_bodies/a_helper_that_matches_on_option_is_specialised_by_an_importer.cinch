@@ -1,0 +1,12 @@
+-- expect: run 7
+-- modules: option_helper_lib.cinch
+import data/list (Nil, Cons)
+import option_helper_lib
+
+data Box = { n: Nat }
+
+instance Weigh_Box: Weigh Box
+  weigh b = b.n
+
+main: Int
+main = if weigh (Cons (Box { n = 3 }) (Cons (Box { n = 4 }) Nil)) == 7 then 7 else 1

@@ -70,7 +70,7 @@ import cinch/infer/bisim (index-record-scopes)
 import cinch/infer/expr (check)
 import cinch/infer/proof (collect-kinds-with, imported-kinds, kind-arrow, phantom-signature-groups, refine-phantom-data-kinds, validate-refinements)
 import cinch/infer/body (NominalIndex, RuntimeTable, interface-tables, add-binding, check-imported-refinements, class-kinds, clause-index, collect-body-contracts, collect-family-metadata, collect-nominal-kinds, context-add-total, context-native-transitions, context-with-native-transitions, imported-runtime-class-kinds, json-rows, native-transition-instance, source-instance-nominals, source-native-transition-contracts, typed-class)
-import cinch/infer/alloc (DataGraph, add-families, cache-body-context, checked-data, checked-data-declaration, closed-conditional-scheme, collect-source-classes, conditional-precondition, data-graph, env-body-bindings, extend-external-families, families-of, imported-families, register-with-verify, registration-index, source-class-kinds, source-default-definitions)
+import cinch/infer/alloc (DataGraph, add-families, cache-body-context, checked-data, checked-data-declaration, closed-conditional-scheme, collect-source-classes, conditional-precondition, data-graph, env-body-bindings, extend-external-families, families-of, imported-families, more-imported-families, register-with-verify, registration-index, source-class-kinds, source-default-definitions)
 import cinch/infer/laws (BodyErr, BodyOk, BodyOutcome, BodyWork, CheckFunctionWork, CheckMissingWork, ElaborationImports, InstanceBodyPlans, SourceBodyRun, SourceModuleRun, check-body-work-parallel, check-corec-proof-rules-loop, checked-effects, checked-source-instances-with, has-native-source-header, index-native-contracts, name-set, native-defining-header, proof-signatures, proof-syntax-concludes-bisim, proof-syntax-is-quantified, register-source-proofs, source-dictionary-instance-definitions, source-group-definitions, source-group-failed, source-group-instances, source-header-contracts-indexed, source-header-descriptions, source-header-primitives, source-publish-group, source-run-store, source-unit-declarations)
 
 export add-record-shape, attach-proof-equations, check-bodies, check-global-core, check-global-core-retaining, codata-present, collect-body-work, collect-spec-record-defs, collect-usage, complete-runtime-data, conditional-declarations, env-instances, finish-bindings, has-imported-method-body, index-codata-cycles, instance-exports, module-has-jpl-profile, prepare-source-declarations-with, proof-declarations, record-declarations, record-definitions-present, record-shapes, source-check-declarations, source-complete-native, source-module-families, unwrap-corec, unwrap-corec-declarations
@@ -250,7 +250,15 @@ source-check-declarations tuning imports classes families all declarations prepa
 source-module-families: ElaborationImports -> List Decl -> ConstructorFamilies
 source-module-families imports declarations = case imports of
   ElaborationImports admitted rows syntax ordered external nominals reader seed ->
-    add-families (reverse (("Bool", ["True", "False"]) : ("Same", ["Refl"]) : ("b.Dec", ["b.Yes", "b.No"]) : families-of declarations)) (extend-external-families declarations external)
+    source-families-with external declarations
+-- The families after more bodies are loaded. A body can match on a type that the
+-- program never mentions, so only the new headers know its constructors.
+source-extended-families: ElaborationImports -> List Decl -> ConstructorFamilies
+source-extended-families imports declarations = case imports of
+  ElaborationImports _ _ _ _ known _ _ _ -> source-families-with (more-imported-families declarations known) declarations
+source-families-with: HashMap String (List String) -> List Decl -> ConstructorFamilies
+source-families-with external declarations =
+  add-families (reverse (("Bool", ["True", "False"]) : ("Same", ["Refl"]) : ("b.Dec", ["b.Yes", "b.No"]) : families-of declarations)) (extend-external-families declarations external)
 source-retired-names: Bool -> List Decl -> HashMap String Bool -> HashMap String Bool
 source-retired-names types declarations names = case declarations of
   [] -> names
@@ -480,7 +488,7 @@ source-complete-native retain remaining tuning imports current =
           let (ds, plan, classes, kinds, checked) = prepare-source-declarations-with materialized imports False (current.module-classes) unkinded (context-with-native-transitions transitions (retired-run.run-kinds)) (retired-run.run-store) in
           let stable = source-native-kinds-match retired (run.run-kinds) kinds checked
               specifications = current.module-specifications <> new-specs
-              families = source-module-families imports materialized
+              families = source-extended-families imports materialized
               prepared = SourceBodyRun kinds (retired-run.run-bindings) (retired-run.run-outcomes) (retired-run.run-sources) (retired-run.run-data) (retired-run.run-todos) stable (retired-run.run-instances) (retired-run.run-descriptions) (retired-run.run-effects) (retired-run.run-defaults) refinements module-dict-table
               completed = source-check-declarations tuning imports classes families (materialized <> specifications) ds plan prepared
           in source-complete-native retain (remaining - 1) tuning imports (SourceModuleRun materialized specifications classes families completed)

@@ -1,0 +1,26 @@
+import data/list (List, Nil, Cons)
+
+export Weigh, weigh, Weigh_List
+
+signature Weigh a
+  weigh: a -> Nat
+
+first: List Nat -> Option Nat
+first xs = case xs of
+  Nil -> None
+  Cons x _ -> Some x
+
+-- An importer that never mentions `Option` still has to know that these two
+-- constructors are all there are.
+or-zero: Option Nat -> Nat
+or-zero found = case found of
+  Some n -> n
+  None -> 0
+
+weigh-all: forall a. Weigh a => List a -> Nat
+weigh-all xs = case xs of
+  Nil -> 0
+  Cons x rest -> or-zero (first (Cons (weigh x) Nil)) + weigh-all rest
+
+instance Weigh_List: Weigh a => Weigh (List a)
+  weigh xs = weigh-all xs

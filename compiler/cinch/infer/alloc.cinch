@@ -69,7 +69,7 @@ import cinch/infer/pattern (task-syntax-name)
 import cinch/infer/proof (array-import-binding, array-or-ad-canonical, array-quantifiers-match, check-mvar-kernel-scheme, class-signature-types, context-add-byte-observation, context-mvar-observation, imported-kinds, imported-observation-scheme, kernel-canonical-type, kind-arrow, pattern-vars-to-quants, register-imported-array, register-imported-mvar, structural-type-names, type-names, unsupported-decl, unsupported-import)
 import cinch/infer/body (add-binding, applied-family, byte-length-body, check-defining-foreign-scheme, check-imported-constructor, check-imported-contract, check-imported-foreign-scheme, check-imported-value, collect-nominal-rows, core-value-scheme, decl-has-hint, decl-trust-contract, erase-intrinsic-param-guards, foreign-opaque-names, imported-foreign-row, imported-foreign-value, json-length, method-slot-valid, qualify-foreign-type, register-foreign, register-imported-core-value, register-total-value, reverse-prepend, split-body-context, stage-generated-context, typed-class)
 
-export DataGraph (..), add-families, bind-value-parameters, cache-body-context, check-native-binding-contracts, checked-data, checked-data-declaration, checked-export-declarations, checked-member-annotation, class-member-names, closed-conditional-scheme, collect-source-classes, conditional-precondition, data-graph, env-body-bindings, expand-default-clauses, extend-external-families, families-of, find-core-definition, imported-families, index-foreign-declarations, inherited-default-clauses, instance-member-errors, is-multishot-op, law-assumption-identity, member-annotation, register, register-with-verify, registration-index, scalar-interface-contract-matches, source-class-kinds, source-default-definitions, wrapped-interface-present
+export DataGraph (..), add-families, bind-value-parameters, cache-body-context, check-native-binding-contracts, checked-data, checked-data-declaration, checked-export-declarations, checked-member-annotation, class-member-names, closed-conditional-scheme, collect-source-classes, conditional-precondition, data-graph, env-body-bindings, expand-default-clauses, extend-external-families, families-of, find-core-definition, imported-families, index-foreign-declarations, inherited-default-clauses, instance-member-errors, is-multishot-op, law-assumption-identity, member-annotation, more-imported-families, register, register-with-verify, registration-index, scalar-interface-contract-matches, source-class-kinds, source-default-definitions, wrapped-interface-present
 
 
 register-external: Nat -> Span -> String -> String -> TypeExpr -> Json -> ImportedClasses -> List (String, Kind) -> TypeContext -> List CheckedBinding -> Store -> (List CheckedBinding, Store)
@@ -1228,6 +1228,9 @@ collect-imported-families declarations state = case declarations of
   other : rest -> collect-imported-families rest state
 imported-families: List Decl -> HashMap String (List String)
 imported-families declarations = collect-imported-families declarations (hash-map-empty, hash-map-empty)
+-- Adds the families that newly loaded headers bring to those known so far.
+more-imported-families: List Decl -> HashMap String (List String) -> HashMap String (List String)
+more-imported-families declarations known = collect-imported-families declarations (hash-map-empty, known)
 
 bind-value-parameters: List Quant -> List (Nat, UType) -> List CheckedBinding -> Store -> (List CheckedBinding, Store)
 bind-value-parameters params pairs env st = case params of
