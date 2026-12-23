@@ -4,7 +4,8 @@ import cinch/ast
 import cinch/ast/codec (source-expression-children)
 import cinch/type/syntax (IntrinsicOrigin, KType, Kind, Store, UApp, UArg, UCon, UForall, UFun, UFunEff, UIndex, UPi, UProofFun, URefine, URequire, USigma, UTuple, UType, UUsageArrow, add-error, store-error-count, type-text)
 import cinch/type/subst (borrow-type-parts, fresh-meta, normalize, refinement-view, store-errors, unify)
-import cinch/type (Scheme, add-diagnostics, mono, scheme-body, store-collect-goals, store-current-decl, store-intrinsic-origins, store-pattern-warnings, store-proof-goals, with-current-decl)
+import cinch/type (Scheme, add-diagnostics, mono, scheme-body, scheme-runtime-arity, store-collect-goals, store-current-decl, store-intrinsic-origins, store-pattern-warnings, store-proof-goals, with-current-decl)
+import cinch/export-type (diagnostic-member-name)
 import cinch/promote
 import cinch/index
 import cinch/total
@@ -73,7 +74,7 @@ import cinch/infer/alloc (checked-export-declarations, data-graph, find-core-def
 import cinch/infer/laws (ElaborationImports, InstanceBodyPlans, SourceBodyRun, SourceModuleRun, codata-cycle-member, collect-defs-proof-todos, native-source-headers)
 import cinch/infer/temporal (check-bodies, check-global-core, check-global-core-retaining, collect-usage, complete-runtime-data, finish-bindings, has-imported-method-body, instance-exports, module-has-jpl-profile, source-check-declarations, source-complete-native, source-module-families)
 import cinch/infer/driver (retain-mutation-laws, LawSampling, PreparedContracts, PreparedModule, check-data-closed, check-imported-instance-laws, check-law-instances, check-source-laws, check-source-rewrites, check-upgrade-declarations, codata-cycle-index, collect-instances-proof-todos, core-args-list, core-max-nat, ctor-list-has, decl-callee-alloc-bound, ends-with-text, parse-alloc-bounded-hint, prepare-contract-usage, prepare-module-with-goals, prepared-usage-read, projected-nominals, source-native-proof-bounds, source-native-proof-type, unwrap-core-app)
-import cinch/infer/fip (check-in-place-clauses, compute-in-place-reused-params, decl-is-in-place, eval-bounded-clauses)
+import cinch/infer/fip (check-in-place-clauses, compute-in-place-reused-params, decl-is-in-place, eval-bounded-clauses, is-elided-ctor-in-datas)
 import cinch/infer/termination (check-termination-and-redundant-diverges, def-owner-mod, has-decl-lint, has-inline-hint, has-mod-lint, has-profile-tag, collect-initial-div, imported-diverging)
 import cinch/infer/termination/inhabited (check-inhabited)
 
@@ -346,11 +347,23 @@ type-has-raw-ptr ty = case ty of
   URefine id name base pred -> type-has-raw-ptr base
   other -> False
 
+-- | The constructor that a term names, if it allocates a heap cell.
+heap-constructor: List CoreData -> CoreTerm -> Option (Span, String)
+heap-constructor datas term =
+  let allocating sp ty name = if scheme-runtime-arity (mono ty) == 0 || is-elided-ctor-in-datas datas name then None else Some (sp, diagnostic-member-name name)
+  in case term of
+    CUse sp ty (GlobalSymbol name) "constructor" _ -> allocating sp ty name
+    CQualifiedUse sp ty (GlobalSymbol name) "constructor" _ _ -> allocating sp ty name
+    _ -> None
+
 #[diverges]
 check-value-term: Span -> Nat -> Bool -> Bool -> List CoreData -> CoreTerm -> Store -> Store
 check-value-term def-sp word-bits no-alloc no-raw-ptr datas term st =
-  let s-box = (if has-unboxed-uniform-container datas (core-type term) then add-error def-sp "unboxed value type cannot be stored in uniform-word runtime container (wrap in Box)" st else st) in
-  let s0 = (if no-raw-ptr && type-has-raw-ptr (core-type term) then add-error def-sp "`#[no-raw-ptr]` forbids raw pointers (`RawPtr`) in this function" s-box else s-box) in
+  let s-box = (if has-unboxed-uniform-container datas (core-type term) then add-error def-sp "unboxed value type cannot be stored in uniform-word runtime container (wrap in Box)" st else st)
+      s-raw = (if no-raw-ptr && type-has-raw-ptr (core-type term) then add-error def-sp "`#[no-raw-ptr]` forbids raw pointers (`RawPtr`) in this function" s-box else s-box)
+      s0 = (case heap-constructor datas term of
+        Some (sp, name) | no-alloc -> add-error sp ("`#[no-alloc]` asserts the no-allocation rule: `" <> name <> "` allocates") s-raw
+        _ -> s-raw) in
   case term of
     CPrimitive sp ty "val-mut-as-ptr" args ->
       let s1 = if no-raw-ptr then add-error sp "mutAsPtr is forbidden in #[no-raw-ptr] functions" s0 else s0 in
