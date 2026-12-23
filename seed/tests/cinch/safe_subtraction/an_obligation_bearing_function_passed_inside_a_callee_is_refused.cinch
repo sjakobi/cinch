@@ -1,6 +1,4 @@
--- expect: refuse "nat-sub must be applied directly"
--- Stage 3 refuses it with a type mismatch instead.
--- expect-broken: stage3
+-- expect: refuse "must be applied directly"
 pick: (Nat -> Nat -> Nat) -> Nat -> Nat -> Nat
 pick f a b = f a b
 

@@ -996,13 +996,14 @@ foreign-pointer ty = case ty of
   UApp (UApp (UCon name kind) (UCon _ KType)) pointee -> same-tag name "Owned" && kind-equal kind (KFun KType (KFun KType KType)) && valid-type pointee && kind-equal (type-kind pointee) KType
   other -> False
 mismatch-message: UType -> UType -> String
-mismatch-message a b = let prefix = if kind-equal (type-kind a) KRow && kind-equal (type-kind b) KRow then "effect row type mismatch: expected " else "type mismatch: expected " in
-  let pointer-cast = (foreign-pointer b && (integer-carrier a || wide-carrier a)) || (foreign-pointer a && (integer-carrier b || wide-carrier b))
-      types = string-concat-all [diagnostic-type-application b, ", found ", diagnostic-type-application a]
-  in string-concat-all [prefix, readable-identities types,
-    if pointer-cast then " (a boundary pointer role is never constructed from an integer)" else ""]
--- Flatten the left spine of an application. A nested argument keeps the
--- parentheses supplied by type-text, so the application remains unambiguous.
+mismatch-message a b =
+  let rows = kind-equal (type-kind a) KRow && kind-equal (type-kind b) KRow
+      pointer-cast = (foreign-pointer b && (integer-carrier a || wide-carrier a)) || (foreign-pointer a && (integer-carrier b || wide-carrier b))
+      hint = case (a, b) of
+        (URequire _ _, _) -> ": a function with argument obligations must be applied directly"
+        (_, URequire _ _) -> ": a function with argument obligations must be applied directly"
+        _ -> if pointer-cast then " (a boundary pointer role is never constructed from an integer)" else ""
+  in string-concat-all [if rows then "effect row " else "", "type mismatch: expected ", readable-identities (string-concat-all [diagnostic-type-application b, ", found ", diagnostic-type-application a]), hint]
 unify-pure-arrow-application: Span -> UType -> UType -> UType -> Store -> Store
 unify-pure-arrow-application sp application arrow effects st =
   let pure = unify sp effects (URow UEnd) st in

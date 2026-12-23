@@ -562,6 +562,8 @@ missing-obligation: String -> UType -> String
 missing-obligation message predicate = let shown = obligation-text predicate in
   string-concat-all [message, " because the obligation `", shown, "` needs `Dec` evidence or a branch fact at this use (discharge it in the `Dec`/`decide` world: `case decide (", shown,
     ") of Yes w -> ...`, under a branch condition that implies it (`if ... then`, a guard, or the left operand of `&&`), or pass an argument whose refinement implies it): no evidence for `", shown, "` is in scope here"]
+-- | A hint for a missing proof of `wanted`: the nearest evidence for something
+-- else about one of its variables, which may be there by mistake.
 wrong-named-evidence: List CheckedBinding -> List CheckedBinding -> UType -> Store -> Option String
 wrong-named-evidence remaining env wanted st = case remaining of
   (MkBodyContext context names index cache) : rest -> None
@@ -569,8 +571,9 @@ wrong-named-evidence remaining env wanted st = case remaining of
   (MkErasedBinding name predicate id origin None) : rest ->
     (case lookup-binding name env of
       Some (MkErasedBinding visible actual owner origin None) ->
-        let stated = normalize st actual in
-        if owner == id && not (same-type (without-index-levels stated) (without-index-levels wanted)) then
+        let stated = normalize st actual
+            shares-name = any (\used -> elem used (type-all-ids wanted)) (type-all-ids stated)
+        in if owner == id && shares-name && not (same-type (without-index-levels stated) (without-index-levels wanted)) then
           Some (string-concat-all ["`", visible, "` is evidence of `", obligation-text stated, "`, not of `", obligation-text wanted, "`"])
         else wrong-named-evidence rest env wanted st
       other -> wrong-named-evidence rest env wanted st)

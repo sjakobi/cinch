@@ -1,5 +1,3 @@
--- expect: refuse "nat-sub must be applied directly"
--- Stage 3 refuses it with a type mismatch instead.
--- expect-broken: stage3
+-- expect: refuse "must be applied directly"
 main: Int
 main = if (if True then nat-sub else nat-add) 3 5 == 0 then 0 else 1

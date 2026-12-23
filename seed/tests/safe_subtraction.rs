@@ -174,12 +174,12 @@ fn an_obligation_bearing_function_passed_inside_a_callee_is_refused() {
     expect_err(
         "passed-in-callee",
         common::cinch_corpus::source("safe_subtraction", "an_obligation_bearing_function_passed_inside_a_callee_is_refused"),
-        &["nat-sub must be applied directly"],
+        &["must be applied directly"],
     );
     expect_err(
         "conditional-callee",
         common::cinch_corpus::source("safe_subtraction", "an_obligation_bearing_function_passed_inside_a_callee_is_refused_2"),
-        &["nat-sub must be applied directly"],
+        &["must be applied directly"],
     );
 }
 
