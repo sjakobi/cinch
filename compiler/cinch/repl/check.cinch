@@ -255,11 +255,11 @@ maybe-expand env raw-hint prog0 =
 -- | Check a full session program (loaded modules + repl-session module).
 check-session-program: ReplEnv -> Program -> SessionCheck
 check-session-program env prog =
-  let (resolved, res-errs) = resolve-program-with prog env.re-ifaces in
+  let (resolved, res-errs, unchanged) = env.re-resolve-fn prog in
   case first-diag-err res-errs of
     Some err -> SessionCheck [] [] (Some err)
     None ->
-      let elab = env.re-elab-fn resolved in
+      let elab = env.re-elab-fn unchanged resolved in
       case first-diag-err elab.errors of
         Some err -> SessionCheck [] [] (Some err)
         None ->
@@ -288,11 +288,11 @@ check-and-eval-probe env raw-expr do-eval prog =
       Some err -> Err err
       None -> Err (Diagnostic "repl" (default-zero-span) "stage expansion failed", 1, 1)
     Ok expanded ->
-      let (resolved, res-errs) = resolve-program-with expanded env.re-ifaces in
+      let (resolved, res-errs, unchanged) = env.re-resolve-fn expanded in
       case first-diag-err res-errs of
         Some err -> Err err
         None ->
-          let elab = env.re-elab-fn resolved in
+          let elab = env.re-elab-fn unchanged resolved in
           case first-diag-err elab.errors of
             Some err -> Err err
             None ->
