@@ -5,7 +5,7 @@ import cinch/report (Diagnostic)
 import cinch/type/syntax (UType)
 import cinch/type/pretty (display-type-text)
 import data/hash-map (HashMap, hash-map-empty, hash-map-insert, hash-map-lookup)
-import data/list (all, any, filter, filter-map, find, foldl, list-length, map, reverse, sort-by)
+import data/list (all, any, filter, filter-map, find, foldl, is-empty, list-length, map, reverse, sort-by)
 import data/machine
 import data/option (Option, None, Some, map-option)
 import data/ordering (Ordering, LT, EQ, GT)
@@ -162,6 +162,13 @@ reconstruct-trace: HashMap String (List String) -> Nat -> HashMap Nat McValue ->
 reconstruct-trace rfields goal states parents =
   let steps = trace-back goal parents Nil in
   render-trace-steps rfields steps states None 0
+
+-- The state number that `reconstruct-trace` prints for `goal`, where its trace
+-- ends.
+trace-end: Nat -> HashMap Nat (Nat, String) -> Nat
+trace-end goal parents = case trace-back goal parents Nil of
+  _ : steps -> list-length steps
+  [] -> 0
 
 #[diverges]
 trace-back: Nat -> HashMap Nat (Nat, String) -> List (Option String, Nat) -> List (Option String, Nat)
@@ -657,7 +664,7 @@ check-machine-contract ctx explored-machine mc-contract = case (explored-machine
                 None -> Ok ok-row
                 Some bad-id ->
                   let trace = reconstruct-trace rfields bad-id states parents in
-                  Err (mc-diag sp (string-concat-all ["temporal safety violation in contract `", cname, "` on machine `", mshort, "`:\n", trace])))
+                  Err (mc-diag sp (string-concat-all ["temporal safety violation in contract `", cname, "` on machine `", mshort, "`: falsified at State ", nat-to-string (trace-end bad-id parents), ":\n", trace])))
           McDeadlockFree ->
             (case find-deadlock-in-env env-nodes env-ok adj of
               None -> Ok ok-row
@@ -698,6 +705,8 @@ check-machine-contract ctx explored-machine mc-contract = case (explored-machine
           McRecur q-pred ->
             (case eval-pred-all ctx q-pred 0 nstates states hash-map-empty of
               Err msg -> Err (mc-diag sp msg)
+              Ok qmap | is-empty (filter-map-true 0 nstates (and-bool-maps 0 nstates env-reach qmap hash-map-empty)) ->
+                Err (mc-diag sp (string-concat-all ["vacuous temporal contract `", cname, "` on machine `", mshort, "`: `recur` predicate is satisfied by 0 reachable states"]))
               Ok qmap ->
                 let not-q = and-bool-maps 0 nstates env-reach (invert-bool-map 0 nstates qmap hash-map-empty) hash-map-empty
                     not-q-nodes = filter-map-true 0 nstates not-q
@@ -706,7 +715,7 @@ check-machine-contract ctx explored-machine mc-contract = case (explored-machine
                   Some (entry, cyc) ->
                     let trace = reconstruct-trace rfields entry states parents
                         loop-text = render-cycle-steps rfields cyc states
-                    in Err (mc-diag sp (string-concat-all ["temporal liveness violation in contract `", cname, "` on machine `", mshort, "`: fair cycle violates `recur`:\n", trace, "\n  --- fair cycle ---", loop-text]))))
+                    in Err (mc-diag sp (string-concat-all ["temporal recurrence violation in contract `", cname, "` on machine `", mshort, "`: fair cycle violates `recur`:\n", trace, "\n  --- fair cycle ---", loop-text]))))
           -- `stable (P)` is `<>[] P`: it fails when `!P` recurs, which is a
           -- `!P` state with no step out, or a fair cycle inside a component
           -- that holds a `!P` state.

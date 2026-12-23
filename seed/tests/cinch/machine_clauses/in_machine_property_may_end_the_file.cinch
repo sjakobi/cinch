@@ -1,0 +1,23 @@
+module Main
+  data Step | S0 | S1 | S2
+  data Counter = { val: Step }
+
+  step: Counter -> Option Counter
+  step s = case s.val of
+    S0 -> Some (Counter { val = S1 })
+    S1 -> Some (Counter { val = S2 })
+    S2 -> None
+
+  main: Int
+  main = 0
+
+  machine CounterM
+    state = Counter
+    init = Counter { val = S0 }
+    max_states = 16
+    actions = [step]
+
+    #[invariant]
+    reachable: Counter -> Bool
+    reachable _ = False
+-- expect: refuse "temporal safety violation" "reachable" "falsified at State 0"
