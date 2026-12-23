@@ -353,13 +353,22 @@ materialize-native-extension mutation identities ds =
     Ok (added, retained, retired, dependencies, changed, pool) -> if not changed then (ds, [], [], False, [], None) else
       let (extra-sigs, sig-errs) = synthesize-missing-native-sigs added in
       let full-added = extra-sigs <> added
-          all-deps = declaration-references extra-sigs <> dependencies
+          all-deps = declaration-references extra-sigs <> dependencies <> active-externals retained
       in case materialize-external-origins True (reference-index-from all-deps references) hash-map-empty (list-length full-added) (full-added <> retained) of
         -- Retention preserves every DInterface in order. Only an extension
         -- introducing another interface can change the defining pool.
         (materialized, extension, errors) ->
           let prepared = if any (\d -> case d of DInterface _ _ _ _ -> True; other -> False) extension then None else pool
           in (materialized, extension, retired, True, sig-errs <> errors, prepared)
+
+-- The headers that are already active. They count as dependencies of the
+-- extension so that they stay active: a header that goes back to deferred
+-- is bound a second time when a later body needs it.
+active-externals: List Decl -> List String
+active-externals = filter-map (\d -> case d of
+  DExternal _ name category _ _ | category /= "native-deferred" -> Some name
+  _ -> None)
+
 materialize-externals-from: HashMap String Bool -> HashMap String (List String) -> List Decl -> (List Decl, List Diagnostic)
 materialize-externals-from references seen ds = materialize-externals-from-mode False references seen ds
 materialize-externals-from-mode: Bool -> HashMap String Bool -> HashMap String (List String) -> List Decl -> (List Decl, List Diagnostic)
