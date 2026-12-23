@@ -500,6 +500,17 @@ convert-byte-length external kinds locals sp name argument st =
   if not (byte-length-binding name kinds) then bad sp "index expression needs checked scope, purity and totality" st
   else case convert-byte-operand external kinds locals sp argument st of
     (input, checked) -> checked-typed-source-index sp (UIndexByteLength input) checked
+-- Whether `name args` is `length xs` for a list or `Bytes` `xs`. Then it is
+-- the measure that `decide (length xs == 2)` reads, and must win over a
+-- promoted function called `length`.
+measures-a-container: List (String, UType) -> String -> TypeExpr -> Bool
+measures-a-container locals name args = case (builtin-index-measure name, args) of
+  (Some BufferLength, TArg _ input (TArgsEnd _)) ->
+    (case known-observation-input-type locals input of
+      Some ty -> length-carrier (predicate-base-carrier ty)
+      None -> False)
+  other -> False
+
 -- The builtin toNat scheme takes a U32. Its mathematical reading is
 -- available only after checking the operand against that exact carrier.
 #[diverges]
@@ -626,7 +637,7 @@ convert-index-application-expected external kinds locals expected sp name args s
     Some reason -> bad sp reason st
     None -> (if is-promoted-length-call kinds locals name args then
       convert-promoted-fn-app external kinds locals sp "data/list.length" 1 True args st
-      else case lookup-promoted-fn-in kinds name of
+      else case (if measures-a-container locals name args then None else lookup-promoted-fn-in kinds name) of
         Some (canon, arity, ret-idx) -> convert-promoted-fn-app external kinds locals sp canon arity ret-idx args st
         other -> (case builtin-index-measure name of
           Some WordToNat -> (case args of
