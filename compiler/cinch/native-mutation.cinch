@@ -14,6 +14,7 @@ import cinch/report (Diagnostic)
 import data/hash-map (HashMap, hash-map-empty, hash-map-insert, hash-map-lookup)
 import data/list (all, any, concat-map, filter, filter-map, foldr)
 import data/nat (nat-to-int)
+import data/option (from-option)
 import text/lex/token (Span)
 
 export native-expansion, native-expansion-partition, native-proof-expansion-partition, native-root-requested, native-declaration-names
@@ -186,13 +187,20 @@ nominal-contract identity rows = case rows of
     JStr actual -> if identity == actual then Some row else nominal-contract identity rest
     other -> nominal-contract identity rest
   other -> None
+-- For each data type in a module's interface: its declaration, and its row
+-- in the list of exported types, or `JNull` if the type is private. A private
+-- type needs an entry too, because the type of an exported constructor or
+-- function can mention it, and its declaration is accepted only against this
+-- entry.
 native-type-authority: List Decl -> Json -> HashMap String Json -> HashMap String Json
 native-type-authority declarations nominals types = case declarations of
   [] -> types
   (DData sp name params constructors) : rest ->
-    case (native-data-document (DData sp name params constructors), nominal-contract (canonical name) nominals) of
-      (Some source, Some nominal) -> native-type-authority rest nominals (hash-map-insert name (JObj "declaration" source (JObj "nominal" nominal JObjEnd)) types)
-      other -> native-type-authority rest nominals types
+    case native-data-document (DData sp name params constructors) of
+      Some source ->
+        let nominal = from-option JNull (nominal-contract (canonical name) nominals) in
+        native-type-authority rest nominals (hash-map-insert name (JObj "declaration" source (JObj "nominal" nominal JObjEnd)) types)
+      None -> native-type-authority rest nominals types
   other : rest -> native-type-authority rest nominals types
 native-type-claims: NativePool -> List Decl -> List Decl
 native-type-claims pool declarations = case declarations of

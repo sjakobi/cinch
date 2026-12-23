@@ -1,0 +1,18 @@
+import data/list (List, Nil, Cons)
+import data/hash-map
+
+export Weigh, weigh, Weigh_List
+
+signature Weigh a
+  weigh: a -> Nat
+
+-- `data/hash-map` does not export the type `Spine`, but the constructor of
+-- `HashMap` has a field of that type. So an importer knows the name before
+-- it loads the declaration, and must still accept the declaration.
+weigh-all: forall a. Weigh a => List a -> Nat
+weigh-all xs = case xs of
+  Nil -> 0
+  Cons x rest -> hash-map-size (hash-map-insert-nat (weigh x) True hash-map-empty) * weigh x + weigh-all rest
+
+instance Weigh_List: Weigh a => Weigh (List a)
+  weigh xs = weigh-all xs
