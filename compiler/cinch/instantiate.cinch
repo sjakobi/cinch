@@ -15,6 +15,7 @@
 -- while leaving the module's exported `.cpk` interface contract untouched.
 
 import data/list (all, any, elem, foldr)
+import algebra/semigroup
 import data/bool
 import data/option (Option, None, Some)
 import data/string (string-length)
@@ -126,8 +127,16 @@ emit-instantiation-loop fuel base-prog demanded recheck emit checked =
           (_, False) -> Err errors
           (next-demanded, True) ->
             case recheck (attach-instantiation-roots next-demanded base-prog) of
-              Err _ -> Err errors
+              Err reason -> Err (errors <> recheck-failure errors reason)
               Ok checked1 -> emit-instantiation-loop (fuel - 1) base-prog next-demanded recheck emit checked1
+
+-- Says why a variant is still absent: the program did not check with that
+-- variant as a root. The diagnostic sits at the place of the first error.
+recheck-failure: List Diagnostic -> String -> List Diagnostic
+recheck-failure errors reason = case errors of
+  [] -> []
+  first : _ -> [Diagnostic { rung = first.rung, span = first.span,
+    message = "the missing variant could not be built: " <> reason }]
 
 emit-with-on-demand-instantiation: forall c a.
   Program ->
