@@ -21,11 +21,11 @@ import cinch/export-type (defining-name)
 import cinch/index (fold-graph-components, graph-neighbors, graph-walk, reverse-graph-edges)
 import cinch/infer/termination/arith (
   MArrayLen, MBytesLen, MListLen, MStringLen, MVar, MVectorLen, MeasureExpr, TermEnv,
-  arg-arith-with-facts, arith-var, bind-given, bind-let-facts, case-arm-facts, cond-branch-facts,
-  empty-term-env, eval-measure-at, guard-measures-in-term, has-diverge-effect, lookup-let-rhs,
-  parse-decreases-measures, pattern-entry-facts, prove-omega, prove-unsat, refinement-prop,
-  resolve-local-id, scheme-binder-facts, scheme-param-facts, short-global-name, term-arith,
-  type-bounds-for-var, unwrap-app, unwrap-wrappers, with-helpers, with-hyp
+  arg-arith-with-facts, arith-var, bind-given, bind-let-facts, bound-parameter, case-arm-facts,
+  cond-branch-facts, empty-term-env, eval-measure-at, guard-measures-in-term, has-diverge-effect,
+  lookup-let-rhs, parse-decreases-measures, pattern-entry-facts, prove-omega, prove-unsat,
+  refinement-prop, resolve-local-id, scheme-binder-facts, scheme-param-facts, short-global-name,
+  term-arith, type-bounds-for-var, unwrap-app, unwrap-wrappers, with-helpers, with-hyp
 )
 import cinch/logical (check-local-sct, check-runtime-sct-reason, check-runtime-sct-scc-reason)
 import cinch/nominal (GlobalSymbol, dotted-owner)
@@ -41,7 +41,7 @@ import cinch/type/syntax (Store, UError, UType, add-error)
 import data/bool
 import data/hash-map (HashMap, empty)
 import data/hash-map as hash-map
-import data/list (all, any, concat-map, filter, filter-map, length-nat, map, reverse, take)
+import data/list (all, any, concat-map, filter, filter-map, length-nat, map, reverse, take, zip)
 import data/list as list
 import data/nat (to-int)
 import data/option (None, Option, Some)
@@ -214,23 +214,23 @@ pattern-binder-info pat = case pat of
   CPField _ f rest -> pattern-binder-info f <> pattern-binder-info rest
   other -> []
 
-clause-param-subst: list/List CorePattern -> list/List (String, Arithmetic)
-clause-param-subst pats = case pats of
-  [] -> []
-  p : rest -> param-entries (pattern-binder-info p) <> clause-param-subst rest
+-- | The variables of a clause for the names in a measure. A measure uses the
+-- names of the first clause, also in `all-calls-descend`.
+measure-subst: CoreDefinition -> list/List CorePattern -> list/List (String, Arithmetic)
+measure-subst owner pats = case first-clause-params (owner.clauses) of
+  Some named -> concat-map parameter-entries (zip named pats)
+  None -> []
 
-param-entries: list/List (String, Nat, UType) -> list/List (String, Arithmetic)
-param-entries infos = case infos of
-  [] -> []
-  (nm, id, _) : rest ->
-    let av = arith-var id in
-    (nm, av)
-      : ("#bytes:" <> nm, AVariable ("#bytes-length:" <> show-nat id))
-      : ("#string:" <> nm, AVariable ("#length:" <> show-nat id))
-      : ("#array:" <> nm, AVariable ("#array-length:" <> show-nat id))
-      : ("#vector:" <> nm, AVariable ("#vector-length:" <> show-nat id))
-      : ("#list:" <> nm, AVariable ("#length-nat:" <> show-nat id))
-      : param-entries rest
+parameter-entries: (CorePattern, CorePattern) -> list/List (String, Arithmetic)
+parameter-entries (named, pat) = case (bound-parameter named, bound-parameter pat) of
+  (Some (nm, _), Some (_, id)) ->
+    [(nm, arith-var id),
+     ("#bytes:" <> nm, AVariable ("#bytes-length:" <> show-nat id)),
+     ("#string:" <> nm, AVariable ("#length:" <> show-nat id)),
+     ("#array:" <> nm, AVariable ("#array-length:" <> show-nat id)),
+     ("#vector:" <> nm, AVariable ("#vector-length:" <> show-nat id)),
+     ("#list:" <> nm, AVariable ("#length-nat:" <> show-nat id))]
+  _ -> []
 
 show-nat: Nat -> String
 show-nat n = nat-to-string n
@@ -520,15 +520,14 @@ lex-step hyps lhs rhs = case (lhs, rhs) of
 check-explicit-measures-for-clause: list/List Decl -> list/List CoreDefinition -> CoreDefinition -> list/List MeasureExpr -> TermEnv -> CoreClause -> Bool
 check-explicit-measures-for-clause ds scc-defs owner measures base-env clause = case clause of
   CoreClause _ pats body ->
-    let caller-subst = clause-param-subst pats in
-    let entry-env = pattern-entry-facts pats (scheme-binder-facts (owner.scheme) caller-subst (scheme-param-facts (owner.scheme) base-env)) in
-    let caller-ariths = eval-measure-list measures caller-subst in
-    case caller-ariths of
-      None -> False
-      Some cms ->
-        let names = map (\d -> (d: CoreDefinition).name) scc-defs in
-        let (calls, _) = collect-calls-in-term 512 names entry-env body in
-        all-calls-descend ds scc-defs measures cms calls
+    let caller-subst = measure-subst owner pats in
+    let entry-env = pattern-entry-facts pats (scheme-binder-facts (owner.scheme) pats (scheme-param-facts (owner.scheme) base-env)) in
+    let names = map (\d -> (d: CoreDefinition).name) scc-defs in
+    let (calls, _) = collect-calls-in-term 512 names entry-env body in
+    case (calls, eval-measure-list measures caller-subst) of
+      ([], _) -> True
+      (_, Some cms) -> all-calls-descend ds scc-defs measures cms calls
+      (_, None) -> False
 
 eval-measure-list: list/List MeasureExpr -> list/List (String, Arithmetic) -> Option (list/List Arithmetic)
 eval-measure-list ms subst = case ms of
@@ -723,7 +722,7 @@ clause-frames: list/List String -> CoreDefinition -> TermEnv -> list/List CoreCl
 clause-frames names def env clauses = case clauses of
   [] -> []
   CoreClause _ pats body : rest ->
-    let entry-env = pattern-entry-facts pats (scheme-binder-facts (def.scheme) (clause-param-subst pats) env) in
+    let entry-env = pattern-entry-facts pats (scheme-binder-facts (def.scheme) pats env) in
     let (calls, _) = collect-calls-in-term 512 names entry-env body in
     let guards = case calls of
           [] -> []
@@ -845,7 +844,7 @@ collect-local-groups-clauses: CoreDefinition -> TermEnv -> list/List CoreClause 
 collect-local-groups-clauses def base-env clauses = case clauses of
   [] -> []
   CoreClause _ pats body : rest ->
-    let entry-env = pattern-entry-facts pats (scheme-binder-facts (def.scheme) (clause-param-subst pats) (scheme-param-facts (def.scheme) base-env)) in
+    let entry-env = pattern-entry-facts pats (scheme-binder-facts (def.scheme) pats (scheme-param-facts (def.scheme) base-env)) in
     let (_, grps) = collect-calls-in-term 512 [] entry-env body in
     grps <> collect-local-groups-clauses def base-env rest
 

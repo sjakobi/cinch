@@ -49,7 +49,7 @@ export TermEnv (..), empty-term-env, with-helpers, with-hyp, bind-given, prove-o
 export arith-var, short-global-name, unwrap-app, unwrap-wrappers, lookup-let-rhs, resolve-local-id
 export parse-decreases-measures, eval-measure-at
 export type-bounds-for-var, refinement-prop, pattern-entry-facts, scheme-param-facts,
-  scheme-binder-facts
+  scheme-binder-facts, bound-parameter
 export term-cond, term-arith, arg-arith-with-facts, bind-let-facts, case-arm-facts,
   guard-measures-in-term
 export cond-branch-facts, has-diverge-effect
@@ -1276,17 +1276,6 @@ scheme-param-facts sc env =
   let hs = scheme-reqs-props (scheme-requirements sc) in
   TermEnv (hs <> env.te-hyps) (env.te-var-tys) (env.te-let-map) (env.te-nonneg) (env.te-givens) (env.te-helpers)
 
--- A requirement names the scheme's own binders and a clause names its
--- patterns. A parameter is one value under both names.
-scheme-binder-names: UType -> list/List (Nat, String)
-scheme-binder-names ty = case ty of
-  UPi id name _ _ body -> (id, name) : scheme-binder-names body
-  UFun _ body -> scheme-binder-names body
-  UFunEff _ _ body -> scheme-binder-names body
-  URequire _ body -> scheme-binder-names body
-  UUsageArrow _ body -> scheme-binder-names body
-  other -> []
-
 required-props: UType -> list/List Proposition
 required-props required = case required of
   UArg first rest -> ref-pred-to-props 0 None first <> required-props rest
@@ -1303,16 +1292,34 @@ scheme-body-requirements ty = case ty of
   UUsageArrow _ body -> scheme-body-requirements body
   other -> []
 
-binder-links: list/List (Nat, String) -> list/List (String, Arithmetic) -> list/List Proposition
-binder-links binders named = case binders of
-  [] -> []
-  (id, name) : rest -> case lookup-named-arith name named of
-    Some value -> PCompare Equal (arith-var id) value : binder-links rest named
-    None -> binder-links rest named
+-- By position, because a clause may use the name of one parameter for another.
+parameter-links: UType -> list/List CorePattern -> list/List Proposition
+parameter-links ty pats = case (ty, pats) of
+  (UPi id _ domain _ body, pat : rest) -> parameter-link id domain pat <> parameter-links body rest
+  (UFun _ body, _ : rest) -> parameter-links body rest
+  (UFunEff _ _ body, _ : rest) -> parameter-links body rest
+  (URequire _ body, _) -> parameter-links body pats
+  (UUsageArrow _ body, _) -> parameter-links body pats
+  _ -> []
 
-scheme-binder-facts: Scheme -> list/List (String, Arithmetic) -> TermEnv -> TermEnv
-scheme-binder-facts sc named env =
-  TermEnv (binder-links (scheme-binder-names (scheme-body sc)) named <> scheme-body-requirements (scheme-body sc) <> env.te-hyps) (env.te-var-tys) (env.te-let-map) (env.te-nonneg) (env.te-givens) (env.te-helpers)
+parameter-link: Nat -> UType -> CorePattern -> list/List Proposition
+parameter-link id domain pat = case bound-parameter pat of
+  Some (_, named) -> PCompare Equal (arith-var id) (arith-var named) : (case unwrap-carrier domain of
+    UCon "Bytes" _ -> [PCompare Equal (bytes-len-var id) (bytes-len-var named)]
+    _ -> [])
+  None -> []
+
+-- | The name and id that a pattern gives the whole parameter.
+bound-parameter: CorePattern -> Option (String, Nat)
+bound-parameter pat = case pat of
+  CPVar _ _ id name -> Some (name, id)
+  CPErasedValue _ _ id name -> Some (name, id)
+  CPAs _ _ id name _ -> Some (name, id)
+  _ -> None
+
+scheme-binder-facts: Scheme -> list/List CorePattern -> TermEnv -> TermEnv
+scheme-binder-facts sc pats env =
+  TermEnv (parameter-links (scheme-body sc) pats <> scheme-body-requirements (scheme-body sc) <> env.te-hyps) (env.te-var-tys) (env.te-let-map) (env.te-nonneg) (env.te-givens) (env.te-helpers)
 
 case-arm-facts: TermEnv -> CoreTerm -> CorePattern -> TermEnv
 case-arm-facts env scrut pat =

@@ -1,0 +1,8 @@
+-- expect: check
+#[decreases(hi - lo)]
+span: Nat -> Nat -> Bool -> Nat
+span lo hi True = if lo < hi then span (lo + 1) hi True else 0
+span _ _ False = 0
+
+main: Int
+main = 0

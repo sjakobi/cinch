@@ -1,0 +1,9 @@
+-- expect: refuse "decreases"
+-- `0 < n` is about the first argument, which the clause calls `m`. Read as
+-- the clause's `n`, it contradicts `n == 0`.
+#[decreases(n)]
+spin: (0 < n) => (n: Nat) -> Nat -> Nat
+spin m n = if n == 0 then spin m n else 0
+
+main: Int
+main = 0

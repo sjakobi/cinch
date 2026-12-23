@@ -1,0 +1,9 @@
+-- expect: refuse "decreases"
+-- `n` is the first argument, so `spin 4 5` calls itself with the same `n`.
+#[decreases(n)]
+spin: Nat -> Nat -> Nat
+spin n 0 = 0
+spin m n = if n == 0 then 0 else spin (n - 1) n
+
+main: Int
+main = 0
