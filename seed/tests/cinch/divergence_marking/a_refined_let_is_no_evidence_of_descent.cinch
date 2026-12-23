@@ -1,0 +1,13 @@
+-- expect: refuse "decreases"
+-- `a` and `b` have different lengths. If the compiler takes them for one value,
+-- its facts contradict each other, and it can prove anything.
+#[decreases(n)]
+spin: Nat -> Nat
+spin n =
+  let
+    a = bytes-new 1
+    b = bytes-new 2
+  in spin (n + 1)
+
+main: Int
+main = 0

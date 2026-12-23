@@ -1123,6 +1123,11 @@ observed-binder fuel ty = case ty of
   UIndexPromote inner | fuel > 0 -> observed-binder (fuel - 1) inner
   other -> None
 
+length-of-variable: Arithmetic -> Option Arithmetic
+length-of-variable value = case value of
+  AVariable name | string-starts-with "#v:" name -> Some (AVariable ("#bytes-length:" <> string-drop 3 name))
+  other -> None
+
 utype-to-arith: Nat -> Option Arithmetic -> UType -> Option Arithmetic
 utype-to-arith self-id var-opt ty = case ty of
   UBound id _ _ -> (case var-opt of Some v | id == self-id -> Some v; other -> Some (arith-var id))
@@ -1130,7 +1135,11 @@ utype-to-arith self-id var-opt ty = case ty of
   UIndex _ idx -> index-to-arith self-id var-opt idx
   UIndexForget inner -> utype-to-arith self-id var-opt inner
   UIndexPromote inner -> utype-to-arith self-id var-opt inner
-  UIndexByteLength buffer -> (case observed-binder 8 buffer of Some id -> Some (bytes-len-var id); None -> None)
+  UIndexByteLength buffer -> (case (observed-binder 8 buffer, var-opt) of
+    -- The binder of the refinement stands for the refined value, `var`.
+    (Some id, Some var) | id == self-id -> length-of-variable var
+    (Some id, _) -> Some (bytes-len-var id)
+    (None, _) -> None)
   UIndexMath op left right ->
     (case (utype-to-arith self-id var-opt left, utype-to-arith self-id var-opt right) of
       (Some x, Some y) ->
