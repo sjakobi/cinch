@@ -1,6 +1,4 @@
 -- expect: run 0
--- On Stage 3, building the record allocates, so the program exits with 2.
--- expect-broken: stage3
 import data/machine
 
 foreign import ccall "cinch_engine_thread_alloc_count" allocation-count: [IO] I64

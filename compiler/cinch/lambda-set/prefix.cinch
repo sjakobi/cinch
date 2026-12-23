@@ -1,6 +1,6 @@
 -- Eliminate an imported partial with one exact application in a strict
 -- sequence. The prefix arguments stay at their original evaluation point.
-import cinch/core/syntax (CIf, CLet, CLocal, CUse, CoreTerm)
+import cinch/core/syntax (CApply, CIf, CLet, CLocal, CUse, CoreTerm)
 import cinch/lambda-set/analysis (LssCtx, LssLam, LssLamKnown, LssVal, lss-bind-args-lr, lss-is-pure-spine)
 import cinch/nominal (GlobalSymbol)
 import cinch/ownership (term-uses-id)
@@ -12,7 +12,7 @@ import algebra/semigroup
 
 export fuse-prefix, fuse-callback
 
--- Walk only through strict lets. Exactly one child may consume the local.
+-- Walk only through strict lets and constructor fields. Exactly one child may consume the local.
 -- No rewrites inside an alternative, lambda, handler or escaping value.
 #[diverges]
 saturate: Span -> Nat -> CoreTerm -> List CoreTerm -> Nat -> CoreTerm -> Option CoreTerm
@@ -29,7 +29,24 @@ saturate sp id worker prefix arity term = case term of
   _ -> case pe-spine term [] of
     (CLocal _ _ key _ [], args) | key == id && list-length prefix + list-length args == arity && not (any (term-uses-id id) args) ->
       pe-rebuild-spine sp worker (prefix <> args)
+    (CUse _ _ _ "constructor" _, _) -> saturate-field sp id worker prefix arity term
     _ -> None
+
+-- Finds the call in a field of a constructor. The fields are evaluated in
+-- order, like a sequence of lets.
+#[diverges]
+saturate-field: Span -> Nat -> CoreTerm -> List CoreTerm -> Nat -> CoreTerm -> Option CoreTerm
+saturate-field sp id worker prefix arity term = case term of
+  CApply at ty function field ->
+    if term-uses-id id field then
+      if term-uses-id id function then None
+      else case saturate sp id worker prefix arity field of
+        Some call -> Some (CApply at ty function call)
+        None -> None
+    else case saturate-field sp id worker prefix arity function of
+      Some rest -> Some (CApply at ty rest field)
+      None -> None
+  _ -> None
 
 -- Raise at the call site only. Follow fully applied local forwarders
 -- until the object table proves the entire chain stops before entry.
