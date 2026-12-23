@@ -1,7 +1,4 @@
 -- expect: run 0
--- Stage 3 refuses `children-foldr` in `data/vector`: it is `#[diverges]`, but
--- its return type is not known to be inhabited (`Nonempty`).
--- expect-broken: stage3
 import category/foldable (Foldable, fold-until, FoldStep, More, Halt)
 import data/list (List, Nil, Cons)
 import data/option (Option, None, Some)

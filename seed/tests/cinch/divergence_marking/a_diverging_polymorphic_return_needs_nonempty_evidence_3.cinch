@@ -1,0 +1,7 @@
+#[diverges]
+spin: forall a. a -> a
+spin x = spin x
+
+main: Int
+main = 0
+-- expect: check

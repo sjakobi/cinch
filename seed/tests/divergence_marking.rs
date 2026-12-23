@@ -80,6 +80,11 @@ fn a_diverging_polymorphic_return_needs_nonempty_evidence() {
         "diverges-with-nonempty",
         common::cinch_corpus::source("divergence_marking", "a_diverging_polymorphic_return_needs_nonempty_evidence_2"),
     );
+    // An argument of the same type is such evidence.
+    accepts(
+        "diverges-with-argument",
+        common::cinch_corpus::source("divergence_marking", "a_diverging_polymorphic_return_needs_nonempty_evidence_3"),
+    );
 }
 
 #[test]
