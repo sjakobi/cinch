@@ -530,14 +530,12 @@ run-action act = case act of
   ActDone st out -> (st, out)
   ActLoad st arg -> handle-load st arg
   ActReload st -> handle-reload st
-  ActRuntimeProbe st-seq block scheme mode eval-err -> do
+  ActRuntimeProbe st-seq block scheme mode _ -> do
     let extras = map (\lf -> let f = (lf: LoadedFile) in (f.lf-mod-name <> ".cinch", f.lf-source)) st-seq.rs-project.lp-files
     rt <- run-runtime-probe st-seq.rs-compiler st-seq.rs-root st-seq.rs-runtime-store (saturating-sub st-seq.rs-probe-seq 1) (repl-session-source st-seq) st-seq.rs-entries extras block scheme mode
     case rt of
-      Some rendered -> (st-seq, OutText rendered)
-      None ->
-        let err-line = case eval-err of Some e -> "\nerror: " <> e; None -> "" in
-        (set-status StatusError st-seq, OutText ("it: " <> scheme <> err-line))
+      Ok rendered -> (st-seq, OutText rendered)
+      Err message -> (set-status StatusError st-seq, OutText ("it: " <> scheme <> "\nerror: " <> message))
 
 -- | Apply loaded file text purely into `ReplState` (used by `cinch/repl/tui`).
 repl-apply-loaded-text: ReplState -> String -> String -> (ReplState, ReplOutcome)

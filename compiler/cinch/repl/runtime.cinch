@@ -2,9 +2,9 @@
 --
 -- When the pure `cinch/eval` interpreter cannot evaluate an expression
 -- (foreign calls, `[IO]` operations, `fs-write`, etc.), write a temporary
--- workspace containing the project `.cinch` sources, `ReplSession.cinch`,
+-- workspace containing the project `.cinch` sources, `repl-session.cinch`,
 -- and `ReplProbe.cinch`, then invoke `<compiler> run <probe>` with
--- `cwd = root` and `CINCH_STORE = runtime-store`.
+-- `cwd = root` and `CINCH_STORE` set to a directory in that workspace.
 
 import algebra/semigroup ((<>))
 import cinch/type/syntax (UApp, UCon, UFun, UFunEff, UMeta, UPi, UProofFun, UQual, URefine, URow, USigma, UType, UVia, UForall, UBound, URigid, UIndex, UTuple)
@@ -16,7 +16,7 @@ import data/string (string-from-bytes, string-join, string-to-bytes)
 import effect/fs (FileKind, FileIsDirectory, FileMeta, file-meta-kind, fs-list, fs-metadata, fs-read, fs-write)
 import effect/process (command, process-run)
 import text/scan (string-drop, string-ends-with, string-lines, string-split-on, string-starts-with, string-strip)
-import text/show (nat-to-string)
+import text/show (nat-to-string, show)
 
 export RuntimePrint, PrintShow, PrintUnit, PrintBytes, PrintOpaque
 export classify-runtime-print, run-runtime-probe
@@ -181,6 +181,8 @@ write-extra-files ws extras = case extras of
     write-extra-files ws rest
 
 -- | Run a runtime-backed probe using `<compiler> run <probe>` with `cwd = root`.
+-- The error is what the compiler or the program wrote to stderr, or else the
+-- exit code.
 run-runtime-probe:
   String ->
   String ->
@@ -192,7 +194,7 @@ run-runtime-probe:
   String ->
   String ->
   RuntimePrint ->
-  [IO] Option String
+  [IO] Result String String
 run-runtime-probe compiler root runtime-store seq session-src entries extra-files expr scheme mode =
   do
     ws <- case process-run (command (path-from-string "mktemp") ["-d", "/tmp/cinch-repl-probe-XXXXXX"]) "" of
@@ -203,8 +205,9 @@ run-runtime-probe compiler root runtime-store seq session-src entries extra-file
     let probe-store = ws <> "/store"
         _ = ensure-dir ws
         _ = ensure-dir probe-store
-        session-path = path-to-string (path-join (path-from-string ws) (path-from-string "ReplSession.cinch"))
+        session-path = path-to-string (path-join (path-from-string ws) (path-from-string "repl-session.cinch"))
         probe-path = path-to-string (path-join (path-from-string ws) (path-from-string "ReplProbe.cinch"))
+        errors-path = ws <> "/stderr"
         base-imports = collect-session-imports entries [] []
         has-show = elem "  import text/show" base-imports
         extra-show = if has-show then [] else ["  import text/show"]
@@ -221,20 +224,26 @@ run-runtime-probe compiler root runtime-store seq session-src entries extra-file
     _ <- case fs-write (path-from-string probe-path) (string-to-bytes probe-src) of _ -> ()
     let sh-cmd = command (path-from-string "/bin/sh")
           [ "-c"
-          , "cd \"$1\" && CINCH_STORE=\"$2\" \"$3\" run \"$4\""
+          , "cd \"$1\" && CINCH_STORE=\"$2\" \"$3\" run \"$4\" 2> \"$5\""
           , "_"
           , root
           , probe-store
           , compiler
           , probe-path
+          , errors-path
           ]
     res <- process-run sh-cmd ""
+    errors <- case fs-read (path-from-string errors-path) of
+      Ok bs -> case string-from-bytes bs of
+        Some text -> strip-trailing-newlines text
+        None -> ""
+      Err _ -> ""
     _ <- case process-run (command (path-from-string "rm") ["-rf", ws]) "" of _ -> ()
     case res of
       Ok (code, out-bs) ->
         if code == 0 then
           case string-from-bytes out-bs of
-            Some text -> Some (strip-trailing-newlines text <> ": " <> scheme)
-            None -> None
-        else None
-      _ -> None
+            Some text -> Ok (strip-trailing-newlines text <> ": " <> scheme)
+            None -> Err "the output is not UTF-8"
+        else Err (if errors == "" then "exit code " <> show code else errors)
+      Err _ -> Err ("cannot start `" <> compiler <> "`")
