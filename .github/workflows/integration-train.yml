@@ -150,6 +150,19 @@ jobs:
           done
           sh tooling/tests/run_stage3_lsp.sh
           sh tooling/tests/run_stage3_model_cli.sh
+      - name: Run the test corpus on checked Stage 3
+        if: matrix.system == 'x86_64-linux'
+        # A test case has no time limit of its own.
+        timeout-minutes: 75
+        shell: bash
+        run: |
+          export CINCH_BOOTSTRAP_BUILD="$(readlink -f result-ladder)"
+          clang_dir=$(nix build --accept-flake-config --no-link --print-out-paths .#cinch-clang)
+          export CINCH_CLANG="$clang_dir/bin/clang"
+          out="$RUNNER_TEMP/stage3-corpus"
+          # Always print the log: it also lists the marked cases that pass now.
+          trap 'cat "$out/cinch_corpus.log"' EXIT
+          tooling/run-stage-targets.sh --stage 3 --out "$out" cinch_corpus
       - name: Package and verify native Stage 3 binary
         env:
           CINCH_DIST_SYSTEM: ${{ matrix.system }}
