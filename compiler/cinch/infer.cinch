@@ -36,6 +36,7 @@ import cinch/elaboration (mutation-global-bindings, native-primitive-definitions
 import cinch/elaboration (primitive-type)
 import cinch/elaboration (source-primitive-bindings)
 import cinch/elaboration (zero)
+import cinch/export-type (diagnostic-member-name)
 import cinch/global
 import cinch/guarded
 import cinch/index
@@ -61,7 +62,8 @@ import cinch/infer/driver (
 )
 import cinch/infer/expr (check, infer-closed-quotation)
 import cinch/infer/fip (
-  check-in-place-clauses, compute-in-place-reused-params, decl-is-in-place, eval-bounded-clauses
+  check-in-place-clauses, compute-in-place-reused-params, decl-is-in-place, eval-bounded-clauses,
+  is-elided-ctor-in-datas
 )
 import cinch/infer/imports (
   env-givens, env-inventory, indexed, is-corec-name, merge-mutation-state,
@@ -120,8 +122,9 @@ import cinch/temporal-mc/types (
 )
 import cinch/total
 import cinch/type (
-  Scheme, add-diagnostics, mono, scheme-body, store-collect-goals, store-current-decl,
-  store-intrinsic-origins, store-pattern-warnings, store-proof-goals, with-current-decl
+  Scheme, add-diagnostics, mono, scheme-body, scheme-runtime-arity, store-collect-goals,
+  store-current-decl, store-intrinsic-origins, store-pattern-warnings, store-proof-goals,
+  with-current-decl
 )
 import cinch/type/subst (
   borrow-type-parts, fresh-meta, normalize, refinement-view, store-errors, unify
@@ -420,11 +423,24 @@ type-has-raw-ptr ty = case ty of
   URefine id name base pred -> type-has-raw-ptr base
   other -> False
 
+heap-constructor: list/List CoreData -> CoreTerm -> Option (Span, String)
+heap-constructor datas term =
+  let allocating sp ty name =
+        if scheme-runtime-arity (mono ty) == 0 || is-elided-ctor-in-datas datas name then None
+        else Some (sp, diagnostic-member-name name)
+  in case term of
+    CUse sp ty (GlobalSymbol name) "constructor" _ -> allocating sp ty name
+    CQualifiedUse sp ty (GlobalSymbol name) "constructor" _ _ -> allocating sp ty name
+    _ -> None
+
 #[diverges]
 check-value-term: Span -> Nat -> Bool -> Bool -> list/List CoreData -> CoreTerm -> Store -> Store
 check-value-term def-sp word-bits no-alloc no-raw-ptr datas term st =
-  let s-box = (if has-unboxed-uniform-container datas (core-type term) then add-error def-sp "unboxed value type cannot be stored in uniform-word runtime container (wrap in Box)" st else st) in
-  let s0 = (if no-raw-ptr && type-has-raw-ptr (core-type term) then add-error def-sp "`#[no-raw-ptr]` forbids raw pointers (`RawPtr`) in this function" s-box else s-box) in
+  let s-box = (if has-unboxed-uniform-container datas (core-type term) then add-error def-sp "unboxed value type cannot be stored in uniform-word runtime container (wrap in Box)" st else st)
+      s-raw = (if no-raw-ptr && type-has-raw-ptr (core-type term) then add-error def-sp "`#[no-raw-ptr]` forbids raw pointers (`RawPtr`) in this function" s-box else s-box)
+      s0 = (case (if no-alloc then heap-constructor datas term else None) of
+        Some (sp, name) -> add-error sp ("`#[no-alloc]` asserts the no-allocation rule (JPL rule 3): the constructor `" <> name <> "` is constructed here") s-raw
+        None -> s-raw) in
   case term of
     CPrimitive sp ty "val-mut-as-ptr" args ->
       let s1 = if no-raw-ptr then add-error sp "mutAsPtr is forbidden in #[no-raw-ptr] functions" s0 else s0 in

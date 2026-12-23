@@ -7,10 +7,10 @@ down: Unit -> Flag
 down _ = Down
 #[no-alloc]
 up: Unit -> Flag
-up _ = Main.Up
+up _ = Up
 #[no-alloc]
 choose: Bool -> Flag
-choose first = if first then Down else Main.Up
+choose first = if first then Down else Up
 main: Int
 main = case down () of
   Up -> 1
