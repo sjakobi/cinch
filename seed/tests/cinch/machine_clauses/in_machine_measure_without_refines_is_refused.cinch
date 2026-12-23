@@ -1,0 +1,35 @@
+module Main
+  data P | PA | PB
+  data Conc = { p: P, rank: Nat }
+  data Abs = { p: P }
+
+  rank: Conc -> Nat
+  rank s = s.rank
+
+  silent: Conc -> Option Conc
+  silent s = case s.rank of
+    0 -> None
+    _ -> Some (Conc { p = s.p, rank = 0 })
+
+  absAdvance: Abs -> Abs
+  absAdvance _ = Abs { p = PB }
+
+  machine AbsM
+    state = Abs
+    init = Abs { p = PA }
+    max_states = 8
+    actions = [absAdvance]
+
+  machine ConcM
+    state = Conc
+    init = Conc { p = PA, rank = 1 }
+    max_states = 8
+    actions = [silent]
+
+    #[measure(rank)]
+    viewFn: Conc -> Abs
+    viewFn s = Abs { p = s.p }
+
+  main: Int
+  main = 0
+-- expect: refuse "`#[measure(" "`#[refines(A)]`"

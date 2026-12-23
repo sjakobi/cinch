@@ -13,7 +13,7 @@
 
 import text/lex (Token, TAttr, TPunct, TVar, LToken, mk-ltoken, lt-token)
 import text/lex/token (Span)
-import text/scan (string-contains, string-split-on, string-starts-with, string-strip)
+import text/scan (string-contains, string-split-on, string-starts-with, string-strip, string-take-while)
 import data/bool
 import data/bytes
 import data/list
@@ -28,7 +28,7 @@ import cinch/parse/pattern (parse-value-name)
 import cinch/parse/token (field-attribute-tail, is-boundary-tok, list-start-span, strip-attr-parens, take-region)
 import cinch/parse/type (POk, Ps, is-punct-t, sp-of, token-budget)
 
-export hoist-properties
+export attribute-family, hoist-properties, is-contract-attribute
 
 -- `body` is the tokens after the machine's `{`. Returns them with the property
 -- definitions moved after the `}`, or the place and reason of the first
@@ -126,3 +126,12 @@ complete-attribute machine text = case strip-attr-parens text of
       _ | written == "" -> Ok (string-concat-all [family, "(", machine, ")"])
       _ | string-contains "=" first || string-starts-with "[" first -> Ok (string-concat-all [family, "(", machine, ", ", written, ")"])
       _ -> Err (string-concat-all [within, "takes no machine name: remove `", first, "`"])
+
+-- Whether an attribute states a temporal contract, even if it is malformed.
+is-contract-attribute: String -> Bool
+is-contract-attribute attr = elem (attribute-family attr)
+  ["invariant", "deadlock-free", "stable", "liveness", "recurrence", "refines", "measure"]
+
+-- The name of an attribute: `invariant` for `invariant(M)` and `invariant=M`.
+attribute-family: String -> String
+attribute-family attr = string-take-while (\c -> not (elem c ['(', '=', '"', ' '])) (string-strip attr)

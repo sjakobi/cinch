@@ -1,0 +1,25 @@
+module Main
+  data Step | S0 | S1 | S2
+  data Counter = { val: Step }
+
+  step: Counter -> Option Counter
+  step s = case s.val of
+    S0 -> Some (Counter { val = S1 })
+    S1 -> Some (Counter { val = S2 })
+    S2 -> None
+
+  machine CounterM
+    state = Counter
+    init = Counter { val = S0 }
+    max_states = 16
+    actions = [step]
+
+  #[invariant=CounterM]
+  ok: Counter -> Bool
+  ok s = False
+
+  main: Int
+  main = 0
+-- expect: refuse "safety violation"
+-- Stage 3 does not support `#[invariant=M]`: it says that this names no machine.
+-- expect-broken: stage3

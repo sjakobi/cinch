@@ -25,6 +25,7 @@ import cinch/parse/type (token-budget, PBad, POk, Ps, bytes-to-string, is-colon-
 import cinch/parse/token (recover-field, Fix, is-word-t, list-start-span, slice-src)
 import cinch/parse/pattern (expect-word-t, parse-value-name, record-field-label)
 import cinch/parse/expr (at-boundary)
+import cinch/parse/machine (is-contract-attribute)
 import text/scan (string-strip)
 
 export parse-codata, parse-data-decl, parse-extend, parse-open-data, parse-opaque, parse-opaque-data-decl
@@ -61,6 +62,7 @@ starts-colon toks = case toks of
 parse-attr-texts: List LToken -> List String -> Ps (List String)
 parse-attr-texts toks acc = case toks of
   t : rest -> case lt-token t of
+    TAttr text | is-contract-attribute text -> PBad
     TAttr text -> parse-attr-texts rest (text : acc)
     _ -> POk (reverse acc) toks
   [] -> POk (reverse acc) []
@@ -157,6 +159,8 @@ parse-record-field toks src = case toks of
           POk (name, ty) tail -> POk (name, TUnpackField (sp-of t) (attr == "unpack") ty) tail
           PBad -> PBad)
       else (case parse-record-field rest src of
+        POk (name, _) tail | is-contract-attribute attr ->
+          POk (name, TUnmodeled (sp-of t) "a temporal contract attribute attaches to a function declaration, not to a field") tail
         POk (name, ty) tail -> POk (name, TAttrField (sp-of t) attr ty) tail
         PBad -> PBad)
     TWord w ->

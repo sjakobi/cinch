@@ -38,7 +38,9 @@ import cinch/parse/pragma (is-represent-type-head, json-marker-owner, parse-cont
 import cinch/parse/pragma (parse-effect, parse-emitted-value, parse-field-declaration, parse-fields, parse-foreign, parse-machine)
 import cinch/parse/pragma (parse-marked-decl, parse-named-sig-or-eq, parse-opaque, parse-prop-decl, parse-record, parse-refines)
 import cinch/parse/pragma (parse-repr-justify, parse-rewrite, parse-sig-or-eq, parse-static, parse-type-or-family, parse-upgrade)
-import cinch/parse/pragma (liveness-attribute, parse-when-atoms, split-specialize-clause, when-attribute, wrap-derive-decl)
+import cinch/parse/machine (is-contract-attribute)
+import cinch/parse/temporal-attribute (machine-properties, recurrence-hint)
+import cinch/parse/pragma (parse-when-atoms, split-specialize-clause, when-attribute, wrap-derive-decl)
 
 export DeriveExpandState (..), JsonDeriveOptions (..), derive-generic-alias, derive-json-generic-alias
 export derive-json-types-alias, derive-string-alias, meta-attr-marker-owner, parse-block
@@ -90,6 +92,8 @@ decls-loop-f fuel toks src fix acc =
                 other -> (case static-attribute text of
                   Some parsed -> static-attr-decl (fuel - 1) (sp-of t) None None None parsed rest src fix acc
                   None -> (case inline-attribute text of
+                    -- A stack of contracts is read as one, whichever comes first.
+                    Some ("recurrence", _) | contract-follows rest -> meta-attr-decl (fuel - 1) (sp-of t) [text] rest src fix acc
                     Some (family, hint) -> function-hint-decl (fuel - 1) [(sp-of t, family, hint)] [] [] [] rest src fix acc
                     None -> (case test-attribute text of
                       Some item -> function-hint-decl (fuel - 1) [] [(sp-of t, item)] [] [] rest src fix acc
@@ -103,6 +107,11 @@ decls-loop-f fuel toks src fix acc =
       TEOF -> POk (finish-declarations fix acc) toks
       _ -> decl-step (fuel - 1) toks src fix acc
     [] -> POk (finish-declarations fix acc) []
+
+contract-follows: List LToken -> Bool
+contract-follows toks = case field-attribute-tail toks of
+  t : _ -> (case lt-token t of TAttr text -> is-contract-attribute text; _ -> False)
+  [] -> False
 
 finalize-hotpatch-decl: Span -> Result String HotpatchSpec -> Decl -> List Decl -> List Decl
 finalize-hotpatch-decl site hp d acc = case hp of
@@ -136,7 +145,9 @@ hotpatch-decl fuel site hp toks src fix acc =
                     _ -> acc in
               decls-loop-f (fuel - 1) tail src fix (finalize-hotpatch-decl site hp d with-repr)
             PBad -> PBad
-          None -> hotpatch-decl (fuel - 1) site hp (field-attribute-tail rest) src fix acc
+          None ->
+            let lost = if is-contract-attribute text then [DUnmodeled (sp-of t) "a temporal contract attribute cannot stand below `#[hotpatch]`"] else []
+            in hotpatch-decl (fuel - 1) site hp (field-attribute-tail rest) src fix (lost <> acc)
         _ -> case parse-decl-recover-f (fuel - 1) toks src fix of
           POk d tail -> decls-loop-f (fuel - 1) tail src fix (finalize-hotpatch-decl site hp d acc)
           PBad -> PBad
@@ -162,80 +173,15 @@ meta-attr-marker-owner = "__cinch_meta_attr__"
 submodule-marker-owner: String
 submodule-marker-owner = "__cinch_submodule__"
 
--- Keep the named predicate in the program. The model checker evaluates the
--- same function as callers do, through the ordinary contract elaborator.
-machine-property: List (String, Fix) -> Span -> String -> List String -> Decl -> List Decl -> Option Decl
-machine-property fix site attr modifiers d declarations =
-  let property = attribute-argument "invariant" attr
-      live = attribute-argument "liveness" attr
-      deadlock = attribute-argument "deadlock-free" attr
-      refinement = attribute-argument "refines" attr
-      bad = DUnmodeled site "expected a machine property signature"
-  in case (property, live, deadlock, refinement) of
-    (None, None, None, None) -> case (attribute-argument "stable" attr, modifiers, d) of
-      (Some machine, [], DSig _ name (TFun _ _ _)) -> Some (DContract site "stability" name machine [ContractFormula site "stable" (EVar site name)])
-      (Some _, _, _) -> Some bad
-      _ -> None
-    other -> Some (case d of
-      DSig _ name (TFun _ domain _) -> case (other, modifiers) of
-        ((Some machine, _, _, _), []) -> DContract site "safety" name machine [ContractFormula site "always" (EVar site name)]
-        ((_, Some argument, _, _), []) -> case liveness-attribute site name argument fix of
-          Some (machine, clauses) -> DContract site "liveness" name machine clauses
-          None -> DUnmodeled site "`#[liveness(...)]` names its machine, then the clauses `to`, `assume`, `fair`, `strong_fair`, `fair_each` and `strong_fair_each`"
-        ((_, _, Some machine, _), []) -> DContract site "safety" name machine [ContractDeadlockFree site "deadlock_free"]
-        ((_, _, _, Some target), rest) -> case (domain, rest) of
-          (TName _ state, []) -> machine-view site declarations state target name None
-          (TName _ state, [measure]) -> case attribute-argument "measure" measure of
-            Some rank -> machine-view site declarations state target name (Some (EVar site rank))
-            None -> bad
-          _ -> bad
-        _ -> bad
-      _ -> bad)
-
--- `#[recurrence(M, fair = [...])]` on a machine of this block states
--- `recur (P)`. The same attribute naming a definition is the depth-bound
--- form and is left to that reading. The hint carries the target, then the
--- whole argument on a second line when clauses follow the target.
-recurrence-hint: List (String, Fix) -> Span -> String -> String -> List Decl -> Decl
-recurrence-hint fix site name value declarations =
-  let written = string-drop 11 value
-      (target, argument) = case string-index-of "\n" written of
-        Some cut -> (string-take cut written, string-drop (nat-to-u64-clamped (u64-to-nat-clamped cut + 1)) written)
-        None -> (written, written)
-      names-machine = any (\item -> case item of DMachine _ declared _ -> declared == target; _ -> False) declarations
-      leads = any (\clause -> case clause of ContractLeadsTo _ _ _ _ -> True; _ -> False)
-      recur = map (\clause -> case clause of
-        ContractFormula at "eventually" body -> ContractFormula at "recur" body
-        other -> other)
-  in if not names-machine then DInlineHint site name (Ok ("recurrence:" <> target))
-  else case liveness-attribute site name argument fix of
-    Some (machine, clauses) | not (leads clauses) -> DContract site "recurrence" name machine (recur clauses)
-    Some _ -> DUnmodeled site "`#[recurrence(...)]` takes no `to` clause: its formula is `[]<> P` (P recurs on every fair run), not `P ~> Q` (use `#[liveness(M, to = Q)]` for leads-to)"
-    None -> DUnmodeled site "`#[recurrence(...)]` names its machine, then the clauses `assume`, `fair`, `strong_fair`, `fair_each` and `strong_fair_each`"
-
-machine-view: Span -> List Decl -> String -> String -> String -> Option Expr -> Decl
-machine-view site declarations state target name rank =
-  let matches = filter-map (\item -> case item of
-        DMachine _ machine (MkMachineSyntax (TName _ ty) _ _ _ _ _ _ _) | ty == state -> Some machine
-        _ -> None) declarations
-  in case matches of
-    [machine] -> DRefines site machine (MkRefinesSyntax target (EVar site name) rank)
-    _ -> DUnmodeled site "a refinement view needs exactly one concrete machine with its domain type"
-
--- Resolve a view against all machines in the block, including later ones.
+-- Turns temporal attributes into contracts. This runs at the end of a block, so
+-- an attribute can name a machine declared below it.
 finish-declarations: List (String, Fix) -> List Decl -> List Decl
 finish-declarations fix declarations =
   let add = \acc item -> case item of
-        DGeneratedGroup site owner attr body | owner == meta-attr-marker-owner ->
-          let attach = \mods d -> case machine-property fix site attr mods d declarations of
-                Some property -> d : property : acc
-                None -> item : acc
-          in case decls-of body of
-            [DGeneratedGroup _ nested modifier inner] | nested == meta-attr-marker-owner -> case decls-of inner of
-              [d] -> attach [modifier] d
-              _ -> item : acc
-            [d] -> attach [] d
-            _ -> item : acc
+        DGeneratedGroup site _ _ _ ->
+          let (attrs, d) = attributes-of item
+          in if any is-contract-attribute attrs then d : machine-properties fix site attrs d declarations <> acc
+          else item : acc
         DInlineHint site name (Ok value) | string-starts-with "recurrence:" value ->
           recurrence-hint fix site name value declarations : acc
         DForeign site "import" abi symbol name written -> case written of
@@ -244,6 +190,14 @@ finish-declarations fix declarations =
           _ -> item : acc
         _ -> item : acc
   in foldl add [] declarations
+
+-- Undoes `wrap-meta-attrs`: the attributes around a declaration, and the
+-- declaration itself.
+attributes-of: Decl -> (List String, Decl)
+attributes-of d = case d of
+  DGeneratedGroup _ owner attr (DDecl _ inner (DDeclsEnd _)) | owner == meta-attr-marker-owner ->
+    let (attrs, bare) = attributes-of inner in (attr : attrs, bare)
+  _ -> ([], d)
 
 -- A foreign import with no parameters, `name: [E] T`, is a C function of no
 -- arguments run each time `name` is: the import takes `Unit`, which the C

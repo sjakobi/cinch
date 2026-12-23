@@ -1,0 +1,37 @@
+module Main
+  meta attr note (text: String) on fn
+
+  data P | PA | PB
+  data Conc = { p: P, rank: Nat }
+  data Abs = { p: P }
+
+  other: Conc -> Option Conc
+  other s = case s.rank of
+    0 -> None
+    _ -> Some (Conc { p = PB, rank = 0 })
+
+  absAdvance: Abs -> Abs
+  absAdvance _ = Abs { p = PA }
+
+  machine AbsM
+    state = Abs
+    init = Abs { p = PA }
+    max_states = 8
+    actions = [absAdvance]
+
+  machine ConcM
+    state = Conc
+    init = Conc { p = PA, rank = 1 }
+    max_states = 8
+    actions = [other]
+
+  #[note("x")]
+  #[refines(AbsM)]
+  viewFn: Conc -> Abs
+  viewFn s = Abs { p = s.p }
+
+  main: Int
+  main = 0
+-- expect: refuse "refinement violation"
+-- Stage 3 allows no other attribute, here `#[note]`, beside `#[refines]`.
+-- expect-broken: stage3
