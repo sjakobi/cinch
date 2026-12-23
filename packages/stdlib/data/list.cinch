@@ -610,19 +610,15 @@ join-lists xss = case xss of
 -- occurrence of each element (`base`'s `nub`; the `Eq` constraint is
 -- what decides sameness).
 nub: forall a. (eq: Eq a) => List a -> List a
-nub xs = case xs of
-  Nil -> Nil
-  Cons y ys -> Cons y (nub-skip y ys)
+nub xs = nub-unseen Nil xs
 
--- Private: the list with every element equal to `x` removed, then the
--- walk resumes on what is left. Every recursive argument is a
--- constructor sub-pattern of the scrutinee, so the descent is structural.
-nub-skip: forall a. (eq: Eq a) => a -> List a -> List a
-nub-skip x xs = case xs of
+-- Private: `nub xs` without the elements that are in `seen`.
+nub-unseen: forall a. (eq: Eq a) => List a -> List a -> List a
+nub-unseen seen xs = case xs of
   Nil -> Nil
-  Cons y ys -> case y == x of
-    True -> nub-skip x ys
-    False -> Cons y (nub-skip x ys)
+  Cons y ys -> case elem y seen of
+    True -> nub-unseen seen ys
+    False -> Cons y (nub-unseen (Cons y seen) ys)
 
 -- Every subsequence, the empty one first, in `base`'s order:
 -- `subsequences [a, b]` is `[[], [a], [b], [a, b]]`. The count is

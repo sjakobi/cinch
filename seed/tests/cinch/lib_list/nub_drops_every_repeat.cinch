@@ -1,0 +1,9 @@
+-- expect: run 7
+-- Stage 3's pinned base library still has the old `nub`, which drops
+-- only the repeats of the first element.
+-- expect-broken: stage3
+import data/list (nub)
+import relation/eq
+
+main: Int
+main = if nub [1, 2, 1, 3, 2, 3] == [1, 2, 3] then 7 else 1

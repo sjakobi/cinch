@@ -27,6 +27,6 @@ main =
   let p1 = Pair2 1 2 in
   let p2 = Pair2 3 4 in
   let ok-pair = (Some p1) == (Some (Pair2 1 2)) && list-length (nub ([p1, p1, p2]: List Pair2)) == 2 in
-  let ok-tag = (Some (TA 7)) == (Some (TA 7)) && list-length (nub (intersperse (TB 0) ([TA 1, TA 1, TA 2]: List TwoTag))) == 4 in
-  let ok-opt = (Some (Some (9: U64))) == (Some (Some (9: U64))) && list-length (nub (intersperse (None: Option U64) ([Some 1, Some 1, Some 2]: List (Option U64)))) == 4 in
+  let ok-tag = (Some (TA 7)) == (Some (TA 7)) && list-length (nub (intersperse (TA 1) ([TA 1, TB 0]: List TwoTag))) == 2 in
+  let ok-opt = (Some (Some (9: U64))) == (Some (Some (9: U64))) && list-length (nub (intersperse (Some 1: Option U64) ([Some 1, None]: List (Option U64)))) == 2 in
   if ok-pair && ok-tag && ok-opt then 0 else 1
