@@ -1,5 +1,6 @@
 -- expect: run 7
--- Stage 3 refuses it with "no retained checked declaration: has-attr".
+-- Stage 3 cannot compile `meta/derive` as a separate module: it does not know
+-- the types of `meta/compiler` there, such as `CompilerDeriveRequest`.
 -- expect-broken: stage3
 import meta/trace-registry
 import meta/compiler (decl)

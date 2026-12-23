@@ -1,5 +1,6 @@
 -- expect: check
--- Stage 3 reports a kind mismatch.
+-- The base library that Stage 3 is pinned to declares
+-- `data Deque r a`, without `r: Region`, so `r` has the kind `Type` there.
 -- expect-broken: stage3
 import data/option
 import data/mutable/deque

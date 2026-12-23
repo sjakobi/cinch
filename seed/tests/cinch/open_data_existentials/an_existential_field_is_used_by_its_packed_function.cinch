@@ -17,5 +17,6 @@ bit b = if b then 2 else 0
 main: Int
 main = use-ex (MkEx [10, 20, 5] total) + use-ex (MkEx True bit) + use-ex (MkEx 5 (\n -> n))
 -- expect: run 42
--- Stage 3 refuses it with "requires further namespace elaboration".
+-- Stage 3 supports neither `open data` declarations nor constructors with an
+-- existential type yet.
 -- expect-broken: stage3
