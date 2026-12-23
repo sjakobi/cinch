@@ -20,6 +20,7 @@ import cinch/parse/type (parse-bounds, parse-enclosed-param, parse-params, parse
 import cinch/parse/type (parse-type-atom, parse-type-infix, sp-of, starts-type-atom)
 import cinch/parse/token (Fix, LocalSyntax, field-attribute-tail, clause-stop, is-eof-t, take-region, is-word-t, list-start-span, name-seen)
 import cinch/parse/token (recover-decl, slice-src, str-nat)
+import cinch/parse/machine (hoist-properties)
 import cinch/parse/pattern (expect-colon-t, expect-punct-t, expect-word-t, join-strings-with, let-patterns, local-spine, parse-pats)
 import cinch/parse/pattern (parse-value-name, strict-locals)
 import cinch/parse/expr (MachineDraft, MkMachineDraft, at-boundary, dedup-strs, empty-machine-draft, encode-fair-lists)
@@ -1096,9 +1097,11 @@ parse-machine toks src fix = case toks of
       let after-where = case expect-word-t after-name "where" of POk _ after -> after; PBad -> after-name in
       case expect-punct-t after-where "{" of
         PBad -> PBad
-        POk _ opened -> case parse-machine-clauses (token-budget opened src + 1) opened src fix empty-machine-draft of
-          PBad -> PBad
-          POk draft closed -> finish-machine (sp-of kw) name draft closed
+        POk _ opened -> case hoist-properties name opened src of
+          Err (site, problem) -> (case recover-decl toks of (_, tail) -> POk (DUnmodeled site problem) tail)
+          Ok hoisted -> case parse-machine-clauses (token-budget opened src + 1) hoisted src fix empty-machine-draft of
+            PBad -> PBad
+            POk draft closed -> finish-machine (sp-of kw) name draft closed
   Nil -> PBad
 
 #[decreases(fuel)]

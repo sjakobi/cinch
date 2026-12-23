@@ -1,0 +1,128 @@
+-- Property definitions inside a `machine` block.
+--
+--     machine M                    machine M
+--       state = S                    state = S
+--       #[invariant]        ==>    #[invariant(M)]
+--       ok: S -> Bool              ok: S -> Bool
+--       ok s = ...                 ok s = ...
+--
+-- Inside the block, a property's attribute leaves out the machine's name. So
+-- the definition's tokens move after the block, with the name filled in, and
+-- the parser reads them as ordinary declarations. `#[refines(A)]` and
+-- `#[measure(..)]` do not name the machine in either place and stay as written.
+
+import text/lex (Token, TAttr, TPunct, TVar, LToken, mk-ltoken, lt-token)
+import text/lex/token (Span)
+import text/scan (string-contains, string-split-on, string-starts-with, string-strip)
+import data/bool
+import data/bytes
+import data/list
+import data/nat
+import data/option (Option, None, Some, from-option, is-some)
+import data/result (map-result)
+import data/string
+import algebra/semigroup
+import function/combinators (fst, snd)
+import cinch/parse/expr (at-boundary)
+import cinch/parse/pattern (parse-value-name)
+import cinch/parse/token (field-attribute-tail, is-boundary-tok, list-start-span, strip-attr-parens, take-region)
+import cinch/parse/type (POk, Ps, is-punct-t, sp-of, token-budget)
+
+export hoist-properties
+
+-- `body` is the tokens after the machine's `{`. Returns them with the property
+-- definitions moved after the `}`, or the place and reason of the first
+-- definition or attribute that is not allowed in the block.
+hoist-properties: String -> List LToken -> Bytes -> Result (Span, String) (List LToken)
+hoist-properties machine body src =
+  let (items, end) = split-items (token-budget body src) body
+  in case sort-items machine [] None items of
+    Err problem -> Err problem
+    Ok (clauses, definitions) -> Ok (case end of
+      -- Text right after the `}` is an error. Leave the tokens alone then: the
+      -- definitions moved in between would hide it.
+      close : rest | is-punct-t (lt-token close) "}" && at-boundary rest -> lines clauses <> (close : lines definitions <> rest)
+      _ -> body)
+
+-- The items of a block, and the tokens from its `}` on. An attribute is an item
+-- of its own.
+#[decreases(fuel)]
+split-items: Nat -> List LToken -> (List (List LToken), List LToken)
+split-items fuel toks =
+  if fuel == 0 then ([], toks)
+  else case toks of
+    first : rest | is-attribute (lt-token first) -> add-item [first] (split-items (fuel - 1) (field-attribute-tail rest))
+    _ -> case take-region is-boundary-tok toks of
+      (item, separator : rest) | is-punct-t (lt-token separator) ";" -> add-item item (split-items (fuel - 1) rest)
+      (item, end) -> ([item], end)
+
+add-item: List LToken -> (List (List LToken), List LToken) -> (List (List LToken), List LToken)
+add-item item split = (item : fst split, snd split)
+
+is-attribute: Token -> Bool
+is-attribute token = case token of
+  TAttr _ -> True
+  _ -> False
+
+-- The tokens of the items, with a virtual `;` before each.
+lines: List (List LToken) -> List LToken
+lines = concat-map (\item -> case item of
+  first : _ -> mk-ltoken (sp-of first) True (TPunct ";") : item
+  [] -> [])
+
+-- Separates the machine's clauses from its property definitions. An item belongs
+-- to a definition if an attribute came just before it, or if it starts with a
+-- name in `defined`: the equations after an attributed signature carry no
+-- attribute of their own. `attribute` is the place of an attribute that still
+-- waits for its definition.
+sort-items: String -> List String -> Option Span -> List (List LToken) -> Result (Span, String) (List (List LToken), List (List LToken))
+sort-items machine defined attribute items = case items of
+  [] -> case attribute of
+    Some site -> Err (site, "expected a name after this attribute: the property that it is about")
+    None -> Ok ([], [])
+  [] : rest -> sort-items machine defined attribute rest
+  item : rest ->
+    let
+      add-clause = map-result (\(clauses, definitions) -> (item : clauses, definitions))
+      add-definition = \tokens -> map-result (\(clauses, definitions) -> (clauses, tokens : definitions))
+    in case (map lt-token item, parse-value-name item) of
+      ([TAttr text], _) -> case complete-attribute machine text of
+        Ok complete ->
+          let standalone = mk-ltoken (list-start-span item) False (TAttr complete)
+          in add-definition [standalone] (sort-items machine defined (Some (list-start-span item)) rest)
+        Err message -> Err (list-start-span item, message)
+      (_, POk name _) | is-some attribute || elem name defined -> add-definition item (sort-items machine (name : defined) None rest)
+      (TVar name : _, _) | not (is-clause name) -> Err (list-start-span item, string-concat-all
+        ["`", name, "` is not a machine clause and has no temporal contract attribute: if it is a property, put one, such as `#[invariant]`, before its signature"])
+      _ -> case attribute of
+        Some site -> Err (site, "expected a name after this attribute: the property that it is about")
+        None -> add-clause (sort-items machine defined None rest)
+
+is-clause: String -> Bool
+is-clause name = elem name
+  ["state", "init", "actions", "fair", "strong_fair", "fair_each", "strong_fair_each", "symmetry", "max_states", "observe"]
+
+-- The standalone form of an attribute written inside the block: `invariant`
+-- becomes `invariant(M)`.
+complete-attribute: String -> String -> Result String String
+complete-attribute machine text = case strip-attr-parens text of
+  None -> Err (string-concat-all ["attribute `#[", text, "]` has a `(` but does not end with `)`"])
+  Some (family, arguments) ->
+    let
+      written = from-option "" arguments
+      first = case string-split-on "," written of
+        head : _ -> string-strip head
+        [] -> ""
+      within = string-concat-all ["`#[", family, "]` inside `machine ", machine, "` "]
+    in case family of
+      "measure" -> Ok text
+      "refines" ->
+        if first == machine then
+          Err (string-concat-all [within, "names ", machine, " as its own abstract target: name the machine that ", machine, " refines"])
+        else if first == "" then Err (within <> "must name the abstract machine: `#[refines(Abstract)]`")
+        else Ok text
+      _ | not (elem family ["invariant", "deadlock-free", "stable", "liveness", "recurrence"]) ->
+        Err (within <> "is not a temporal contract attribute: use `#[invariant]`, `#[deadlock-free]`, `#[stable]`, `#[liveness(..)]`, `#[recurrence(..)]`, `#[refines(..)]` or `#[measure(..)]`")
+      _ | written == "" -> Ok (string-concat-all [family, "(", machine, ")"])
+      _ | string-contains "=" first || string-starts-with "[" first -> Ok (string-concat-all [family, "(", machine, ", ", written, ")"])
+      _ -> Err (string-concat-all [within, "takes no machine name: remove `", first, "`"])
