@@ -16,14 +16,14 @@ import cinch/ast (Decl, DClass, DCodata, DData, DEffect, DExtend, DForeign, DFun
 import cinch/parse (parse-program-with-index)
 import cinch/repl/check (ProbeResult, SessionCheck, check-and-eval-probe, check-session-program, lookup-binding-scheme, render-block-error, render-session-diag)
 import cinch/repl/continuation (has-unclosed-delims, is-incomplete, should-flush-before)
-import cinch/repl/env (LoadedFile, LoadedProject, ReplEnv, empty-project, empty-repl-env, init-repl-env, inspect-repl-machines, load-project-tx, reload-project-tx)
+import cinch/repl/env (LoadedFile, LoadedProject, ReplEnv, distinct-names, empty-project, empty-repl-env, init-repl-env, inspect-repl-machines, load-project-tx, reload-project-tx)
 import cinch/repl/machines (repl-cmd-dot, repl-cmd-explore, repl-cmd-machine, repl-cmd-machines, repl-cmd-trace)
 import cinch/repl/runtime (RuntimePrint, classify-runtime-print, run-runtime-probe)
 import cinch/soa/index (nat-to-u64-clamped, u64-to-nat-clamped)
 import cinch/temporal-mc/types (McMachineReport)
 import data/bool (not)
 import data/hash-map (hash-map-lookup)
-import data/list (List, append-list, elem, filter, map, nub, reverse)
+import data/list (List, append-list, elem, filter, map, reverse)
 import data/nat (saturating-sub)
 import data/option (Option, None, Some)
 import data/string (pack, string-join, string-length, string-to-bytes, unpack)
@@ -132,8 +132,8 @@ repl-complete st partial =
     filter (\c -> string-starts-with partial c || c == partial) repl-commands
   else
     let bnames = map (\pair -> case pair of (n, _) -> n) st.rs-bindings
-        all-names = nub (append-list bnames st.rs-env.re-prelude-names)
-    in filter (\n -> string-starts-with partial n) all-names
+        all-names = append-list bnames st.rs-env.re-prelude-names
+    in distinct-names (filter (\n -> string-starts-with partial n) all-names)
 
 -- ------------------------------------------------------- source assembly
 
@@ -434,7 +434,7 @@ format-defined-names: List (String, String) -> List String -> List String
 format-defined-names bindings names =
   map (\n -> case lookup-binding-scheme n bindings of
                Some sch -> "defined " <> n <> ": " <> sch
-               None -> "defined " <> n) (nub names)
+               None -> "defined " <> n) (distinct-names names)
 
 eval-decls-block: ReplState -> String -> List Decl -> (ReplState, ReplOutcome)
 eval-decls-block st block decls =
