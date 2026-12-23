@@ -1,3 +1,4 @@
+-- expect: check
 #[diverges]
 spin: forall a. a -> a
 spin value = spin value

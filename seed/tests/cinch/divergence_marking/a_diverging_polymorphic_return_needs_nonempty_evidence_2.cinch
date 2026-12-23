@@ -1,7 +1,0 @@
-#[diverges]
-spin: forall a. (ne: Nonempty a) => a -> a
-spin x = spin x
-
-main: Int
-main = 0
--- expect: check

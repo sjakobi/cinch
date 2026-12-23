@@ -1,5 +1,5 @@
 #[diverges]
-spin: forall a. a -> a
+spin: forall a b. a -> b
 spin x = spin x
 
 main: Int

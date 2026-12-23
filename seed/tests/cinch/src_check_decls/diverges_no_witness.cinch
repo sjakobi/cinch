@@ -1,3 +1,4 @@
+-- expect: refuse "Nonempty"
 data BoxedValue a
   | Missing: BoxedValue a
   | Present: a -> BoxedValue a

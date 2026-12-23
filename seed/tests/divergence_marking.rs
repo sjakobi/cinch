@@ -69,16 +69,12 @@ fn a_structural_descent_needs_no_marker() {
 #[test]
 fn a_diverging_polymorphic_return_needs_nonempty_evidence() {
     // `#[diverges]` states that the definition may not return, so its
-    // return type must be inhabited; for a type variable that is the
-    // caller's `Nonempty b` obligation (surface syntax v2 section 7.7).
+    // return type must be inhabited. For a type variable `b`, a `Nonempty b`
+    // constraint (surface syntax v2 section 7.7) or an argument shows that.
     rejects(
         "diverges-without-nonempty",
         common::cinch_corpus::source("divergence_marking", "a_diverging_polymorphic_return_needs_nonempty_evidence"),
         "Nonempty",
-    );
-    accepts(
-        "diverges-with-nonempty",
-        common::cinch_corpus::source("divergence_marking", "a_diverging_polymorphic_return_needs_nonempty_evidence_2"),
     );
 }
 

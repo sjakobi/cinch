@@ -17,7 +17,7 @@ import cinch/infer/termination/arith (short-global-name)
 import cinch/type (Requirement, Scheme, scheme-body, scheme-requirements)
 import cinch/type/syntax (
   Store, UApp, UArg, UBound, UCon, UEnd, UForall, UFun, UFunEff, UPi, UProofFun, UQual, URefine,
-  URequire, URigid, UTuple, UType, UUsageArrow, add-error, type-text
+  URequire, URigid, UTuple, UType, UUsageArrow, UsageMany, add-error, type-text
 )
 import data/bool
 import data/list (all, any, concat-map, elem, map)
@@ -83,6 +83,28 @@ states-nonempty id requirements = any (\r -> case (r: Requirement).ty of
     UApp (UCon class _) (URigid other _ _ _) -> class == "Nonempty" && other == id
     _ -> False) requirements
 
+-- | Whether a function of this type takes an unrestricted argument of type
+-- `id`. Like the seed, this does not count `%0`, `%1` and `%aff` arguments.
+takes-value: Nat -> UType -> Bool
+takes-value id ty = case ty of
+  UForall _ body -> takes-value id body
+  UQual _ body -> takes-value id body
+  URequire _ body -> takes-value id body
+  UPi _ _ argument _ result -> is-variable id argument || takes-value id result
+  UProofFun _ _ result -> takes-value id result
+  UFun argument result -> is-variable id argument || takes-value id result
+  UFunEff argument _ result -> is-variable id argument || takes-value id result
+  UUsageArrow UsageMany arrow -> takes-value id arrow
+  UUsageArrow _ (UPi _ _ _ _ result) -> takes-value id result
+  UUsageArrow _ (UFun _ result) -> takes-value id result
+  UUsageArrow _ (UFunEff _ _ result) -> takes-value id result
+  _ -> False
+
+is-variable: Nat -> UType -> Bool
+is-variable id ty = case ty of
+  UBound other _ _ -> other == id
+  _ -> False
+
 -- | Refuse each marked definition whose return type has no values, and
 -- each use of `Nonempty` evidence at such a type.
 check-inhabited: list/List CoreData -> list/List String -> list/List CoreDefinition -> Store -> Store
@@ -98,8 +120,8 @@ check-marked datas d st =
   let short = short-global-name (d.name) in
   case final-result (scheme-body (d.scheme)) of
     UBound id name _ ->
-      if states-nonempty id (scheme-requirements (d.scheme)) then st
-      else add-error (d.s) (concat-all ["`#[diverges]` on `", short, "` requires a provably inhabited (`Nonempty`) return type; `", name, "` is uninstantiated without a `Nonempty ", name, " =>` constraint"]) st
+      if states-nonempty id (scheme-requirements (d.scheme)) || takes-value id (scheme-body (d.scheme)) then st
+      else add-error (d.s) (concat-all ["`#[diverges]` on `", short, "` requires a provably inhabited (`Nonempty`) return type; `", name, "` is uninstantiated without a `Nonempty ", name, " =>` constraint or an unrestricted argument of type `", name, "`"]) st
     result ->
       if type-uninhabited datas result then
         add-error (d.s) (concat-all ["`#[diverges]` on `", short, "` requires an inhabited (`Nonempty`) return type, got uninhabited `", type-text result, "`"]) st

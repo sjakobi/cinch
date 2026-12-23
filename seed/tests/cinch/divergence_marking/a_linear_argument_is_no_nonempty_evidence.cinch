@@ -1,0 +1,7 @@
+-- expect: refuse "Nonempty"
+#[diverges]
+spin: forall a. a %1 -> a
+spin x = spin x
+
+main: Int
+main = 0
