@@ -1,0 +1,14 @@
+-- expect: run 7
+-- modules: private_constructor_lib.cinch
+import data/list (Nil, Cons)
+import private_constructor_lib
+
+data Light | Red | Green
+
+instance Describe_Light: Describe Light
+  describe light = case light of
+    Red -> "r"
+    Green -> "g"
+
+main: Int
+main = if describe (Cons Red (Cons Green Nil)) == "rg." then 7 else 0

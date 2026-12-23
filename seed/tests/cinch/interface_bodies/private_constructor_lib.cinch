@@ -1,0 +1,17 @@
+import data/list (List, Nil, Cons)
+import data/string (string-concat)
+
+export Describe, describe, Describe_List
+
+signature Describe a
+  describe: a -> String
+
+-- `string-concat` reaches `StrBuf`, a constructor that `data/string` keeps
+-- private. Importers must load it to specialise this body.
+describe-all: forall a. Describe a => List a -> String
+describe-all xs = case xs of
+  Nil -> "."
+  Cons x rest -> string-concat (describe x) (describe-all rest)
+
+instance Describe_List: Describe a => Describe (List a)
+  describe xs = describe-all xs

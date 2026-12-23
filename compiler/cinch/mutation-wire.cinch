@@ -280,6 +280,40 @@ decode-fields sp globals constructors syntax = case syntax of
       (Some identity, Some ty, Some more) -> Some ((identity, ty) : more)
       other -> None)
   other -> None
+-- The seed writes `[DData, name, params, kind, constructors, deriving]` and
+-- `[DRecord, name, params, kind, constructor, fields, deriving]`, and adds two
+-- entries to a type that is linear or opaque. `DData` and `DRecord` have no
+-- place for a kind, a named record constructor, a deriving clause, linearity
+-- or opacity, so a type with any of these gives `None`.
+decode-seed-type: Span -> (String -> Option String) -> Json -> Option Decl
+decode-seed-type sp globals syntax = case syntax of
+  JArr (JStr "DData") (JArr (JStr name) (JArr params (JArr JNull (JArr constructors (JArr JArrEnd JArrEnd))))) ->
+    (case (globals name, decode-params sp globals params, decode-seed-fields sp globals True constructors) of
+      (Some identity, Some parameters, Some members) -> Some (DData sp identity parameters members)
+      other -> None)
+  JArr (JStr "DRecord") (JArr (JStr name) (JArr params (JArr JNull (JArr JNull (JArr fields (JArr JArrEnd JArrEnd)))))) ->
+    (case (globals name, decode-params sp globals params, decode-seed-fields sp globals False fields) of
+      (Some identity, Some parameters, Some members) -> Some (DRecord sp identity parameters members)
+      other -> None)
+  other -> None
+
+decode-seed-fields: Span -> (String -> Option String) -> Bool -> Json -> Option (List (String, TypeExpr))
+decode-seed-fields sp globals constructors rows = case plain-seed-fields rows of
+  Some plain -> decode-fields sp globals constructors plain
+  None -> None
+
+-- Reduces constructors `[name, attributes, type]` and record fields
+-- `[name, attributes, erased, type]` to `[name, type]`. The result is `None`
+-- if any of them has attributes or is erased.
+plain-seed-fields: Json -> Option Json
+plain-seed-fields rows = case rows of
+  JArrEnd -> Some JArrEnd
+  JArr row rest -> (case (row, plain-seed-fields rest) of
+    (JArr name (JArr JArrEnd (JArr (JBool False) (JArr ty JArrEnd))), Some more) -> Some (JArr (array [name, ty]) more)
+    (JArr name (JArr JArrEnd (JArr ty JArrEnd)), Some more) -> Some (JArr (array [name, ty]) more)
+    other -> None)
+  other -> None
+
 decode-declarations: Span -> (String -> Option String) -> Json -> Option (List Decl)
 decode-declarations sp globals syntax = case syntax of
   JArrEnd -> Some []
@@ -298,7 +332,12 @@ decode-declaration: Span -> (String -> Option String) -> Json -> Option Decl
 decode-declaration sp globals syntax = case syntax of
   JArr (JStr "DInlineHint") (JArr (JStr name) (JArr (JStr "diverges") JArrEnd)) ->
     (case globals name of Some identity -> Some (DInlineHint sp identity (Ok "diverges")); None -> None)
-  JArr (JStr "DAttributed") (JArr _ (JArr inner JArrEnd)) -> decode-declaration sp globals inner
+  -- Drops the attributes, but refuses a type that has any: they can set its
+  -- layout, as `#[repr]` does.
+  JArr (JStr "DAttributed") (JArr _ (JArr inner JArrEnd)) -> (case decode-declaration sp globals inner of
+    Some (DData _ _ _ _) -> None
+    Some (DRecord _ _ _ _) -> None
+    declaration -> declaration)
   JArr (JStr "DPrim") (JArr (JStr name) (JArr ty (JArr specification (JArr bodies JArrEnd)))) ->
     (case (globals name, default-type sp (portable-type-reference globals) ty, primitive-optional-expression sp globals specification, decode-primitive-bodies sp globals bodies) of
       (Some identity, Some declaration-type, Some predicate, Some variants) -> Some (DPrim sp identity declaration-type predicate variants)
@@ -328,7 +367,7 @@ decode-declaration sp globals syntax = case syntax of
     (case (globals name, decode-params sp globals params, default-type sp (portable-type-reference globals) subject, decode-declarations sp globals members) of
       (Some identity, Some parameters, Some ty, Some body) -> Some (DInstance sp flag identity parameters ty (decl-spine sp body))
       other -> None)
-  other -> None
+  other -> decode-seed-type sp globals syntax
 
 native-source-bindings: Json -> Json
 native-source-bindings doc = field "bindings" (field "native_module" (field "exports" doc))
