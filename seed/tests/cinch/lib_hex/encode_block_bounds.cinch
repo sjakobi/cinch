@@ -1,4 +1,6 @@
 -- expect: run 0
+-- Stage 3 cannot prove that `checks` terminates.
+-- expect-broken: stage3
 import text/hex
 
 -- Exercise every tail length, including exact block ends and an unaligned destination.

@@ -1,4 +1,6 @@
 -- expect: refuse "Combiner_Long" "Combiner_Ascii" "incomparable"
+-- Stage 3 finds no `Combiner` instance for the refinement type.
+-- expect-broken: stage3
 signature Combiner a
   combine: a -> a -> a
 

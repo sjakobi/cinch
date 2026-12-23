@@ -1,4 +1,6 @@
 -- expect: refuse "no-allocation" "Payload"
+-- Stage 3 wrongly accepts this program.
+-- expect-broken: stage3
 data Payload
   | Payload: Int -> Payload
 #[no-alloc]

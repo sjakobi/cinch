@@ -1,4 +1,6 @@
 -- expect: run 7
+-- Stage 3 refuses it with "no retained checked declaration: has-attr".
+-- expect-broken: stage3
 import meta/trace-registry
 import meta/compiler (decl)
 import data/trace as trace

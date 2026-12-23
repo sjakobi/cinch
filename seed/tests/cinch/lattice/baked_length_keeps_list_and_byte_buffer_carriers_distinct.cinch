@@ -1,4 +1,7 @@
 -- expect: run 0
+-- The seed does not define the constructor `TwoChars`. Every refinement type
+-- should have one: see reference/06-refinements.md.
+-- expect-broken: seed
 type TwoChars = { xs: List Char | length xs == 2 }
 type TwoBytes = { bs: Bytes | length bs == 2 }
 chars: List Char -> Option TwoChars

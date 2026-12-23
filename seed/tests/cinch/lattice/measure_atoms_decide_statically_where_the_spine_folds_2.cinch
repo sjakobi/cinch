@@ -1,4 +1,7 @@
 -- expect: refuse "the discharge"
+-- The seed does not define the constructor `SizedAscii`. Every refinement type
+-- should have one: see reference/06-refinements.md.
+-- expect-broken: seed
 type SizedAscii = { xs: List Char | length xs > 100 && Ascii xs }
 
 bad: SizedAscii

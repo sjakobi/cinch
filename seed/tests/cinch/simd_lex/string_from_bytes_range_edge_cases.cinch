@@ -1,4 +1,7 @@
 -- expect: run 0
+-- `string-from-bytes-range` is newer than the base library that Stage 3 is
+-- pinned to.
+-- expect-broken: stage3
 import data/string (string-from-bytes-range, string-to-bytes, string-compare)
 import data/bytes (bytes-new, bytes-len, bytes-set)
 

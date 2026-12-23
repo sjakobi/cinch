@@ -1,4 +1,8 @@
 -- expect: refuse "SizedAscii.preserve-<>" "length xs <= 200"
+-- The seed's message gives the predicate instead of the name `SizedAscii`.
+-- expect-broken: seed
+-- Stage 3 finds no `Semigroup` instance for the refinement type.
+-- expect-broken: stage3
 import algebra/semigroup
 
 

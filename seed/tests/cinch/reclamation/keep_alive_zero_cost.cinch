@@ -1,4 +1,6 @@
 -- expect: run 42
+-- `keep-alive` is newer than the base library that Stage 3 is pinned to.
+-- expect-broken: stage3
 
 import data/bytes
 import data/list

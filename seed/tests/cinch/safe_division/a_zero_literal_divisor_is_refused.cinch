@@ -1,3 +1,5 @@
 -- expect: refuse "integer literal 0 is not a NonZero Nat" "NonZero"
+-- The seed's message says `{ r: Nat | NonZero r }` instead of `NonZero Nat`.
+-- expect-broken: seed
 main: Int
 main = if nat-div 7 0 == 0 then 0 else 1

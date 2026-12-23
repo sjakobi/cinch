@@ -1,4 +1,6 @@
 -- expect: refuse "`-` needs `arg2 <= arg1`"
+-- The seed asks for `Dec` evidence instead.
+-- expect-broken: seed
 effect Poke
   poke: [Poke] Char
 

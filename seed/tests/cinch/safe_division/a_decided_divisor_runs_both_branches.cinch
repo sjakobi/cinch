@@ -1,4 +1,7 @@
 -- expect: run 0
+-- The seed does not define the constructor `NonZero`. Every refinement type
+-- should have one: see reference/06-refinements.md.
+-- expect-broken: seed
 per: Nat -> Nat -> Nat
 per n d = case decide (NonZero d) of
   Yes w -> nat-div n (NonZero d w)

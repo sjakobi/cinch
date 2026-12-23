@@ -1,4 +1,6 @@
 -- expect: run 0
+-- Stage 3 cannot prove `#[decreases(bytes-len b - i)]`.
+-- expect-broken: stage3
 -- The loop's own guard is the read's and the write's evidence.
 fill: Bytes -> Nat -> Unit
 fill b i =

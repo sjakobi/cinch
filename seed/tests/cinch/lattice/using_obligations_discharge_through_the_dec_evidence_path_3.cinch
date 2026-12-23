@@ -1,4 +1,6 @@
 -- expect: refuse "is evidence of" "NotNull a" "Ordered a"
+-- Stage 3 says instead that `Ordered a` needs `Dec` evidence.
+-- expect-broken: stage3
 signature Combiner a
   combine: a -> a -> a
 

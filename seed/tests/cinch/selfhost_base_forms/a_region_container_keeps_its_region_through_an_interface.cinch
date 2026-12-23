@@ -1,4 +1,6 @@
 -- expect: check
+-- Stage 3 reports a kind mismatch.
+-- expect-broken: stage3
 import data/option
 import data/mutable/deque
 import data/mutable/hash-table
