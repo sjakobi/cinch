@@ -444,11 +444,13 @@ entry-in table identity entries = hash-map-lookup identity (table entries)
 -- a repeated identity is the row that survives, as the scan's first match
 -- was. `constructors` skips codata rows: a codata type exports no
 -- constructor, and its own identity carries the row.
+-- The seed exports a refinement type both as a type and as an alias. The row
+-- among the types wins, because only it has the predicate as a contract.
 export-entries: String -> List (String, String, String) -> Json -> ExportEntries
 export-entries home rows exports =
   ExportEntries
     (row-table "symbol" (field "values" exports))
-    (row-table-into "identity" (field "type_aliases" exports) (row-table "identity" (field "types" exports)))
+    (row-table-into "identity" (field "types" exports) (row-table "identity" (field "type_aliases" exports)))
     (row-table "identity" (field "signatures" exports))
     (constructor-table (field "types" exports))
     (method-table (field "signatures" exports))

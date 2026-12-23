@@ -1,0 +1,6 @@
+import algebra/arithmetic (InRange)
+
+export InRange, five
+
+five: InRange 0 5 I64
+five = 5

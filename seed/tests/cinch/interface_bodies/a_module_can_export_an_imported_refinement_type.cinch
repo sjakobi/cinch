@@ -1,0 +1,9 @@
+-- expect: run 0
+-- modules: refinement_export_lib.cinch
+import refinement_export_lib (InRange, five)
+
+keep: InRange 0 5 I64 -> I64
+keep n = unrefine n
+
+main: Int
+main = if keep five == 5 then 0 else 1
