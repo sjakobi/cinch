@@ -493,7 +493,7 @@ check-explicit-measures-for-clause: List Decl -> List CoreDefinition -> CoreDefi
 check-explicit-measures-for-clause ds scc-defs owner measures base-env clause = case clause of
   CoreClause _ pats body ->
     let caller-subst = clause-param-subst pats in
-    let entry-env = pattern-entry-facts pats (scheme-binder-facts (owner.scheme) caller-subst (scheme-param-facts (owner.scheme) base-env)) in
+    let entry-env = pattern-entry-facts pats (scheme-binder-facts (owner.scheme) pats (scheme-param-facts (owner.scheme) base-env)) in
     let caller-ariths = eval-measure-list measures caller-subst in
     case caller-ariths of
       None -> False
@@ -695,7 +695,7 @@ clause-frames: List String -> CoreDefinition -> TermEnv -> List CoreClause -> Li
 clause-frames names def env clauses = case clauses of
   [] -> []
   CoreClause _ pats body : rest ->
-    let entry-env = pattern-entry-facts pats (scheme-binder-facts (def.scheme) (clause-param-subst pats) env) in
+    let entry-env = pattern-entry-facts pats (scheme-binder-facts (def.scheme) pats env) in
     let (calls, _) = collect-calls-in-term 512 names entry-env body in
     let guards = case calls of
           [] -> []
@@ -817,7 +817,7 @@ collect-local-groups-clauses: CoreDefinition -> TermEnv -> List CoreClause -> Li
 collect-local-groups-clauses def base-env clauses = case clauses of
   [] -> []
   CoreClause _ pats body : rest ->
-    let entry-env = pattern-entry-facts pats (scheme-binder-facts (def.scheme) (clause-param-subst pats) (scheme-param-facts (def.scheme) base-env)) in
+    let entry-env = pattern-entry-facts pats (scheme-binder-facts (def.scheme) pats (scheme-param-facts (def.scheme) base-env)) in
     let (_, grps) = collect-calls-in-term 512 [] entry-env body in
     grps <> collect-local-groups-clauses def base-env rest
 

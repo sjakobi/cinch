@@ -1,0 +1,9 @@
+-- expect: refuse "decreases"
+-- The clause calls the second argument `b`, but the requirement is about the
+-- first one.
+#[decreases(bytes-len b - i)]
+spin: (i < bytes-len b) => (b: Bytes) -> Bytes -> (i: Nat) -> Nat
+spin a b i = if bytes-len b <= i then spin a b i else 0
+
+main: Int
+main = 0
