@@ -11862,13 +11862,19 @@ impl Checker {
     }
 
     fn is_float_ty(&self, ty: &Ty) -> bool {
-        let z = self.uni.zonk(ty);
+        self.is_float_ty_in(&self.uni.0.borrow(), ty)
+    }
+
+    /// `is_float_ty` for a caller that already holds the unifier: borrowing
+    /// `self.uni` a second time would panic.
+    fn is_float_ty_in(&self, uni: &Unifier, ty: &Ty) -> bool {
+        let z = uni.zonk(ty);
         if matches!(z, Ty::Prim(Scalar::F32 | Scalar::F64)) {
             return true;
         }
         self.refine_view(&z)
             .and_then(|rv| rv.base)
-            .is_some_and(|b| matches!(self.uni.zonk(&b), Ty::Prim(Scalar::F32 | Scalar::F64)))
+            .is_some_and(|b| matches!(uni.zonk(&b), Ty::Prim(Scalar::F32 | Scalar::F64)))
     }
 
     fn evidence_in(&self, env: &Env) -> Evidence {
@@ -28055,8 +28061,8 @@ impl Checker {
                     if trial.unify_prop(&hv.pred, &wv.pred).is_ok() {
                         continue;
                     }
-                    let is_float = wv.base.as_ref().is_some_and(|b| self.is_float_ty(b))
-                        || hv.base.as_ref().is_some_and(|b| self.is_float_ty(b));
+                    let is_float = wv.base.as_ref().is_some_and(|b| self.is_float_ty_in(trial, b))
+                        || hv.base.as_ref().is_some_and(|b| self.is_float_ty_in(trial, b));
                     if !pred_implies_for_base(&wv.pred, &hv.pred, is_float) {
                         return false;
                     }
