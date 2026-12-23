@@ -21,5 +21,3 @@ module Main
   main: Int
   main = 0
 -- expect: refuse "safety violation"
--- Stage 3 does not support `#[invariant=M]`: it says that this names no machine.
--- expect-broken: stage3

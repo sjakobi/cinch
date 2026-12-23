@@ -11,7 +11,7 @@ import data/bytes
 import data/char
 import data/list
 import data/nat
-import data/option (Option, None, Some)
+import data/option (Option, None, Some, is-some)
 import data/string
 import text/show (nat-to-string)
 import algebra/semigroup
@@ -78,7 +78,7 @@ decls-loop-f fuel toks src fix acc =
           None -> case json-attribute text of
             Some jres -> derive-attr-decl (fuel - 1) (sp-of t) (Ok []) [(sp-of t, jres)] None False rest src fix acc
             None -> case hotpatch-attribute text of
-              Some hp -> hotpatch-decl (fuel - 1) (sp-of t) hp rest src fix acc
+              Some hp -> hotpatch-decl (fuel - 1) (sp-of t) hp [] rest src fix acc
               None -> case repr-arguments text of
                 Some args | (args == "unboxed") || args == "transparent" || args == "niche" -> wrapper-decl (fuel - 1) (sp-of t) args rest src fix acc
                 Some args | has-repr-item "unboxed" (string-split-on "," args) -> wrapper-decl (fuel - 1) (sp-of t) "unboxed" rest src fix
@@ -113,28 +113,29 @@ contract-follows toks = case field-attribute-tail toks of
   t : _ -> (case lt-token t of TAttr text -> is-contract-attribute text; _ -> False)
   [] -> False
 
-finalize-hotpatch-decl: Span -> Result String HotpatchSpec -> Decl -> List Decl -> List Decl
-finalize-hotpatch-decl site hp d acc = case hp of
-  Err msg -> d : (DHotpatch site (Err msg)) : acc
+-- `written` is `d` with the contract attributes that stood below `#[hotpatch]`.
+finalize-hotpatch-decl: Span -> Result String HotpatchSpec -> Decl -> Decl -> List Decl -> List Decl
+finalize-hotpatch-decl site hp written d acc = case hp of
+  Err msg -> written : (DHotpatch site (Err msg)) : acc
   Ok (MkHotpatchSpec _ _ slot strat st-repr ver) -> case d of
     DRecord _ name _ _ ->
       let final-slot = if slot == "" then name else slot in
-      d : (DHotpatch site (Ok (MkHotpatchSpec "state" name final-slot strat st-repr ver))) : acc
+      written : (DHotpatch site (Ok (MkHotpatchSpec "state" name final-slot strat st-repr ver))) : acc
     DSig _ name _ ->
       let final-slot = if slot == "" then name else slot in
-      d : (DInlineHint site name (Ok "noinline")) : (DHotpatch site (Ok (MkHotpatchSpec "fn" name final-slot strat st-repr ver))) : acc
+      written : (DInlineHint site name (Ok "noinline")) : (DHotpatch site (Ok (MkHotpatchSpec "fn" name final-slot strat st-repr ver))) : acc
     DFun _ name _ ->
       let final-slot = if slot == "" then name else slot in
-      d : (DInlineHint site name (Ok "noinline")) : (DHotpatch site (Ok (MkHotpatchSpec "fn" name final-slot strat st-repr ver))) : acc
+      written : (DInlineHint site name (Ok "noinline")) : (DHotpatch site (Ok (MkHotpatchSpec "fn" name final-slot strat st-repr ver))) : acc
     other ->
-      d : (DHotpatch site (Err "`#[hotpatch]` attaches to a module header, record declaration, or function declaration")) : acc
+      written : (DHotpatch site (Err "`#[hotpatch]` attaches to a module header, record declaration, or function declaration")) : acc
 
 #[decreases(fuel)]
-hotpatch-decl: Nat -> Span -> Result String HotpatchSpec -> List LToken -> Bytes -> List (String, Fix) -> List Decl -> Ps (List Decl)
-hotpatch-decl fuel site hp toks src fix acc =
+hotpatch-decl: Nat -> Span -> Result String HotpatchSpec -> List String -> List LToken -> Bytes -> List (String, Fix) -> List Decl -> Ps (List Decl)
+hotpatch-decl fuel site hp contracts toks src fix acc =
   if fuel == 0 then PBad
   else case toks of
-    t : rest -> if lt-virtual t && is-punct-t (lt-token t) ";" then hotpatch-decl (fuel - 1) site hp rest src fix acc
+    t : rest -> if lt-virtual t && is-punct-t (lt-token t) ";" then hotpatch-decl (fuel - 1) site hp contracts rest src fix acc
       else case lt-token t of
         TAttr text -> case repr-arguments text of
           Some args -> case parse-decl-recover-f (fuel - 1) (field-attribute-tail rest) src fix of
@@ -143,13 +144,15 @@ hotpatch-decl fuel site hp toks src fix acc =
                     DRecord _ name _ fields -> (DWrapperLayout (sp-of t) name args (map fst fields)) : acc
                     DData _ name _ _ -> (DWrapperLayout (sp-of t) name args []) : acc
                     _ -> acc in
-              decls-loop-f (fuel - 1) tail src fix (finalize-hotpatch-decl site hp d with-repr)
+              decls-loop-f (fuel - 1) tail src fix (finalize-hotpatch-decl site hp (wrap-meta-attrs site (reverse contracts) d) d with-repr)
             PBad -> PBad
           None ->
-            let lost = if is-contract-attribute text then [DUnmodeled (sp-of t) "a temporal contract attribute cannot stand below `#[hotpatch]`"] else []
-            in hotpatch-decl (fuel - 1) site hp (field-attribute-tail rest) src fix (lost <> acc)
+            if is-contract-attribute text then hotpatch-decl (fuel - 1) site hp (text : contracts) rest src fix acc
+            else
+              let lost = if is-parser-attribute (sp-of t) text then [DUnmodeled (sp-of t) (string-concat-all ["`#[", text, "]` cannot stand below `#[hotpatch]`"])] else [] in
+              hotpatch-decl (fuel - 1) site hp contracts (field-attribute-tail rest) src fix (lost <> acc)
         _ -> case parse-decl-recover-f (fuel - 1) toks src fix of
-          POk d tail -> decls-loop-f (fuel - 1) tail src fix (finalize-hotpatch-decl site hp d acc)
+          POk d tail -> decls-loop-f (fuel - 1) tail src fix (finalize-hotpatch-decl site hp (wrap-meta-attrs site (reverse contracts) d) d acc)
           PBad -> PBad
     [] -> PBad
 
@@ -180,8 +183,11 @@ finish-declarations fix declarations =
   let add = \acc item -> case item of
         DGeneratedGroup site _ _ _ ->
           let (attrs, d) = attributes-of item
-          in if any is-contract-attribute attrs then d : machine-properties fix site attrs d declarations <> acc
-          else item : acc
+              (contracts, others) = partition is-contract-attribute attrs
+          in case (contracts, find (is-parser-attribute site) others) of
+            ([], _) -> item : acc
+            (_, Some attr) -> d : (DUnmodeled site (string-concat-all ["`#[", attr, "]` would be ignored below another attribute; put the temporal contract on a function of its own"])) : acc
+            _ -> wrap-meta-attrs site others d : machine-properties fix site contracts d declarations <> acc
         DInlineHint site name (Ok value) | string-starts-with "recurrence:" value ->
           recurrence-hint fix site name value declarations : acc
         DForeign site "import" abi symbol name written -> case written of
@@ -190,6 +196,16 @@ finish-declarations fix declarations =
           _ -> item : acc
         _ -> item : acc
   in foldl add [] declarations
+
+-- Whether the parser itself acts on an attribute, such as `#[inline]`. It does
+-- so only at the top of a declaration, and would ignore the attribute further
+-- down.
+is-parser-attribute: Span -> String -> Bool
+is-parser-attribute site text =
+  is-some (hotpatch-attribute text) || is-some (inline-attribute text) || is-some (test-attribute text)
+    || is-some (compile-fail-attribute text) || is-some (mutate-attribute text) || is-some (derive-attribute text)
+    || is-some (json-attribute text) || is-some (repr-arguments text) || is-some (static-attribute text)
+    || is-some (when-attribute site text)
 
 -- Undoes `wrap-meta-attrs`: the attributes around a declaration, and the
 -- declaration itself.

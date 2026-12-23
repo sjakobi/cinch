@@ -33,5 +33,3 @@ module Main
   main: Int
   main = 0
 -- expect: refuse "refinement violation"
--- Stage 3 allows no other attribute, here `#[note]`, beside `#[refines]`.
--- expect-broken: stage3

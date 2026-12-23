@@ -22,5 +22,3 @@ module Main
   main: Int
   main = 0
 -- expect: refuse "safety violation"
--- Stage 3 says instead that an invariant cannot stand below `#[hotpatch]`.
--- expect-broken: stage3

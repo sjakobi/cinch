@@ -4,7 +4,7 @@
 -- An attribute that states no contract here is an error, never ignored: its
 -- property would go unchecked.
 
-import text/scan (string-drop, string-index-of, string-take)
+import text/scan (string-drop, string-index-of, string-starts-with, string-strip, string-take)
 import text/lex/token (Span)
 import data/bool
 import data/list
@@ -14,34 +14,39 @@ import data/string
 import algebra/semigroup
 import cinch/ast
 import cinch/soa/index (nat-to-u64-clamped, u64-to-nat-clamped)
-import cinch/parse/machine (attribute-family, is-contract-attribute)
+import cinch/parse/machine (attribute-family)
 import cinch/parse/pattern (inline-attribute)
 import cinch/parse/pragma (liveness-attribute)
 import cinch/parse/token (Fix, strip-attr-parens)
 
 export machine-properties, recurrence-hint
 
--- The contracts that the attributes `attrs` state about the definition `d`. At
--- least one of them is a temporal contract attribute. An attribute that is not
--- would be lost here, so it is refused.
+-- The contracts that the temporal contract attributes `written` state about the
+-- definition `d`.
 machine-properties: List (String, Fix) -> Span -> List String -> Decl -> List Decl -> List Decl
-machine-properties fix site attrs d declarations =
-  let families = map attribute-family attrs
+machine-properties fix site written d declarations =
+  let attrs = map parenthesize written
+      families = map attribute-family attrs
       ranks = filter-map (\attr -> case strip-attr-parens attr of
         Some ("measure", rank) -> rank
         _ -> None) attrs
-      other-attribute = find (\attr -> not (is-contract-attribute attr)) attrs
       repeated = find (\family -> list-length (filter (\other -> other == family) families) > 1) families
-  in case (other-attribute, repeated, d) of
-    (Some attr, _, _) -> [DUnmodeled site (string-concat-all ["`#[", attr, "]` cannot stand beside a temporal contract attribute: remove it, or state the contract on a function of its own"])]
-    (_, Some family, _) -> [DUnmodeled site (string-concat-all ["two `", family, "` attributes on one definition: state each on a function of its own"])]
-    (_, _, DSig _ name (TFun _ domain _)) ->
+  in case (repeated, d) of
+    (Some family, _) -> [DUnmodeled site (string-concat-all ["two `", family, "` attributes on one definition: state each on a function of its own"])]
+    (_, DSig _ name (TFun _ domain _)) ->
       if elem "measure" families && not (elem "refines" families) then
         [DUnmodeled site "`#[measure(g)]` needs a `#[refines(A)]` beside it: `g` must decrease at every silent step of that refinement"]
       else if elem "measure" families && is-empty ranks then
         [DUnmodeled site "`#[measure]` names no function: write `#[measure(g)]`"]
       else map (machine-property fix site name domain ranks declarations) (filter (\attr -> attribute-family attr /= "measure") attrs)
     _ -> [DUnmodeled site "a temporal contract attribute belongs above the signature of a function on the state of a machine, such as `ok: State -> Bool`"]
+
+-- Rewrites `family=M`, as in `invariant=M`, to `family(M)`.
+parenthesize: String -> String
+parenthesize attr =
+  let family = attribute-family attr
+      rest = string-strip (string-drop (nat-to-u64-clamped (string-length family)) (string-strip attr))
+  in if string-starts-with "=" rest then string-concat-all [family, "(", string-drop 1 rest, ")"] else attr
 
 machine-property: List (String, Fix) -> Span -> String -> TypeExpr -> List String -> List Decl -> String -> Decl
 machine-property fix site name domain ranks declarations attr =
