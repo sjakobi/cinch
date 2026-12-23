@@ -441,8 +441,8 @@ fn every_corpus_expectation_is_valid() {
     let mut errors = Vec::new();
     for path in corpus_expect::cases(&root) {
         let text = fs::read_to_string(&path).unwrap_or_else(|e| panic!("read {}: {e}", path.display()));
-        match corpus_expect::parse_expect(&text) {
-            Ok(expect) => declared += usize::from(expect.is_some()),
+        match corpus_expect::parse_case(&text) {
+            Ok(case) => declared += usize::from(case.is_some()),
             Err(e) => errors.push(format!("{}: {e}", path.display())),
         }
     }

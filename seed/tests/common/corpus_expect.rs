@@ -1,4 +1,5 @@
-//! Parses the `-- expect:` lines of the Cinch corpus. Two tests share this:
+//! Parses the `-- expect:` and `-- expect-broken:` lines of the Cinch corpus,
+//! which `cinch_corpus.rs` explains. Two tests share this parser:
 //! `cinch_corpus.rs` runs the programs, and `stage_targets_tests.rs` in
 //! `tools/cinch-bootstrap`, which CI runs, rejects malformed lines.
 
@@ -11,40 +12,61 @@ pub enum Expect {
     Run(i32),
 }
 
-pub fn parse_expect(text: &str) -> Result<Option<Expect>, String> {
-    let directives: Vec<&str> = text
-        .lines()
-        .filter_map(|line| line.trim_start().strip_prefix("--")?.trim_start().strip_prefix("expect:"))
-        .collect();
-    let line = match directives.as_slice() {
-        [] => return Ok(None),
-        [one] => one.trim(),
+#[derive(Debug, PartialEq)]
+pub struct Case {
+    pub expect: Expect,
+    /// The compilers that the case is known to fail on.
+    pub broken_on: Vec<String>,
+}
+
+pub fn parse_case(text: &str) -> Result<Option<Case>, String> {
+    let broken_on = directives(text, "expect-broken:");
+    let expect = match directives(text, "expect:").as_slice() {
+        [] if broken_on.is_empty() => return Ok(None),
+        [] => return Err("`-- expect-broken:` needs an `-- expect:` line".into()),
+        [one] => parse_expect(one)?,
         _ => return Err("more than one `-- expect:` line".into()),
     };
     if has_placeholder(text) {
         return Err("a file with `{{name}}` placeholders cannot have an `-- expect:` line".into());
     }
-    if line == "check" {
-        return Ok(Some(Expect::Check));
+    if let Some(other) = broken_on.iter().find(|name| !["seed", "stage3"].contains(name)) {
+        return Err(format!("`-- expect-broken: {other}`: write only `seed` or `stage3`, and the reason in a comment above"));
     }
-    if let Some(rest) = line.strip_prefix("run ") {
-        let code = rest.trim().parse().map_err(|e| format!("run exit code {rest:?}: {e}"))?;
-        return Ok(Some(Expect::Run(code)));
-    }
-    if let Some(rest) = line.strip_prefix("refuse ") {
-        let mut needles = Vec::new();
-        let mut rest = rest.trim();
-        while !rest.is_empty() {
-            let quoted = rest.strip_prefix('"').and_then(|text| text.split_once('"'));
-            let Some((needle, tail)) = quoted.filter(|(needle, _)| !needle.is_empty()) else {
-                return Err("`refuse` takes one or more non-empty quoted strings".into());
-            };
-            needles.push(needle.to_owned());
-            rest = tail.trim_start();
+    Ok(Some(Case { expect, broken_on: broken_on.into_iter().map(String::from).collect() }))
+}
+
+fn directives<'a>(text: &'a str, name: &str) -> Vec<&'a str> {
+    text.lines()
+        .filter_map(|line| line.trim_start().strip_prefix("--")?.trim_start().strip_prefix(name))
+        .map(str::trim)
+        .collect()
+}
+
+fn parse_expect(line: &str) -> Result<Expect, String> {
+    match line.split_once(' ').unwrap_or((line, "")) {
+        ("check", "") => Ok(Expect::Check),
+        ("refuse", needles) => Ok(Expect::Refuse(quoted(needles)?)),
+        ("run", code) => {
+            Ok(Expect::Run(code.trim().parse().map_err(|e| format!("run exit code {code:?}: {e}"))?))
         }
-        return Ok(Some(Expect::Refuse(needles)));
+        _ => Err(format!("unknown expectation {line:?}")),
     }
-    Err(format!("unknown expectation {line:?}"))
+}
+
+/// Parses one or more non-empty quoted strings.
+fn quoted(text: &str) -> Result<Vec<String>, String> {
+    let mut strings = Vec::new();
+    let mut rest = text.trim();
+    while !rest.is_empty() || strings.is_empty() {
+        let parsed = rest.strip_prefix('"').and_then(|text| text.split_once('"'));
+        let Some((string, tail)) = parsed.filter(|(string, _)| !string.is_empty()) else {
+            return Err(format!("expected non-empty quoted strings, found {rest:?}"));
+        };
+        strings.push(string.to_owned());
+        rest = tail.trim_start();
+    }
+    Ok(strings)
 }
 
 fn has_placeholder(text: &str) -> bool {
@@ -76,23 +98,35 @@ pub fn cases(root: &Path) -> Vec<PathBuf> {
 mod tests {
     use super::*;
 
+    fn expect(text: &str) -> Option<Expect> {
+        parse_case(text).unwrap().map(|case| case.expect)
+    }
+
     #[test]
-    fn directives_parse() {
-        assert_eq!(parse_expect("main = 0\n").unwrap(), None);
-        assert_eq!(parse_expect("-- expect: check\n").unwrap(), Some(Expect::Check));
-        assert_eq!(parse_expect("-- expect: run 3\n").unwrap(), Some(Expect::Run(3)));
+    fn expectations_parse() {
+        assert_eq!(expect("main = 0\n"), None);
+        assert_eq!(expect("main = {{value}}\n"), None);
+        assert_eq!(expect("-- expect: check\n"), Some(Expect::Check));
+        assert_eq!(expect("-- expect: run 3\n"), Some(Expect::Run(3)));
         assert_eq!(
-            parse_expect("-- expect: refuse \"a b\" \"c\"\n").unwrap(),
+            expect("-- expect: refuse \"a b\" \"c\"\n"),
             Some(Expect::Refuse(vec!["a b".into(), "c".into()]))
         );
-        assert_eq!(parse_expect("main = {{value}}\n").unwrap(), None);
-        assert!(parse_expect("-- expect: skip\n").is_err());
-        assert!(parse_expect("-- expect: run x\n").is_err());
-        assert!(parse_expect("--expect: skip\n").is_err());
-        for refuse in ["refuse", "refuse \"\"", "refuse \"a", "refuse a", "refused \"a\""] {
-            assert!(parse_expect(&format!("-- expect: {refuse}\n")).is_err(), "{refuse}");
+        for line in ["skip", "run x", "check 1", "refuse", "refuse \"\"", "refuse \"a", "refuse a", "refused \"a\""] {
+            assert!(parse_case(&format!("-- expect: {line}\n")).is_err(), "{line}");
         }
-        assert!(parse_expect("-- expect: check\n-- expect: run 0\n").is_err());
-        assert!(parse_expect("-- expect: run 0\nmain = {{value}}\n").is_err());
+        assert!(parse_case("--expect: skip\n").is_err());
+        assert!(parse_case("-- expect: check\n-- expect: run 0\n").is_err());
+        assert!(parse_case("-- expect: run 0\nmain = {{value}}\n").is_err());
+    }
+
+    #[test]
+    fn known_failures_parse() {
+        let case = parse_case("-- expect: run 0\n-- expect-broken: stage3\n-- expect-broken: seed\n");
+        assert_eq!(case.unwrap().unwrap().broken_on, ["stage3", "seed"]);
+        for line in ["", "stage2", "stage3 run 1"] {
+            assert!(parse_case(&format!("-- expect: run 0\n-- expect-broken: {line}\n")).is_err(), "{line}");
+        }
+        assert!(parse_case("-- expect-broken: stage3\n").is_err());
     }
 }

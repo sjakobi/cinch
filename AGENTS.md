@@ -46,6 +46,11 @@ self-hosted compiler.
   programs on the seed;
   `tooling/run-stage-targets.sh --stage 3 --out DIR cinch_corpus` runs them
   on Stage 3 and writes its logs to `DIR`.
+  If a case fails on one compiler and you cannot fix that now, add
+  `-- expect-broken: stage3` or `-- expect-broken: seed` below its
+  `-- expect:` line, with a comment above it that says why. The case then
+  cannot fail the test on that compiler. Remove the mark and its comment
+  once a run lists the case as passing.
 - Route checking, building, and running through `common::source_frontend::*`
   or `common::drive_with_profile`, never seed-only entry points, so the same
   test passes against both the seed and the Stage 3 compiler. Keep
