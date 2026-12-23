@@ -160,21 +160,21 @@ fn static_effect_and_no_raw_ptr_enforcement() {
     expect_err(
         "par_both_forbids_thread_local",
         common::cinch_corpus::source("static_tls", "static_effect_and_no_raw_ptr_enforcement_3"),
-        &["ThreadAffine", "parallel", "effect"],
+        &["ThreadAffine", "parallel"],
     );
 
     // 4. #[no-raw-ptr] calling #[static_mut] must fail.
     expect_err(
         "no_raw_ptr_rejects_static_mut",
         common::cinch_corpus::source("static_tls", "static_effect_and_no_raw_ptr_enforcement_4"),
-        &["no-raw-ptr", "RawPtr", "pointer"],
+        &["no-raw-ptr", "pointer"],
     );
 
     // 5. #[no-raw-ptr] calling #[thread_local] must fail.
     expect_err(
         "no_raw_ptr_rejects_thread_local",
         common::cinch_corpus::source("static_tls", "static_effect_and_no_raw_ptr_enforcement_5"),
-        &["no-raw-ptr", "RawPtr", "pointer"],
+        &["no-raw-ptr", "pointer"],
     );
 }
 

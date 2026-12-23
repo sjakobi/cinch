@@ -8,4 +8,4 @@ top = 1114111
 main: Int
 main = handle nat-to-int (top - char-code (poke)) with (handler Poke
   return x -> x
-  poke u resume k -> k 'A')
+  poke resume k -> k 'A')

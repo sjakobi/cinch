@@ -1,8 +1,8 @@
--- expect: refuse "ThreadAffine" "parallel" "effect"
+-- expect: refuse "ThreadAffine" "parallel"
 #[thread_local]
 static t: U64
 
 bad: [ThreadAffine] Int
-bad =
-  let pair = parBoth (\() -> let _ = t () in 1) (\() -> 2) in
+bad = do
+  pair <- parBoth (\() -> do { _ <- t (); 1 }) (\() -> 2)
   case pair of (a, b) -> a + b

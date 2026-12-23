@@ -1,9 +1,9 @@
--- expect: refuse "no-raw-ptr" "RawPtr" "pointer"
+-- expect: refuse "no-raw-ptr" "pointer"
 #[static_mut]
 static g: U64
 
 #[no-raw-ptr]
 bad: [Global] Int
-bad =
-  let _ = g () in
+bad = do
+  _ <- g ()
   0

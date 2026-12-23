@@ -1,6 +1,4 @@
 -- expect: refuse "is evidence of" "NotNull a" "Ordered a"
-import data/sorted
-
 signature Combiner a
   combine: a -> a -> a
 
@@ -11,7 +9,8 @@ merge a b = case a of
     Nil -> a
     Cons y ys -> if x <= y then Cons x (merge xs b) else Cons y (merge a ys)
 
-instance Combiner_Merge: (Sorted xs) => Combiner (List Nat)
+instance Combiner_Merge: Combiner (List Nat)
+  combine: (Ordered xs) => (xs: List Nat) -> (ys: List Nat) -> List Nat
   combine a b = merge a b
 
 use-it: List Nat -> List Nat -> List Nat

@@ -14,6 +14,7 @@ sum-from b i acc =
 -- A recursion that carries its bound as its own obligation: `i` stops
 -- at the length, and `i /= bytes-len b` together with `i <= bytes-len
 -- b` gives `i < bytes-len b`.
+#[decreases(bytes-len b - i)]
 count-sevens: (i <= bytes-len b) => (b: Bytes) -> (i: Nat) -> Nat
 count-sevens b i =
   if i == bytes-len b then 0

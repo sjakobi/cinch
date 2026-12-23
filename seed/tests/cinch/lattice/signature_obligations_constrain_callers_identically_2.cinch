@@ -1,6 +1,4 @@
 -- expect: refuse "needs `Dec` evidence" "Ordered a"
-import data/sorted
-
 merge: List Nat -> List Nat -> List Nat
 merge a b = case a of
   Nil -> b
@@ -8,7 +6,7 @@ merge a b = case a of
     Nil -> a
     Cons y ys -> if x <= y then Cons x (merge xs b) else Cons y (merge a ys)
 
-merge2: (Sorted xs, Sorted ys) => (xs: List Nat) -> (ys: List Nat) -> List Nat
+merge2: (Ordered xs, Ordered ys) => (xs: List Nat) -> (ys: List Nat) -> List Nat
 merge2 xs ys = merge xs ys
 
 use-it: List Nat -> List Nat -> List Nat
