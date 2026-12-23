@@ -1,0 +1,62 @@
+-- | Finds the files that belong to this compiler, such as its base library.
+
+import algebra/semigroup ((<>))
+import data/list (List, concat-map, map)
+import data/nat (saturating-sub)
+import data/option (Option, None, Some)
+import data/path (path-dirname, path-from-string, path-join, path-to-string)
+import data/string (string-from-bytes)
+import effect/env (env-lookup)
+import effect/fs (fs-metadata)
+import effect/process (command, process-run)
+import text/scan (string-strip)
+
+export find-base-objects, find-beside-compiler, output-of, self-executable
+
+-- | The path of this compiler's `base-objects.json`, which names the files of
+-- the base library and the runtime. `CINCH_OBJECTS` overrides the search.
+find-base-objects: [IO] Option String
+find-base-objects = do
+  chosen <- env-lookup "CINCH_OBJECTS"
+  case chosen of
+    Ok (Some path) | path /= "" -> Some path
+    _ -> do
+      paths <- find-beside-compiler ["base-objects.json", "build/bootstrap/stage3/base-objects.json"]
+      first-existing (paths <> ["build/bootstrap/stage3/base-objects.json"])
+
+first-existing: List String -> [IO] Option String
+first-existing paths = case paths of
+  [] -> None
+  path : rest -> case fs-metadata (path-from-string path) of
+    Ok _ -> Some path
+    Err _ -> first-existing rest
+
+-- | Paths where the files `names` may be: in the directory of the compiler and
+-- in the directories above it, nearest first.
+find-beside-compiler: List String -> [IO] List String
+find-beside-compiler names = do
+  executable <- self-executable
+  let directories = case executable of
+        Some path -> ancestors 8 (path-dirname (path-from-string path))
+        None -> []
+  concat-map (\dir -> map (\name -> path-to-string (path-join (path-from-string dir) (path-from-string name))) names) directories
+
+ancestors: Nat -> String -> List String
+ancestors limit dir =
+  let parent = path-dirname (path-from-string dir) in
+  if limit == 0 then []
+  else if parent == dir || dir == "." || dir == "" then [dir]
+  else dir : ancestors (saturating-sub limit 1) parent
+
+-- | The path of the running compiler. It is the parent of the shell that this
+-- starts.
+self-executable: [IO] Option String
+self-executable = output-of "/bin/sh" ["-c", "readlink /proc/$PPID/exe 2>/dev/null || ps -o comm= -p $PPID"]
+
+-- | The stripped output of a program, or `None` if it fails or prints nothing.
+output-of: String -> List String -> [IO] Option String
+output-of program args = case process-run (command (path-from-string program) args) "" of
+  Ok (0, output) -> case string-from-bytes output of
+    Some text | string-strip text /= "" -> Some (string-strip text)
+    _ -> None
+  _ -> None

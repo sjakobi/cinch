@@ -12,7 +12,7 @@
 
 import algebra/semigroup ((<>))
 import cinch/document (Json, JArr, JArrEnd, JObj, JObjEnd, JStr, ordered-json-bytes, parse-json)
-import cinch/repl/env (self-executable)
+import cinch/compiler-files (self-executable)
 import cinch/repl/eval (ReplOutcome, OutIncomplete, OutQuit, OutText, ReplState, init-repl-state, repl-complete, repl-eval-line, repl-flush-pending, repl-history, repl-should-flush-before)
 import cinch/repl/tui (run-repl-tui)
 import data/list (List, elem, reverse)

@@ -14,7 +14,9 @@
 -- --inline copies small units into their call sites (off by default).
 -- With both compiled inputs selected, build and run take RUNTIME PREFIX
 -- SOURCE, preceded by an optional --clang PATH. Run takes trailing program
--- argument words. --rc-debug emits the program's count operations as calls
+-- argument words. Otherwise run takes only SOURCE and the argument words, and
+-- finds the missing inputs itself.
+-- --rc-debug emits the program's count operations as calls
 -- to the runtime's checked out-of-line entries.
 
 import algebra/semigroup
@@ -44,6 +46,7 @@ import cinch/cxx/cli (run-cxx-cli-with-runner)
 import cinch/doc/cli (run-doc-cli-with-runner)
 import cinch/pkg/cli (run-pkg-cli)
 import cinch/repl/cli (run-repl-cli)
+import cinch/pipeline/run-file (run-file)
 import cinch/target (TargetProfile, configured-profile, configure-platform, host-profile, profile-of-triple, profile-with-prim-verify, profile-with-jpl, profile-with-proof-cache, profile-with-replay-only, profile-with-deny-todo, valid-prim-verify-mode)
 import data/list (reverse)
 import data/path (Path, path-from-string, path-join)
@@ -582,6 +585,7 @@ cli-help-text =
   <> "  --emit-bodies SOURCE OUT               Emit dense typed Core body document\n\n"
   <> "Subcommands:\n"
   <> "  build RUNTIME PREFIX SOURCE            Build native executable (with --interfaces/--objects)\n"
+  <> "  run SOURCE [ARGS...]                   Compile and run a program\n"
   <> "  run RUNTIME PREFIX SOURCE [ARGS...]    Build and run executable (with --interfaces/--objects)\n"
   <> "  test [OPTIONS...] ...                  Run built-in test runner ('cinch test --help')\n"
   <> "  bench [OPTIONS...] ...                 Run built-in benchmark runner ('cinch bench --help')\n"
@@ -689,6 +693,9 @@ run-words raw-ws = case raw-ws of
                   SubLink is-run rest -> case (opts.roots, opts.mode-selected, opts.manifest, opts.object-config) of
                     (None, False, Some contracts, Some provider) ->
                       link-words tuning is-run opts.inlining opts.rc-debug opts.reclaim wanted contracts provider rest
+                    (None, False, _, _) | is-run && not opts.rc-debug -> case rest of
+                      source : args -> run-file tuning opts.inlining opts.reclaim wanted opts.manifest opts.object-config source (program-words args)
+                      [] -> bad-args-with bad-args-msg
                     _ -> bad-args-with bad-args-msg
                   SubTest rest -> case (opts.roots, opts.mode-selected) of
                     (None, False) ->

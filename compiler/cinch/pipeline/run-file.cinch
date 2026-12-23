@@ -1,0 +1,73 @@
+-- | `cinch run SOURCE [ARGS...]`: compiles a program with the modules it
+-- imports, and runs it.
+
+import algebra/semigroup ((<>))
+import cinch/compiler-files (find-base-objects, output-of)
+import cinch/object/admission (RuntimeObjectConfig, read-runtime-object-config)
+import cinch/parallel (CompileTuning)
+import cinch/pipeline (link-object-client-tuned)
+import cinch/pipeline/cli (compile-project-object-ir-tuned, refusal-path)
+import cinch/target (TargetProfile, host-profile)
+import data/option (Option, None, Some)
+import data/path (path-from-string)
+import data/string (string-from-bytes, string-to-bytes)
+import effect/env (env-lookup)
+import effect/fs (fs-read)
+import prim/sys (sys-write)
+import text/scan (string-strip)
+
+export run-file
+
+-- | Compiles and runs `source`, and returns the exit code of the program. If it
+-- does not compile, stderr says why, and the exit code is the compiler's.
+-- `objects` is the `base-objects.json` to use, if the user named one.
+run-file: CompileTuning -> Bool -> Bool -> Result String TargetProfile -> Option String -> Option String -> String -> List String -> [IO] Int
+run-file tuning inlining reclaim target manifest objects source args = do
+  found <- case objects of
+    Some path -> Some path
+    None -> find-base-objects
+  case (target, found) of
+    (Err message, _) -> refuse message
+    (Ok profile, _) | profile.triple /= host-profile.triple -> refuse ("a program for " <> profile.triple <> " cannot run on this machine")
+    (_, None) -> refuse "cannot find the base library: name its `base-objects.json` with `--objects` before `run`, or with `CINCH_OBJECTS`"
+    (_, Some path) -> case read-runtime-object-config path of
+      Err message -> refuse (path <> ": " <> message)
+      Ok base -> case base.runtime-file of
+        None -> refuse (path <> ": no `runtime_archive` is named")
+        Some runtime -> do
+          directory <- output-of "mktemp" ["-d", "-t", "cinch-run-XXXXXX"]
+          case directory of
+            None -> refuse "cannot make a temporary directory"
+            Some dir -> do
+              status <- compile-and-run tuning inlining reclaim target manifest base path runtime dir source args
+              _ <- output-of "rm" ["-rf", dir]
+              status
+
+compile-and-run: CompileTuning -> Bool -> Bool -> Result String TargetProfile -> Option String -> RuntimeObjectConfig -> String -> String -> String -> String -> List String -> [IO] Int
+compile-and-run tuning inlining reclaim target manifest base objects runtime dir source args = do
+  let ir = path-from-string (dir <> "/program.ll")
+      interfaces = case manifest of
+        Some path -> path
+        None -> base.object-metadata-file
+  clang <- env-lookup "CINCH_CLANG"
+  compiled <- compile-project-object-ir-tuned tuning inlining reclaim target interfaces objects [] source ir
+  status <- if compiled /= 0 then compiled else
+    link-object-client-tuned tuning ir (dir <> "/program") base.object-file runtime host-profile.triple
+      (case clang of
+        Ok (Some path) | path /= "" -> path
+        _ -> "clang")
+      (Some args)
+  _ <- case fs-read (refusal-path ir) of
+    Ok text -> write-stderr (case string-from-bytes text of
+      Some message -> string-to-bytes (string-strip message <> "\n")
+      None -> text)
+    Err _ -> ()
+  status
+
+refuse: String -> [IO] Int
+refuse message = do
+  _ <- write-stderr (string-to-bytes ("cinch run: " <> message <> "\n"))
+  1
+
+write-stderr: Bytes -> [IO] Unit
+write-stderr text = case sys-write 2 text 0 (bytes-len-i64 text) of _ -> ()

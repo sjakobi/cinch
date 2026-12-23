@@ -88,6 +88,7 @@ Each invocation freezes its compiler source snapshot up front so concurrent edit
 ## Self-hosted driver CLI modes
 
 ```sh
+cinch run SOURCE [ARGS...]
 cinch --check [--interfaces MANIFEST] SOURCE DIAGNOSTICS_BASE
 cinch --emit-ir [--interfaces MANIFEST] SOURCE IR
 cinch --emit-interfaces [--interfaces PACKAGE] SOURCE PREFIX
@@ -101,6 +102,7 @@ cinch --interfaces PACKAGE.cpk --objects CONFIG run [--clang PATH] RUNTIME PREFI
 ```
 
 - `--interfaces` accepts either a JSON manifest (`{"schema":1,"interfaces":[["Module","hash","path"]]}`) or a memory-mapped `.cpk` package. Transitive dependencies are verified before parsing so fixities come from checked interfaces.
+- `cinch run SOURCE` compiles and runs a program. The file `base-objects.json` tells it where the base library is. Name that file with `--objects` before `run`, or with `CINCH_OBJECTS`. Otherwise `cinch` looks in its own directory and the ones above it, and in `build/bootstrap/stage3` under each of these and under the working directory. It links with `clang`, or with the compiler that `CINCH_CLANG` names. The program's stdin is empty, and its stdout appears only when it exits.
 - Packed `build` and `run` link against the authenticated base object, write `PREFIX.exe`, and reuse `PREFIX.ll` when `PREFIX.ll.receipt` matches compiler, source, target, flags, and IR.
 - `--serve-ir` keeps decoded contracts and object metadata resident in memory across edits: wait for `ready` on stdout, send a newline on stdin after each save, and read the status line back. Close stdin to exit.
 - `--emit-object` emits `.o`, `.ll`, and `.cpk` outputs (pass `-` as `OBJECT` to emit IR plus the contract/ABI delta package for external linking).
