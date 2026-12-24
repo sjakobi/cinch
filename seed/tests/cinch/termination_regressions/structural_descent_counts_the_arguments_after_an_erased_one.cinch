@@ -1,0 +1,6 @@
+-- The recursive call passes `xs` unchanged.
+-- expect: refuse "loop" "is not proved terminating"
+loop: (k: Nat) %0 -> List Nat -> List Nat -> Nat
+loop k xs = \_ -> case xs of
+  Cons _ rest -> loop k xs rest
+  Nil -> 0

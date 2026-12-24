@@ -430,7 +430,7 @@ unwrap-app-calls-acc fuel targets env term args =
   case unwrap-wrappers term of
     CApply _ _ f arg -> unwrap-app-calls-acc f1 targets env f (arg : args)
     CApplyEff _ _ _ f arg -> unwrap-app-calls-acc f1 targets env f (arg : args)
-    CErasedApply _ _ _ f _ -> unwrap-app-calls-acc f1 targets env f args
+    CErasedApply _ _ _ f arg -> unwrap-app-calls-acc f1 targets env f (arg : args)
     CLet _ _ id lnm sc rhs body ->
       (case args of
         _ : _ ->

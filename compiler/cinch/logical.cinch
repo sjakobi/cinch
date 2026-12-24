@@ -121,7 +121,7 @@ spec-unwind-apply-mode: Bool -> CoreTerm -> list/List CoreTerm -> (CoreTerm, lis
 spec-unwind-apply-mode allow-eff term args = case term of
   CApply _ _ f x -> spec-unwind-apply-mode allow-eff f (x : args)
   CApplyEff _ _ _ f x -> if allow-eff then spec-unwind-apply-mode allow-eff f (x : args) else (term, args)
-  CErasedApply _ _ _ f _ -> spec-unwind-apply-mode allow-eff f args
+  CErasedApply _ _ _ f x -> spec-unwind-apply-mode allow-eff f (x : args)
   CPolyElim _ _ f _ -> spec-unwind-apply-mode allow-eff f args
   CQualElim _ _ f _ -> spec-unwind-apply-mode allow-eff f args
   CForget _ _ inner -> spec-unwind-apply-mode allow-eff inner args
@@ -713,6 +713,7 @@ spec-collect-term-mode allow-eff st callees self-idx src-arity locals ctors slot
   CApply sp ty f x -> spec-handle-apply allow-eff st callees self-idx src-arity locals ctors slots pos-vars aliases term
   CApplyEff sp ty row f x ->
     if allow-eff then spec-handle-apply allow-eff st callees self-idx src-arity locals ctors slots pos-vars aliases term else None
+  CErasedApply _ _ _ _ _ -> spec-handle-apply allow-eff st callees self-idx src-arity locals ctors slots pos-vars aliases term
   CLambda sp ty pat body ->
     spec-collect-term-mode allow-eff st callees self-idx src-arity locals ctors slots pos-vars aliases body
   CRecursiveFunctions sp ty members body ->

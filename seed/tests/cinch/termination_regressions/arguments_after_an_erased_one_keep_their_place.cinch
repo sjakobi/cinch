@@ -1,0 +1,13 @@
+-- expect: check
+#[decreases(n)]
+by-measure: (k: Nat) %0 -> (n: Nat) -> (m: Nat) -> Nat
+by-measure k n m = if n == 0 then m else by-measure k (n - 1) m
+
+by-structure: (k: Nat) %0 -> List Nat -> List Nat -> Nat
+by-structure k xs ys = case ys of
+  Cons _ rest -> by-structure k xs rest
+  Nil -> 0
+
+#[decreases(n)]
+after-a-proof: (p: 1 <= 2) -> (n: Nat) -> (m: Nat) -> Nat
+after-a-proof p n m = if n == 0 then m else after-a-proof p (n - 1) (m + 1)

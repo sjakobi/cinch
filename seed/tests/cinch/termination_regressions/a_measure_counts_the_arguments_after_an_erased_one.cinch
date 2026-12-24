@@ -1,0 +1,5 @@
+-- The recursive call passes `n` unchanged.
+-- expect: refuse "#[decreases" "spin"
+#[decreases(n)]
+spin: (k: Nat) %0 -> (n: Nat) -> Nat -> Nat
+spin k n = \x -> if n == 0 then 0 else spin k n (n - 1)
