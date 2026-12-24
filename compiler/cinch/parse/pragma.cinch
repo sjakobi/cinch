@@ -50,13 +50,13 @@ import text/scan (string-downcase-ascii, string-ends-with, string-split-on, stri
 
 export derive-marker-owner, hiding-items, import-alias, import-hiding-tail, import-items,
   import-mods
-export is-represent-type-head, json-marker-owner, parse-contract, parse-csv-nonempty,
-  parse-data-or-family
+export is-represent-type-head, json-marker-owner, normalize-contract-fair-clauses,
+  parse-csv-nonempty, parse-data-or-family
 export parse-effect, parse-emitted-value, parse-field-declaration, parse-fields,
   parse-fields-with-evidence
 export parse-foreign, parse-machine, parse-marked-decl, parse-named-sig-or-eq, parse-opaque,
   parse-prop-decl
-export parse-record, parse-refines, parse-repr-justify, parse-rewrite, parse-sig-or-eq, parse-static
+export parse-record, parse-repr-justify, parse-rewrite, parse-sig-or-eq, parse-static
 export parse-type-or-family, parse-upgrade, parse-when-atoms, split-specialize-clause,
   when-attribute, wrap-derive-decl
 export liveness-attribute
@@ -867,55 +867,6 @@ foreign-name sp direction abi symbol toks src = case parse-value-name toks of
     [] -> PBad
   PBad -> PBad
 
--- `contract <kind> <name> for <def> where { <op> = (P); assume = (P) |
--- "text"; ... }`: a temporal contract over a definition (core
--- specification section 10). The kind word, the clause words and the
--- `for` of `contract ... for <def>` are contextual, not reserved, so
--- they arrive as ordinary identifiers and every one of them is a name a
--- program may still use elsewhere. The clause vocabulary is kept as
--- written: whether the kind is one of the four, whether a clause name is
--- one of the five, whether a formula is stated exactly once and whether
--- its operator matches the kind are all decided where the contract
--- attaches to its definition, so each refusal names the offending word
--- rather than the declaration.
-parse-contract: List LToken -> Bytes -> List (String, Fix) -> Ps Decl
-parse-contract toks src fix = case toks of
-  start : rest -> contract-kind-word (sp-of start) rest src fix
-  [] -> PBad
-
-contract-kind-word: Span -> List LToken -> Bytes -> List (String, Fix) -> Ps Decl
-contract-kind-word sp toks src fix = case toks of
-  kind-token : after-kind -> case lt-token kind-token of
-    TVar kind -> case parse-value-name after-kind of
-      PBad -> PBad
-      POk name after-name -> contract-for sp kind name after-name src fix
-    other -> PBad
-  [] -> PBad
-
-contract-for: Span -> String -> String -> List LToken -> Bytes -> List (String, Fix) -> Ps Decl
-contract-for sp kind name toks src fix = case toks of
-  for-token : after-for -> if is-var-t (lt-token for-token) "for" then
-    contract-subject sp kind name after-for src fix else PBad
-  [] -> PBad
-
-contract-subject: Span -> String -> String -> List LToken -> Bytes -> List (String, Fix) -> Ps Decl
-contract-subject sp kind name toks src fix = case parse-value-name toks of
-  PBad -> PBad
-  POk subject after-subject ->
-    let after-where = case expect-word-t after-subject "where" of POk _ after -> after; PBad -> after-subject in
-    contract-block sp kind name subject after-where src fix
-
-contract-block: Span -> String -> String -> String -> List LToken -> Bytes -> List (String, Fix) -> Ps Decl
-contract-block sp kind name subject toks src fix = case expect-punct-t toks "{" of
-  PBad -> PBad
-  POk _ opened -> case contract-clauses (token-budget opened src + 1) opened src fix [] of
-    PBad -> PBad
-    POk clauses closed -> contract-finish sp kind name subject clauses closed
-
-contract-finish: Span -> String -> String -> String -> List ContractClause -> List LToken -> Ps Decl
-contract-finish sp kind name subject clauses toks =
-  if at-boundary toks then POk (DContract sp kind name subject (normalize-contract-fair-clauses sp clauses)) toks else PBad
-
 -- Deduplicate and encode action-level vs per-instance (`fair_each`/`strong_fair_each`)
 -- fairness lists using multiplicity (1 = action-level, 2 = per-instance, 3 = both) so
 -- resolver, contracts, and typechecker preserve all fairness targets unchanged.
@@ -972,29 +923,6 @@ is-var-t: Token -> String -> Bool
 is-var-t t s = case t of
   TVar x -> x == s
   _ -> False
-
--- The clauses of a contract's block, separated by `;` and closed by `}`.
-#[decreases(fuel)]
-contract-clauses: Nat -> List LToken -> Bytes -> List (String, Fix) -> List ContractClause -> Ps (List ContractClause)
-contract-clauses fuel toks src fix acc =
-  if fuel == 0 then PBad
-  else case toks of
-    [] -> PBad
-    t : rest -> case lt-token t of
-      TPunct p ->
-        if p == ";" then contract-clauses (fuel - 1) rest src fix acc
-        else if p == "}" then POk (reverse acc) rest
-        else contract-clause-step (fuel - 1) toks src fix acc
-      TEOF -> POk (reverse acc) toks
-      _ -> contract-clause-step (fuel - 1) toks src fix acc
-
-#[decreases(fuel)]
-contract-clause-step: Nat -> List LToken -> Bytes -> List (String, Fix) -> List ContractClause -> Ps (List ContractClause)
-contract-clause-step fuel toks src fix acc =
-  if fuel == 0 then PBad
-  else case parse-contract-clause toks src fix of
-    POk clause rest -> contract-clauses (fuel - 1) rest src fix (clause : acc)
-    PBad -> PBad
 
 -- `<clause> = (P)`, `leads_to = (P) ~> (Q)`, `deadlock_free = (True)`,
 -- `fair = [a, b]`, `strong_fair = [a]`, `fair_each = [a]`, `strong_fair_each = [a]`, or `assume = "text"`.
@@ -1195,51 +1123,6 @@ parse-machine-field fuel field rhs src fix draft =
               other -> PBad
             Nil -> PBad
         _ -> PBad
-
--- `refines Concrete Abstract where { view = f; [measure = r] }`
-parse-refines: List LToken -> Bytes -> List (String, Fix) -> Ps Decl
-parse-refines toks src fix = case toks of
-  Cons kw after-kw -> case parse-ctor-name after-kw of
-    PBad -> PBad
-    POk concrete after-concrete -> case parse-ctor-name after-concrete of
-      PBad -> PBad
-      POk abstract after-abstract ->
-        let after-where = case expect-word-t after-abstract "where" of POk _ after -> after; PBad -> after-abstract in
-        case expect-punct-t after-where "{" of
-          PBad -> PBad
-          POk _ opened -> case parse-refines-clauses (token-budget opened src + 1) opened src fix None None of
-            PBad -> PBad
-            POk (Some view-expr, measure-opt) closed ->
-              if at-boundary closed then POk (DRefines (sp-of kw) concrete (MkRefinesSyntax abstract view-expr measure-opt)) closed
-              else PBad
-            other -> PBad
-  Nil -> PBad
-
-#[decreases(fuel)]
-parse-refines-clauses: Nat -> List LToken -> Bytes -> List (String, Fix) -> Option Expr -> Option Expr -> Ps (Option Expr, Option Expr)
-parse-refines-clauses fuel toks src fix view-opt measure-opt =
-  if fuel == 0 then PBad
-  else case toks of
-    Nil -> PBad
-    Cons t rest -> case lt-token t of
-      TPunct p -> case p of
-        ";" -> parse-refines-clauses (fuel - 1) rest src fix view-opt measure-opt
-        "}" -> POk (view-opt, measure-opt) rest
-        _ -> PBad
-      TEOF -> POk (view-opt, measure-opt) toks
-      TVar field -> case expect-punct-t rest "=" of
-        PBad -> PBad
-        POk _ rhs -> case field of
-          "view" ->
-            case parse-expr rhs src fix of
-              POk expr tail -> parse-refines-clauses (fuel - 1) tail src fix (Some expr) measure-opt
-              PBad -> PBad
-          "measure" ->
-            case parse-expr rhs src fix of
-              POk expr tail -> parse-refines-clauses (fuel - 1) tail src fix view-opt (Some expr)
-              PBad -> PBad
-          _ -> PBad
-      other -> PBad
 
 -- `upgrade Old to New where { [migrate = f;] [rollback = g;] [related = r;] [strategy = "..."] }`
 parse-upgrade: List LToken -> Bytes -> List (String, Fix) -> Ps Decl

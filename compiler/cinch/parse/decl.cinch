@@ -24,8 +24,7 @@ import cinch/parse/pragma (
   derive-marker-owner, hiding-items, import-alias, import-hiding-tail, import-items, import-mods
 )
 import cinch/parse/pragma (
-  is-represent-type-head, json-marker-owner, parse-contract, parse-csv-nonempty,
-  parse-data-or-family
+  is-represent-type-head, json-marker-owner, parse-csv-nonempty, parse-data-or-family
 )
 import cinch/parse/pragma (
   liveness-attribute, parse-when-atoms, split-specialize-clause, when-attribute, wrap-derive-decl
@@ -35,8 +34,7 @@ import cinch/parse/pragma (
   parse-machine
 )
 import cinch/parse/pragma (
-  parse-marked-decl, parse-named-sig-or-eq, parse-opaque, parse-prop-decl, parse-record,
-  parse-refines
+  parse-marked-decl, parse-named-sig-or-eq, parse-opaque, parse-prop-decl, parse-record
 )
 import cinch/parse/pragma (
   parse-repr-justify, parse-rewrite, parse-sig-or-eq, parse-static, parse-type-or-family,
@@ -879,10 +877,6 @@ parse-decl fuel toks src fix =
         (case parse-machine toks src fix of
           POk decl tail -> POk decl tail
           PBad -> parse-sig-or-eq toks src fix)
-        else if s == "refines" then
-        (case parse-refines toks src fix of
-          POk decl tail -> POk decl tail
-          PBad -> parse-sig-or-eq toks src fix)
         else if s == "static" then
         (case parse-static (sp-of t) rest src fix of
           POk decl tail -> POk decl tail
@@ -981,7 +975,6 @@ decl-by-word fuel w toks src fix =
       PBad -> PBad)
     other -> parse-marked-decl DCorec toks src fix)
   else if w == "generate" then parse-generate-decl (fuel - 1) toks src fix
-  else if w == "contract" then parse-contract toks src fix
   else if w == "upgrade" then parse-upgrade toks src fix
   else if w == "infix" then parse-fixity toks
   else if w == "infixl" then parse-fixity toks
