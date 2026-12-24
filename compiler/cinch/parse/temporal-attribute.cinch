@@ -1,0 +1,195 @@
+-- Temporal contract attributes on a definition, such as `#[invariant(M)]` for a
+-- machine `M`, and the contracts they state.
+--
+-- A property must never go unchecked because its attribute was ignored. So
+-- `unchecked-attributes` compares the source with the contracts found in it.
+
+import algebra/semigroup
+import cinch/ast
+import cinch/parse/pattern (inline-attribute)
+import cinch/parse/pragma (liveness-attribute)
+import cinch/parse/token (Fix, strip-attr-parens)
+import cinch/parse/type (is-punct-t, sp-of)
+import cinch/soa/index (nat-to-u64-clamped, u64-to-nat-clamped)
+import data/bool
+import data/list
+import data/nat
+import data/option (None, Option, Some, is-some)
+import data/option as option
+import data/result (Ok)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, length,
+  load-le64-at, load-u128-at, sb-is-empty, sb-len, sb-new
+)
+import function/combinators (snd)
+import text/lex (LToken, TAttr, TPunct, lt-token, lt-virtual, span-start)
+import text/lex/token (Span)
+import text/scan (
+  string-drop, string-index-of, string-starts-with, string-strip, string-take, string-take-while
+)
+
+export contract-marker-owner, pending-contracts, split-attributes, state-contracts, states-contract,
+  unchecked-attributes
+
+-- Whether an attribute states a temporal contract, even if it is malformed.
+is-contract-attribute: String -> Bool
+is-contract-attribute attr = elem (attribute-family attr)
+  ["invariant", "deadlock-free", "stable", "liveness", "recurrence", "refines", "measure"]
+
+-- The name of an attribute: `invariant` for `invariant(M)` and `invariant=M`.
+attribute-family: String -> String
+attribute-family attr = string-take-while (\c -> not (elem c ['(', '=', '"', ' '])) (string-strip attr)
+
+contract-attribute: LToken -> Option (Span, String)
+contract-attribute t = case lt-token t of
+  TAttr text | is-contract-attribute text -> Some (sp-of t, text)
+  _ -> None
+
+-- Whether a contract is among the attributes that `toks` starts with.
+states-contract: List LToken -> Bool
+states-contract toks = case split-attributes toks of
+  ([], _, _) -> False
+  _ -> True
+
+-- Splits the attributes that `toks` starts with into contracts and others. The last
+-- part is the declaration below them, and everything after it.
+split-attributes: List LToken -> (List (Span, String), List LToken, List LToken)
+split-attributes toks = case toks of
+  t : rest -> case lt-token t of
+    TAttr _ ->
+      let (contracts, others, declaration) = split-attributes rest
+      in case contract-attribute t of
+        Some contract -> (contract : contracts, others, declaration)
+        None -> (contracts, t : others, declaration)
+    TPunct ";" | lt-virtual t -> split-attributes rest
+    _ -> ([], [], toks)
+  [] -> ([], [], [])
+
+contract-marker-owner: String
+contract-marker-owner = "__cinch_temporal_contract__"
+
+-- Keeps contracts and the declaration `d` below them for `state-contracts`.
+pending-contracts: List (Span, String) -> Decl -> Decl
+pending-contracts contracts d =
+  foldr (\(site, attr) inner -> DGeneratedGroup site contract-marker-owner attr (decl-spine site [inner])) d contracts
+
+contracts-of: Decl -> (List (Span, String), Decl)
+contracts-of pending = case pending of
+  DGeneratedGroup site owner attr (DDecl _ inner (DDeclsEnd _)) | owner == contract-marker-owner ->
+    let (contracts, d) = contracts-of inner in ((site, attr) : contracts, d)
+  _ -> ([], pending)
+
+-- The contracts that `pending` holds, as declarations. `declarations` are those of
+-- the whole block.
+state-contracts: List (String, Fix) -> Decl -> List Decl -> List Decl
+state-contracts fix pending declarations =
+  let (contracts, d) = contracts-of pending
+      of-family = \family -> filter (\(_, attr) -> attribute-family attr == family) contracts
+      repeated = find (\(_, attr) -> length-nat (of-family (attribute-family attr)) > 1) contracts
+      rank = find-map (\(_, attr) -> case strip-attr-parens attr of
+        Some ("measure", argument) -> argument
+        _ -> None) contracts
+  in case (repeated, d) of
+    (Some (site, attr), _) -> [DUnmodeled site (concat-all ["two `", attribute-family attr, "` attributes on one construct"])]
+    (_, DSig _ name ty) -> filter-map (\(site, attr) -> case attribute-family attr of
+      "measure" ->
+        if is-some rank && not (is-empty (of-family "refines")) then None
+        else Some (DUnmodeled site "`#[measure(rank)]` names a function `rank` and belongs beside a `#[refines(..)]`")
+      _ -> Some (state-contract fix site name ty rank declarations attr)) contracts
+    -- The declaration is read again without the contracts, which reports this error.
+    (_, DUnmodeled _ _) -> []
+    _ -> map misplaced contracts
+
+state-contract: List (String, Fix) -> Span -> String -> TypeExpr -> Option String -> List Decl -> String -> Decl
+state-contract fix site name ty rank declarations attr =
+  case strip-attr-parens attr of
+    Some ("refines", None) -> DUnmodeled site "`#[refines]` must name the abstract machine: `#[refines(Spec)]`"
+    Some (family, Some argument) -> case (family, ty) of
+      -- `#[recurrence(f)]` can also be about a function `f`, with a predicate of any type.
+      ("recurrence", _) -> case inline-attribute attr of
+        Some (_, Ok value) -> recurrence-hint fix site name value declarations
+        Some (_, Err message) -> DUnmodeled site message
+        None -> DUnmodeled site "malformed `#[recurrence(..)]`"
+      ("invariant", TFun _ _ _) -> DContract site "safety" name argument [ContractFormula site "always" (EVar site name)]
+      ("deadlock-free", TFun _ _ _) -> DContract site "safety" name argument [ContractDeadlockFree site "deadlock_free"]
+      ("stable", TFun _ _ _) -> DContract site "stability" name argument [ContractFormula site "stable" (EVar site name)]
+      ("liveness", TFun _ _ _) -> case liveness-attribute site name argument fix of
+        Some (machine, clauses) -> DContract site "liveness" name machine clauses
+        None -> DUnmodeled site "`#[liveness(...)]` names its machine, then the clauses `to`, `assume`, `fair`, `strong_fair`, `fair_each` and `strong_fair_each`"
+      ("refines", TFun _ (TName _ state) _) -> machine-view site declarations state argument name (option/map (EVar site) rank)
+      ("refines", TFun _ _ _) -> DUnmodeled site "the argument of a refinement view must be the state type of a machine, written as a plain name"
+      _ -> misplaced (site, attr)
+    _ -> DUnmodeled site (concat-all
+      ["`#[", attr, "]` names no machine: write `#[", attribute-family attr, "(M)]`, or move the definition into the block of the machine"])
+
+misplaced: (Span, String) -> Decl
+misplaced (site, attr) = DUnmodeled site (concat-all
+  ["`#[", attr, "]` would not be checked here: a temporal contract belongs above the signature of a function on the state of a machine, such as `ok: State -> Bool`"])
+
+-- `#[recurrence(M, fair = [...])]` on a machine of this block states
+-- `recur (P)`. The same attribute naming a definition is the depth-bound
+-- form and is left to that reading. The hint carries the target, then the
+-- whole argument on a second line when clauses follow the target.
+recurrence-hint: List (String, Fix) -> Span -> String -> String -> List Decl -> Decl
+recurrence-hint fix site name value declarations =
+  let written = string-drop 11 value
+      (target, argument) = case string-index-of "\n" written of
+        Some cut -> (string-take cut written, string-drop (nat-to-u64-clamped (u64-to-nat-clamped cut + 1)) written)
+        None -> (written, written)
+      names-machine = any (\(machine, _) -> machine == target) (filter-map machine-of declarations)
+      leads = any (\clause -> case clause of ContractLeadsTo _ _ _ _ -> True; _ -> False)
+      recur = map (\clause -> case clause of
+        ContractFormula at "eventually" body -> ContractFormula at "recur" body
+        other -> other)
+  in if not names-machine then DInlineHint site name (Ok ("recurrence:" <> target))
+  else case liveness-attribute site name argument fix of
+    Some (machine, clauses) | not (leads clauses) -> DContract site "recurrence" name machine (recur clauses)
+    Some _ -> DUnmodeled site "`#[recurrence(...)]` takes no `to` clause: its formula is `[]<> P` (P recurs on every fair run), not `P ~> Q` (use `#[liveness(M, to = Q)]` for leads-to)"
+    None -> DUnmodeled site "`#[recurrence(...)]` names its machine, then the clauses `assume`, `fair`, `strong_fair`, `fair_each` and `strong_fair_each`"
+
+machine-view: Span -> List Decl -> String -> String -> String -> Option Expr -> Decl
+machine-view site declarations state target name rank =
+  let matches = filter-map (\(machine, MkMachineSyntax domain _ _ _ _ _ _ _) -> case domain of
+        TName _ ty | ty == state -> Some machine
+        _ -> None) (filter-map machine-of declarations)
+  in case matches of
+    machine : others | all (\other -> other == machine) others -> DRefines site machine (MkRefinesSyntax target (EVar site name) rank)
+    _ -> DUnmodeled site "a refinement view needs exactly one concrete machine with its domain type"
+
+-- The machine that a declaration declares, perhaps under `#[when(..)]`.
+machine-of: Decl -> Option (String, MachineSyntax)
+machine-of d = case d of
+  DMachine _ name syntax -> Some (name, syntax)
+  DConditional _ _ inner -> machine-of inner
+  _ -> None
+
+-- Errors for the contract attributes in `toks` that `ds` holds no contract of,
+-- because they stand where no contract is read, such as on a field. A module that
+-- already has an error is refused as it is.
+unchecked-attributes: List LToken -> List Decl -> List Decl
+unchecked-attributes toks ds =
+  let stated = map span-start (concat-map contract-sites ds)
+      check = \(site, attr) ->
+        if attribute-family attr == "measure" || elem (span-start site) stated then None
+        else Some (misplaced (site, attr))
+  in if any has-error ds then [] else filter-map check (filter-map contract-attribute toks)
+
+-- Whether parsing already found an error in `d`. One under `#[when(..)]` does not
+-- count, since the condition may be false.
+has-error: Decl -> Bool
+has-error d = case d of
+  DUnmodeled _ _ -> True
+  DGeneratedGroup _ _ _ inner -> has-error inner
+  DDecl _ first rest -> has-error first || has-error rest
+  _ -> False
+
+-- The place of the attribute of each contract in `d`.
+contract-sites: Decl -> List Span
+contract-sites d = case d of
+  DContract site _ _ _ _ -> [site]
+  DRefines site _ _ -> [site]
+  DInlineHint site _ (Ok hint) | string-starts-with "recurrence:" hint -> [site]
+  DConditional _ _ inner -> contract-sites inner
+  DGeneratedGroup _ _ _ inner -> contract-sites inner
+  DDecl _ first rest -> contract-sites first <> contract-sites rest
+  _ -> []

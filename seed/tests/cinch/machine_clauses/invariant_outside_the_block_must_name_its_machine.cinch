@@ -1,0 +1,15 @@
+next: Bool -> Option Bool
+next _ = Some True
+
+machine M
+  state = Bool
+  init = False
+  actions = [next]
+
+#[invariant]
+unset: Bool -> Bool
+unset b = b == False
+
+main: Int
+main = 0
+-- expect: refuse "`#[invariant" "machine"

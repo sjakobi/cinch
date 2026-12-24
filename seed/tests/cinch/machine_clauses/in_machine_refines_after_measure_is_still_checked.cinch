@@ -1,0 +1,30 @@
+data State = { on: Bool }
+data Abstract = { on: Bool }
+
+turn-on: State -> Option State
+turn-on _ = Some (State { on = True })
+
+stay-off: Abstract -> Option Abstract
+stay-off _ = Some (Abstract { on = False })
+
+rank: State -> Nat
+rank s = if s.on then 0 else 1
+
+machine Off
+  state = Abstract
+  init = Abstract { on = False }
+  actions = [stay-off]
+
+machine M
+  state = State
+  init = State { on = False }
+  actions = [turn-on]
+
+  #[measure(rank)]
+  #[refines(Off)]
+  view: State -> Abstract
+  view s = Abstract { on = s.on }
+
+main: Int
+main = 0
+-- expect: refuse "refinement violation"

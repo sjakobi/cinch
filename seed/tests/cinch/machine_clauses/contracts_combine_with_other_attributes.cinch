@@ -1,0 +1,21 @@
+meta attr note (text: String) on fn
+
+next: Bool -> Option Bool
+next _ = Some True
+
+machine M
+  state = Bool
+  init = False
+  actions = [next]
+
+#[note("x")]
+#[invariant(M)]
+#[inline(never)]
+#[recurrence(M)]
+#[hotpatch]
+fine: Bool -> Bool
+fine _ = True
+
+main: Int
+main = 0
+-- expect: check

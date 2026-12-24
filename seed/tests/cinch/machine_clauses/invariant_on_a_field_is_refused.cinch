@@ -1,0 +1,16 @@
+next: Bool -> Option Bool
+next _ = Some True
+
+machine M
+  state = Bool
+  init = False
+  actions = [next]
+
+data Flag = {
+  #[invariant(M)]
+  on: Bool,
+}
+
+main: Int
+main = 0
+-- expect: refuse "`#[invariant" "function"
