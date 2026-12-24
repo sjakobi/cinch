@@ -92,6 +92,9 @@ sort-items machine defined attribute items = case items of
       add-clause = result/map (\(clauses, definitions) -> (item : clauses, definitions))
       add-definition = \tokens -> result/map (\(clauses, definitions) -> (clauses, tokens : definitions))
     in case (map lt-token item, parse-value-name item) of
+      -- `#[meta(..)]` may stand beside a contract, and belongs to the same definition.
+      ([TAttr text], _) | string-starts-with "meta(" (string-strip text) && (is-some attribute || starts-with-attribute rest) ->
+        add-definition item (sort-items machine defined attribute rest)
       ([TAttr text], _) -> case complete-attribute machine text of
         Ok complete ->
           let standalone = mk-ltoken (list-start-span item) False (TAttr complete)
@@ -103,6 +106,12 @@ sort-items machine defined attribute items = case items of
       _ -> case attribute of
         Some site -> Err (site, "expected a name after this attribute: the property that it is about")
         None -> add-clause (sort-items machine defined None rest)
+
+starts-with-attribute: List (List LToken) -> Bool
+starts-with-attribute items = case items of
+  [] : rest -> starts-with-attribute rest
+  (first : _) : _ -> is-attribute (lt-token first)
+  [] -> False
 
 is-clause: String -> Bool
 is-clause name = elem name

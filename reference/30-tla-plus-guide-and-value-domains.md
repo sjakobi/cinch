@@ -352,11 +352,11 @@ Every temporal contract has two spellings of the same thing. Written **inside** 
 
 | Inside the block | Beside the block |
 | --- | --- |
-| `#[invariant] p s = ...` | `#[invariant(M)] p: S -> Bool` (with `p s = ...`) |
-| `#[deadlock-free] p s = ...` | `#[deadlock-free(M)] p: S -> Bool` |
-| `#[stable] p s = ...` | `#[stable(M)] p: S -> Bool` |
-| `#[liveness] p s = ...` (or `to = Q`, `assume = A`, `fair = [...]`) | `#[liveness(M, ...)] p: S -> Bool` |
-| `#[recurrence] p s = ...` (or `assume = A`, `fair = [...]`) | `#[recurrence(M, ...)] p: S -> Bool` |
+| `#[invariant] p: S -> Bool` | `#[invariant(M)] p: S -> Bool` |
+| `#[deadlock-free] p: S -> Bool` | `#[deadlock-free(M)] p: S -> Bool` |
+| `#[stable] p: S -> Bool` | `#[stable(M)] p: S -> Bool` |
+| `#[liveness] p: S -> Bool` (or `to = Q`, `assume = A`, `fair = [...]`) | `#[liveness(M, ...)] p: S -> Bool` |
+| `#[recurrence] p: S -> Bool` (or `assume = A`, `fair = [...]`) | `#[recurrence(M, ...)] p: S -> Bool` |
 | `#[refines(Abstract)] view: Concrete -> Abstract` (+ `#[measure(rank)]`) | the same attributes, with the concrete machine inferred from the view's domain |
 
 The two spellings are one definition: the in-block form is hoisted beside the machine with the machine filled in, so the same checker runs, the same interface and manifest facts are recorded, and the same counterexamples print. A property written inside a block that names the enclosing machine again is an error naming it, and so is a definition inside a block that carries no temporal attribute at all.

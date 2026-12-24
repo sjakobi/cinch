@@ -1,0 +1,18 @@
+next: Bool -> Option Bool
+next _ = Some True
+
+machine M
+  state = Bool
+  init = False
+  actions = [next]
+
+-- False in the second state of `M`.
+#[when(target/os == Windows)]
+#[invariant(M)]
+unset: Bool -> Bool
+#[when(target/os == Windows)]
+unset b = b == False
+
+main: Int
+main = 0
+-- expect: check

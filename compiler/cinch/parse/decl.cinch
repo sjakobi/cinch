@@ -44,7 +44,7 @@ import cinch/parse/pragma (
 )
 import cinch/parse/retired (refuse-retired, retired-message, retired-span)
 import cinch/parse/temporal-attribute (
-  contract-marker-owner, pending-contracts, split-attributes, state-contracts, states-contract
+  contract-marker-owner, contracts-in-block, has-contract, pending-contracts, split-attributes
 )
 import cinch/parse/token (
   Fix, PTBench, PTBenchOnly, PTErr, PTOGroup, PTOIgnore, PTOMeasurement, PTORetries, PTOSamples
@@ -124,7 +124,7 @@ decls-loop-f fuel toks src fix acc =
         if p == ";" then decls-loop-f (fuel - 1) rest src fix acc
         else if p == "}" then POk (finish-declarations fix acc) rest
         else decl-step (fuel - 1) toks src fix acc
-      TAttr _ | states-contract toks -> contract-decl (fuel - 1) toks src fix acc
+      TAttr _ | has-contract toks -> contract-decl (fuel - 1) toks src fix acc
       TAttr text -> (if string-strip text == "capability" then capability-decl (fuel - 1) (sp-of t) rest src fix acc
         else case derive-attribute text of
           Some res -> derive-attr-decl (fuel - 1) (sp-of t) res [] None False rest src fix acc
@@ -169,7 +169,7 @@ contract-decl fuel toks src fix acc =
   else
     let (contracts, others, declaration) = split-attributes toks
     in case parse-decl-recover-f (fuel - 1) declaration src fix of
-      POk d _ -> decls-loop-f (fuel - 1) (others <> declaration) src fix (pending-contracts contracts d : acc)
+      POk d _ -> decls-loop-f (fuel - 1) (others <> declaration) src fix (pending-contracts contracts others d : acc)
       PBad -> PBad
 
 finalize-hotpatch-decl: Span -> Result String HotpatchSpec -> Decl -> List Decl -> List Decl
@@ -230,12 +230,12 @@ meta-attr-marker-owner = "__cinch_meta_attr__"
 submodule-marker-owner: String
 submodule-marker-owner = "__cinch_submodule__"
 
--- States the pending contracts. This runs at the end of a block, so a contract can
+-- Replaces the pending contracts by declarations. This runs at the end of a block, so a contract can
 -- name a machine declared below it.
 finish-declarations: List (String, Fix) -> List Decl -> List Decl
 finish-declarations fix declarations =
   let add = \acc item -> case item of
-        DGeneratedGroup _ owner _ _ | owner == contract-marker-owner -> state-contracts fix item declarations <> acc
+        DGeneratedGroup _ owner _ _ | owner == contract-marker-owner -> contracts-in-block fix item declarations <> acc
         DForeign site "import" abi symbol name written -> case written of
           TApp _ (TName _ "Thunk") (TArg _ row (TArg _ result (TArgsEnd _))) ->
             nullary-foreign-import site abi symbol name row result written <> acc
