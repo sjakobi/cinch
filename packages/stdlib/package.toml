@@ -363,6 +363,7 @@ modules = [
   { path = "effect/sql.cinch" },
   { path = "effect/sql/backend.cinch" },
   { path = "effect/syslog.cinch" },
+  { path = "effect/test/explore.cinch" },
   { path = "effect/test/fs.cinch" },
   { path = "effect/test/io.cinch" },
   { path = "effect/test/quick.cinch" },

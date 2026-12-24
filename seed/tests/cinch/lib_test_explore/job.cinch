@@ -1,0 +1,61 @@
+-- A job that may have to wait for a retry. Five of the claims are false.
+-- expect: run 5
+
+import data/bool
+import data/int
+import data/list (length)
+import data/option (None, Option, Some)
+import data/string (to-bytes)
+import effect/test (render-report, report-failures, run-suite)
+import effect/test/explore
+import relation/eq (Eq, (/=), (==))
+import relation/ord ((>=))
+import text/show (Show, show)
+
+data Event | Work | Finish | Retry | Cancel
+
+instance Show Event
+  show e = case e of
+    Work -> "Work"
+    Finish -> "Finish"
+    Retry -> "Retry"
+    Cancel -> "Cancel"
+
+instance Eq Event
+  (==) a b = show a == show b
+  (/=) a b = not (a == b)
+
+-- 0 idle, 1 working, 2 finished, 3 waiting
+step: Event -> Int -> Option Int
+step event s = case (event, s) of
+  (Work, 0) -> Some 1
+  (Work, 1) -> Some 3
+  (Retry, 3) -> Some 1
+  (Finish, 1) -> Some 2
+  _ -> None
+
+job: World Event Int
+job = World {
+  start = 0,
+  step,
+  events = [Work, Finish, Retry, Cancel],
+  within = \s -> True,
+  final = \s -> s == 2
+}
+
+claims: List (Claim Event Int)
+claims = [
+  Always "false: never finished" (\s -> s /= 2),
+  EachStep "only Finish finishes" (\s event next -> case next of { Some 2 -> event == Finish; _ -> True }),
+  LeadsTo "work starts" (\s -> s == 0) (\s -> s == 1) [Work],
+  LeadsTo "false: work starts by itself" (\s -> s == 0) (\s -> s == 1) [],
+  LeadsTo "a wait ends" (\s -> s == 3) (\s -> s == 1) [Retry],
+  LeadsTo "false: work ends although it can always be interrupted" (\s -> s == 1) (\s -> s == 2) [Work, Finish, Retry],
+  EachStep "false: work can always finish" (\s event next -> case (event, next) of { (Finish, None) -> False; _ -> True })
+]
+
+main: [IO] Int
+main = do
+  report <- run-suite (explore "job" job claims)
+  _ <- ioWrite (to-bytes (render-report report))
+  length (report-failures report)

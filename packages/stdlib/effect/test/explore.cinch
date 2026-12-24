@@ -1,0 +1,160 @@
+-- | Exhaustive testing of a step function.
+--
+-- Many programs decide what to do next with a pure function from an event and a state to the next
+-- state. `explore` tries every event in every state that can be reached, and checks claims about
+-- them. A failed claim shows the shortest list of events that leads to the failure.
+--
+-- Use the function that the program runs, not a copy, and offer every event that the outside can
+-- send, also the unwelcome ones.
+
+import algebra/semigroup ((<>))
+import data/bool
+import data/int
+import data/list
+import data/option (None, Option, Some)
+import data/option as option
+import data/string (join)
+import effect/test (Case, Check, Fail, Pass)
+import relation/eq (Eq, (/=), (==))
+import relation/ord ((>))
+import text/show (Show, show)
+
+export World (..), Claim (..), explore
+
+-- | A step function and what can happen to it.
+data World event state = {
+  start: state,
+  -- | `None` refuses the event.
+  step: event -> state -> Option state,
+  events: List event,
+  -- | States beyond this range are not visited.
+  within: state -> Bool,
+  -- | States in which nothing more has to be possible.
+  final: state -> Bool,
+}
+
+data Claim event state
+  -- | Every state satisfies this.
+  | Always String (state -> Bool)
+  -- | Every event in every state gives a result that satisfies this.
+  | EachStep String (state -> event -> Option state -> Bool)
+  -- | Once the first holds, the second will. The program may stop at any time, except that the
+  -- listed events are sure to happen unless they become impossible.
+  | LeadsTo String (state -> Bool) (state -> Bool) (List event)
+
+data Edge event state = { before: state, event: event, after: state }
+
+data Graph event state = {
+  states: List state,
+  edges: List (Edge event state),
+  skipped: Int,
+  complete: Bool,
+}
+
+max-states: Int
+max-states = 10000
+
+-- | One test case for each claim. Two more check that something can always happen until a final
+-- state is reached, and that every event is accepted in some state.
+explore: forall e s. (Eq e, Show e, Eq s) => String -> World e s -> List (Claim e s) -> List Case
+explore name w claims =
+  let
+    g = graph w (Cons w.start Nil) (Graph { states = Cons w.start Nil, edges = Nil, skipped = 0, complete = True })
+    size = show (length g.states) <> " states, " <> show (length g.edges) <> " steps"
+      <> (if g.skipped == 0 then "" else ", " <> show g.skipped <> " steps out of range")
+    case-of = \label problem ->
+      Case (name <> ": " <> label) (\_ -> Cons (case problem of { Some p -> Fail "counterexample" p; None -> Pass label }) Nil)
+  in
+    if not g.complete then
+      Cons (case-of "explored" (Some ("more than " <> show max-states <> " states; narrow `within`"))) Nil
+    else
+      Cons (case-of ("explored " <> size) None)
+        $ Cons (case-of "never stuck" (stuck w g))
+        $ Cons (case-of "every event is possible" (impossible w g))
+        $ map (\claim -> case-of (label-of claim) (refute-claim w g claim)) claims
+
+label-of: forall e s. Claim e s -> String
+label-of claim = case claim of
+  Always label _ -> label
+  EachStep label _ -> label
+  LeadsTo label _ _ _ -> label
+
+-- Breadth first, so that states are in order of their distance from the start.
+#[diverges]
+graph: forall e s. (Eq s) => World e s -> List s -> Graph e s -> Graph e s
+graph w todo g = case todo of
+  Nil -> g
+  Cons s rest ->
+    let
+      out = filter-map (\e -> option/map (\next -> Edge { before = s, event = e, after = next }) (w.step e s)) w.events
+      (inside, beyond) = partition (\edge -> w.within edge.after) out
+      states = foldl add g.states (map (\edge -> edge.after) inside)
+      new = drop (length-nat g.states) states
+      next = Graph {
+        states,
+        edges = append g.edges inside,
+        skipped = g.skipped + length beyond,
+        complete = True,
+      }
+    in if length next.states > max-states then Graph { ..next, complete = False }
+      else graph w (append rest new) next
+
+add: forall a. (Eq a) => List a -> a -> List a
+add xs x = if elem x xs then xs else append xs (Cons x Nil)
+
+stuck: forall e s. (Show e, Eq s) => World e s -> Graph e s -> Option String
+stuck w g =
+  let moves = \s -> any (\e -> case w.step e s of { Some next -> next /= s; None -> False }) w.events
+  in option/map (\s -> "nothing changes any more after " <> way w g s Nil) (find (\s -> not (w.final s) && not (moves s)) g.states)
+
+impossible: forall e s. (Eq e, Show e) => World e s -> Graph e s -> Option String
+impossible w g = case filter (\e -> not (any (\edge -> edge.event == e) g.edges)) w.events of
+  Nil -> None
+  events -> Some ("refused in every state: " <> list events)
+
+refute-claim: forall e s. (Eq e, Show e, Eq s) => World e s -> Graph e s -> Claim e s -> Option String
+refute-claim w g claim = case claim of
+  Always _ p -> option/map (\s -> "fails after " <> way w g s Nil) (find (\s -> not (p s)) g.states)
+  EachStep _ p ->
+    let bad = \s -> find (\e -> not (p s e (w.step e s))) w.events
+    in find-map (\s -> option/map (\e -> "fails after " <> way w g s (Cons e Nil)) (bad s)) g.states
+  LeadsTo _ from to sure ->
+    let
+      short = filter (\edge -> not (to edge.before) && not (to edge.after)) g.edges
+      begin = filter (\s -> from s && not (to s)) g.states
+      waits = reach short begin begin
+    in option/map (\s -> "can stay away forever after " <> way w g s Nil) (find (lingers w short sure) waits)
+
+-- Whether a run can use only `edges` from `s` on, and not put off a `sure` event forever.
+lingers: forall e s. (Eq e, Eq s) => World e s -> List (Edge e s) -> List e -> s -> Bool
+lingers w edges sure s =
+  let
+    from = \t -> reach edges (Cons t Nil) (Cons t Nil)
+    loop = filter (\t -> elem s (from t)) (from s)
+    refuses = \e t -> case w.step e t of { Some _ -> False; None -> True }
+    happens = \e -> any (\edge -> edge.event == e && elem edge.before loop && elem edge.after loop) edges
+  in all (\e -> happens e || any (refuses e) loop) sure
+
+#[diverges]
+reach: forall e s. (Eq s) => List (Edge e s) -> List s -> List s -> List s
+reach edges todo seen = case todo of
+  Nil -> seen
+  Cons s rest ->
+    let
+      out = filter (\edge -> edge.before == s) edges
+      states = foldl add seen (map (\edge -> edge.after) out)
+    in reach edges (append rest (drop (length-nat seen) states)) states
+
+-- A shortest list of events from the start to `s`, followed by `more`.
+#[diverges]
+way: forall e s. (Show e, Eq s) => World e s -> Graph e s -> s -> List e -> String
+way w g s more =
+  if s == w.start then list more
+  else case find (\edge -> edge.after == s) g.edges of
+    Some edge -> way w g edge.before (Cons edge.event more)
+    None -> list more
+
+list: forall e. (Show e) => List e -> String
+list events = case events of
+  Nil -> "no events"
+  _ -> join (map show events) ", "
