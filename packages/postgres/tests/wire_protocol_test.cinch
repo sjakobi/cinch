@@ -1,0 +1,116 @@
+-- | Every wire event in every reachable state of `step-wire`, with at most two open syncs.
+
+import data/bool
+import data/option (None, Option, Some)
+import data/string (to-bytes)
+import effect/test (render-report, report-ok, run-suite)
+import effect/test/explore
+import postgres/kernel
+import relation/eq (Eq, (/=), (==))
+import relation/ord ((<=), (>), (>=))
+import text/show (Show, show)
+
+instance Eq WireEvent
+  (==) a b = show a == show b
+  (/=) a b = not (a == b)
+
+instance Show WireEvent
+  show e = case e of
+    SendStartup -> "SendStartup"
+    RecvAuthOkPlain -> "RecvAuthOkPlain"
+    RecvAuthSasl -> "RecvAuthSasl"
+    SendSaslInitial -> "SendSaslInitial"
+    RecvAuthSaslContinue -> "RecvAuthSaslContinue"
+    SendSaslResponse -> "SendSaslResponse"
+    RecvAuthSaslFinalVerified -> "RecvAuthSaslFinalVerified"
+    RecvAuthOkAfterSasl -> "RecvAuthOkAfterSasl"
+    RecvReadyIdle -> "RecvReadyIdle"
+    RecvReadyTx -> "RecvReadyTx"
+    RecvReadyFailed -> "RecvReadyFailed"
+    SendPipelineStep -> "SendPipelineStep"
+    SendSync -> "SendSync"
+    SendSimpleQuery -> "SendSimpleQuery"
+    RecvErrorResponse -> "RecvErrorResponse"
+    RecvCopyInStart -> "RecvCopyInStart"
+    SendCopyData -> "SendCopyData"
+    SendCopyDone -> "SendCopyDone"
+    SendCopyFail -> "SendCopyFail"
+    RecvCopyOutStart -> "RecvCopyOutStart"
+    RecvCopyData -> "RecvCopyData"
+    RecvCopyDone -> "RecvCopyDone"
+    ExecListen -> "ExecListen"
+    ExecSetGuc -> "ExecSetGuc"
+    ExecDiscardAll -> "ExecDiscardAll"
+    FatalTransport -> "FatalTransport"
+
+events: List WireEvent
+events = [
+  SendStartup, RecvAuthOkPlain, RecvAuthSasl, SendSaslInitial, RecvAuthSaslContinue, SendSaslResponse,
+  RecvAuthSaslFinalVerified, RecvAuthOkAfterSasl, RecvReadyIdle, RecvReadyTx, RecvReadyFailed,
+  SendPipelineStep, SendSync, SendSimpleQuery, RecvErrorResponse, RecvCopyInStart, SendCopyData,
+  SendCopyDone, SendCopyFail, RecvCopyOutStart, RecvCopyData, RecvCopyDone, ExecListen, ExecSetGuc,
+  ExecDiscardAll, FatalTransport
+]
+
+wire: World WireEvent ConnState
+wire = World {
+  start = conn-init,
+  step = \event conn -> step-wire conn event,
+  events,
+  final = \c -> c.wire-phase == Broken,
+  within = \c -> c.pending-syncs <= 2,
+}
+
+ready-is-clean: ConnState -> Bool
+ready-is-clean c = c.wire-phase /= Ready || (c.pending-syncs == 0 && not c.pipeline-aborted)
+
+copy-is-inside-sync: ConnState -> Bool
+copy-is-inside-sync c = c.wire-phase /= CopyIn || c.pending-syncs > 0
+
+copying: ConnState -> Bool
+copying c = c.wire-phase == CopyIn || c.wire-phase == CopyOut
+
+-- Only the server's ReadyForQuery settles a sync.
+settles: ConnState -> WireEvent -> Option ConnState -> Bool
+settles before event result = case result of
+  Some after ->
+    after.pending-syncs >= before.pending-syncs
+    || event == RecvReadyIdle || event == RecvReadyTx || event == RecvReadyFailed
+  None -> True
+
+-- Signing in takes the server's OK, after SASL only once its signature is verified.
+signs-in: ConnState -> WireEvent -> Option ConnState -> Bool
+signs-in before event result = case result of
+  Some after ->
+    if after.wire-phase == StartupParams && before.wire-phase /= StartupParams then
+      (before.wire-phase == Connecting && event == RecvAuthOkPlain)
+      || (before.wire-phase == AuthVerified && event == RecvAuthOkAfterSasl)
+    else if after.wire-phase == AuthVerified && before.wire-phase /= AuthVerified then
+      event == RecvAuthSaslFinalVerified
+    else True
+  None -> True
+
+-- The server may report an error at any time while a query runs.
+accepts-errors: ConnState -> WireEvent -> Option ConnState -> Bool
+accepts-errors before event result =
+  if event == RecvErrorResponse && (before.wire-phase == PipelineBusy || copying before) then
+    case result of
+      Some after -> after.pipeline-aborted
+      None -> False
+  else True
+
+claims: List (Claim WireEvent ConnState)
+claims = [
+  Always "a ready connection owes nothing" ready-is-clean,
+  Always "copying in is inside a sync" copy-is-inside-sync,
+  EachStep "only ReadyForQuery settles a sync" settles,
+  EachStep "signing in needs the server's word" signs-in,
+  EachStep "a running query can fail" accepts-errors,
+  LeadsTo "copying ends" copying (\c -> not (copying c)) [SendCopyDone, RecvCopyDone]
+]
+
+main: [IO] Int
+main = do
+  report <- run-suite (explore "wire" wire claims)
+  _ <- ioWrite (to-bytes (render-report report))
+  if report-ok report then 0 else 1

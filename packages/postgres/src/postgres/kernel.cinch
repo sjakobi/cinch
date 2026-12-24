@@ -411,6 +411,7 @@ wire-pod-step w evt =
     7 -> case evt of
       17 -> pod-allow 7 tx sy ab li gu
       18 -> pod-allow 6 tx sy ab li gu
+      15 -> pod-allow 6 tx sy 1 li gu
       19 -> pod-allow 6 tx sy 1 li gu
       _ -> pod-deny ph tx sy ab li gu
     8 -> case evt of

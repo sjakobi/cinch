@@ -124,6 +124,11 @@ fn wire_codecs_scram_and_dependent_versions() {
 }
 
 #[test]
+fn every_wire_event_in_every_state() {
+    run_suite("wire_protocol_test", 0);
+}
+
+#[test]
 fn hkd_query_algebra_and_sql_islands() {
     run_suite("query_and_sql_island_test", 0);
 }
