@@ -22,6 +22,10 @@ Specifically, before considering a compiler feature complete:
 - **Stage 3 fixed point:** Rebuild the bootstrap ladder and pass `tooling/bootstrap.sh check` (or `tooling/bootstrap.sh --seed-stage3 auto check` / `tooling/module-build.sh --fixpoint` inside a feature lane, followed by a full cold `tooling/bootstrap.sh check` on the `main` integration wave) so Stages 2 and 3 reach a verified fixed point (with all smokes, interface self-check, and changed-source probe passing).
 - **Stage 3 test verification:** Route integration tests through `common::source_frontend` / `common::drive_with_profile` (never hardcoding Rust-seed-only entry points) and verify they pass directly against the Stage 3 self-hosted compiler via `tooling/run-stage-targets.sh --stage 3 ...`. Performance-optimization assertions (IR shape, allocation/reuse counts, specialization, devirtualization) target Stage 3; `seed/` only needs syntax, checking, and functional execution to work.
 
+## Design principles
+
+Before adding or changing a language feature, read [design/principles.md](design/principles.md).
+
 ## Tests and the Cinch corpus
 
 Cinch programs must not be embedded in Rust test source: no raw strings,

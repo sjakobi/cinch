@@ -15,6 +15,7 @@ Architecture and design documents for the Cinch language, compilers (`seed/` and
 ## Architecture index
 
 ### Language & type system
+- [**Design principles**](principles.md) — Principles that guide how language features behave, starting with the scope of parameter names.
 - [**Named type parameters and defaults**](named-type-parameters-proposal.md) — Record syntax for type arguments, default types and polymorphic SQL signatures.
 - [**Type system & dependent core**](type-system.md) — Stratified universes, dependent functions/pairs, indexed families, mutual data groups and SCC positivity, refinement types and implication/linear solvers, IEEE float refinements, Rank-N polymorphism, codata/guardedness, and proof automation.
 - [**Ownership, reclamation & allocators**](ownership-and-reclamation.md) — Usage multiplicities (`%0`/`%1`/`%aff`/`%many`), regions and borrows (`Ref`/`Mut`), Perceus precise reference counting, self-describing block headers (ABI 10), stack allocation of non-escaping blocks, arenas, and proven allocation budgets.

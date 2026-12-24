@@ -31,7 +31,7 @@ data Rect
 --
 -- @param r rectangle to measure
 -- @returns area in square units
-area: Rect -> Int
+area: (r: Rect) -> Int
 area r = case r of
   Rect w h -> w * h
 
