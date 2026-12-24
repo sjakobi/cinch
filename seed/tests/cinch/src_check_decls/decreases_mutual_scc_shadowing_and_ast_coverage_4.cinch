@@ -2,5 +2,5 @@ data Wrap a
   | MkWrap { val: a }
 
 #[decreases(n)]
-bad-rec: Nat -> Wrap Int
+bad-rec: (n: Nat) -> Wrap Int
 bad-rec n = MkWrap { val = case bad-rec n of MkWrap { val = x } -> x }

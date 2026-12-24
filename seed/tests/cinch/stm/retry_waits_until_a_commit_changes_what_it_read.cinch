@@ -5,13 +5,13 @@ import effect/stm/tmvar (TMVar, new-empty-io, put)
 import data/machine
 
 #[decreases(n)]
-produce: forall r. TMVar Nat -> I64 -> Nat -> [STM, Cancel r] Result LoadError Nat
+produce: forall r. TMVar Nat -> (n: I64) -> Nat -> [STM, Cancel r] Result LoadError Nat
 produce slot n x = if n < 1 then Ok 0 else case atomically-or-cancel (put slot x) of
   Some _ -> produce slot (wrapping-sub-i64 n 1) (x + 1)
   None -> Ok 0
 
 #[decreases(n)]
-consume: forall r. TMVar Nat -> I64 -> Nat -> [STM, Cancel r] Result LoadError Nat
+consume: forall r. TMVar Nat -> (n: I64) -> Nat -> [STM, Cancel r] Result LoadError Nat
 consume slot n acc = if n < 1 then Ok acc else
   case atomically-or-cancel (tmvar/take slot) of
     Some x -> consume slot (wrapping-sub-i64 n 1) (acc + x)

@@ -94,7 +94,7 @@ put-byte: InRange 0 255 Nat -> [IO r] Unit
 put-byte v = ioWrite (one-byte v)
 
 #[decreases(fuel)]
-worker: Nat -> [IO r, Cancel r] Result LoadError Nat
+worker: (fuel: Nat) -> [IO r, Cancel r] Result LoadError Nat
 worker fuel = if fuel == 0 then Ok 0 else case pollCancel () of
   True -> do
     put-byte 67

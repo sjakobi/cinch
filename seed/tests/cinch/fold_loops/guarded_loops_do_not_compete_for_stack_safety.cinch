@@ -5,7 +5,7 @@ import data/result
 import effect/throw
 
 #[decreases(n)]
-walk1: Nat -> [Throw Nat] Nat
+walk1: (n: Nat) -> [Throw Nat] Nat
 walk1 n = if n == 0 then throw 1 else walk1 (n - 1)
 
 check1: Nat -> Int
@@ -14,7 +14,7 @@ check1 n = case try-result (walk1 n) of
   Ok _ -> 1
 
 #[decreases(n)]
-walk2: Nat -> [Throw Nat] Nat
+walk2: (n: Nat) -> [Throw Nat] Nat
 walk2 n = if n == 0 then throw 2 else walk2 (n - 1)
 
 check2: Nat -> Int
@@ -23,7 +23,7 @@ check2 n = case try-result (walk2 n) of
   Ok _ -> 1
 
 #[decreases(n)]
-walk3: Nat -> [Throw Nat] Nat
+walk3: (n: Nat) -> [Throw Nat] Nat
 walk3 n = if n == 0 then throw 3 else walk3 (n - 1)
 
 check3: Nat -> Int
@@ -32,7 +32,7 @@ check3 n = case try-result (walk3 n) of
   Ok _ -> 1
 
 #[decreases(n)]
-walk4: Nat -> [Throw Nat] Nat
+walk4: (n: Nat) -> [Throw Nat] Nat
 walk4 n = if n == 0 then throw 4 else walk4 (n - 1)
 
 check4: Nat -> Int
@@ -41,7 +41,7 @@ check4 n = case try-result (walk4 n) of
   Ok _ -> 1
 
 #[decreases(n)]
-walk5: Nat -> [Throw Nat] Nat
+walk5: (n: Nat) -> [Throw Nat] Nat
 walk5 n = if n == 0 then throw 5 else walk5 (n - 1)
 
 check5: Nat -> Int
@@ -50,7 +50,7 @@ check5 n = case try-result (walk5 n) of
   Ok _ -> 1
 
 #[decreases(n)]
-walk6: Nat -> [Throw Nat] Nat
+walk6: (n: Nat) -> [Throw Nat] Nat
 walk6 n = if n == 0 then throw 6 else walk6 (n - 1)
 
 check6: Nat -> Int
@@ -59,7 +59,7 @@ check6 n = case try-result (walk6 n) of
   Ok _ -> 1
 
 #[decreases(n)]
-walk7: Nat -> [Throw Nat] Nat
+walk7: (n: Nat) -> [Throw Nat] Nat
 walk7 n = if n == 0 then throw 7 else walk7 (n - 1)
 
 check7: Nat -> Int
@@ -68,7 +68,7 @@ check7 n = case try-result (walk7 n) of
   Ok _ -> 1
 
 #[decreases(n)]
-walk8: Nat -> [Throw Nat] Nat
+walk8: (n: Nat) -> [Throw Nat] Nat
 walk8 n = if n == 0 then throw 8 else walk8 (n - 1)
 
 check8: Nat -> Int

@@ -1,5 +1,5 @@
 #[decreases(n)]
-loop-where-shadow: Nat -> Int
+loop-where-shadow: (n: Nat) -> Int
 loop-where-shadow n = g 100
   where
     g: Nat -> Int

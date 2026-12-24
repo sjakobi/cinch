@@ -1,5 +1,5 @@
 #[decreases(i)]
-spin: U64 -> U64
+spin: (i: U64) -> U64
 spin i = let j = wrapping-sub-u64 i 1 in spin j
 
 main: Int

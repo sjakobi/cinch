@@ -120,7 +120,7 @@ data Origins = {
 }
 
 #[decreases(len source - offset)]
-index-origins: Bytes -> Bytes -> Nat -> Nat -> list/List (Nat, String) -> Origins
+index-origins: Bytes -> (source: Bytes) -> (offset: Nat) -> Nat -> list/List (Nat, String) -> Origins
 index-origins prefix source offset line acc =
   if offset >= bytes/len source then Origins line (array/from-list (reverse acc))
   else
@@ -133,7 +133,7 @@ index-origins prefix source offset line acc =
 -- Find the last label strictly before the diagnostic. Diagnostics can
 -- arrive out of line order and a label applies only to following lines.
 #[decreases(hi - lo)]
-origin-before: Array (Nat, String) -> Nat -> Nat -> Nat -> Option (String, Nat)
+origin-before: Array (Nat, String) -> Nat -> (lo: Nat) -> (hi: Nat) -> Option (String, Nat)
 origin-before labels wanted lo hi =
   if lo >= hi then
     if lo == 0 then None else case array/get labels (lo - 1) of

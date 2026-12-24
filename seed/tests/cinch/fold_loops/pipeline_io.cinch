@@ -27,7 +27,7 @@ add-item acc x = do
   More (acc + x)
 
 #[decreases(n)]
-manual: Nat -> Nat -> Nat -> [IO] Nat
+manual: Nat -> Nat -> (n: Nat) -> [IO] Nat
 manual acc k n = if k == 0 then acc else do
   _r <- ioWrite (to-bytes "r")
   if n == 0 then acc else do

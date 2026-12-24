@@ -3,7 +3,7 @@ import data/bytes
 import data/machine
 
 #[decreases(bytes/len b - i)]
-walk: Bytes -> I64 -> I64
+walk: (b: Bytes) -> (i: I64) -> I64
 walk b i = if 0 <= i && i < len-i64 b then walk b (wrapping-add-i64 i 1) else i
 
 main: Int

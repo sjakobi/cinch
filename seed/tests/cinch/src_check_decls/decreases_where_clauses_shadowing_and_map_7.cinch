@@ -1,6 +1,6 @@
 import data/list as list
 #[decreases(n)]
-bad-map: Nat -> list/List (Int, Int)
+bad-map: (n: Nat) -> list/List (Int, Int)
 bad-map n = { 1 => match-val n }
   where
     match-val: Nat -> Int

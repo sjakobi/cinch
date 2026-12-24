@@ -7,7 +7,7 @@ instance Shape_Dot: Shape Dot
   shape-tag d = 2
 
 #[decreases(shape-size n)]
-down: Nat -> Int
+down: (n: Nat) -> Int
 down n = 0
 
 ask: Dot -> Int

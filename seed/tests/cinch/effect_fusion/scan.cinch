@@ -19,7 +19,7 @@ corec scan s = Pulse {
 }
 
 #[decreases(n)]
-drive: Pulse -> Nat -> Nat -> Nat -> [IO] Nat
+drive: Pulse -> (n: Nat) -> Nat -> Nat -> [IO] Nat
 drive xs n stop acc =
   if n == 0 then acc else do
     x <- produce xs.out

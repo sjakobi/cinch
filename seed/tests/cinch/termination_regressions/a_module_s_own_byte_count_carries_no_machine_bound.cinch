@@ -2,7 +2,7 @@ bytes-len-i64: Nat -> Nat
 bytes-len-i64 x = 100000000000000000000
 
 #[decreases(n)]
-walk: Nat -> Nat -> Nat
+walk: Nat -> (n: Nat) -> Nat
 walk x n = if 9223372036854775807 < bytes-len-i64 x then walk x n else n
 
 main: Int

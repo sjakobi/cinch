@@ -1,5 +1,5 @@
 #[decreases(n)]
-walk: U64 -> U64
+walk: (n: U64) -> U64
 walk n =
   let m = wrapping-add-u64 n 1 in
   if gt-u64 m 10 then (let n = wrapping-sub-u64 m 10 in walk m) else 0

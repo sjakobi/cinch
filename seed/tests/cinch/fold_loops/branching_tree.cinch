@@ -54,12 +54,12 @@ manual todo values = case todo of
     _ -> 0
 
 #[decreases(n)]
-skew: Bool -> Nat -> Tree -> Tree
+skew: Bool -> (n: Nat) -> Tree -> Tree
 skew left n tree = if n == 0 then tree else
   skew left (n - 1) (if left then Fork tree (Tip 1) else Fork (Tip 1) tree)
 
 #[decreases(n)]
-balanced: Nat -> Tree
+balanced: (n: Nat) -> Tree
 balanced n = if n == 0 then Tip 1 else Fork (balanced (n - 1)) (balanced (n - 1))
 
 check: String -> Tree -> Nat -> Bool

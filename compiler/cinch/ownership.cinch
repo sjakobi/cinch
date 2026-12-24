@@ -1672,7 +1672,7 @@ step-returns-unique active prev next-active out changed = case active of
       step-returns-unique rest prev next-active out True
 
 #[decreases(fuel)]
-fixpoint-returns-unique: Nat -> List CoreDefinition -> HashMap String Bool -> HashMap String Bool
+fixpoint-returns-unique: (fuel: Nat) -> List CoreDefinition -> HashMap String Bool -> HashMap String Bool
 fixpoint-returns-unique fuel active prev =
   if fuel == 0 then prev
   else case step-returns-unique active prev [] empty False of

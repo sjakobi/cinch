@@ -1328,7 +1328,7 @@ effect Log where
 fast-add : Int -> Int -> Int
 fast-add x y = (x + 0) + (y * 1)
 #[decreases(n)]
-count-down : Int -> Int
+count-down : (n: Int) -> Int
 count-down n = if n <= 0 then 0 else count-down (n - 1)
 double-u4 : Int -> Int
 double-u4 x = x + x

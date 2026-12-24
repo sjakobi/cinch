@@ -212,7 +212,7 @@ sct-targets-for: Nat -> list/List SGEdge -> list/List String
 sct-targets-for src edges = filter-map (\e -> case e of SGEdge s d st -> if s == src then Some ("param#" <> nat-to-string d <> (if st then " (<)" else " (<=)")) else None) edges
 
 #[decreases(arity - col)]
-sct-describe-params: Nat -> Nat -> list/List SGEdge -> list/List String
+sct-describe-params: (col: Nat) -> (arity: Nat) -> list/List SGEdge -> list/List String
 sct-describe-params col arity edges =
   if col >= arity then []
   else

@@ -30,7 +30,7 @@ visit acc x = do
   if x == 65 && acc == 1 then Halt x else More (acc + x)
 
 #[decreases(n)]
-manual: Nat -> Nat -> Nat -> [IO] Nat
+manual: Nat -> (n: Nat) -> Nat -> [IO] Nat
 manual acc n pending = do
   _r <- ioWrite (to-bytes "r")
   if n == 0 then (do

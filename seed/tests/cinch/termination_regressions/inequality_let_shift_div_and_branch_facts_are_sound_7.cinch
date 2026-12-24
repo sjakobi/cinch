@@ -5,7 +5,7 @@ step-down: I64 -> { s: I64 | 1 <= s } -> I64
 step-down n s =
   if lt-i64 n s then 0 else step-down (wrapping-sub-i64 n s) s
 #[decreases(n)]
-step-opt: I64 -> OptStep -> I64
+step-opt: (n: I64) -> OptStep -> I64
 step-opt n o = case o of
   NoStep -> 0
   SomeStep s ->

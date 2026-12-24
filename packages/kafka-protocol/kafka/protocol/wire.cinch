@@ -107,7 +107,7 @@ put-uvarint bb v = put-uvarint-bytes bb v 4
 -- Four shifts of 7 leave at most 4 bits of a `U32`, so with a budget of 4
 -- the budget-exhausted byte is always the final, unflagged one.
 #[decreases(left)]
-put-uvarint-bytes: BytesBuilder %1 -> U32 -> Nat -> BytesBuilder
+put-uvarint-bytes: BytesBuilder %1 -> U32 -> (left: Nat) -> BytesBuilder
 put-uvarint-bytes bb v left =
   if left == 0 || lt-u32 v 128 then
     push-u8 bb (wrapping-u32-to-u8 v)
@@ -132,7 +132,7 @@ put-uvarlong bb v = put-uvarlong-bytes bb v 9
 -- Nine shifts of 7 leave at most 1 bit of a `U64`, so with a budget of 9
 -- the budget-exhausted byte is always the final, unflagged one.
 #[decreases(left)]
-put-uvarlong-bytes: BytesBuilder %1 -> U64 -> Nat -> BytesBuilder
+put-uvarlong-bytes: BytesBuilder %1 -> U64 -> (left: Nat) -> BytesBuilder
 put-uvarlong-bytes bb v left =
   if left == 0 || lt-u64 v 128 then
     push-u8 bb (wrapping-u64-to-u8 v)

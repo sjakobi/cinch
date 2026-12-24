@@ -89,7 +89,7 @@
     "title": "Tight : on operator signature, explicit forall {r: Region} with @{...}, and #[decreases(n)] termination",
     "kind": "run_pass",
     "files": {
-      "main.cinch": "(<+>): Int -> Int -> Int\n(<+>) a b = a + b\n\ndata Box { r: Region } a = { item: a }\n\nunbox: forall {r: Region} a. Box r a -> a\nunbox b = b.item\n\n#[decreases(n)]\nack-like: Nat -> Nat -> Nat\nack-like n acc = if n == 0 then acc else ack-like (n - 1) (acc + 1)\n\nmain: Int\nmain =\n  let b = Box { item = 20 }\n      x = unbox @{ a = Int } b\n      y = ack-like 22 0\n  in if (x <+> y) == 42 then 0 else 1\n"
+      "main.cinch": "(<+>): Int -> Int -> Int\n(<+>) a b = a + b\n\ndata Box { r: Region } a = { item: a }\n\nunbox: forall {r: Region} a. Box r a -> a\nunbox b = b.item\n\n#[decreases(n)]\nack-like: (n: Nat) -> Nat -> Nat\nack-like n acc = if n == 0 then acc else ack-like (n - 1) (acc + 1)\n\nmain: Int\nmain =\n  let b = Box { item = 20 }\n      x = unbox @{ a = Int } b\n      y = ack-like 22 0\n  in if (x <+> y) == 42 then 0 else 1\n"
     },
     "expect": {
       "exit_code": 0

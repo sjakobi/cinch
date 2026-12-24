@@ -21,7 +21,7 @@ visit acc xs = do
   More (foldl digit acc xs)
 
 #[decreases(n)]
-manual: Nat -> Nat -> Nat -> List Nat -> Nat -> [IO] Nat
+manual: Nat -> Nat -> Nat -> List Nat -> (n: Nat) -> [IO] Nat
 manual acc width used pending n = if width == 0 then acc else do
   _r <- ioWrite (to-bytes "r")
   if n == 0 then (if used == 0 then acc else

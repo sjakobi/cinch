@@ -363,7 +363,7 @@ validation-skip input i mode =
 
 -- | Validate all special bytes, counting escapes after 16-byte SIMD ordinary-span scans.
 #[decreases(len input - i, 1)]
-validate-from: Bytes -> Nat -> U8 -> U64 -> Result Failure U64
+validate-from: (input: Bytes) -> (i: Nat) -> U8 -> U64 -> Result Failure U64
 validate-from input i mode counts = if i < len input then
   let si = to-i64 i in
   if 0 <= si && si < len-i64 input then
@@ -379,7 +379,7 @@ validate-from input i mode counts = if i < len input then
 
 -- | Check one scalar percent, plus or host byte with precise original component offsets.
 #[decreases(len input - i, 0)]
-validate-one: Bytes -> Nat -> U8 -> U64 -> Result Failure U64
+validate-one: (input: Bytes) -> (i: Nat) -> U8 -> U64 -> Result Failure U64
 validate-one input i mode counts = if i < len input then
   let byte = get input i in
   if byte == 37 then case validate-percent input i mode of

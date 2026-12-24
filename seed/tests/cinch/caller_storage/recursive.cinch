@@ -9,7 +9,7 @@ twice: Nat -> Nat
 twice n = n + n
 
 #[decreases(k)]
-decide: Nat -> Bool -> (Nat -> Nat)
+decide: (k: Nat) -> Bool -> (Nat -> Nat)
 decide k save =
   if k == 0 then twice else
     let action = add k k in

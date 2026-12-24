@@ -207,7 +207,7 @@ encode-buffer-from b i out oi =
 encode-loop8: (src-limit + 8 <= len b, dst-limit + 16 <= len out)
   => (b: Bytes) -> (src-limit: Nat) -> (last-src: { r: I64 | r == src-limit && r <= 9223372036854775799 })
   -> (out: Bytes) -> (dst-limit: Nat) -> (last-dst: { r: I64 | r == dst-limit })
-  -> I64 -> I64 -> Unit
+  -> (i: I64) -> I64 -> Unit
 encode-loop8 b src-limit last-src out dst-limit last-dst i oi =
   if 0 <= i && i <= last-src && 0 <= oi && oi <= last-dst then
     let stored = store-u128-at out oi (encode8 (load-le64-at b i)) in

@@ -46,7 +46,7 @@ via-navy: Nat -> Nat
 via-navy x = navy x
 
 #[decreases(n)]
-drain: (Nat -> Nat) -> Nat -> Nat -> Nat
+drain: (Nat -> Nat) -> (n: Nat) -> Nat -> Nat
 drain step n acc =
   if n == 0 then acc else drain step (n - 1) (acc + step n)
 

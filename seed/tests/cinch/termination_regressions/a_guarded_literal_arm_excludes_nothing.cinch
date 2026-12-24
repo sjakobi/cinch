@@ -5,7 +5,7 @@ minus: Nat -> Nat -> Nat
 minus a b = if b <= a then a - b else 0
 
 #[decreases(n)]
-f: Nat -> Nat
+f: (n: Nat) -> Nat
 f n = case n of
   0 | stop n -> 0
   k -> f (minus k 1)

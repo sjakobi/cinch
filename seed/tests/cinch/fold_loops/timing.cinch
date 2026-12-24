@@ -26,7 +26,7 @@ visit: Nat -> Nat -> FoldStep Nat
 visit acc x = if x == 2 then Halt (acc + x) else More (acc + x)
 
 #[decreases(n)]
-manual: Nat -> Nat -> Nat
+manual: Nat -> (n: Nat) -> Nat
 manual acc n = if n == 0 then acc else
   let rest = n - 1 in
   let x = n + 1 in
@@ -42,14 +42,14 @@ identity: Nat -> Nat
 identity x = x
 
 #[decreases(n)]
-direct: Nat -> Nat -> Nat -> Nat
+direct: (n: Nat) -> Nat -> Nat -> Nat
 direct n acc size = if n == 0 then acc + size else direct (n - 1) (acc + n) (size + 1)
 
 checked: Nat -> Nat -> [Throw Nat] FoldStep Nat
 checked acc x = if x == 1 then throw acc else More (acc + x)
 
 #[decreases(n)]
-checked-loop: Nat -> Nat -> [Throw Nat] Nat
+checked-loop: Nat -> (n: Nat) -> [Throw Nat] Nat
 checked-loop acc n = if n == 0 then acc else
   if n == 1 then throw acc else checked-loop (acc + n) (n - 1)
 
@@ -63,7 +63,7 @@ checked-size: Nat -> Nat -> [Throw Nat] Nat
 checked-size size x = if size == 9999999 then throw 77 else size + 1
 
 #[decreases(n)]
-checked-direct: Nat -> Nat -> Nat -> [Throw Nat] Nat
+checked-direct: (n: Nat) -> Nat -> Nat -> [Throw Nat] Nat
 checked-direct n acc size = if n == 0 then acc + size else
   if n == 1 then throw acc else
   let after = acc + n in

@@ -2,7 +2,7 @@ f: (n: Nat) -> (m: { k: Nat | k <= n }) -> { r: Nat | n < 5 }
 f n m = 0
 
 #[decreases(5 - i)]
-walk: Nat -> Nat
+walk: (i: Nat) -> Nat
 walk i = let j = f i 0 in walk (i + 1)
 
 main: Int

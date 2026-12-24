@@ -1,7 +1,7 @@
 
 export main
 #[decreases(total - filled)]
-rep-double-bad: I64 -> I64 -> I64
+rep-double-bad: (filled: I64) -> (total: I64) -> I64
 rep-double-bad filled total =
   if gt-i64 filled total then 0
   else if le-i64 total filled then filled

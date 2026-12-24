@@ -5,7 +5,7 @@ import data/nat
 import data/option
 
 #[decreases(n)]
-walk: Nat -> Nat -> Nat -> Nat -> Nat -> Option (Nat -> Nat)
+walk: (n: Nat) -> Nat -> Nat -> Nat -> Nat -> Option (Nat -> Nat)
 walk n a b tally stop =
   if n == 0 then if tally == 2928 then None else Some (combine 0 0)
   else

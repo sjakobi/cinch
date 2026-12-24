@@ -61,8 +61,8 @@
       "kind": "cli",
       "files": {
         ".cinchpkg": "{\n  \"schema\": 2,\n  \"name\": \"f15-edge11-mutual-decreases\",\n  \"version\": \"0.1.0\",\n  \"modules\": [\n    { \"path\": \"app/even.cinch\" },\n    { \"path\": \"app/odd.cinch\" },\n    { \"path\": \"main.cinch\" }\n  ]\n}\n",
-        "app/even.cinch": "import app/odd (is-odd)\nexport EvenTag, is-even\n\ndata EvenTag = { val: Nat }\n\n#[decreases(n)]\nis-even: Nat -> Bool\nis-even n = if n == 0 then True else is-odd (n - 1)\n",
-        "app/odd.cinch": "import app/even (is-even)\nexport OddTag, is-odd\n\ndata OddTag = { val: Nat }\n\n#[decreases(n)]\nis-odd: Nat -> Bool\nis-odd n = if n == 0 then False else is-even (n - 1)\n",
+        "app/even.cinch": "import app/odd (is-odd)\nexport EvenTag, is-even\n\ndata EvenTag = { val: Nat }\n\n#[decreases(n)]\nis-even: (n: Nat) -> Bool\nis-even n = if n == 0 then True else is-odd (n - 1)\n",
+        "app/odd.cinch": "import app/even (is-even)\nexport OddTag, is-odd\n\ndata OddTag = { val: Nat }\n\n#[decreases(n)]\nis-odd: (n: Nat) -> Bool\nis-odd n = if n == 0 then False else is-even (n - 1)\n",
         "main.cinch": "import app/even (is-even)\nimport app/odd (is-odd)\n\nmain: Int\nmain = if is-even 10 && is-odd 9 then 0 else 1\n"
       },
       "args": ["iface", "dump", "app/even", "--json"],

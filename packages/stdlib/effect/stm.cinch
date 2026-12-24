@@ -566,7 +566,7 @@ publish-all: list/List Staged -> [STM] I64
 publish-all staged = publish-until-settled staged (staged-count staged + 1)
 
 #[decreases(fuel)]
-publish-until-settled: list/List Staged -> Nat -> [STM] I64
+publish-until-settled: list/List Staged -> (fuel: Nat) -> [STM] I64
 publish-until-settled staged fuel =
   if fuel == 0 then 0
   else if publish-pass staged 0 == 0 then 0
@@ -686,7 +686,7 @@ commit tx = case tx of
 
 -- A bounded spin: `fuel` hints, one per step.
 #[decreases(fuel)]
-spin-for: I64 -> [STM] I64
+spin-for: (fuel: I64) -> [STM] I64
 spin-for fuel = if fuel < 1 then 0 else case cpu-relax fuel of
   _ -> spin-for (wrapping-sub-i64 fuel 1)
 

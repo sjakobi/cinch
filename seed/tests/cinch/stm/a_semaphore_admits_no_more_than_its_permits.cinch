@@ -18,7 +18,7 @@ leave sem inside = do
   signal sem
 
 #[decreases(n)]
-visit: forall r. TSem -> TVar Nat -> TVar Nat -> I64 -> [STM, Cancel r] Result LoadError Nat
+visit: forall r. TSem -> TVar Nat -> TVar Nat -> (n: I64) -> [STM, Cancel r] Result LoadError Nat
 visit sem inside peak n = if n < 1 then Ok 0 else
   case atomically-or-cancel (enter sem inside peak) of
     Some _ -> case atomically-or-cancel (leave sem inside) of

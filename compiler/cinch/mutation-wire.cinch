@@ -235,7 +235,7 @@ decl-doc-size d = case d of
   other -> 1
 
 #[decreases(fuel)]
-declaration-document-f: Nat -> Decl -> Option Json
+declaration-document-f: (fuel: Nat) -> Decl -> Option Json
 declaration-document-f fuel declaration =
   if fuel == 0 then None
   else case declaration of
@@ -264,7 +264,7 @@ declaration-document: Decl -> Option Json
 declaration-document declaration = declaration-document-f (decl-doc-size declaration + 4) declaration
 
 #[decreases(fuel)]
-declarations-document-f: Nat -> list/List Decl -> Option Json
+declarations-document-f: (fuel: Nat) -> list/List Decl -> Option Json
 declarations-document-f fuel declarations =
   if fuel == 0 then None
   else case declarations of

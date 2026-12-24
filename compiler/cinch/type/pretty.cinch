@@ -274,7 +274,7 @@ patterns-apart: list/List TypeFamilyRuleSet -> list/List Nat -> UType -> list/Li
 patterns-apart fams pv1 a pv2 b = patterns-apart-b 4096 fams pv1 a pv2 b
 
 #[decreases(budget)]
-patterns-apart-b: Nat -> list/List TypeFamilyRuleSet -> list/List Nat -> UType -> list/List Nat -> UType -> Bool
+patterns-apart-b: (budget: Nat) -> list/List TypeFamilyRuleSet -> list/List Nat -> UType -> list/List Nat -> UType -> Bool
 patterns-apart-b budget fams pv1 a pv2 b =
   if budget == 0 then False
   else if is-pat-var pv1 a || is-pat-var pv2 b then False
@@ -346,7 +346,7 @@ patterns-apart-b budget fams pv1 a pv2 b =
     other -> False
 
 #[decreases(budget)]
-lists-apart-b: Nat -> list/List TypeFamilyRuleSet -> list/List Nat -> list/List UType -> list/List Nat -> list/List UType -> Bool
+lists-apart-b: (budget: Nat) -> list/List TypeFamilyRuleSet -> list/List Nat -> list/List UType -> list/List Nat -> list/List UType -> Bool
 lists-apart-b budget fams pv1 xs pv2 ys =
   if budget == 0 then False
   else case xs of

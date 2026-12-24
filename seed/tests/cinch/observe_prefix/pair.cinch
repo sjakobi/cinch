@@ -16,7 +16,7 @@ corec scan x y = Pulse {
 }
 
 #[decreases(n)]
-drive: Pulse -> Nat -> Nat -> Nat
+drive: Pulse -> (n: Nat) -> Nat -> Nat
 drive xs n acc =
   if n == 0 then acc else
     let x = xs.out in

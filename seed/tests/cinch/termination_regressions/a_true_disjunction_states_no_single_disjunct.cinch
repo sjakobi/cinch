@@ -2,7 +2,7 @@ again: Nat -> Bool
 again i = True
 
 #[decreases(n - i)]
-walk: Nat -> Nat -> Nat
+walk: (n: Nat) -> (i: Nat) -> Nat
 walk n i = if i < n || again i then walk n (i + 1) else i
 
 main: Int

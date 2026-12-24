@@ -296,7 +296,7 @@ cinch-quote-string s =
   cinch-quote-loop bs 0 len (Cons "\"" Nil)
 
 #[decreases(len - pos)]
-cinch-quote-loop: Bytes -> Nat -> Nat -> List String -> String
+cinch-quote-loop: Bytes -> (pos: Nat) -> (len: Nat) -> List String -> String
 cinch-quote-loop bs pos len acc =
   if pos < len && pos < w-bytes/len bs then
     let b = w-bytes/get bs pos in
@@ -373,7 +373,7 @@ unescape-source-label raw =
   unescape-label-loop bs 0 len Nil
 
 #[decreases(len - pos)]
-unescape-label-loop: Bytes -> Nat -> Nat -> List String -> String
+unescape-label-loop: Bytes -> (pos: Nat) -> (len: Nat) -> List String -> String
 unescape-label-loop bs pos len acc =
   if pos < len && pos < w-bytes/len bs then
     let b = w-bytes/get bs pos in
@@ -562,7 +562,7 @@ reverse-class-spine sp acc = case sp of
   CSCons x rest -> reverse-class-spine rest (CSCons x acc)
 
 #[decreases(len - pos)]
-compile-class-body: Bytes -> Nat -> Nat -> Bool -> ClassSpine -> Result String (ClassSpine, Nat)
+compile-class-body: Bytes -> (pos: Nat) -> (len: Nat) -> Bool -> ClassSpine -> Result String (ClassSpine, Nat)
 compile-class-body bs pos len first acc =
   if pos >= len || pos >= w-bytes/len bs then
     Err "unfinished lexical character class"
@@ -899,7 +899,7 @@ skip-host-token-bytes bs pos end =
   else Ok None
 
 #[decreases(end - pos)]
-find-island-end: Bytes -> Nat -> Nat -> Nat -> Result String Nat
+find-island-end: Bytes -> (pos: Nat) -> (end: Nat) -> Nat -> Result String Nat
 find-island-end bs pos end depth =
   if depth == 0 then Ok (saturating-sub pos 1)
   else if pos >= end || pos >= w-bytes/len bs then
@@ -914,7 +914,7 @@ find-island-end bs pos end depth =
       else find-island-end bs (pos + 1) end depth
 
 #[decreases(end - pos)]
-find-host-end: Bytes -> Nat -> Nat -> List Nat -> Result String Nat
+find-host-end: Bytes -> (pos: Nat) -> (end: Nat) -> List Nat -> Result String Nat
 find-host-end bs pos end stack =
   if pos >= end || pos >= w-bytes/len bs then
     Err "unterminated embedded Cinch brace block"
@@ -1075,7 +1075,7 @@ is-decl-keyword w =
     || str-eq w "refines" || str-eq w "when"
 
 #[decreases(len - pos)]
-has-top-level-semicolon: Bytes -> Nat -> Nat -> Nat -> Bool
+has-top-level-semicolon: Bytes -> (pos: Nat) -> (len: Nat) -> Nat -> Bool
 has-top-level-semicolon bs pos len depth =
   if pos >= len || pos >= w-bytes/len bs then False
   else case skip-host-token-bytes bs pos len of

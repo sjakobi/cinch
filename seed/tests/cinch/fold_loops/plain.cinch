@@ -19,7 +19,7 @@ double: Nat -> Nat
 double x = x + x
 
 #[decreases(n)]
-manual: Nat -> Nat -> Nat
+manual: Nat -> (n: Nat) -> Nat
 manual acc n = if n == 0 then acc else manual (acc + (n + n)) (n - 1)
 
 main: Int

@@ -289,7 +289,7 @@ expr-sign: list/List UType -> UType -> list/List String -> Option Bool
 expr-sign hyps t nat-keys = expr-sign-b 4096 hyps t nat-keys
 
 #[decreases(fuel)]
-expr-sign-b: Nat -> list/List UType -> UType -> list/List String -> Option Bool
+expr-sign-b: (fuel: Nat) -> list/List UType -> UType -> list/List String -> Option Bool
 expr-sign-b fuel hyps t nat-keys =
   if fuel == 0 then None
   else case eval-const-utype t of

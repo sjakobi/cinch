@@ -1,5 +1,5 @@
 #[decreases(n)]
-count: U64 -> U64
+count: (n: U64) -> U64
 count n = if gt-u64 n 0 then count (saturating-sub-u64 n 1) else 0
 
 main: Int

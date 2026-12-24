@@ -413,7 +413,7 @@ toml-char-len cs = case cs of
   _ : rest -> 1 + toml-char-len rest
 
 #[decreases(fuel)]
-toml-skip-ws-nl-f: Nat -> List Char -> List Char
+toml-skip-ws-nl-f: (fuel: Nat) -> List Char -> List Char
 toml-skip-ws-nl-f fuel cs =
   if fuel == 0 then cs
   else case cs of
@@ -494,7 +494,7 @@ toml-parse-simple-key cs = case toml-skip-ws cs of
     else None
 
 #[decreases(fuel)]
-toml-parse-key-path-tail-f: Nat -> List Char -> Option (List String, List Char)
+toml-parse-key-path-tail-f: (fuel: Nat) -> List Char -> Option (List String, List Char)
 toml-parse-key-path-tail-f fuel cs =
   if fuel == 0 then None
   else
@@ -670,7 +670,7 @@ toml-insert-kv sec ks v root = case sec of
   SecTable path -> toml-set-path (toml-append-strings path ks) v root
   SecAot path -> toml-insert-in-aot path ks v root
 #[decreases(fuel)]
-toml-parse-array-items-f: Nat -> List Char -> Option (Json, List Char)
+toml-parse-array-items-f: (fuel: Nat) -> List Char -> Option (Json, List Char)
 toml-parse-array-items-f fuel cs =
   if fuel == 0 then None
   else
@@ -700,7 +700,7 @@ toml-parse-array-items: List Char -> Option (Json, List Char)
 toml-parse-array-items cs = toml-parse-array-items-f (toml-char-len cs * 2 + 16) cs
 
 #[decreases(fuel)]
-toml-parse-inline-table-items-f: Nat -> List Char -> Json -> Option (Json, List Char)
+toml-parse-inline-table-items-f: (fuel: Nat) -> List Char -> Json -> Option (Json, List Char)
 toml-parse-inline-table-items-f fuel cs obj =
   if fuel == 0 then None
   else
@@ -737,7 +737,7 @@ toml-parse-inline-table-items: List Char -> Json -> Option (Json, List Char)
 toml-parse-inline-table-items cs obj = toml-parse-inline-table-items-f (toml-char-len cs * 2 + 16) cs obj
 
 #[decreases(fuel)]
-toml-parse-value-f: Nat -> List Char -> Option (Json, List Char)
+toml-parse-value-f: (fuel: Nat) -> List Char -> Option (Json, List Char)
 toml-parse-value-f fuel cs =
   if fuel == 0 then None
   else case toml-skip-ws cs of
@@ -763,7 +763,7 @@ toml-parse-value: List Char -> Option (Json, List Char)
 toml-parse-value cs = toml-parse-value-f (toml-char-len cs * 2 + 16) cs
 
 #[decreases(fuel)]
-toml-parse-doc-f: Nat -> List Char -> TomlSection -> Json -> Option Json
+toml-parse-doc-f: (fuel: Nat) -> List Char -> TomlSection -> Json -> Option Json
 toml-parse-doc-f fuel cs sec root =
   if fuel == 0 then None
   else

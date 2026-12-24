@@ -54,7 +54,7 @@ clause-document: forall a. (a -> Json) -> StructuralClause a -> Json
 clause-document carrier (SClause patterns body) = array [pattern-documents carrier patterns, expression-document carrier body]
 
 #[decreases(fuel)]
-structural-documents-f: forall a. Nat -> (a -> Json) -> list/List (StructuralFunction a) -> Json
+structural-documents-f: forall a. (fuel: Nat) -> (a -> Json) -> list/List (StructuralFunction a) -> Json
 structural-documents-f fuel carrier fs =
   if fuel == 0 then JArrEnd
   else case fs of
@@ -62,7 +62,7 @@ structural-documents-f fuel carrier fs =
     f : rest -> JArr (structural-document-f (fuel - 1) carrier f) (structural-documents-f (fuel - 1) carrier rest)
 
 #[decreases(fuel)]
-structural-document-f: forall a. Nat -> (a -> Json) -> StructuralFunction a -> Json
+structural-document-f: forall a. (fuel: Nat) -> (a -> Json) -> StructuralFunction a -> Json
 structural-document-f fuel carrier function =
   if fuel == 0 then JNull
   else array [JStr "structural-function-v1", JStr (structural-identity function),
@@ -210,7 +210,7 @@ alpha-type-ids: Nat -> list/List Nat -> Json
 alpha-type-ids next ids = case ids of [] -> JArrEnd; first : rest -> JArr (JNum (to-int next)) (alpha-type-ids (next + 1) rest)
 
 #[decreases(fuel)]
-structural-alpha-documents-f: forall a. Nat -> (list/List Nat -> a -> Json) -> list/List (StructuralFunction a) -> Json
+structural-alpha-documents-f: forall a. (fuel: Nat) -> (list/List Nat -> a -> Json) -> list/List (StructuralFunction a) -> Json
 structural-alpha-documents-f fuel carrier fs =
   if fuel == 0 then JArrEnd
   else case fs of
@@ -218,7 +218,7 @@ structural-alpha-documents-f fuel carrier fs =
     f : rest -> JArr (structural-alpha-document-f (fuel - 1) carrier f) (structural-alpha-documents-f (fuel - 1) carrier rest)
 
 #[decreases(fuel)]
-structural-alpha-document-f: forall a. Nat -> (list/List Nat -> a -> Json) -> StructuralFunction a -> Json
+structural-alpha-document-f: forall a. (fuel: Nat) -> (list/List Nat -> a -> Json) -> StructuralFunction a -> Json
 structural-alpha-document-f fuel carrier function =
   if fuel == 0 then JNull
   else

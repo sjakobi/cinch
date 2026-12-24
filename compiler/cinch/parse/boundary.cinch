@@ -46,7 +46,7 @@ delimiter-depth fl depth opening closing =
 -- Test the boundary before stepping over a delimiter. A closing brace
 -- can also terminate the current declaration.
 #[decreases(end - i)]
-scan-boundary: Bytes -> Nat -> Nat -> Nat -> U8 -> U8 -> U8 -> Nat
+scan-boundary: Bytes -> (i: Nat) -> (end: Nat) -> Nat -> U8 -> U8 -> U8 -> Nat
 scan-boundary flags i end depth stop opening closing =
   if i >= end || i >= len flags then i
   else
@@ -62,14 +62,14 @@ scan-brace-end flags i end = scan-boundary flags i end 0 brace-close brace-open 
 -- Byte offsets, with an exclusive limit. Comments and quoted strings
 -- mask syntax in both the slab lexer and Unicode operator normalization.
 #[decreases(end - pos)]
-skip-line-comment: Bytes -> Nat -> Nat -> Nat
+skip-line-comment: Bytes -> (pos: Nat) -> (end: Nat) -> Nat
 skip-line-comment src pos end =
   if pos >= end || pos >= len src then pos
   else if get-u8 src pos == 10 then pos
   else skip-line-comment src (pos + 1) end
 
 #[decreases(end - pos)]
-skip-block-comment: Bytes -> Nat -> Nat -> Nat -> Nat
+skip-block-comment: Bytes -> (pos: Nat) -> (end: Nat) -> Nat -> Nat
 skip-block-comment src pos end depth =
   if pos >= end || pos >= len src || depth == 0 then pos
   else if pos + 1 < end && pos + 1 < len src then
@@ -82,7 +82,7 @@ skip-block-comment src pos end depth =
   else pos + 1
 
 #[decreases(end - pos)]
-scan-quoted: Bytes -> Nat -> Nat -> U8 -> Nat
+scan-quoted: Bytes -> (pos: Nat) -> (end: Nat) -> U8 -> Nat
 scan-quoted src pos end quote =
   if pos >= end || pos >= len src then pos
   else

@@ -19,7 +19,7 @@ identity: Nat -> Nat
 identity x = x
 
 #[decreases(n)]
-manual: Nat -> Nat -> Nat -> Nat
+manual: (n: Nat) -> Nat -> Nat -> Nat
 manual n acc size = if n == 0 then acc + size else manual (n - 1) (acc + n) (size + 1)
 
 main: Int

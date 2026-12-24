@@ -297,7 +297,7 @@ cooperative-release service c group strategy counts hooks previous membership =
 -- `previous` is empty (and nothing is revoked) after at most its length in
 -- rounds; `rounds` counts that bound down.
 #[decreases(rounds)]
-cooperative-release-rounds: forall (r: Region). Service -> Consumer r -> GroupConfig -> Strategy -> list/List (String, I32) -> RebalanceHooks r -> list/List TopicPartition -> Membership -> Nat -> [Async r, IO, Mut r, Cancel r, MVar] Result errors/Error Membership
+cooperative-release-rounds: forall (r: Region). Service -> Consumer r -> GroupConfig -> Strategy -> list/List (String, I32) -> RebalanceHooks r -> list/List TopicPartition -> Membership -> (rounds: Nat) -> [Async r, IO, Mut r, Cancel r, MVar] Result errors/Error Membership
 cooperative-release-rounds service c group strategy counts hooks previous membership rounds =
   case service-set-membership service membership of
     Err error -> Err error

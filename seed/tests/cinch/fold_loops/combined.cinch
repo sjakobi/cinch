@@ -30,7 +30,7 @@ score: Nat -> Nat -> Nat
 score x y = x * 10 + y
 
 #[decreases(n)]
-manual: Nat -> Nat -> Nat -> [IO] Nat
+manual: (n: Nat) -> Nat -> Nat -> [IO] Nat
 manual n acc size = do
   _r <- ioWrite (to-bytes "r")
   if n == 0 then score acc size else do

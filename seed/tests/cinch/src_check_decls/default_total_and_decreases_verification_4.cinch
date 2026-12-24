@@ -1,5 +1,5 @@
 #[decreases(n)]
-stuck: Nat -> Nat
+stuck: (n: Nat) -> Nat
 stuck n = if n == 0 then 0 else stuck n
 main: Int
 main = 0

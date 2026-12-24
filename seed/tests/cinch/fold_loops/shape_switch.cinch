@@ -6,7 +6,7 @@ import data/nat
 
 -- The old callback is consumed before the next iteration uses its replacement.
 #[decreases(n)]
-rotate: (Nat -> Nat) -> Bool -> Nat -> Nat -> Nat
+rotate: (Nat -> Nat) -> Bool -> (n: Nat) -> Nat -> Nat
 rotate f flag n total =
   if n == 0 then total else
     let next = if flag then make-short 7 else make-long 12 "12" in

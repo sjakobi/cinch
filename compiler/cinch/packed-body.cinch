@@ -92,7 +92,7 @@ hold-package-source: forall a. Bytes -> a -> a
 hold-package-source source result = case len source of _ -> result
 
 #[decreases(end - at)]
-read-region-words: I64 -> Nat -> Nat -> list/List Nat -> Array Nat
+read-region-words: I64 -> (at: Nat) -> (end: Nat) -> list/List Nat -> Array Nat
 read-region-words address at end backwards =
   if at + 4 > end then array/from-list (reverse backwards)
   else read-region-words address (at + 4) end ((word address at) : backwards)
@@ -105,7 +105,7 @@ extract-region-words source region = case region of
     else array/from-list []
 
 #[decreases(end - at)]
-extract-signature-callees: Bytes -> Array PackedSignature -> Nat -> Nat -> list/List (Option (list/List String)) -> Array (Option (list/List String))
+extract-signature-callees: Bytes -> Array PackedSignature -> (at: Nat) -> (end: Nat) -> list/List (Option (list/List String)) -> Array (Option (list/List String))
 extract-signature-callees source signatures at end backwards =
   if at >= end then array/from-list (reverse backwards) else
   (case array/get signatures at of
@@ -127,7 +127,7 @@ retain-checked-body-table source strings nodes operands signatures =
   in CheckedBodyTable identity (len source) strings node-words operand-words signatures callees (index-packed-signatures signatures 0 (array/length signatures) empty)
 
 #[decreases(end - at)]
-index-packed-signatures: Array PackedSignature -> Nat -> Nat -> HashMap String Nat -> HashMap String Nat
+index-packed-signatures: Array PackedSignature -> (at: Nat) -> (end: Nat) -> HashMap String Nat -> HashMap String Nat
 index-packed-signatures signatures at end indexed =
   if at >= end then indexed else
   (case array/get signatures at of
@@ -152,7 +152,7 @@ checked-definition table id = case table of
     other -> None)
 
 #[decreases(end - at)]
-packed-callees: I64 -> Array PackedSignature -> Nat -> Nat -> list/List String -> Option (list/List String)
+packed-callees: I64 -> Array PackedSignature -> (at: Nat) -> (end: Nat) -> list/List String -> Option (list/List String)
 packed-callees address signatures at end backwards =
   if at >= end then Some (reverse backwards) else
     (case array/get signatures (word address at) of
@@ -237,7 +237,7 @@ packed-term-budget: PackedTerm -> Nat
 packed-term-budget (PackedTerm table id) = packed-node-budget table
 
 #[decreases(budget)]
-packed-term-json-within: PackedTerm -> Nat -> Json
+packed-term-json-within: PackedTerm -> (budget: Nat) -> Json
 packed-term-json-within term budget =
   if budget == 0 then JNull else
   (case packed-node term of
@@ -256,7 +256,7 @@ packed-term-json-within term budget =
     InvalidPackedTerm -> JNull)
 
 #[decreases(budget)]
-packed-args-json-within: PackedArguments -> Nat -> Json
+packed-args-json-within: PackedArguments -> (budget: Nat) -> Json
 packed-args-json-within args budget =
   if budget == 0 then JNull else
   (case packed-argument-node args of

@@ -151,7 +151,7 @@ short-action-name: String -> String
 short-action-name text = short-action-name-from text (string/length text) 0 0
 
 #[decreases(len - idx)]
-short-action-name-from: String -> Nat -> Nat -> Nat -> String
+short-action-name-from: String -> (len: Nat) -> (idx: Nat) -> Nat -> String
 short-action-name-from text len idx start =
   if idx >= len then slice text start len
   else

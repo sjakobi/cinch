@@ -2,7 +2,7 @@
 foreign import ccall "labs" up: (i: I64) -> [IO] { r: I64 | i < r }
 
 #[decreases(n - i)]
-walk: I64 -> I64 -> [IO] I64
+walk: (n: I64) -> (i: I64) -> [IO] I64
 walk n i = if lt-i64 i n then (do { j <- up i ; walk n j }) else i
 
 main: Int

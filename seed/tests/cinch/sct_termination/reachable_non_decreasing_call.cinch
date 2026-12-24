@@ -1,5 +1,5 @@
 #[decreases(n)]
-countdown: Nat -> Nat
+countdown: (n: Nat) -> Nat
 countdown n =
   if n > 0 then
     if n == 1 then countdown n else countdown (n - 1)

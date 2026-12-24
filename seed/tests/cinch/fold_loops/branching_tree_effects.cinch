@@ -63,7 +63,7 @@ check-machine =
 
 -- Abandon a chain with many live siblings at the first combine.
 #[decreases(n)]
-nest: Bool -> Nat -> Tree -> Tree
+nest: Bool -> (n: Nat) -> Tree -> Tree
 nest left n tree = if n == 0 then tree else
   nest left (n - 1) (if left then Fork tree (Tip 2) else Fork (Tip 1) tree)
 
@@ -79,7 +79,7 @@ deep-replay = handle (machine (nest False 100000 (Fork (Tip 0) (Tip 7))) Finish)
     decide a resume k -> k a + k (a + 1))
 
 #[decreases(n)]
-requests: Nat -> Tree -> Tree
+requests: (n: Nat) -> Tree -> Tree
 requests n tree = if n == 0 then tree else requests (n - 1) (Fork (Tip 0) tree)
 
 -- Every fork issues a request. No explicit driver or hand-written trampoline.
@@ -91,7 +91,7 @@ handled = handle (machine (requests 100000 (Tip 7)) Finish) with (handler Decide
 -- A direct operation also exercises the temporary argument slots of
 -- the evidence dispatcher inside a loop, without a tree or a helper.
 #[decreases(n)]
-ask-many: Nat -> Nat -> [Decide] Nat
+ask-many: (n: Nat) -> Nat -> [Decide] Nat
 ask-many n x = if n == 0 then x else do
   next <- decide x
   ask-many (n - 1) next

@@ -13,7 +13,7 @@ twice: Nat -> Nat
 twice n = n + n
 
 #[decreases(fuel)]
-wait: forall r. Nat -> [IO r, Cancel r] Nat
+wait: forall r. (fuel: Nat) -> [IO r, Cancel r] Nat
 wait fuel = if fuel == 0 then 0 else case pollCancel () of
   True -> 7
   False -> case ioSleep 5 of

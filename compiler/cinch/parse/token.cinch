@@ -281,7 +281,7 @@ fix-walk-fuel: HashMap String Module -> Nat
 fix-walk-fuel modules = (hash-map/size modules + 2) * 4096
 
 #[decreases(fuel)]
-import-selected-fixes: Nat -> Decl -> HashMap String Module -> List String -> HashMap String (List (String, Fix)) -> FixWalk
+import-selected-fixes: (fuel: Nat) -> Decl -> HashMap String Module -> List String -> HashMap String (List (String, Fix)) -> FixWalk
 import-selected-fixes fuel d modules seen cache =
   if fuel == 0 then FixWalk [] cache False
   else case d of
@@ -299,7 +299,7 @@ without-fixes: List String -> List (String, Fix) -> List (String, Fix)
 without-fixes hidden = foldr (\(name, fix) acc -> if name-seen name hidden then acc else (name, fix) : acc) []
 
 #[decreases(fuel)]
-import-bare-fixes: Nat -> Decl -> HashMap String Module -> List String -> HashMap String (List (String, Fix)) -> FixWalk
+import-bare-fixes: (fuel: Nat) -> Decl -> HashMap String Module -> List String -> HashMap String (List (String, Fix)) -> FixWalk
 import-bare-fixes fuel d modules seen cache =
   if fuel == 0 then FixWalk [] cache False
   else case d of
@@ -310,7 +310,7 @@ import-bare-fixes fuel d modules seen cache =
 -- fixity travels too, preventing an inherited fixity from being used
 -- for a different operator with the same spelling.
 #[decreases(fuel)]
-module-fixes: Nat -> String -> HashMap String Module -> List String -> HashMap String (List (String, Fix)) -> FixWalk
+module-fixes: (fuel: Nat) -> String -> HashMap String Module -> List String -> HashMap String (List (String, Fix)) -> FixWalk
 module-fixes fuel name modules seen cache =
   if fuel == 0 then FixWalk [] cache False
   else if name-seen name seen then FixWalk [] cache True
@@ -325,7 +325,7 @@ module-fixes fuel name modules seen cache =
             FixWalk fixes last later -> if cut || later then FixWalk fixes last True else FixWalk fixes (hash-map/insert name fixes last) False
 
 #[decreases(fuel)]
-private-module-fixes: Nat -> Module -> HashMap String Module -> List String -> HashMap String (List (String, Fix)) -> FixWalk
+private-module-fixes: (fuel: Nat) -> Module -> HashMap String Module -> List String -> HashMap String (List (String, Fix)) -> FixWalk
 private-module-fixes fuel m modules seen cache =
   if fuel == 0 then FixWalk [] cache False
   else
@@ -335,7 +335,7 @@ private-module-fixes fuel m modules seen cache =
         FixWalk impl-fixes c2 cut2 -> FixWalk (own-fixes <> imp-fixes <> impl-fixes) c2 (cut1 || cut2)
 
 #[decreases(fuel)]
-implicit-fixes: Nat -> HashMap String Module -> List String -> HashMap String (List (String, Fix)) -> FixWalk
+implicit-fixes: (fuel: Nat) -> HashMap String Module -> List String -> HashMap String (List (String, Fix)) -> FixWalk
 implicit-fixes fuel modules seen cache =
   if fuel == 0 then FixWalk [] cache False
   else case hash-map/lookup "prelude" modules of
@@ -348,7 +348,7 @@ implicit-fixes fuel modules seen cache =
 
 -- The imports' fixities, the last import first.
 #[decreases(fuel)]
-imported-fixes: Nat -> List Decl -> HashMap String Module -> List String -> HashMap String (List (String, Fix)) -> FixWalk
+imported-fixes: (fuel: Nat) -> List Decl -> HashMap String Module -> List String -> HashMap String (List (String, Fix)) -> FixWalk
 imported-fixes fuel ds modules seen cache =
   if fuel == 0 then FixWalk [] cache False
   else case ds of
@@ -371,7 +371,7 @@ qualifier-chars chars acc = case chars of
   c : rest -> if char/code c == 46 then qualifier-chars rest [] else qualifier-chars rest (c : acc)
 
 #[decreases(fuel)]
-export-member-fix: Nat -> String -> String -> List Decl -> HashMap String Module -> List String -> HashMap String (List (String, Fix)) -> FixWalk
+export-member-fix: (fuel: Nat) -> String -> String -> List Decl -> HashMap String Module -> List String -> HashMap String (List (String, Fix)) -> FixWalk
 export-member-fix fuel qualifier name ds modules seen cache =
   if fuel == 0 then FixWalk [] cache False
   else case ds of
@@ -386,7 +386,7 @@ export-member-fix fuel qualifier name ds modules seen cache =
       other -> export-member-fix (fuel - 1) qualifier name rest modules seen cache
 
 #[decreases(fuel)]
-export-module-fix: Nat -> String -> List Decl -> HashMap String Module -> List String -> HashMap String (List (String, Fix)) -> FixWalk
+export-module-fix: (fuel: Nat) -> String -> List Decl -> HashMap String Module -> List String -> HashMap String (List (String, Fix)) -> FixWalk
 export-module-fix fuel name ds modules seen cache =
   if fuel == 0 then FixWalk [] cache False
   else case ds of
@@ -409,7 +409,7 @@ export-name-prefix names = case names of
   name : rest -> name : (export-name-prefix rest)
 
 #[decreases(fuel)]
-export-fixes: Nat -> List ExportItem -> List Decl -> List (String, Fix) -> HashMap String Module -> List String -> HashMap String (List (String, Fix)) -> FixWalk
+export-fixes: (fuel: Nat) -> List ExportItem -> List Decl -> List (String, Fix) -> HashMap String Module -> List String -> HashMap String (List (String, Fix)) -> FixWalk
 export-fixes fuel items ds visible modules seen cache =
   if fuel == 0 then FixWalk [] cache False
   else case items of

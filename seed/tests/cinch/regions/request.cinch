@@ -21,7 +21,7 @@ batch acc n =
   in consume first second third
 
 #[decreases(n)]
-walk: Nat -> Nat -> Nat -> [Checkpoint] (Nat -> Nat)
+walk: (n: Nat) -> Nat -> Nat -> [Checkpoint] (Nat -> Nat)
 walk n acc mode =
   if n == 0 then (if acc == 391 then identity else add 99) else
     let next = batch acc n

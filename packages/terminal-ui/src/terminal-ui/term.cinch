@@ -154,7 +154,7 @@ bytes-match-ci nb hb ni hi nlen =
   else False
 
 #[decreases(hlen - i)]
-bytes-contains-ci-at: Bytes -> Bytes -> Nat -> Nat -> Nat -> Bool
+bytes-contains-ci-at: Bytes -> Bytes -> (i: Nat) -> (hlen: Nat) -> Nat -> Bool
 bytes-contains-ci-at nb hb i hlen nlen =
   if nlen == 0 then True
   else if i + nlen > hlen then False
@@ -357,7 +357,7 @@ parse-da1-params bs i len cur has-d past-first found-sixel =
     else False
 
 #[decreases(len - i)]
-scan-da1-sixel: Bytes -> Nat -> Nat -> Bool
+scan-da1-sixel: Bytes -> (i: Nat) -> (len: Nat) -> Bool
 scan-da1-sixel bs i len =
   if i + 3 >= len then False
   else if probe-byte bs i == 27 && probe-byte bs (i + 1) == 91 && probe-byte bs (i + 2) == 63 then
@@ -372,7 +372,7 @@ parse-da1-has-sixel reply =
   scan-da1-sixel bs 0 (bytes/len bs)
 
 #[decreases(len - i)]
-has-da1-reply-at: Bytes -> Nat -> Nat -> Bool
+has-da1-reply-at: Bytes -> (i: Nat) -> (len: Nat) -> Bool
 has-da1-reply-at bs i len =
   if i + 3 >= len then False
   else if probe-byte bs i == 27 && probe-byte bs (i + 1) == 91 && probe-byte bs (i + 2) == 63 then
@@ -380,7 +380,7 @@ has-da1-reply-at bs i len =
   else has-da1-reply-at bs (i + 1) len
 
 #[decreases(len - i)]
-scan-da1-end: Bytes -> Nat -> Nat -> Bool
+scan-da1-end: Bytes -> (i: Nat) -> (len: Nat) -> Bool
 scan-da1-end bs i len =
   if i >= len then False
   else
@@ -414,7 +414,7 @@ parse-nat-with-end bs i len acc seen =
     else if seen then Some (acc, i) else None
 
 #[decreases(len - i)]
-scan-decrqm: Bytes -> Nat -> Nat -> Nat -> Option Bool
+scan-decrqm: Bytes -> (i: Nat) -> (len: Nat) -> Nat -> Option Bool
 scan-decrqm bs i len want-mode =
   if i + 6 >= len then None
   else if probe-byte bs i == 27 && probe-byte bs (i + 1) == 91 && probe-byte bs (i + 2) == 63 then
@@ -430,7 +430,7 @@ parse-decrqm-supported mode reply =
   scan-decrqm bs 0 (bytes/len bs) mode
 
 #[decreases(len - i)]
-scan-kitty-kbd: Bytes -> Nat -> Nat -> Bool
+scan-kitty-kbd: Bytes -> (i: Nat) -> (len: Nat) -> Bool
 scan-kitty-kbd bs i len =
   if i + 4 >= len then False
   else if probe-byte bs i == 27 && probe-byte bs (i + 1) == 91 && probe-byte bs (i + 2) == 63 then
@@ -556,7 +556,7 @@ normalize-hex-comp acc digits next-i =
   else Some (acc / 256, next-i)
 
 #[decreases(len - i)]
-find-rgb-prefix: Bytes -> Nat -> Nat -> Option Nat
+find-rgb-prefix: Bytes -> (i: Nat) -> (len: Nat) -> Option Nat
 find-rgb-prefix bs i len =
   if i + 4 > len then None
   else if i + 3 < bytes/len bs

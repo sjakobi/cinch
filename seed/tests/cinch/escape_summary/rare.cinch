@@ -15,7 +15,7 @@ decide k =
   if k == 99 then action else relay action twice
 
 #[decreases(n)]
-loop: Nat -> Nat -> Nat
+loop: (n: Nat) -> Nat -> Nat
 loop n acc =
   if n == 0 then acc else loop (n - 1) (acc + decide n 10)
 

@@ -1044,7 +1044,7 @@ parse-nat-digits cs acc = case cs of
     else None
 
 #[decreases(n)]
-repeat-lane: Nat -> (Nat, Nat) -> list/List (Nat, Nat)
+repeat-lane: (n: Nat) -> (Nat, Nat) -> list/List (Nat, Nat)
 repeat-lane n lp = if n == 0 then list/Nil else list/Cons lp (repeat-lane (saturating-sub n 1) lp)
 
 filter-nonempty-strs: list/List String -> list/List String

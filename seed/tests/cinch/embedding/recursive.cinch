@@ -12,7 +12,7 @@ data Chain
 
 -- Each link is a product of the callback and the previous state.
 #[decreases(n)]
-grow: Chain -> Nat -> Nat -> Nat
+grow: Chain -> (n: Nat) -> Nat -> Nat
 grow stack n acc =
   if n == 0 then acc else case stack of
     End -> acc
@@ -20,19 +20,19 @@ grow stack n acc =
 
 -- Same constructor, but the old state is discarded.
 #[decreases(n)]
-reset: Chain -> Nat -> Nat -> Nat
+reset: Chain -> (n: Nat) -> Nat -> Nat
 reset stack n acc =
   if n == 0 then acc else case stack of
     End -> acc
     Link f rest -> reset (Link bump End) (n - 1) (acc + f n)
 
 #[decreases(n)]
-drain: (Nat -> Nat) -> Nat -> Nat -> Nat
+drain: (Nat -> Nat) -> (n: Nat) -> Nat -> Nat
 drain step n acc =
   if n == 0 then acc else drain step (n - 1) (acc + step n)
 
 #[decreases(n)]
-manual: Nat -> Nat -> Nat
+manual: (n: Nat) -> Nat -> Nat
 manual n acc =
   if n == 0 then acc else manual (n - 1) (acc + advance n)
 

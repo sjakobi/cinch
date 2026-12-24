@@ -99,7 +99,7 @@ combine-pairs xs = case xs of
 -- chaining one copy at a time costs n - 1 and, for a `<>` that copies
 -- its operands, O(n^2) bytes.
 #[decreases(n)]
-stimes: forall a. (s: Semigroup a) => Nat -> a -> a
+stimes: forall a. (s: Semigroup a) => (n: Nat) -> a -> a
 stimes n x = case n == 0 of
   True -> x
   False -> if n == 1 then x else

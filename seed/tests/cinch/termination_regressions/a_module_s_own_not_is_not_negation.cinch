@@ -2,7 +2,7 @@ not: Bool -> Bool
 not x = x
 
 #[decreases(n - i)]
-walk: Nat -> Nat -> Nat
+walk: (n: Nat) -> (i: Nat) -> Nat
 walk n i = if not (i < n) then i else walk n (i + 1)
 
 main: Int

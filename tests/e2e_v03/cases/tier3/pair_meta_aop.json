@@ -23,7 +23,7 @@
     "kind": "run_pass",
     "files": {
       ".cinchpkg": "{\n  \"schema\": 2,\n  \"name\": \"pair-meta-aop-16\",\n  \"version\": \"0.1.0\",\n  \"modules\": [\n    { \"name\": \"main\", \"path\": \"main.cinch\" }\n  ],\n  \"meta_plugins\": [\n    { \"module\": \"main\", \"allow\": [\"wrap-around\", \"rewrites\"] }\n  ]\n}\n",
-      "main.cinch": "import meta/compiler (wrap)\nimport relation/eq ((==))\n\n#[allow-wrap]\n#[decreases(n)]\nsum-loop: Int -> Int -> Int\nsum-loop n acc = if n <= 0 then acc else sum-loop (n - 1) (acc + n)\n\nsum-step-id: Int -> Int -> Int\nsum-step-id n acc = sum-loop n acc\n\n#[rewrite]\nsum-loop-eq: (n: Int) -> (acc: Int) -> sum-step-id n acc == sum-loop n acc\nsum-loop-eq _ _ = refl\n\nwrap-add-one: (Int -> Int -> Int) -> Int -> Int -> Int\nwrap-add-one proceed n acc = proceed n acc + 1\n\nfact compiler/WrapFn (\n  wrap/around 'main/sum-loop 'main/wrap-add-one\n    |> wrap/priority 10\n)\n\nmain: Int\nmain =\n  let res = sum-loop 4 0\n  in if res == 11 then 0 else 1\n"
+      "main.cinch": "import meta/compiler (wrap)\nimport relation/eq ((==))\n\n#[allow-wrap]\n#[decreases(n)]\nsum-loop: (n: Int) -> Int -> Int\nsum-loop n acc = if n <= 0 then acc else sum-loop (n - 1) (acc + n)\n\nsum-step-id: Int -> Int -> Int\nsum-step-id n acc = sum-loop n acc\n\n#[rewrite]\nsum-loop-eq: (n: Int) -> (acc: Int) -> sum-step-id n acc == sum-loop n acc\nsum-loop-eq _ _ = refl\n\nwrap-add-one: (Int -> Int -> Int) -> Int -> Int -> Int\nwrap-add-one proceed n acc = proceed n acc + 1\n\nfact compiler/WrapFn (\n  wrap/around 'main/sum-loop 'main/wrap-add-one\n    |> wrap/priority 10\n)\n\nmain: Int\nmain =\n  let res = sum-loop 4 0\n  in if res == 11 then 0 else 1\n"
     },
     "expect": {
       "exit_code": 0

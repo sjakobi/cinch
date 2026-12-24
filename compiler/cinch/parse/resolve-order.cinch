@@ -111,7 +111,7 @@ take-ready pending skipped remaining = case remaining of
               else Some (d, reverse skipped <> rest)
 
 #[decreases(fuel)]
-order-clauses: Nat -> list/List Decl -> list/List Decl -> Result (Span, String) (list/List Decl)
+order-clauses: (fuel: Nat) -> list/List Decl -> list/List Decl -> Result (Span, String) (list/List Decl)
 order-clauses fuel pending ordered = case pending of
   [] -> Ok (reverse ordered)
   first : _ -> if fuel == 0 then Err (decl-span first, "resolve instance clause order has a cycle")

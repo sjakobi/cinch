@@ -2,7 +2,7 @@ lt-any: Nat -> Nat -> Bool
 lt-any a b = True
 
 #[decreases(n - i)]
-walk: Nat -> Nat -> Nat
+walk: (n: Nat) -> (i: Nat) -> Nat
 walk n i = if lt-any i n then walk n (i + 1) else i
 
 main: Int

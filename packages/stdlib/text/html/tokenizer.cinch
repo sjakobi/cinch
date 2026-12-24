@@ -247,7 +247,7 @@ value-special b i bound reference =
 
 -- | Decode references in attribute context and normalize input newlines.
 #[decreases(end - start, 0)]
-copy-value: Bytes -> I64 -> I64 -> I64 -> Bool -> BytesBuilder %1 -> BytesBuilder
+copy-value: Bytes -> (start: I64) -> I64 -> (end: I64) -> Bool -> BytesBuilder %1 -> BytesBuilder
 copy-value b start special end reference builder =
   let out = push-bytes-slice builder b start (wrapping-sub-i64 special start) in
   if le-i64 end start || lt-i64 special start || ge-i64 special end then out else
@@ -275,7 +275,7 @@ push-reference out word = case wrapping-shr-u64 word 56 of
 
 -- | Continue value decoding after a consumed special byte.
 #[decreases(end - i, 1)]
-copy-value-next: Bytes -> I64 -> I64 -> Bool -> BytesBuilder %1 -> BytesBuilder
+copy-value-next: Bytes -> (i: I64) -> (end: I64) -> Bool -> BytesBuilder %1 -> BytesBuilder
 copy-value-next b i end reference builder =
   let sp = value-special b i end reference in
   if i <= sp && sp <= end then copy-value b i sp end reference builder else builder

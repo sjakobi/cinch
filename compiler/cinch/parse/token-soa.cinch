@@ -274,7 +274,7 @@ tslice-end-span s =
   if lt-u64 s.pos s.end then token-table-span s.table (TokenId (wrapping-sub-u64 s.end 1)) else zero-span
 
 #[decreases(hi)]
-tokens-before: TokenTable -> Nat -> Nat -> list/List LToken -> list/List LToken
+tokens-before: TokenTable -> Nat -> (hi: Nat) -> list/List LToken -> list/List LToken
 tokens-before tbl lo hi acc =
   if hi > 0 && lo < hi then
     tokens-before tbl lo (hi - 1) (token-table-reconstruct tbl (TokenId (nat-to-u64-clamped (hi - 1))) : acc)
@@ -320,7 +320,7 @@ op-name-at tbl idx =
   else None
 
 #[decreases(end - i)]
-collect-fix-entries-soa: TokenTable -> Nat -> Nat -> String -> Nat -> list/List (String, String, Nat) -> list/List (String, String, Nat)
+collect-fix-entries-soa: TokenTable -> (i: Nat) -> (end: Nat) -> String -> Nat -> list/List (String, String, Nat) -> list/List (String, String, Nat)
 collect-fix-entries-soa tbl i end assoc prec acc =
   if i >= end then acc
   else case op-name-at tbl (nat-to-u64-clamped i) of
@@ -367,7 +367,7 @@ token-at tbl i = token-table-reconstruct tbl (TokenId (nat-to-u64-clamped i))
 -- The layout pass has already inserted implicit braces. Return token
 -- ranges, including the closing brace, without rescanning the source.
 #[decreases(end - i)]
-split-header-end-soa: TokenTable -> Nat -> Nat -> Option Nat
+split-header-end-soa: TokenTable -> (i: Nat) -> (end: Nat) -> Option Nat
 split-header-end-soa tbl i end =
   if i >= end then None
   else
@@ -382,7 +382,7 @@ split-header-end-soa tbl i end =
     else split-header-end-soa tbl (i + 1) end
 
 #[decreases(end - i)]
-split-modules-loop-soa: TokenTable -> Nat -> Nat -> list/List TokenSlice -> Option (list/List TokenSlice)
+split-modules-loop-soa: TokenTable -> (i: Nat) -> (end: Nat) -> list/List TokenSlice -> Option (list/List TokenSlice)
 split-modules-loop-soa tbl i end acc =
   if i >= end then Some (reverse acc)
   else

@@ -1,5 +1,5 @@
 #[decreases(n - i)]
-f: Isize -> Isize -> Isize
+f: (i: Isize) -> (n: Isize) -> Isize
 f i n = if lt-isize i n then f (wrapping-sub-isize i 16) n else i
 
 main: Int

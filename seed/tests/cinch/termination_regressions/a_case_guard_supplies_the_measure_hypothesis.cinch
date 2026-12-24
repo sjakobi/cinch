@@ -1,5 +1,5 @@
 #[decreases(n - i)]
-walk: Nat -> Nat -> Nat
+walk: (n: Nat) -> (i: Nat) -> Nat
 walk n i = case i < n of
   False -> 0
   True -> walk n (i + 1)

@@ -1,6 +1,6 @@
 import data/list as list
 #[decreases(hi - lo)]
-up: Nat -> Nat -> list/List Nat
+up: (lo: Nat) -> (hi: Nat) -> list/List Nat
 up lo hi = if hi < lo then list/Nil else list/Cons lo (up (lo + 1) hi)
 
 main: Int

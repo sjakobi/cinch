@@ -358,7 +358,7 @@ parse-x10-mouse b start len =
 
 -- Find end of bracketed paste (`ESC[201~`)
 #[decreases(len - i)]
-find-paste-end: Bytes -> Nat -> Nat -> Nat
+find-paste-end: Bytes -> (i: Nat) -> (len: Nat) -> Nat
 find-paste-end b i len =
   if i + 6 > len then len
   else if byte-at b i == 27
@@ -565,7 +565,7 @@ parse-next b i =
         None -> Some (Key (key KeyNull mods-none), i + 1)
 
 #[decreases(bytes/len b - i)]
-parse-events-loop: Bytes -> Nat -> List Event -> List Event
+parse-events-loop: (b: Bytes) -> (i: Nat) -> List Event -> List Event
 parse-events-loop b i acc =
   if i >= bytes/len b then reverse acc
   else case parse-next b i of
@@ -632,7 +632,7 @@ utf8-expected-len b =
   else 1
 
 #[decreases(len - i)]
-find-paste-end-opt: Bytes -> Nat -> Nat -> Option Nat
+find-paste-end-opt: Bytes -> (i: Nat) -> (len: Nat) -> Option Nat
 find-paste-end-opt b i len =
   if i + 6 > len then None
   else if byte-at b i == 27

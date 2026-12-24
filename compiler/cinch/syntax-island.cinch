@@ -95,7 +95,7 @@ expand-region-loop source-file label-opt aliases used no-macros bs len base-line
               let (next, ln2, cl2) = advance-one-scalar bs pos len ln cl in
               expand-region-loop source-file label-opt aliases used no-macros bs len base-line base-col preserve-nl cache fresh-next exps next copied ln2 cl2 acc
 #[decreases(target-off - pos)]
-advance-line-col: Bytes -> Nat -> Nat -> Nat -> Nat -> (Nat, Nat, Nat)
+advance-line-col: Bytes -> (pos: Nat) -> (target-off: Nat) -> Nat -> Nat -> (Nat, Nat, Nat)
 advance-line-col bs pos target-off ln cl =
   if pos >= target-off || pos >= w-bytes/len bs then (pos, ln, cl)
   else

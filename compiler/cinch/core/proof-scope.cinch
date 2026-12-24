@@ -149,7 +149,7 @@ grind-mix-u64: U64 -> U64 -> U64
 grind-mix-u64 h x = wrapping-mul-u64 (bit-xor-u64 h x) 1099511628211
 
 #[decreases(len bs - i)]
-grind-bytes-hash-loop: Bytes -> Nat -> U64 -> U64
+grind-bytes-hash-loop: (bs: Bytes) -> (i: Nat) -> U64 -> U64
 grind-bytes-hash-loop bs i h =
   if i < len bs then
     let b = wrapping-i64-to-u64 (to-i64 (get bs i)) in
@@ -344,7 +344,7 @@ grind-lookup-term gg term = case term of
   other -> None
 
 #[decreases(fuel)]
-grind-ancestors: Int -> Int -> GMap (Int, GrindJust) -> GBitSet -> GBitSet
+grind-ancestors: (fuel: Int) -> Int -> GMap (Int, GrindJust) -> GBitSet -> GBitSet
 grind-ancestors fuel cur edges acc =
   if fuel <= 0 then gbs-set cur acc
   else
@@ -354,7 +354,7 @@ grind-ancestors fuel cur edges acc =
       Some (parent, _) -> grind-ancestors (fuel - 1) parent edges acc1
 
 #[decreases(fuel)]
-grind-walk-to-lca: Int -> Int -> GBitSet -> GMap (Int, GrindJust) -> list/List GrindJust -> (Int, list/List GrindJust)
+grind-walk-to-lca: (fuel: Int) -> Int -> GBitSet -> GMap (Int, GrindJust) -> list/List GrindJust -> (Int, list/List GrindJust)
 grind-walk-to-lca fuel cur ancs edges acc =
   if fuel <= 0 || gbs-has cur ancs then (cur, acc)
   else case gm-lookup cur edges of
@@ -362,7 +362,7 @@ grind-walk-to-lca fuel cur ancs edges acc =
     Some (parent, just) -> grind-walk-to-lca (fuel - 1) parent ancs edges (just : acc)
 
 #[decreases(fuel)]
-grind-walk-until: Int -> Int -> Int -> GMap (Int, GrindJust) -> list/List GrindJust -> list/List GrindJust
+grind-walk-until: (fuel: Int) -> Int -> Int -> GMap (Int, GrindJust) -> list/List GrindJust -> list/List GrindJust
 grind-walk-until fuel cur stop edges acc =
   if fuel <= 0 || cur == stop then acc
   else case gm-lookup cur edges of
@@ -967,7 +967,7 @@ grind-strip-var-terms v terms acc = case terms of
           Some nt -> grind-strip-var-terms v rest (GPoly (acc.gp-const) nt (gbs-of-mono-acc rem (acc.gp-vars)) (acc.gp-witness)))
 
 #[decreases(steps)]
-grind-cancel-nz-loop: Int -> GrindGraph -> list/List GrindFact -> Option GBitSet -> GPoly -> (Bool, GPoly, Option GBitSet)
+grind-cancel-nz-loop: (steps: Int) -> GrindGraph -> list/List GrindFact -> Option GBitSet -> GPoly -> (Bool, GPoly, Option GBitSet)
 grind-cancel-nz-loop steps gg facts nz-cache diff =
   let is-single-lin = case diff.gp-terms of
         [(m, _)] -> gmono-deg m <= (1: Nat)

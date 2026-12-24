@@ -205,7 +205,7 @@ decode-fast-i64 b i out oi =
 
 -- | Decode full groups with unboxed machine loops; whitespace, z and invalid bytes retain scalar rules.
 #[decreases(len b - i, 1)]
-decode-from: Bytes -> Nat -> Bytes -> Nat -> U32 -> Nat -> Nat -> Result Error (Bytes, Decoder)
+decode-from: (b: Bytes) -> (i: Nat) -> Bytes -> Nat -> U32 -> Nat -> Nat -> Result Error (Bytes, Decoder)
 decode-from b i out oi acc count offset =
   if len b <= i then Ok (prefix out oi, DecodeState acc count (offset + len b))
   else if count == 0 && i + 5 <= len b && oi + 4 <= len out then
@@ -217,7 +217,7 @@ decode-from b i out oi acc count offset =
 
 -- | Process one original byte, preserving global offsets across feeds and ignored controls.
 #[decreases(len b - i, 0)]
-decode-byte: Bytes -> Nat -> Bytes -> Nat -> U32 -> Nat -> Nat -> Result Error (Bytes, Decoder)
+decode-byte: (b: Bytes) -> (i: Nat) -> Bytes -> Nat -> U32 -> Nat -> Nat -> Result Error (Bytes, Decoder)
 decode-byte b i out oi acc count offset =
   if i < len b then
     let byte = get b i in
@@ -388,7 +388,7 @@ decode-prefix input finish =
 
 -- | Decode complete five-symbol groups before exact control, shorthand and error handling.
 #[decreases(len input - i, 1)]
-decode-to: Bytes -> Nat -> Bytes -> Nat -> Nat -> U32 -> Nat -> Bool -> (Nat, Nat, Option Error)
+decode-to: (input: Bytes) -> (i: Nat) -> Bytes -> Nat -> Nat -> U32 -> Nat -> Bool -> (Nat, Nat, Option Error)
 decode-to input i out oi boundary acc count finish =
   if i < len input then
     if oi + 4 <= len out then
@@ -416,7 +416,7 @@ decode-to input i out oi boundary acc count finish =
 
 -- | Consume one original byte while retaining the last completed source/output boundary on failure.
 #[decreases(len input - i, 0)]
-decode-to-byte: Bytes -> Nat -> Bytes -> Nat -> Nat -> U32 -> Nat -> Bool -> (Nat, Nat, Option Error)
+decode-to-byte: (input: Bytes) -> (i: Nat) -> Bytes -> Nat -> Nat -> U32 -> Nat -> Bool -> (Nat, Nat, Option Error)
 decode-to-byte input i out oi boundary acc count finish =
   if i < len input && oi + 4 <= len out then
     let byte = get input i in

@@ -181,7 +181,7 @@ alloc-fresh-ident label counter used =
     None -> (candidate, next-c)
 
 #[decreases(target-off - pos)]
-byte-offset-line-col: Bytes -> Nat -> Nat -> Nat -> Nat -> (Nat, Nat)
+byte-offset-line-col: Bytes -> (pos: Nat) -> (target-off: Nat) -> Nat -> Nat -> (Nat, Nat)
 byte-offset-line-col bs pos target-off ln cl =
   if pos >= target-off || pos >= w-bytes/len bs then (ln, cl)
   else
@@ -234,7 +234,7 @@ prev-char-before bs pos =
       prev-char-scan bs pos 1
 
 #[decreases(5 - back)]
-prev-char-scan: Bytes -> Nat -> Nat -> Option Char
+prev-char-scan: Bytes -> Nat -> (back: Nat) -> Option Char
 prev-char-scan bs pos back =
   if back > 4 || back > pos then None
   else
@@ -367,7 +367,7 @@ eval-cond-list scope builtins cs is-and fuel =
     other -> eval-cond scope builtins other (fuel - 1)
 
 #[decreases(len - pos)]
-eval-tpl-str: IslandCtx -> MatchNode -> StrPairList -> RuleFreshMap -> Bytes -> Nat -> Nat -> ParseState -> List String -> Result String (String, RuleFreshMap, ParseState)
+eval-tpl-str: IslandCtx -> MatchNode -> StrPairList -> RuleFreshMap -> Bytes -> (pos: Nat) -> (len: Nat) -> ParseState -> List String -> Result String (String, RuleFreshMap, ParseState)
 eval-tpl-str ctx scope builtins fmap bs pos len st acc =
   if pos >= len || pos >= w-bytes/len bs then
     Ok (w-string/concat-all (reverse acc), fmap, st)

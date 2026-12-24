@@ -21,7 +21,7 @@ check-val: Nat -> [Stop] Nat
 check-val x = if x == 4 then halt-at x else x
 
 #[decreases(n)]
-drive: Counter -> Nat -> Nat -> [IO] Nat
+drive: Counter -> (n: Nat) -> Nat -> [IO] Nat
 drive xs n acc =
   if n == 0 then acc else
     let step-res = handle (check-val xs.out) with (handler Stop

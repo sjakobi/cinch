@@ -195,7 +195,7 @@ parse-params: List LToken -> Bytes -> List TypeParam -> Ps (List TypeParam)
 parse-params toks src acc = parse-params-f toks src acc (type-fuel toks src)
 
 #[decreases(fuel)]
-parse-params-f: List LToken -> Bytes -> List TypeParam -> Nat -> Ps (List TypeParam)
+parse-params-f: List LToken -> Bytes -> List TypeParam -> (fuel: Nat) -> Ps (List TypeParam)
 parse-params-f toks src acc fuel =
   if fuel == 0 then PBad
   else case toks of
@@ -223,7 +223,7 @@ parse-enclosed-param sp toks src close is-implicit =
   parse-enclosed-param-f sp toks src close is-implicit (type-fuel toks src)
 
 #[decreases(fuel)]
-parse-enclosed-param-f: Span -> List LToken -> Bytes -> String -> Bool -> Nat -> Ps TypeParam
+parse-enclosed-param-f: Span -> List LToken -> Bytes -> String -> Bool -> (fuel: Nat) -> Ps TypeParam
 parse-enclosed-param-f sp toks src close is-implicit fuel =
   if fuel == 0 then PBad
   else case toks of
@@ -234,7 +234,7 @@ parse-enclosed-param-f sp toks src close is-implicit fuel =
     [] -> PBad
 
 #[decreases(fuel)]
-enclosed-param-kind-f: Span -> String -> List LToken -> Bytes -> String -> Bool -> Nat -> Ps TypeParam
+enclosed-param-kind-f: Span -> String -> List LToken -> Bytes -> String -> Bool -> (fuel: Nat) -> Ps TypeParam
 enclosed-param-kind-f sp name toks src close is-implicit fuel =
   if fuel == 0 then PBad
   else case toks of
@@ -261,7 +261,7 @@ parse-type: List LToken -> Bytes -> Ps TypeExpr
 parse-type toks src = parse-type-f toks src (type-fuel toks src)
 
 #[decreases(fuel)]
-parse-type-f: List LToken -> Bytes -> Nat -> Ps TypeExpr
+parse-type-f: List LToken -> Bytes -> (fuel: Nat) -> Ps TypeExpr
 parse-type-f toks src fuel =
   if fuel == 0 then PBad
   else case toks of
@@ -273,7 +273,7 @@ parse-type-f toks src fuel =
     [] -> PBad
 
 #[decreases(fuel)]
-forall-rest-f: Span -> List LToken -> Bytes -> Nat -> Ps TypeExpr
+forall-rest-f: Span -> List LToken -> Bytes -> (fuel: Nat) -> Ps TypeExpr
 forall-rest-f sp toks src fuel =
   if fuel == 0 then PBad
   else case parse-params-f toks src [] (fuel - 1) of
@@ -296,7 +296,7 @@ forall-rest-f sp toks src fuel =
 -- =>`), a single constraint prefix `C T1 ... => U`, a computation type `[E] T`,
 -- or an arrow type.
 #[decreases(fuel)]
-parse-type-using-f: List LToken -> Bytes -> Nat -> Ps TypeExpr
+parse-type-using-f: List LToken -> Bytes -> (fuel: Nat) -> Ps TypeExpr
 parse-type-using-f toks src fuel =
   if fuel == 0 then PBad
   else case toks of
@@ -330,7 +330,7 @@ darrow-at-depth-zero toks depth = case toks of
     _ -> darrow-at-depth-zero rest depth
 
 #[decreases(fuel)]
-single-constraint-prefix-f: Span -> List LToken -> Bytes -> Nat -> Ps TypeExpr
+single-constraint-prefix-f: Span -> List LToken -> Bytes -> (fuel: Nat) -> Ps TypeExpr
 single-constraint-prefix-f sp toks src fuel =
   if fuel == 0 then PBad
   else case constraint-item-f toks src (fuel - 1) of
@@ -362,7 +362,7 @@ darrow-after-parens toks idx depth = case toks of
 
 -- `(C1, C2) => T`: the constraint list, `=>`, then the constrained type.
 #[decreases(fuel)]
-constraint-prefix-f: Span -> List LToken -> Bytes -> Nat -> Ps TypeExpr
+constraint-prefix-f: Span -> List LToken -> Bytes -> (fuel: Nat) -> Ps TypeExpr
 constraint-prefix-f sp toks src fuel =
   if fuel == 0 then PBad
   else case constraint-items-f toks src [] (fuel - 1) of
@@ -376,7 +376,7 @@ constraint-prefix-f sp toks src fuel =
 -- The items of a constraint list, each `C T1 ... Tn` or `name: C T1 ... Tn`,
 -- up to the closing `)`.
 #[decreases(fuel)]
-constraint-items-f: List LToken -> Bytes -> List (String, TypeExpr) -> Nat -> Ps (List (String, TypeExpr))
+constraint-items-f: List LToken -> Bytes -> List (String, TypeExpr) -> (fuel: Nat) -> Ps (List (String, TypeExpr))
 constraint-items-f toks src acc fuel =
   if fuel == 0 then PBad
   else case toks of
@@ -389,7 +389,7 @@ constraint-items-f toks src acc fuel =
     [] -> PBad
 
 #[decreases(fuel)]
-constraint-item-f: List LToken -> Bytes -> Nat -> Ps (String, TypeExpr)
+constraint-item-f: List LToken -> Bytes -> (fuel: Nat) -> Ps (String, TypeExpr)
 constraint-item-f toks src fuel =
   if fuel == 0 then PBad
   else case toks of
@@ -411,7 +411,7 @@ constraint-item-f toks src fuel =
 -- the type after it is the computation's result. A `[T]` with no row
 -- contents is the empty row.
 #[decreases(fuel)]
-computation-type-f: Span -> List LToken -> Bytes -> Nat -> Ps TypeExpr
+computation-type-f: Span -> List LToken -> Bytes -> (fuel: Nat) -> Ps TypeExpr
 computation-type-f sp toks src fuel =
   if fuel == 0 then PBad
   else case toks of
@@ -433,7 +433,7 @@ computation-type-f sp toks src fuel =
 -- the closing `]`. Each label is a path; a following parenthesized atom
 -- is its type argument, and a following constructor is its row argument.
 #[decreases(fuel)]
-effect-row-items-f: List LToken -> Bytes -> List TypeExpr -> List String -> Nat -> Ps TypeExpr
+effect-row-items-f: List LToken -> Bytes -> List TypeExpr -> List String -> (fuel: Nat) -> Ps TypeExpr
 effect-row-items-f toks src acc tail fuel =
   if fuel == 0 then PBad
   else case toks of
@@ -479,7 +479,7 @@ effect-label-more toks acc = case toks of
   _ -> POk acc toks
 
 #[decreases(fuel)]
-effect-row-label-f: String -> List LToken -> Bytes -> List TypeExpr -> List String -> Nat -> Ps TypeExpr
+effect-row-label-f: String -> List LToken -> Bytes -> List TypeExpr -> List String -> (fuel: Nat) -> Ps TypeExpr
 effect-row-label-f label toks src acc tail fuel =
   if fuel == 0 then PBad
   else case toks of
@@ -511,7 +511,7 @@ parse-bounds: List LToken -> Bytes -> Ps TypeExpr
 parse-bounds toks src = parse-bounds-f toks src (type-fuel toks src)
 
 #[decreases(fuel)]
-parse-bounds-f: List LToken -> Bytes -> Nat -> Ps TypeExpr
+parse-bounds-f: List LToken -> Bytes -> (fuel: Nat) -> Ps TypeExpr
 parse-bounds-f toks src fuel =
   if fuel == 0 then PBad
   else case toks of
@@ -528,7 +528,7 @@ parse-bounds-f toks src fuel =
     [] -> PBad
 
 #[decreases(fuel)]
-bound-items-f: List LToken -> Bytes -> List (String, TypeExpr) -> Nat -> Ps (List (String, TypeExpr))
+bound-items-f: List LToken -> Bytes -> List (String, TypeExpr) -> (fuel: Nat) -> Ps (List (String, TypeExpr))
 bound-items-f toks src acc fuel =
   if fuel == 0 then PBad
   else case toks of
@@ -540,7 +540,7 @@ bound-items-f toks src acc fuel =
     [] -> PBad
 
 #[decreases(fuel)]
-bound-step-f: List LToken -> Bytes -> List (String, TypeExpr) -> Nat -> Ps (List (String, TypeExpr))
+bound-step-f: List LToken -> Bytes -> List (String, TypeExpr) -> (fuel: Nat) -> Ps (List (String, TypeExpr))
 bound-step-f toks src acc fuel =
   if fuel == 0 then PBad
   else case parse-bound-f toks src (fuel - 1) of
@@ -554,7 +554,7 @@ bound-step-f toks src acc fuel =
     PBad -> PBad
 
 #[decreases(fuel)]
-parse-bound-f: List LToken -> Bytes -> Nat -> Ps (String, TypeExpr)
+parse-bound-f: List LToken -> Bytes -> (fuel: Nat) -> Ps (String, TypeExpr)
 parse-bound-f toks src fuel =
   if fuel == 0 then PBad
   else case toks of
@@ -577,7 +577,7 @@ parse-bound-f toks src fuel =
     [] -> PBad
 
 #[decreases(fuel)]
-parse-arrow-f: List LToken -> Bytes -> Nat -> Ps TypeExpr
+parse-arrow-f: List LToken -> Bytes -> (fuel: Nat) -> Ps TypeExpr
 parse-arrow-f toks src fuel =
   if fuel == 0 then PBad
   else case toks of
@@ -602,7 +602,7 @@ parse-arrow-f toks src fuel =
     [] -> PBad
 
 #[decreases(fuel)]
-exists-rest-f: Span -> List LToken -> Bytes -> List (String, TypeExpr) -> Nat -> Ps TypeExpr
+exists-rest-f: Span -> List LToken -> Bytes -> List (String, TypeExpr) -> (fuel: Nat) -> Ps TypeExpr
 exists-rest-f sp toks src acc fuel =
   if fuel == 0 then PBad
   else case toks of
@@ -627,7 +627,7 @@ wrap-exists sp rev-binders body = case rev-binders of
   (name, dom) : rest -> wrap-exists sp rest (TExists (span-join sp (type-expr-span body)) name dom body)
 
 #[decreases(fuel)]
-sigma-rest-f: Span -> List LToken -> Bytes -> Nat -> Ps TypeExpr
+sigma-rest-f: Span -> List LToken -> Bytes -> (fuel: Nat) -> Ps TypeExpr
 sigma-rest-f sp toks src fuel =
   if fuel == 0 then PBad
   else case toks of
@@ -650,7 +650,7 @@ sigma-rest-f sp toks src fuel =
     other -> PBad
 
 #[decreases(fuel)]
-parse-arrow-infix-f: List LToken -> Bytes -> Nat -> Ps TypeExpr
+parse-arrow-infix-f: List LToken -> Bytes -> (fuel: Nat) -> Ps TypeExpr
 parse-arrow-infix-f toks src fuel =
   if fuel == 0 then PBad
   else case parse-type-infix-f toks src 0 (fuel - 1) of
@@ -660,7 +660,7 @@ parse-arrow-infix-f toks src fuel =
 -- A leading computation type binds more tightly than a following arrow.
 -- Both plain and suspended domains share the multiplicity syntax.
 #[decreases(fuel)]
-arrow-suffix-f: TypeExpr -> List LToken -> Bytes -> Nat -> Ps TypeExpr
+arrow-suffix-f: TypeExpr -> List LToken -> Bytes -> (fuel: Nat) -> Ps TypeExpr
 arrow-suffix-f lhs rest src fuel =
   if fuel == 0 then PBad
   else case rest of
@@ -701,7 +701,7 @@ starts-arrow-continue toks = case toks of
 -- `Bool -> [] Bool -> Bool` or `U64 -> [IO] a %many -> [IO] Unit`), `[E] T`
 -- is the suspended `Thunk` domain of the next arrow.
 #[decreases(fuel)]
-arrow-after-f: TypeExpr -> List LToken -> Bytes -> Nat -> Ps TypeExpr
+arrow-after-f: TypeExpr -> List LToken -> Bytes -> (fuel: Nat) -> Ps TypeExpr
 arrow-after-f lhs toks src fuel =
   if fuel == 0 then PBad
   else case toks of
@@ -732,7 +732,7 @@ arrow-after-f lhs toks src fuel =
 -- Rows retain each label application and a separate optional row tail.
 -- A lone variable is the native `{e}` shorthand for an open row.
 #[decreases(fuel)]
-parse-row-f: Span -> List LToken -> Bytes -> Nat -> Ps TypeExpr
+parse-row-f: Span -> List LToken -> Bytes -> (fuel: Nat) -> Ps TypeExpr
 parse-row-f sp toks src fuel =
   if fuel == 0 then PBad
   else case toks of
@@ -755,7 +755,7 @@ row-tail sp toks labels = case toks of
   other -> PBad
 
 #[decreases(fuel)]
-row-label-f: Span -> List LToken -> Bytes -> List TypeExpr -> Nat -> Ps TypeExpr
+row-label-f: Span -> List LToken -> Bytes -> List TypeExpr -> (fuel: Nat) -> Ps TypeExpr
 row-label-f sp toks src labels fuel =
   if fuel == 0 then PBad
   else case toks of
@@ -767,7 +767,7 @@ row-label-f sp toks src labels fuel =
     [] -> PBad
 
 #[decreases(fuel)]
-row-label-args-f: Span -> TypeExpr -> List LToken -> Bytes -> List TypeExpr -> List TypeExpr -> Nat -> Ps TypeExpr
+row-label-args-f: Span -> TypeExpr -> List LToken -> Bytes -> List TypeExpr -> List TypeExpr -> (fuel: Nat) -> Ps TypeExpr
 row-label-args-f sp head toks src labels args fuel =
   if fuel == 0 then PBad
   else case toks of
@@ -780,7 +780,7 @@ row-label-args-f sp head toks src labels args fuel =
     [] -> PBad
 
 #[decreases(fuel)]
-row-label-end-f: Span -> TypeExpr -> List LToken -> Bytes -> List TypeExpr -> List TypeExpr -> Nat -> Ps TypeExpr
+row-label-end-f: Span -> TypeExpr -> List LToken -> Bytes -> List TypeExpr -> List TypeExpr -> (fuel: Nat) -> Ps TypeExpr
 row-label-end-f sp head toks src labels args fuel =
   if fuel == 0 then PBad
   else
@@ -794,7 +794,7 @@ row-label-end-f sp head toks src labels args fuel =
       [] -> PBad
 
 #[decreases(fuel)]
-arrow-rhs-f: TypeExpr -> List LToken -> Bytes -> Nat -> Ps TypeExpr
+arrow-rhs-f: TypeExpr -> List LToken -> Bytes -> (fuel: Nat) -> Ps TypeExpr
 arrow-rhs-f lhs toks src fuel =
   if fuel == 0 then PBad
   else case parse-type-using-f toks src (fuel - 1) of
@@ -818,7 +818,7 @@ parse-type-app: List LToken -> Bytes -> Ps TypeExpr
 parse-type-app toks src = parse-type-app-f toks src (type-fuel toks src)
 
 #[decreases(fuel)]
-parse-type-app-f: List LToken -> Bytes -> Nat -> Ps TypeExpr
+parse-type-app-f: List LToken -> Bytes -> (fuel: Nat) -> Ps TypeExpr
 parse-type-app-f toks src fuel =
   if fuel == 0 then PBad
   else case parse-type-atom-f toks src (fuel - 1) of
@@ -853,7 +853,7 @@ has-row-tail-in-brackets toks depth = case toks of
     other -> has-row-tail-in-brackets rest depth
 
 #[decreases(fuel)]
-type-app-args-f: TypeExpr -> List LToken -> Bytes -> List TypeExpr -> Nat -> Ps TypeExpr
+type-app-args-f: TypeExpr -> List LToken -> Bytes -> List TypeExpr -> (fuel: Nat) -> Ps TypeExpr
 type-app-args-f head toks src acc fuel =
   if fuel == 0 then PBad
   else case toks of
@@ -899,7 +899,7 @@ parse-type-atom: List LToken -> Bytes -> Ps TypeExpr
 parse-type-atom toks src = parse-type-atom-f toks src (type-fuel toks src)
 
 #[decreases(fuel)]
-parse-type-atom-f: List LToken -> Bytes -> Nat -> Ps TypeExpr
+parse-type-atom-f: List LToken -> Bytes -> (fuel: Nat) -> Ps TypeExpr
 parse-type-atom-f toks src fuel =
   if fuel == 0 then PBad
   else case parse-type-atom-base-f toks src (fuel - 1) of
@@ -923,7 +923,7 @@ slot-args-start toks = case toks of
   [] -> False
 
 #[decreases(fuel)]
-slot-args: Span -> String -> List LToken -> Bytes -> List (Span, String, TypeExpr) -> Nat -> Ps TypeExpr
+slot-args: Span -> String -> List LToken -> Bytes -> List (Span, String, TypeExpr) -> (fuel: Nat) -> Ps TypeExpr
 slot-args sp head toks src acc fuel =
   if fuel == 0 then PBad else case toks of
     close : rest | is-punct-t (lt-token close) "}" ->
@@ -993,7 +993,7 @@ is-pipe-tok: Token -> Bool
 is-pipe-tok k = is-punct-t k "|" || (case k of TOp op -> op == "|"; _ -> False)
 
 #[decreases(fuel)]
-shape-fields: Nat -> Span -> List LToken -> Bytes -> List (String, TypeExpr) -> Ps TypeExpr
+shape-fields: (fuel: Nat) -> Span -> List LToken -> Bytes -> List (String, TypeExpr) -> Ps TypeExpr
 shape-fields fuel sp toks src acc =
   if fuel == 0 then PBad else case toks of
     close : rest | is-punct-t (lt-token close) "}" -> POk (TNamed sp "$shape" (type-bound-spine sp (reverse acc)) None) rest
@@ -1010,7 +1010,7 @@ shape-fields fuel sp toks src acc =
     _ -> PBad
 
 #[decreases(fuel)]
-parse-brace-refinement-f: Span -> List LToken -> Bytes -> Nat -> Ps TypeExpr
+parse-brace-refinement-f: Span -> List LToken -> Bytes -> (fuel: Nat) -> Ps TypeExpr
 parse-brace-refinement-f sp toks src fuel =
   if fuel == 0 then PBad
   else case toks of
@@ -1031,7 +1031,7 @@ parse-brace-refinement-f sp toks src fuel =
     _ -> PBad
 
 #[decreases(fuel)]
-parse-type-atom-base-f: List LToken -> Bytes -> Nat -> Ps TypeExpr
+parse-type-atom-base-f: List LToken -> Bytes -> (fuel: Nat) -> Ps TypeExpr
 parse-type-atom-base-f toks src fuel =
   if fuel == 0 then PBad
   else case toks of
@@ -1068,7 +1068,7 @@ parse-type-atom-base-f toks src fuel =
 -- Like a value lambda, the body extends to the surrounding delimiter.
 -- The type grammar keeps the binders lexical for later proof checking.
 #[decreases(fuel)]
-parse-index-lambda-f: Span -> List LToken -> Bytes -> List String -> Nat -> Ps TypeExpr
+parse-index-lambda-f: Span -> List LToken -> Bytes -> List String -> (fuel: Nat) -> Ps TypeExpr
 parse-index-lambda-f sp toks src reversed fuel =
   if fuel == 0 then PBad
   else case toks of
@@ -1129,7 +1129,7 @@ parse-type-infix: List LToken -> Bytes -> Nat -> Ps TypeExpr
 parse-type-infix toks src minimum = parse-type-infix-f toks src minimum (type-fuel toks src)
 
 #[decreases(fuel)]
-parse-type-infix-f: List LToken -> Bytes -> Nat -> Nat -> Ps TypeExpr
+parse-type-infix-f: List LToken -> Bytes -> Nat -> (fuel: Nat) -> Ps TypeExpr
 parse-type-infix-f toks src minimum fuel =
   if fuel == 0 then PBad
   else case parse-type-app-f toks src (fuel - 1) of
@@ -1145,7 +1145,7 @@ starts-prop-quant toks = case toks of
   [] -> False
 
 #[decreases(fuel)]
-type-infix-rest-f: TypeExpr -> List LToken -> Bytes -> Nat -> Nat -> Ps TypeExpr
+type-infix-rest-f: TypeExpr -> List LToken -> Bytes -> Nat -> (fuel: Nat) -> Ps TypeExpr
 type-infix-rest-f lhs toks src minimum fuel =
   if fuel == 0 then PBad
   else case toks of
@@ -1168,7 +1168,7 @@ type-infix-rest-f lhs toks src minimum fuel =
     [] -> POk lhs []
 
 #[decreases(fuel)]
-parse-refined-type-f: Span -> List LToken -> Bytes -> Nat -> Ps TypeExpr
+parse-refined-type-f: Span -> List LToken -> Bytes -> (fuel: Nat) -> Ps TypeExpr
 parse-refined-type-f sp toks src fuel =
   if fuel == 0 then PBad
   else case toks of
@@ -1211,7 +1211,7 @@ type-name-atom-acc sp toks acc = case toks of
   _ -> POk (TName sp acc) toks
 
 #[decreases(fuel)]
-parse-paren-type-f: Span -> List LToken -> Bytes -> Nat -> Ps TypeExpr
+parse-paren-type-f: Span -> List LToken -> Bytes -> (fuel: Nat) -> Ps TypeExpr
 parse-paren-type-f sp toks src fuel =
   if fuel == 0 then PBad
   else case toks of
@@ -1226,7 +1226,7 @@ parse-paren-type-f sp toks src fuel =
     [] -> PBad
 
 #[decreases(fuel)]
-paren-type-head-f: Span -> List LToken -> Bytes -> Nat -> Ps TypeExpr
+paren-type-head-f: Span -> List LToken -> Bytes -> (fuel: Nat) -> Ps TypeExpr
 paren-type-head-f sp toks src fuel =
   if fuel == 0 then PBad
   else case toks of
@@ -1247,7 +1247,7 @@ paren-type-head-f sp toks src fuel =
     [] -> PBad
 
 #[decreases(fuel)]
-paren-type-items-f: Span -> List LToken -> Bytes -> List TypeExpr -> Nat -> Ps TypeExpr
+paren-type-items-f: Span -> List LToken -> Bytes -> List TypeExpr -> (fuel: Nat) -> Ps TypeExpr
 paren-type-items-f sp toks src acc fuel =
   if fuel == 0 then PBad
   else case parse-type-f toks src (fuel - 1) of
@@ -1265,7 +1265,7 @@ paren-type-items-f sp toks src acc fuel =
     PBad -> PBad
 
 #[decreases(fuel)]
-parse-list-type-f: Span -> List LToken -> Bytes -> Nat -> Ps TypeExpr
+parse-list-type-f: Span -> List LToken -> Bytes -> (fuel: Nat) -> Ps TypeExpr
 parse-list-type-f sp toks src fuel =
   if fuel == 0 then PBad
   else case toks of
@@ -1275,7 +1275,7 @@ parse-list-type-f sp toks src fuel =
     [] -> PBad
 
 #[decreases(fuel)]
-list-type-items-f: Span -> List LToken -> Bytes -> List TypeExpr -> Nat -> Ps TypeExpr
+list-type-items-f: Span -> List LToken -> Bytes -> List TypeExpr -> (fuel: Nat) -> Ps TypeExpr
 list-type-items-f sp toks src acc fuel =
   if fuel == 0 then PBad
   else case parse-type-f toks src (fuel - 1) of

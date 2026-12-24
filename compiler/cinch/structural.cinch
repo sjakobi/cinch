@@ -325,7 +325,7 @@ tuple-rows tuple-fields column rows = case rows of
   [] -> []
   first : rest -> let more = tuple-rows tuple-fields column rest in case tuple-row tuple-fields column first of Some row -> row : more; None -> more
 #[decreases(fuel)]
-complete-rows-f: forall a. Nat -> (a -> Option a) -> (a -> Option (list/List a)) -> list/List (list/List (StructuralPattern a)) -> Bool
+complete-rows-f: forall a. (fuel: Nat) -> (a -> Option a) -> (a -> Option (list/List a)) -> list/List (list/List (StructuralPattern a)) -> Bool
 complete-rows-f fuel list-element tuple-fields rows =
   if fuel == 0 then False
   else if any (all irrefutable) rows then True else case choose-column rows of

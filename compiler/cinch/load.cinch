@@ -312,7 +312,7 @@ interface-edge-count members = case members of
   member : rest -> list-nat-len (member.imports) + interface-edge-count rest
 
 #[decreases(fuel)]
-unclosed-interfaces: Nat -> list/List String -> HashMap String (list/List String) -> HashMap String () -> HashMap String ()
+unclosed-interfaces: (fuel: Nat) -> list/List String -> HashMap String (list/List String) -> HashMap String () -> HashMap String ()
 unclosed-interfaces fuel pending users removed =
   if fuel == 0 then removed
   else case pending of
@@ -696,7 +696,7 @@ same-nominal-contract a b =
 -- Reusing a parsed row requires its exact tree, including field order.
 -- A less common numeric form can always go through the normal loader.
 #[decreases(depth)]
-compare-documents-d: Nat -> Bool -> Json -> Json -> Bool
+compare-documents-d: (depth: Nat) -> Bool -> Json -> Json -> Bool
 compare-documents-d depth canonical a b = if depth == 0 then False else case (a, b) of
   (JNull, JNull) -> True
   (JBool x, JBool y) -> x == y
@@ -1245,7 +1245,7 @@ count-imports loaded position counts ready = case loaded of
     in count-imports rest (position + 1) pending queued
 
 #[decreases(fuel)]
-order-ready-interfaces: Nat -> list/List LoadedInterface -> InterfaceIndex -> HashMap String (list/List String) -> HashMap String (Nat, Nat) -> ReadyInterfaces -> list/List LoadedInterface -> Result String (list/List LoadedInterface)
+order-ready-interfaces: (fuel: Nat) -> list/List LoadedInterface -> InterfaceIndex -> HashMap String (list/List String) -> HashMap String (Nat, Nat) -> ReadyInterfaces -> list/List LoadedInterface -> Result String (list/List LoadedInterface)
 order-ready-interfaces fuel loaded ix users counts ready ordered = if fuel == 0 then Err "interface ordering step budget exceeded" else case ready of
   NoReadyInterface -> case blocked-interface loaded counts of
     None -> Ok (reverse ordered)

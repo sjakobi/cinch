@@ -1,5 +1,5 @@
 #[decreases(n)]
-spin: U64 -> U64
+spin: (n: U64) -> U64
 spin n = spin (wrapping-sub-u64 n 1)
 
 main: Int

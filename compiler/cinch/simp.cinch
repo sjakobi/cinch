@@ -948,7 +948,7 @@ extend-contextual-rules facts rule-map = case facts of
     extend-contextual-rules rest next-map
 
 #[decreases(fuel)]
-discharge-spreconditions-b: Nat -> (String -> list/List STerm -> Option STerm) -> SMap (list/List SRule) -> list/List SLemma -> SLemmaIndex -> SSorts -> list/List SProp -> Nat -> list/List (String, STerm) -> list/List SProp -> Bool
+discharge-spreconditions-b: (fuel: Nat) -> (String -> list/List STerm -> Option STerm) -> SMap (list/List SRule) -> list/List SLemma -> SLemmaIndex -> SSorts -> list/List SProp -> Nat -> list/List (String, STerm) -> list/List SProp -> Bool
 discharge-spreconditions-b fuel unfold rule-map lemmas lidx sorts ctx-facts cond-depth subst pres =
   if fuel == 0 then False
   else case pres of
@@ -964,7 +964,7 @@ discharge-spreconditions-b fuel unfold rule-map lemmas lidx sorts ctx-facts cond
         ok && discharge-spreconditions-b (fuel - 1) unfold rule-map lemmas lidx sorts ctx-facts cond-depth subst rest
 
 #[decreases(fuel)]
-match-eq-lemma-list-b: Nat -> (String -> list/List STerm -> Option STerm) -> SMap (list/List SRule) -> list/List SLemma -> SLemmaIndex -> SSorts -> list/List SProp -> Nat -> STerm -> list/List SLemma -> Option STerm
+match-eq-lemma-list-b: (fuel: Nat) -> (String -> list/List STerm -> Option STerm) -> SMap (list/List SRule) -> list/List SLemma -> SLemmaIndex -> SSorts -> list/List SProp -> Nat -> STerm -> list/List SLemma -> Option STerm
 match-eq-lemma-list-b fuel unfold rule-map all-lemmas lidx sorts ctx-facts cond-depth term candidates =
   if fuel == 0 then None
   else case candidates of
@@ -982,7 +982,7 @@ match-eq-lemma-list-b fuel unfold rule-map all-lemmas lidx sorts ctx-facts cond-
     other : rest -> match-eq-lemma-list-b (fuel - 1) unfold rule-map all-lemmas lidx sorts ctx-facts cond-depth term rest
 
 #[decreases(fuel)]
-match-eq-lemma-ctx-b: Nat -> (String -> list/List STerm -> Option STerm) -> SMap (list/List SRule) -> list/List SLemma -> SLemmaIndex -> SSorts -> list/List SProp -> Nat -> STerm -> Option STerm
+match-eq-lemma-ctx-b: (fuel: Nat) -> (String -> list/List STerm -> Option STerm) -> SMap (list/List SRule) -> list/List SLemma -> SLemmaIndex -> SSorts -> list/List SProp -> Nat -> STerm -> Option STerm
 match-eq-lemma-ctx-b fuel unfold rule-map all-lemmas lidx sorts ctx-facts cond-depth term =
   if fuel == 0 then None
   else
@@ -996,7 +996,7 @@ match-eq-lemma-ctx-b fuel unfold rule-map all-lemmas lidx sorts ctx-facts cond-d
       None -> match-eq-lemma-list-b (fuel - 1) unfold rule-map all-lemmas lidx sorts ctx-facts cond-depth term (lidx.lidx-catchall)
 
 #[decreases(fuel)]
-match-prop-lemma-ctx-b: Nat -> (String -> list/List STerm -> Option STerm) -> SMap (list/List SRule) -> list/List SLemma -> SLemmaIndex -> SSorts -> list/List SProp -> Nat -> SProp -> list/List SLemma -> Bool
+match-prop-lemma-ctx-b: (fuel: Nat) -> (String -> list/List STerm -> Option STerm) -> SMap (list/List SRule) -> list/List SLemma -> SLemmaIndex -> SSorts -> list/List SProp -> Nat -> SProp -> list/List SLemma -> Bool
 match-prop-lemma-ctx-b fuel unfold rule-map all-lemmas lidx sorts ctx-facts cond-depth prop candidates =
   if fuel == 0 then False
   else case candidates of
@@ -1026,7 +1026,7 @@ simplify-sterm unfold rule-map lemmas sorts fuel term =
   simplify-sterm-ctx-b 8192 unfold rule-map lemmas (build-slemma-index lemmas) sorts [] 0 fuel term
 
 #[decreases(budget)]
-simplify-sterm-ctx-b: Nat -> (String -> list/List STerm -> Option STerm) -> SMap (list/List SRule) -> list/List SLemma -> SLemmaIndex -> SSorts -> list/List SProp -> Nat -> Nat -> STerm -> STerm
+simplify-sterm-ctx-b: (budget: Nat) -> (String -> list/List STerm -> Option STerm) -> SMap (list/List SRule) -> list/List SLemma -> SLemmaIndex -> SSorts -> list/List SProp -> Nat -> Nat -> STerm -> STerm
 simplify-sterm-ctx-b budget unfold rule-map lemmas lidx sorts ctx-facts cond-depth fuel term =
   if budget == 0 || fuel == 0 then term
   else
@@ -1079,7 +1079,7 @@ no-unfold: String -> list/List STerm -> Option STerm
 no-unfold name args = None
 
 #[decreases(fuel)]
-is-complementary-b: Nat -> SProp -> SProp -> Bool
+is-complementary-b: (fuel: Nat) -> SProp -> SProp -> Bool
 is-complementary-b fuel a b =
   if fuel == 0 then False
   else sprop-equal (simplify-sprop-once-f (fuel - 1) no-unfold sm-empty [] empty-ssorts (negate-sprop a)) b
@@ -1171,7 +1171,7 @@ sprop-node-size prop = case prop of
   other -> 1
 
 #[decreases(fuel)]
-simplify-and-pair-f: Nat -> (String -> list/List STerm -> Option STerm) -> SMap (list/List SRule) -> list/List SLemma -> SSorts -> SProp -> SProp -> SProp
+simplify-and-pair-f: (fuel: Nat) -> (String -> list/List STerm -> Option STerm) -> SMap (list/List SRule) -> list/List SLemma -> SSorts -> SProp -> SProp -> SProp
 simplify-and-pair-f fuel unfold rule-map lemmas sorts sa sb =
   if fuel == 0 then SAnd sa sb
   else case (sa, sb) of
@@ -1205,7 +1205,7 @@ simplify-and-pair unfold rule-map lemmas sorts sa sb =
   simplify-and-pair-f 8192 unfold rule-map lemmas sorts sa sb
 
 #[decreases(fuel)]
-simplify-or-pair-f: Nat -> (String -> list/List STerm -> Option STerm) -> SMap (list/List SRule) -> list/List SLemma -> SSorts -> SProp -> SProp -> SProp
+simplify-or-pair-f: (fuel: Nat) -> (String -> list/List STerm -> Option STerm) -> SMap (list/List SRule) -> list/List SLemma -> SSorts -> SProp -> SProp -> SProp
 simplify-or-pair-f fuel unfold rule-map lemmas sorts sa sb =
   if fuel == 0 then SOr sa sb
   else case (sa, sb) of
@@ -1239,7 +1239,7 @@ simplify-or-pair unfold rule-map lemmas sorts sa sb =
   simplify-or-pair-f 8192 unfold rule-map lemmas sorts sa sb
 
 #[decreases(fuel)]
-simplify-sprop-once-f: Nat -> (String -> list/List STerm -> Option STerm) -> SMap (list/List SRule) -> list/List SLemma -> SSorts -> SProp -> SProp
+simplify-sprop-once-f: (fuel: Nat) -> (String -> list/List STerm -> Option STerm) -> SMap (list/List SRule) -> list/List SLemma -> SSorts -> SProp -> SProp
 simplify-sprop-once-f fuel unfold rule-map lemmas sorts prop =
   if fuel == 0 then prop
   else simplify-sprop-once-ctx-f (fuel - 1) unfold rule-map lemmas (build-slemma-index lemmas) sorts [] 0 prop
@@ -1249,7 +1249,7 @@ simplify-sprop-once unfold rule-map lemmas sorts prop =
   simplify-sprop-once-f 8192 unfold rule-map lemmas sorts prop
 
 #[decreases(fuel)]
-simplify-sprop-once-ctx-f: Nat -> (String -> list/List STerm -> Option STerm) -> SMap (list/List SRule) -> list/List SLemma -> SLemmaIndex -> SSorts -> list/List SProp -> Nat -> SProp -> SProp
+simplify-sprop-once-ctx-f: (fuel: Nat) -> (String -> list/List STerm -> Option STerm) -> SMap (list/List SRule) -> list/List SLemma -> SLemmaIndex -> SSorts -> list/List SProp -> Nat -> SProp -> SProp
 simplify-sprop-once-ctx-f fuel unfold rule-map lemmas lidx sorts ctx-facts cond-depth prop =
   if fuel == 0 then prop
   else
@@ -1308,7 +1308,7 @@ no-helper-unfold: String -> list/List STerm -> Option STerm
 no-helper-unfold function arguments = None
 
 #[decreases(budget)]
-simplify-sprop-loop-ctx-b: Nat -> (String -> list/List STerm -> Option STerm) -> SMap (list/List SRule) -> list/List SLemma -> SLemmaIndex -> SSorts -> list/List SProp -> Nat -> Nat -> SProp -> SProp
+simplify-sprop-loop-ctx-b: (budget: Nat) -> (String -> list/List STerm -> Option STerm) -> SMap (list/List SRule) -> list/List SLemma -> SLemmaIndex -> SSorts -> list/List SProp -> Nat -> Nat -> SProp -> SProp
 simplify-sprop-loop-ctx-b budget unfold rule-map lemmas lidx sorts ctx-facts cond-depth fuel prop =
   if budget == 0 || fuel == 0 then prop
   else
@@ -1320,7 +1320,7 @@ simplify-sprop-loop-ctx-b budget unfold rule-map lemmas lidx sorts ctx-facts con
         else simplify-sprop-loop-ctx-b (budget - 1) unfold rule-map lemmas lidx sorts ctx-facts cond-depth (fuel - 1) next
 
 #[decreases(budget)]
-simplify-sprop-fixpoint-ctx-b: Nat -> (String -> list/List STerm -> Option STerm) -> SMap (list/List SRule) -> list/List SLemma -> SLemmaIndex -> SSorts -> list/List SProp -> Nat -> SProp -> SProp
+simplify-sprop-fixpoint-ctx-b: (budget: Nat) -> (String -> list/List STerm -> Option STerm) -> SMap (list/List SRule) -> list/List SLemma -> SLemmaIndex -> SSorts -> list/List SProp -> Nat -> SProp -> SProp
 simplify-sprop-fixpoint-ctx-b budget unfold rule-map lemmas lidx sorts ctx-facts cond-depth prop =
   if budget == 0 then prop
   else simplify-sprop-loop-ctx-b (budget - 1) unfold rule-map lemmas lidx sorts ctx-facts cond-depth 16 prop

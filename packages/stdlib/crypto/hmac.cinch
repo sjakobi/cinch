@@ -61,7 +61,7 @@ key algorithm key = do
 -- The zero-padded key block XORed with 0x36 and 0x5c, sixteen bytes at a time
 -- (block sizes are multiples of sixteen).
 #[decreases(len block - at)]
-prepare-pads: Bytes -> Bytes -> Bytes -> Nat -> Unit
+prepare-pads: (block: Bytes) -> Bytes -> Bytes -> (at: Nat) -> Unit
 prepare-pads block inner outer at =
   if at + 16 <= len block && at + 16 <= len inner && at + 16 <= len outer then do
     let word = load-u128 block at

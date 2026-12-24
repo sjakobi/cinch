@@ -174,7 +174,7 @@ lit-int-value: String -> Int
 lit-int-value s = lit-int-digits s 0 (string/length s) 0
 
 #[decreases(n - i)]
-lit-int-digits: String -> Nat -> Nat -> Int -> Int
+lit-int-digits: String -> (i: Nat) -> (n: Nat) -> Int -> Int
 lit-int-digits s i n acc =
   if i >= n then acc
   else case char-at s i of
@@ -400,7 +400,7 @@ clause-arity-message name given arity =
 -- ones; a constructor gains an argument; a top-level function collects
 -- one more argument.
 #[decreases(fuel)]
-apply-value-f: Nat -> Value -> Span -> Value -> Value -> Result (list/List Diagnostic) Value
+apply-value-f: (fuel: Nat) -> Value -> Span -> Value -> Value -> Result (list/List Diagnostic) Value
 apply-value-f fuel globals s f arg =
   if fuel == 0 then fail s "evaluation step limit exceeded"
   else case f of
@@ -420,7 +420,7 @@ apply-value-f fuel globals s f arg =
 -- value, at its arity it runs its clauses, and past it the call disagrees
 -- with the declaration.
 #[decreases(fuel)]
-apply-fun-f: Nat -> Value -> Span -> String -> Nat -> list/List (list/List Pat, Expr) -> Value -> Result (list/List Diagnostic) Value
+apply-fun-f: (fuel: Nat) -> Value -> Span -> String -> Nat -> list/List (list/List Pat, Expr) -> Value -> Result (list/List Diagnostic) Value
 apply-fun-f fuel globals s name arity clauses collected =
   if fuel == 0 then fail s "evaluation step limit exceeded"
   else
@@ -435,7 +435,7 @@ apply-fun-f fuel globals s name arity clauses collected =
 -- by name, and a function all of whose clauses ran out is refused as a
 -- call with no matching clause.
 #[decreases(fuel)]
-run-clauses-f: Nat -> Value -> Span -> String -> Nat -> list/List (list/List Pat, Expr) -> list/List Value -> Result (list/List Diagnostic) Value
+run-clauses-f: (fuel: Nat) -> Value -> Span -> String -> Nat -> list/List (list/List Pat, Expr) -> list/List Value -> Result (list/List Diagnostic) Value
 run-clauses-f fuel globals s name arity clauses args =
   if fuel == 0 then fail s "evaluation step limit exceeded"
   else case clauses of
@@ -451,7 +451,7 @@ run-clauses-f fuel globals s name arity clauses args =
 -- ------------------------------------------------------------- the evaluator
 
 #[decreases(fuel)]
-eval-args-f: Nat -> Value -> Value -> list/List Expr -> Result (list/List Diagnostic) (list/List Value)
+eval-args-f: (fuel: Nat) -> Value -> Value -> list/List Expr -> Result (list/List Diagnostic) (list/List Value)
 eval-args-f fuel globals env es =
   if fuel == 0 then fail zero-span "evaluation step limit exceeded"
   else case es of
@@ -463,7 +463,7 @@ eval-args-f fuel globals env es =
         Ok vs -> Ok (v : vs)
 
 #[decreases(fuel)]
-eval-con-f: Nat -> Value -> Value -> Span -> String -> Expr -> Result (list/List Diagnostic) Value
+eval-con-f: (fuel: Nat) -> Value -> Value -> Span -> String -> Expr -> Result (list/List Diagnostic) Value
 eval-con-f fuel globals env s n args =
   if fuel == 0 then fail s "evaluation step limit exceeded"
   else case spine-ok-exprs args of
@@ -478,7 +478,7 @@ eval-con-f fuel globals env s n args =
         else Ok (VCon n (args-from-list vs))
 
 #[decreases(fuel)]
-eval-tuple-f: Nat -> Value -> Value -> Span -> Expr -> Result (list/List Diagnostic) Value
+eval-tuple-f: (fuel: Nat) -> Value -> Value -> Span -> Expr -> Result (list/List Diagnostic) Value
 eval-tuple-f fuel globals env s args =
   if fuel == 0 then fail s "evaluation step limit exceeded"
   else case spine-ok-exprs args of
@@ -488,7 +488,7 @@ eval-tuple-f fuel globals env s args =
       Ok values -> Ok (VTuple (args-from-list values))
 
 #[decreases(fuel)]
-eval-app-f: Nat -> Value -> Value -> Span -> Expr -> Expr -> Result (list/List Diagnostic) Value
+eval-app-f: (fuel: Nat) -> Value -> Value -> Span -> Expr -> Expr -> Result (list/List Diagnostic) Value
 eval-app-f fuel globals env s f a =
   if fuel == 0 then fail s "evaluation step limit exceeded"
   else case eval-expr-f (fuel - 1) globals env f of
@@ -498,7 +498,7 @@ eval-app-f fuel globals env s f a =
       Ok av -> apply-value-f (fuel - 1) globals s fv av
 
 #[decreases(fuel)]
-eval-bin-f: Nat -> Value -> Value -> Span -> String -> Expr -> Expr -> Result (list/List Diagnostic) Value
+eval-bin-f: (fuel: Nat) -> Value -> Value -> Span -> String -> Expr -> Expr -> Result (list/List Diagnostic) Value
 eval-bin-f fuel globals env s op l r =
   if fuel == 0 then fail s "evaluation step limit exceeded"
   else case eval-expr-f (fuel - 1) globals env l of
@@ -508,7 +508,7 @@ eval-bin-f fuel globals env s op l r =
       Ok rv -> apply-op s op lv rv
 
 #[decreases(fuel)]
-eval-neg-f: Nat -> Value -> Value -> Span -> Expr -> Result (list/List Diagnostic) Value
+eval-neg-f: (fuel: Nat) -> Value -> Value -> Span -> Expr -> Result (list/List Diagnostic) Value
 eval-neg-f fuel globals env s x =
   if fuel == 0 then fail s "evaluation step limit exceeded"
   else case eval-expr-f (fuel - 1) globals env x of
@@ -518,7 +518,7 @@ eval-neg-f fuel globals env s x =
       other -> fail s "the operand of unary minus is not an Int"
 
 #[decreases(fuel)]
-eval-if-f: Nat -> Value -> Value -> Span -> Expr -> Expr -> Expr -> Result (list/List Diagnostic) Value
+eval-if-f: (fuel: Nat) -> Value -> Value -> Span -> Expr -> Expr -> Expr -> Result (list/List Diagnostic) Value
 eval-if-f fuel globals env s c t f =
   if fuel == 0 then fail s "evaluation step limit exceeded"
   else case eval-expr-f (fuel - 1) globals env c of
@@ -528,7 +528,7 @@ eval-if-f fuel globals env s c t f =
       other -> fail s "the condition of an if is not a Bool"
 
 #[decreases(fuel)]
-eval-bindings-f: Nat -> Value -> Value -> list/List (String, Expr) -> Result (list/List Diagnostic) Value
+eval-bindings-f: (fuel: Nat) -> Value -> Value -> list/List (String, Expr) -> Result (list/List Diagnostic) Value
 eval-bindings-f fuel globals env bs =
   if fuel == 0 then fail zero-span "evaluation step limit exceeded"
   else case bs of
@@ -539,7 +539,7 @@ eval-bindings-f fuel globals env bs =
         Ok v -> eval-bindings-f (fuel - 1) globals (env-bind n v env) rest
 
 #[decreases(fuel)]
-eval-let-f: Nat -> Value -> Value -> Span -> Expr -> Expr -> Result (list/List Diagnostic) Value
+eval-let-f: (fuel: Nat) -> Value -> Value -> Span -> Expr -> Expr -> Result (list/List Diagnostic) Value
 eval-let-f fuel globals env s bs body =
   if fuel == 0 then fail s "evaluation step limit exceeded"
   else case spine-ok-bindings bs of
@@ -549,7 +549,7 @@ eval-let-f fuel globals env s bs body =
       Ok env2 -> eval-expr-f (fuel - 1) globals env2 body
 
 #[decreases(fuel)]
-run-alts-f: Nat -> Value -> Value -> Span -> Value -> list/List (Pat, Expr) -> Result (list/List Diagnostic) Value
+run-alts-f: (fuel: Nat) -> Value -> Value -> Span -> Value -> list/List (Pat, Expr) -> Result (list/List Diagnostic) Value
 run-alts-f fuel globals env s sv alts =
   if fuel == 0 then fail s "evaluation step limit exceeded"
   else case alts of
@@ -561,7 +561,7 @@ run-alts-f fuel globals env s sv alts =
         MBad sp msg -> Err ([Diagnostic rung sp msg])
 
 #[decreases(fuel)]
-run-alt-body-f: Nat -> Value -> Value -> Value -> Span -> Value -> list/List (Pat, Expr) -> Expr -> Result (list/List Diagnostic) Value
+run-alt-body-f: (fuel: Nat) -> Value -> Value -> Value -> Span -> Value -> list/List (Pat, Expr) -> Expr -> Result (list/List Diagnostic) Value
 run-alt-body-f fuel globals env bound s sv rest body =
   if fuel == 0 then fail s "evaluation step limit exceeded"
   else case body of
@@ -572,7 +572,7 @@ run-alt-body-f fuel globals env bound s sv rest body =
     other -> eval-expr-f (fuel - 1) globals bound other
 
 #[decreases(fuel)]
-eval-case-f: Nat -> Value -> Value -> Span -> Expr -> Expr -> Result (list/List Diagnostic) Value
+eval-case-f: (fuel: Nat) -> Value -> Value -> Span -> Expr -> Expr -> Result (list/List Diagnostic) Value
 eval-case-f fuel globals env s scrut alts =
   if fuel == 0 then fail s "evaluation step limit exceeded"
   else case spine-ok-alts alts of
@@ -585,7 +585,7 @@ eval-expr: Value -> Value -> Expr -> Result (list/List Diagnostic) Value
 eval-expr globals env e = eval-expr-f 1000000 globals env e
 
 #[decreases(fuel)]
-eval-expr-f: Nat -> Value -> Value -> Expr -> Result (list/List Diagnostic) Value
+eval-expr-f: (fuel: Nat) -> Value -> Value -> Expr -> Result (list/List Diagnostic) Value
 eval-expr-f fuel globals env e =
   if fuel == 0 then fail (expr-span e) "evaluation step limit exceeded"
   else case e of

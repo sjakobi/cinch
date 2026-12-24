@@ -106,7 +106,7 @@ total-json-size doc = case doc of
   other -> 1
 
 #[decreases(fuel)]
-arguments-fit-f: Nat -> TotalRows -> BodyScope String -> Json -> list/List String -> Bool
+arguments-fit-f: (fuel: Nat) -> TotalRows -> BodyScope String -> Json -> list/List String -> Bool
 arguments-fit-f fuel definitions scope arguments parameters =
   if fuel == 0 then False
   else case (arguments, parameters) of
@@ -115,13 +115,13 @@ arguments-fit-f fuel definitions scope arguments parameters =
     other -> False
 
 #[decreases(fuel)]
-call-type-f: Nat -> TotalRows -> BodyScope String -> Json -> TotalRow -> Option String
+call-type-f: (fuel: Nat) -> TotalRows -> BodyScope String -> Json -> TotalRow -> Option String
 call-type-f fuel definitions scope arguments (TotalRow name position original parameters result body targets packed) =
   if fuel == 0 then None
   else if arguments-fit-f (fuel - 1) definitions scope arguments parameters then Some result else None
 
 #[decreases(fuel)]
-infer-f: Nat -> TotalRows -> BodyScope String -> Json -> Option String
+infer-f: (fuel: Nat) -> TotalRows -> BodyScope String -> Json -> Option String
 infer-f fuel definitions scope term =
   if fuel == 0 then None
   else let node = text (field "node" term) in
@@ -153,7 +153,7 @@ infer: TotalRows -> BodyScope String -> Json -> Option String
 infer definitions scope term = infer-f (total-json-size term + 4) definitions scope term
 
 #[decreases(fuel)]
-calls-arguments-f: Nat -> Json -> list/List String -> list/List String
+calls-arguments-f: (fuel: Nat) -> Json -> list/List String -> list/List String
 calls-arguments-f fuel rows tail =
   if fuel == 0 then tail
   else case rows of
@@ -161,7 +161,7 @@ calls-arguments-f fuel rows tail =
     other -> tail
 
 #[decreases(fuel)]
-calls-into-f: Nat -> Json -> list/List String -> list/List String
+calls-into-f: (fuel: Nat) -> Json -> list/List String -> list/List String
 calls-into-f fuel term tail =
   if fuel == 0 then tail
   else let node = text (field "node" term) in
@@ -177,7 +177,7 @@ calls-into term tail = calls-into-f (total-json-size term + 4) term tail
 
 -- Completed rows double as the index of the reachable subgraph.
 #[decreases(fuel)]
-acyclic-calls-f: Nat -> TotalRows -> HashMap String () -> VisitedRows -> list/List String -> Option VisitedRows
+acyclic-calls-f: (fuel: Nat) -> TotalRows -> HashMap String () -> VisitedRows -> list/List String -> Option VisitedRows
 acyclic-calls-f fuel definitions path visited targets =
   if fuel == 0 then None
   else case targets of
@@ -521,7 +521,7 @@ join-literal-bounds (LiteralBounds low high count) (LiteralBounds other-low othe
 unknown-domains: list/List String -> BodyScope (Option LiteralBounds) -> BodyScope (Option LiteralBounds)
 unknown-domains parameters scope = foldl (\acc parameter -> push-body-slot acc None) scope parameters
 #[decreases(budget)]
-argument-domains-f: Nat -> TotalGraph -> BodyScope (Option LiteralBounds) -> TotalArguments -> Nat -> BodyScope (Option LiteralBounds) -> (BodyScope (Option LiteralBounds), Nat)
+argument-domains-f: (budget: Nat) -> TotalGraph -> BodyScope (Option LiteralBounds) -> TotalArguments -> Nat -> BodyScope (Option LiteralBounds) -> (BodyScope (Option LiteralBounds), Nat)
 argument-domains-f budget graph scope arguments fuel values =
   if budget == 0 || fuel == 0 then (values, 0) else case argument-node arguments of
     NextArgument argument rest -> (case literal-results-f (budget - 1) graph scope argument fuel of
@@ -529,7 +529,7 @@ argument-domains-f budget graph scope arguments fuel values =
     other -> (values, fuel)
 
 #[decreases(budget)]
-literal-results-f: Nat -> TotalGraph -> BodyScope (Option LiteralBounds) -> TotalTerm -> Nat -> (Option LiteralBounds, Nat)
+literal-results-f: (budget: Nat) -> TotalGraph -> BodyScope (Option LiteralBounds) -> TotalTerm -> Nat -> (Option LiteralBounds, Nat)
 literal-results-f budget graph scope term fuel =
   if budget == 0 || fuel == 0 then (None, 0) else
     let remaining = fuel - 1 in case term-node term of

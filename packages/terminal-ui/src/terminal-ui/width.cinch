@@ -224,7 +224,7 @@ grapheme-slice bs start end =
     else ""
 
 #[decreases(len - i)]
-string-width-loop: Bytes -> Nat -> Nat -> Nat -> Nat
+string-width-loop: Bytes -> (i: Nat) -> (len: Nat) -> Nat -> Nat
 string-width-loop bs i len acc =
   if i >= len then acc
   else case next-grapheme-span bs i len of
@@ -241,7 +241,7 @@ string s =
   string-width-loop bs 0 (bytes/len bs) 0
 
 #[decreases(len - i)]
-grapheme-split-loop: Bytes -> Nat -> Nat -> List String -> List String
+grapheme-split-loop: Bytes -> (i: Nat) -> (len: Nat) -> List String -> List String
 grapheme-split-loop bs i len acc =
   if i >= len then reverse acc
   else case next-grapheme-span bs i len of
@@ -257,7 +257,7 @@ grapheme-split s =
   grapheme-split-loop bs 0 (bytes/len bs) Nil
 
 #[decreases(len - i)]
-grapheme-count-loop: Bytes -> Nat -> Nat -> Nat -> Nat
+grapheme-count-loop: Bytes -> (i: Nat) -> (len: Nat) -> Nat -> Nat
 grapheme-count-loop bs i len acc =
   if i >= len then acc
   else case next-grapheme-span bs i len of

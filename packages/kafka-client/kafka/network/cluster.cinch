@@ -490,7 +490,7 @@ retry-pause pool delay = case check-pool-deadline pool of
 -- Exhausted retries are fatal (`classify-exhausted-is-fatal`), so every retry
 -- runs with `attempt < retries` and `retries - attempt` shrinks.
 #[decreases(retries - attempt)]
-request-routed: forall (r: Region) a. BrokerPool r -> [IO, Mut r, Cancel r] Result errors/Error BrokerAddress %many -> [IO, Mut r, Cancel r] Result errors/Error Unit %many -> Meta -> I16 -> Bytes -> (Bytes -> Result errors/Error a) -> I64 -> I32 -> I32 -> [IO, Mut r, Cancel r] Result errors/Error a
+request-routed: forall (r: Region) a. BrokerPool r -> [IO, Mut r, Cancel r] Result errors/Error BrokerAddress %many -> [IO, Mut r, Cancel r] Result errors/Error Unit %many -> Meta -> I16 -> Bytes -> (Bytes -> Result errors/Error a) -> I64 -> (attempt: I32) -> (retries: I32) -> [IO, Mut r, Cancel r] Result errors/Error a
 request-routed pool resolve refresh msg-meta ver body decode base-ms attempt retries =
   case check-pool-deadline pool of
     Err e -> Err e

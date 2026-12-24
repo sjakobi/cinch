@@ -46,7 +46,7 @@ is-empty: forall a. Array a -> Bool
 is-empty a = length a == 0
 
 #[decreases(n - i)]
-tabulate-from: forall a. Nat -> Nat -> (Nat -> a) -> List a
+tabulate-from: forall a. (i: Nat) -> (n: Nat) -> (Nat -> a) -> List a
 tabulate-from i n f =
   if i < n then Cons (f i) (tabulate-from (i + 1) n f) else Nil
 
@@ -54,7 +54,7 @@ tabulate: forall a. Nat -> (Nat -> a) -> Array a
 tabulate n f = from-list (tabulate-from 0 n f)
 
 #[decreases(n - i)]
-list-from-bounded: forall a. Array a -> Nat -> Nat -> List a
+list-from-bounded: forall a. Array a -> (i: Nat) -> (n: Nat) -> List a
 list-from-bounded a i n =
   if i < n then
     case get a i of
@@ -70,7 +70,7 @@ map: forall a b. (a -> b) -> Array a -> Array b
 map f a = from-list (map-from-bounded f a 0 (length a))
 
 #[decreases(n - i)]
-map-from-bounded: forall a b. (a -> b) -> Array a -> Nat -> Nat -> List b
+map-from-bounded: forall a b. (a -> b) -> Array a -> (i: Nat) -> (n: Nat) -> List b
 map-from-bounded f a i n =
   if i < n then
     case get a i of
@@ -83,7 +83,7 @@ foldl: forall a b. (b -> a -> b) -> b -> Array a -> b
 foldl f z a = foldl-from-bounded f z a 0 (length a)
 
 #[decreases(n - i)]
-foldl-from-bounded: forall a b. (b -> a -> b) -> b -> Array a -> Nat -> Nat -> b
+foldl-from-bounded: forall a b. (b -> a -> b) -> b -> Array a -> (i: Nat) -> (n: Nat) -> b
 foldl-from-bounded f acc a i n =
   if i < n then
     case get a i of
@@ -96,7 +96,7 @@ foldr: forall a b. (a -> b -> b) -> b -> Array a -> b
 foldr f z a = foldr-from-bounded f z a 0 (length a)
 
 #[decreases(n - i)]
-foldr-from-bounded: forall a b. (a -> b -> b) -> b -> Array a -> Nat -> Nat -> b
+foldr-from-bounded: forall a b. (a -> b -> b) -> b -> Array a -> (i: Nat) -> (n: Nat) -> b
 foldr-from-bounded f z a i n =
   if i < n then
     case get a i of
@@ -109,7 +109,7 @@ all: forall a. (a -> Bool) -> Array a -> Bool
 all p a = all-from-bounded p a 0 (length a)
 
 #[decreases(n - i)]
-all-from-bounded: forall a. (a -> Bool) -> Array a -> Nat -> Nat -> Bool
+all-from-bounded: forall a. (a -> Bool) -> Array a -> (i: Nat) -> (n: Nat) -> Bool
 all-from-bounded p a i n =
   if i < n then
     case get a i of
@@ -122,7 +122,7 @@ any: forall a. (a -> Bool) -> Array a -> Bool
 any p a = any-from-bounded p a 0 (length a)
 
 #[decreases(n - i)]
-any-from-bounded: forall a. (a -> Bool) -> Array a -> Nat -> Nat -> Bool
+any-from-bounded: forall a. (a -> Bool) -> Array a -> (i: Nat) -> (n: Nat) -> Bool
 any-from-bounded p a i n =
   if i < n then
     case get a i of
@@ -135,7 +135,7 @@ find: forall a. (a -> Bool) -> Array a -> Option a
 find p a = find-from-bounded p a 0 (length a)
 
 #[decreases(n - i)]
-find-from-bounded: forall a. (a -> Bool) -> Array a -> Nat -> Nat -> Option a
+find-from-bounded: forall a. (a -> Bool) -> Array a -> (i: Nat) -> (n: Nat) -> Option a
 find-from-bounded p a i n =
   if i < n then
     case get a i of
@@ -144,7 +144,7 @@ find-from-bounded p a i n =
   else None
 
 #[decreases(n - i)]
-eq-array-from: forall a. (ea: Eq a) => Array a -> Array a -> Nat -> Nat -> Bool
+eq-array-from: forall a. (ea: Eq a) => Array a -> Array a -> (i: Nat) -> (n: Nat) -> Bool
 eq-array-from xs ys i n =
   if i < n then
     case get xs i of
@@ -160,7 +160,7 @@ same-array xs ys =
   if nx == length ys then eq-array-from xs ys 0 nx else False
 
 #[decreases(lim - i)]
-lt-array-from: forall a. (ea: Eq a, oa: Ord a) => Array a -> Array a -> Nat -> Nat -> Nat -> Nat -> Bool
+lt-array-from: forall a. (ea: Eq a, oa: Ord a) => Array a -> Array a -> (i: Nat) -> (lim: Nat) -> Nat -> Nat -> Bool
 lt-array-from xs ys i lim nx ny =
   if i < lim then
     case get xs i of
@@ -202,7 +202,7 @@ instance Functor_Array: Functor Array
   (<$>) f xs = map f xs
 
 #[decreases(n - i)]
-until-from: forall a b ef. (b -> a -> [..ef] FoldStep b) -> b -> Array a -> Nat -> Nat -> [..ef] b
+until-from: forall a b ef. (b -> a -> [..ef] FoldStep b) -> b -> Array a -> (i: Nat) -> (n: Nat) -> [..ef] b
 until-from f acc xs i n =
   if i < n then case get xs i of
     None -> acc

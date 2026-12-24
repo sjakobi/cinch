@@ -219,7 +219,7 @@ md-find-byte bs target-b i len =
     Some b -> if b == target-b then Some i else md-find-byte bs target-b (i + 1) len
 
 #[decreases(len - i)]
-md-find-pair: Bytes -> Nat -> Nat -> Nat -> Nat -> Option Nat
+md-find-pair: Bytes -> Nat -> Nat -> (i: Nat) -> (len: Nat) -> Option Nat
 md-find-pair bs b1 b2 i len =
   if i + 2 > len then None
   else case md-byte-at bs i of
@@ -301,7 +301,7 @@ ascii-lower-str s =
     None -> s
 
 #[decreases(n - i)]
-lower-bytes-loop: Bytes -> Bytes -> Nat -> Nat -> Unit
+lower-bytes-loop: Bytes -> Bytes -> (i: Nat) -> (n: Nat) -> Unit
 lower-bytes-loop src dst i n =
   if i >= n then ()
   else if i >= bytes/len src then ()

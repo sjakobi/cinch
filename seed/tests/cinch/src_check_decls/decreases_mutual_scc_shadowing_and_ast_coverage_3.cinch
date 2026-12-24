@@ -1,5 +1,5 @@
 #[decreases(n)]
-loop-shadow: Nat -> Int
+loop-shadow: (n: Nat) -> Int
 loop-shadow n =
   let n = 100
   in loop-shadow n

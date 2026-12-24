@@ -109,7 +109,7 @@ attach-roots key syms prog = case prog of
 -- returns immediately unless an absent external/factory variant diagnostic fires.
 #[decreases(fuel)]
 emit-instantiation-loop: forall c a.
-  Nat ->
+  (fuel: Nat) ->
   Program ->
   list/List String ->
   (Program -> Result String c) ->

@@ -1,5 +1,5 @@
 #[decreases(n - i)]
-f: U64 -> U64 -> U64
+f: (i: U64) -> (n: U64) -> U64
 f i n = if lt-u64 (wrapping-add-u64 i 16) n then f (wrapping-add-u64 i 16) n else i
 
 main: Int

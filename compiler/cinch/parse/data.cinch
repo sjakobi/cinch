@@ -106,7 +106,7 @@ parse-type-atom-list: List LToken -> Bytes -> List TypeExpr -> Ps (List TypeExpr
 parse-type-atom-list toks src acc = parse-type-atom-list-f (token-budget toks src + 1) toks src acc
 
 #[decreases(fuel)]
-parse-type-atom-list-f: Nat -> List LToken -> Bytes -> List TypeExpr -> Ps (List TypeExpr)
+parse-type-atom-list-f: (fuel: Nat) -> List LToken -> Bytes -> List TypeExpr -> Ps (List TypeExpr)
 parse-type-atom-list-f fuel toks src acc =
   if fuel == 0 then PBad
   else case toks of
@@ -129,7 +129,7 @@ parse-pipe-ctors: List LToken -> Bytes -> String -> List TypeParam -> List (Stri
 parse-pipe-ctors toks src head params acc = parse-pipe-ctors-f (token-budget toks src + 1) toks src head params acc
 
 #[decreases(fuel)]
-parse-pipe-ctors-f: Nat -> List LToken -> Bytes -> String -> List TypeParam -> List (String, TypeExpr) -> Ps (List (String, TypeExpr))
+parse-pipe-ctors-f: (fuel: Nat) -> List LToken -> Bytes -> String -> List TypeParam -> List (String, TypeExpr) -> Ps (List (String, TypeExpr))
 parse-pipe-ctors-f fuel toks src head params acc =
   if fuel == 0 then PBad
   else case toks of
@@ -213,7 +213,7 @@ parse-field-list toks src acc = case toks of
   [] -> PBad
 
 #[decreases(fuel)]
-fields-loop: Nat -> List LToken -> Bytes -> List (String, TypeExpr) -> Ps (List (String, TypeExpr))
+fields-loop: (fuel: Nat) -> List LToken -> Bytes -> List (String, TypeExpr) -> Ps (List (String, TypeExpr))
 fields-loop fuel toks src acc =
   if fuel == 0 then PBad
   else case toks of
@@ -227,7 +227,7 @@ fields-loop fuel toks src acc =
     [] -> POk (reverse acc) []
 
 #[decreases(fuel)]
-field-step: Nat -> List LToken -> Bytes -> List (String, TypeExpr) -> Ps (List (String, TypeExpr))
+field-step: (fuel: Nat) -> List LToken -> Bytes -> List (String, TypeExpr) -> Ps (List (String, TypeExpr))
 field-step fuel toks src acc =
   if fuel == 0 then PBad
   else case parse-record-field toks src of
@@ -299,7 +299,7 @@ slot-kind sp toks src = case toks of
   _ -> POk (TName sp "Type") toks
 
 #[decreases(fuel)]
-slot-params: Nat -> List LToken -> Bytes -> List TypeParam -> List (String, TypeExpr) -> Ps (List TypeParam, Option TypeExpr)
+slot-params: (fuel: Nat) -> List LToken -> Bytes -> List TypeParam -> List (String, TypeExpr) -> Ps (List TypeParam, Option TypeExpr)
 slot-params fuel toks src ps values =
   if fuel == 0 then PBad else case toks of
     t : rest | is-punct-t (lt-token t) "}" -> case ps of

@@ -1,6 +1,6 @@
 import data/nat as nat
 #[decreases(n)]
-walk: Nat -> Nat -> Nat
+walk: (n: Nat) -> Nat -> Nat
 walk n m = if n <= 9223372036854775807 && m <= 9223372036854775807 then (let k = wrapping-add-i64 (nat/to-i64 n) (nat/to-i64 m) in if lt-i64 k 0 then walk n m else n) else n
 
 main: Int

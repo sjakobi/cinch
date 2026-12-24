@@ -5,12 +5,12 @@ import data/nat
 
 -- Same worker and same prefix width throughout, different offset on each edge.
 #[decreases(n)]
-rotate: (Nat -> Nat) -> Nat -> Nat -> Nat
+rotate: (Nat -> Nat) -> (n: Nat) -> Nat -> Nat
 rotate f n total =
   if n == 0 then total else rotate (make-short n) (n - 1) (total + f n)
 
 #[decreases(n)]
-manual: Nat -> Nat -> Nat -> Nat
+manual: Nat -> (n: Nat) -> Nat -> Nat
 manual offset n total =
   if n == 0 then total else manual n (n - 1) (total + (n + offset))
 

@@ -1,5 +1,5 @@
 #[decreases(1024 - off)]
-stride: I64 -> Unit
+stride: (off: I64) -> Unit
 stride off = if off < 1024 then stride (wrapping-add-i64 off 16) else ()
 
 main: Int

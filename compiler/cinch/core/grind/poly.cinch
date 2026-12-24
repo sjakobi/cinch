@@ -218,7 +218,7 @@ grind-dfs-visit fuel u adj visited order =
     (v1, u : o1)
 
 #[decreases(n - v)]
-grind-kosaraju-pass1: Int -> Int -> GMap (list/List Int) -> GMap Bool -> list/List Int -> list/List Int
+grind-kosaraju-pass1: (v: Int) -> (n: Int) -> GMap (list/List Int) -> GMap Bool -> list/List Int -> list/List Int
 grind-kosaraju-pass1 v n adj visited order =
   if v >= n then order
   else
@@ -367,7 +367,7 @@ grind-sx-build cs vt next-slack los his rows basic-set = case cs of
       in grind-sx-build rest vt (next-slack + 1) los1 his1 ((next-slack, rterms) : rows) (gm-set next-slack True basic-set)
 
 #[decreases(total - v)]
-grind-sx-bounds-ok: Int -> Int -> GMap GRat -> GMap GRat -> Bool
+grind-sx-bounds-ok: (v: Int) -> (total: Int) -> GMap GRat -> GMap GRat -> Bool
 grind-sx-bounds-ok v total los his =
   if v >= total then True
   else case gm-lookup v los of
@@ -396,7 +396,7 @@ grind-sx-seed-one i num-orig los his =
               Some off -> grind-rat-add l off)
 
 #[decreases(num-orig - i)]
-grind-sx-seed-orig: Int -> Int -> GMap GRat -> GMap GRat -> GMap GRat -> Option (GMap GRat)
+grind-sx-seed-orig: (i: Int) -> (num-orig: Int) -> GMap GRat -> GMap GRat -> GMap GRat -> Option (GMap GRat)
 grind-sx-seed-orig i num-orig los his acc =
   if i >= num-orig then Some acc
   else case grind-sx-seed-one i num-orig los his of
@@ -579,7 +579,7 @@ grind-sx-slack dir-up nb rows los his vals =
     Some b0 -> grind-sx-row-slack dir-up nb rows los his vals b0
 
 #[decreases(num-orig - j)]
-grind-sx-collides: Int -> Int -> Int -> GRat -> GMap GRat -> Bool
+grind-sx-collides: (j: Int) -> (num-orig: Int) -> Int -> GRat -> GMap GRat -> Bool
 grind-sx-collides j num-orig nb vnb vals =
   if j >= num-orig then False
   else if j == nb then grind-sx-collides (j + 1) num-orig nb vnb vals
@@ -590,7 +590,7 @@ grind-sx-collides j num-orig nb vnb vals =
     in grind-rat-diff-lt-one lo-v hi-v || grind-sx-collides (j + 1) num-orig nb vnb vals
 
 #[decreases(num-orig - nb)]
-grind-sx-nudge-loop: Int -> Int -> list/List (Int, list/List (Int, GRat)) -> GMap Bool -> GMap GRat -> GMap GRat -> GMap GRat -> GMap Bool -> (GMap GRat, GMap Bool)
+grind-sx-nudge-loop: (nb: Int) -> (num-orig: Int) -> list/List (Int, list/List (Int, GRat)) -> GMap Bool -> GMap GRat -> GMap GRat -> GMap GRat -> GMap Bool -> (GMap GRat, GMap Bool)
 grind-sx-nudge-loop nb num-orig rows basic-set los his vals tight =
   if nb >= num-orig then (vals, tight)
   else if grind-sx-is-basic nb basic-set then grind-sx-nudge-loop (nb + 1) num-orig rows basic-set los his vals tight
@@ -649,7 +649,7 @@ grind-sx-basic-tight num-orig rows los his tight = case rows of
     grind-sx-basic-tight num-orig rest los his next
 
 #[decreases(pivots)]
-grind-sx-pivot-loop: Int -> Int -> GVarTab -> GMap GRat -> GMap GRat -> list/List (Int, list/List (Int, GRat)) -> GMap Bool -> GMap GRat -> GSimplexOutcome
+grind-sx-pivot-loop: (pivots: Int) -> Int -> GVarTab -> GMap GRat -> GMap GRat -> list/List (Int, list/List (Int, GRat)) -> GMap Bool -> GMap GRat -> GSimplexOutcome
 grind-sx-pivot-loop pivots num-orig vt los his rows basic-set vals =
   case grind-sx-find-violated rows los his vals None of
     None ->

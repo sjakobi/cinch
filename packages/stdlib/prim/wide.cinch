@@ -3137,7 +3137,7 @@ prim wide-xor-mask-dma-hw: I64 -> U64 -> U32 -> [MVar] U64
 
 #[no-alloc]
 #[decreases(len - idx)]
-wide-xor-mask-tail-bytes: I64 -> U64 -> U64 -> U32 -> [MVar] Unit
+wide-xor-mask-tail-bytes: I64 -> (idx: U64) -> (len: U64) -> U32 -> [MVar] Unit
 wide-xor-mask-tail-bytes addr idx len mask =
   if ge-u64 idx len then ()
   else do
@@ -3150,7 +3150,7 @@ wide-xor-mask-tail-bytes addr idx len mask =
 
 #[no-alloc]
 #[decreases(len - idx)]
-wide-xor-mask-vec16: I64 -> U64 -> U64 -> U128 -> U32 -> [MVar] Unit
+wide-xor-mask-vec16: I64 -> (idx: U64) -> (len: U64) -> U128 -> U32 -> [MVar] Unit
 wide-xor-mask-vec16 addr idx len vmask mask =
   -- The vector body may only run while a whole 16-byte block is left
   -- (`idx + 16 <= len`), which is the test that keeps the load in range. The
@@ -3240,7 +3240,7 @@ prim wide-find-byte-dma-hw: I64 -> U64 -> U8 -> [MVar] U64
 
 #[no-alloc]
 #[decreases(len - idx)]
-wide-find-byte-tail: I64 -> U64 -> U64 -> U8 -> [MVar] U64
+wide-find-byte-tail: I64 -> (idx: U64) -> (len: U64) -> U8 -> [MVar] U64
 wide-find-byte-tail addr idx len needle =
   if ge-u64 idx len then len
   else do
@@ -3250,7 +3250,7 @@ wide-find-byte-tail addr idx len needle =
 
 #[no-alloc]
 #[decreases(len - idx)]
-wide-find-byte-vec16: I64 -> U64 -> U64 -> U128 -> U8 -> [MVar] U64
+wide-find-byte-vec16: I64 -> (idx: U64) -> (len: U64) -> U128 -> U8 -> [MVar] U64
 wide-find-byte-vec16 addr idx len vneedle needle =
   -- Same split as `wide-xor-mask-vec16`: the range test keeps the load in
   -- range, and the no-wrap and floor facts are stated (nested, so each is its
@@ -3369,7 +3369,7 @@ cc-u128-shuf3 v =
 
 #[no-alloc]
 #[decreases(rem - off)]
-cc-xor-partial-word: I64 -> U64 -> U64 -> U32 -> [MVar] Unit
+cc-xor-partial-word: I64 -> (off: U64) -> (rem: U64) -> U32 -> [MVar] Unit
 cc-xor-partial-word ptr off rem word =
   if ge-u64 off rem then ()
   else do
@@ -3412,7 +3412,7 @@ cc-xor-row-partial ptr rem row =
 
 #[no-alloc]
 #[decreases(n)]
-cc-block-rounds: U32 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> I64 -> U64 -> [MVar] Unit
+cc-block-rounds: (n: U32) -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> I64 -> U64 -> [MVar] Unit
 cc-block-rounds n r0 r1 r2 r3 s0 s1 s2 s3 out-ptr rem =
   if eq-u32 n 0 then
     let f0 = simd-u32x4-add r0 s0 in
@@ -3470,7 +3470,7 @@ cc-block-rounds n r0 r1 r2 r3 s0 s1 s2 s3 out-ptr rem =
 
 #[no-alloc]
 #[decreases(rem)]
-cc-baseline-loop: U128 -> U128 -> U128 -> U32 -> U32 -> U32 -> U32 -> I64 -> U64 -> [MVar] Unit
+cc-baseline-loop: U128 -> U128 -> U128 -> U32 -> U32 -> U32 -> U32 -> I64 -> (rem: U64) -> [MVar] Unit
 cc-baseline-loop s0 s1 s2 ctr n0 n1 n2 buf rem =
   if eq-u64 rem 0 then ()
   else do

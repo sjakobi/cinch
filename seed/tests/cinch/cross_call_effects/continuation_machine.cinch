@@ -9,7 +9,7 @@ effect Ask
   ask: Nat -> [Ask] Nat
 
 #[decreases(n)]
-walk: Nat -> Nat -> [Ask] Nat
+walk: (n: Nat) -> Nat -> [Ask] Nat
 walk n x = if n == 0 then x else do
   y <- ask x
   walk (n - 1) y
@@ -40,12 +40,12 @@ direct n = handle (walk n 7) with (handler Ask
     ask a resume k -> k (a + 1))
 
 #[decreases(n)]
-accumulate: Nat -> Nat -> Nat
+accumulate: (n: Nat) -> Nat -> Nat
 accumulate n x = if n == 0 then x else accumulate (n - 1) (x + 1)
 
 -- A two-loop reference preserves which value is supplied at each reply.
 #[decreases(n)]
-save-returns: Nat -> Nat -> Nat -> Nat
+save-returns: (n: Nat) -> Nat -> Nat -> Nat
 save-returns n x saved =
   if n == 0 then accumulate saved x else save-returns (n - 1) x (saved + 1)
 
@@ -63,7 +63,7 @@ unwind frames x = case frames of
   Cons a rest -> unwind rest (combine a x)
 
 #[decreases(n)]
-manual: Nat -> Nat -> List Nat -> Nat
+manual: (n: Nat) -> Nat -> List Nat -> Nat
 manual n x frames = if n == 0 then unwind frames x else
   manual (n - 1) (x + 1) (Cons x frames)
 

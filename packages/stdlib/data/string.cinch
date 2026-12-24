@@ -312,7 +312,7 @@ lookup-errors prev block =
 -- partial vector the first padding byte already rejects an unfinished
 -- sequence. Re-read the last full block and shuffle away the overlap.
 #[decreases(limit - at)]
-finish-blocks: (lim + 16 <= bytes/len b) => (b: Bytes) -> (lim: Nat) -> (limit: { l: I64 | l == lim && l <= 9223372036854775551 }) -> I64 -> U128 -> U128 -> Bool
+finish-blocks: (lim + 16 <= bytes/len b) => (b: Bytes) -> (lim: Nat) -> (limit: { l: I64 | l == lim && l <= 9223372036854775551 }) -> (at: I64) -> U128 -> U128 -> Bool
 finish-blocks b lim limit at prev errors =
   if 0 <= at && at <= limit then
     let block = bytes/load-u128-at b at in
@@ -340,7 +340,7 @@ prim earlier: (at: { x: I64 | 0 <= x }) -> (gap: { g: I64 | 0 <= g }) -> { r: I6
 
 -- Validate four vectors in parallel and reject on the first bad group.
 #[decreases(limit - at)]
-validate-blocks: (lim + 16 <= bytes/len b) => (b: Bytes) -> (lim: Nat) -> (limit: { l: I64 | l == lim && l <= 9223372036854775551 }) -> I64 -> U128 -> Bool
+validate-blocks: (lim + 16 <= bytes/len b) => (b: Bytes) -> (lim: Nat) -> (limit: { l: I64 | l == lim && l <= 9223372036854775551 }) -> (at: I64) -> U128 -> Bool
 validate-blocks b lim limit at prev =
   let last = wrapping-add-i64 at 48 in
   if 48 <= last && last <= limit && at <= limit then
@@ -373,7 +373,7 @@ max-four a b c d = max-lanes (max-lanes a b) (max-lanes c d)
 -- Switch permanently to lookup4 at the first non-ASCII group: mixed
 -- text need not pay for an ASCII test at every step.
 #[decreases(limit - at)]
-skip-ascii: (lim + 16 <= bytes/len b) => (b: Bytes) -> (lim: Nat) -> (limit: { l: I64 | l == lim && l <= 9223372036854775551 }) -> I64 -> Bool
+skip-ascii: (lim + 16 <= bytes/len b) => (b: Bytes) -> (lim: Nat) -> (limit: { l: I64 | l == lim && l <= 9223372036854775551 }) -> (at: I64) -> Bool
 skip-ascii b lim limit at =
   let last = wrapping-add-i64 at 240 in
   if 240 <= last && last <= limit && at <= limit then
@@ -1323,7 +1323,7 @@ unpack-from b i acc =
 -- Byte-wise comparison; UTF-8 preserves scalar value order under
 -- byte-wise lexicographic order, so this is also code point order.
 #[decreases(bytes/len a - i)]
-compare-bytes-from: Bytes -> Bytes -> Nat -> I64
+compare-bytes-from: (a: Bytes) -> Bytes -> (i: Nat) -> I64
 compare-bytes-from a b i =
   if i >= bytes/len a then
     (if i >= bytes/len b then 0 else -1)

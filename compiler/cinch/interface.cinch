@@ -196,7 +196,7 @@ array-stop b open = brackets-scan b (open + 1) 1 0
 -- array's own): the close at depth one ends it, so a deeper close has
 -- a level to drop.
 #[decreases(len b - i)]
-brackets-scan: (1 <= depth) => Bytes -> Nat -> (depth: Nat) -> Nat -> Nat
+brackets-scan: (1 <= depth) => (b: Bytes) -> (i: Nat) -> (depth: Nat) -> Nat -> Nat
 brackets-scan b i depth in-str =
   if i < len b then
     let byte = get b i in
@@ -223,7 +223,7 @@ key-at hay needle at = at + len needle <= len hay
 -- The compiler field precedes the exports. Only compare a needle at an
 -- outer string, skipping nested contracts and escaped quotes in values.
 #[decreases(len hay - i)]
-forward-key: Bytes -> Bytes -> Nat -> Nat -> Option Nat
+forward-key: (hay: Bytes) -> Bytes -> (i: Nat) -> Nat -> Option Nat
 forward-key hay needle i depth = if i < len hay then
   let byte = get hay i in
   if byte == 34 then if depth == 1 && key-at hay needle i then Some i
@@ -237,13 +237,13 @@ forward-key hay needle i depth = if i < len hay then
 
 -- A quote is escaped exactly when an odd run of backslashes precedes it.
 #[decreases(i)]
-quote-escaped: Bytes -> Nat -> Bool -> Bool
+quote-escaped: Bytes -> (i: Nat) -> Bool -> Bool
 quote-escaped hay i odd = if i > 0 && i <= len hay then
   if get hay (i - 1) == 92 then quote-escaped hay (i - 1) (not odd) else odd
   else odd
 
 #[decreases(end)]
-string-open: Bytes -> Nat -> Nat
+string-open: Bytes -> (end: Nat) -> Nat
 string-open hay end = if end > 0 && end <= len hay then
   let i = end - 1 in
   if get hay i == 34 && not (quote-escaped hay i False) then i else string-open hay i
@@ -252,7 +252,7 @@ string-open hay end = if end > 0 && end <= len hay then
 -- source_hash and units follow the exports in canonical files. Start at
 -- the end so a small suffix does not require scanning the export table.
 #[decreases(end)]
-backward-key: Bytes -> Bytes -> Nat -> Nat -> Option Nat
+backward-key: Bytes -> Bytes -> (end: Nat) -> Nat -> Option Nat
 backward-key hay needle end depth = if end > 0 && end <= len hay then
   let i = end - 1 in let byte = get hay i in
   if byte == 34 then let open = string-open hay i in
@@ -313,7 +313,7 @@ fnv-source-hash src = u64-decimal (hash-source-blocks src 0 0xCBF29CE484222325)
 -- Object files and source slabs can be tens of MiB. Load eight bytes at
 -- once, in wire order, keeping the FNV dependency chain in registers.
 #[decreases(len src - i)]
-hash-source-blocks: Bytes -> Nat -> U64 -> U64
+hash-source-blocks: (src: Bytes) -> (i: Nat) -> U64 -> U64
 hash-source-blocks src i h =
   if i + 8 <= len src then
     let word = load-le64 src i

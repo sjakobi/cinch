@@ -171,7 +171,7 @@ normalize-runs src start i acc =
 -- An ASCII file cannot contain a math alias. Check four words at once
 -- before paying for the quote- and comment-aware normalization pass.
 #[decreases(len src - pos)]
-ascii-source: Bytes -> Nat -> Bool
+ascii-source: (src: Bytes) -> (pos: Nat) -> Bool
 ascii-source src pos =
   if pos + 32 <= len src then
     let a = bit-or-u64 (load-le64 src pos) (load-le64 src (pos + 8))
@@ -242,7 +242,7 @@ has-source-header-at bs pos =
   else False
 
 #[decreases(len bs - pos)]
-scan-source-sections: String -> Bytes -> Nat -> Nat -> Option (String, Nat, Nat) -> List (String, Nat, Nat, Nat) -> List (String, Nat, Nat, Nat)
+scan-source-sections: String -> (bs: Bytes) -> (pos: Nat) -> Nat -> Option (String, Nat, Nat) -> List (String, Nat, Nat, Nat) -> List (String, Nat, Nat, Nat)
 scan-source-sections entry-base bs pos line cur acc =
   let n = len bs in
   if pos >= n then
@@ -366,7 +366,7 @@ after-start t = case checked-u64-to-i64 (span-start (sp-of t)) of
   None -> 0
 
 #[decreases(end - pos)]
-parse-modules: Nat -> Nat -> String -> List LToken -> Bytes -> HashMap String Module -> List (String, Fix) -> List Module -> Ps (List Module)
+parse-modules: (pos: Nat) -> (end: Nat) -> String -> List LToken -> Bytes -> HashMap String Module -> List (String, Fix) -> List Module -> Ps (List Module)
 parse-modules pos end default-name input src headers fix acc =
   let toks = skip-separators input in
   case toks of
@@ -486,7 +486,7 @@ copy-header-runs table runs acc = case runs of
   (lo, hi) : rest -> copy-header-runs table rest (tokens-before table lo hi acc)
 
 #[decreases(end - i)]
-header-runs: TokenTable -> Nat -> Nat -> Nat -> Bool -> Bool -> List (Nat, Nat) -> List (Nat, Nat)
+header-runs: TokenTable -> (i: Nat) -> (end: Nat) -> Nat -> Bool -> Bool -> List (Nat, Nat) -> List (Nat, Nat)
 header-runs table i end lo inside attached acc =
   if i >= end then (lo, end) : acc
   else case lt-token (token-at table i) of
@@ -789,7 +789,7 @@ derive-is-option-type ty = case ty of
   _ -> False
 
 #[decreases(fuel)]
-derive-format-type-args: Nat -> List TypeExpr -> String
+derive-format-type-args: (fuel: Nat) -> List TypeExpr -> String
 derive-format-type-args fuel xs =
   if fuel == 0 then "_"
   else case xs of
@@ -806,7 +806,7 @@ derive-format-type-args fuel xs =
       wrapped <> " " <> derive-format-type-args (fuel - 1) rest
 
 #[decreases(fuel)]
-derive-format-tuple-args: Nat -> List TypeExpr -> String
+derive-format-tuple-args: (fuel: Nat) -> List TypeExpr -> String
 derive-format-tuple-args fuel xs =
   if fuel == 0 then "_"
   else case xs of
@@ -818,7 +818,7 @@ derive-format-type-text: TypeExpr -> String
 derive-format-type-text ty = derive-format-type-text-f 1024 ty
 
 #[decreases(fuel)]
-derive-format-type-text-f: Nat -> TypeExpr -> String
+derive-format-type-text-f: (fuel: Nat) -> TypeExpr -> String
 derive-format-type-text-f fuel ty =
   if fuel == 0 then "_"
   else case ty of
@@ -833,7 +833,7 @@ derive-format-type-text-f fuel ty =
     _ -> "_"
 
 #[decreases(fuel)]
-derive-collect-free-tvars: Nat -> TypeExpr -> List String -> List String
+derive-collect-free-tvars: (fuel: Nat) -> TypeExpr -> List String -> List String
 derive-collect-free-tvars fuel ty bound =
   if fuel == 0 then []
   else case ty of
@@ -868,7 +868,7 @@ derive-forall-names: List TypeParam -> List String
 derive-forall-names ps = map (\(TypeParam _ n _ _) -> n) ps
 
 #[decreases(fuel)]
-derive-collect-free-bounds: Nat -> List (String, TypeExpr) -> List String -> List String
+derive-collect-free-bounds: (fuel: Nat) -> List (String, TypeExpr) -> List String -> List String
 derive-collect-free-bounds fuel bs bound =
   if fuel == 0 then []
   else case bs of
@@ -876,7 +876,7 @@ derive-collect-free-bounds fuel bs bound =
     (_, t) : rest -> derive-collect-free-tvars (fuel - 1) t bound <> derive-collect-free-bounds (fuel - 1) rest bound
 
 #[decreases(fuel)]
-derive-collect-free-list: Nat -> List TypeExpr -> List String -> List String
+derive-collect-free-list: (fuel: Nat) -> List TypeExpr -> List String -> List String
 derive-collect-free-list fuel tys bound =
   if fuel == 0 then []
   else case tys of

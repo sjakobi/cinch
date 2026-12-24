@@ -1,5 +1,5 @@
 #[decreases(n)]
-count: Nat -> Nat
+count: (n: Nat) -> Nat
 count n = case n of
   0 -> 0
   k -> count (k - 1)

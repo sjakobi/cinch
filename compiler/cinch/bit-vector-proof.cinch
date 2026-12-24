@@ -368,7 +368,7 @@ boolean: Nat -> Nat -> Nat -> Diagram -> Option (Nat, Diagram)
 boolean operation left right state = boolean-f (diagram-fuel state + 1) operation left right state
 
 #[decreases(fuel)]
-boolean-f: Nat -> Nat -> Nat -> Nat -> Diagram -> Option (Nat, Diagram)
+boolean-f: (fuel: Nat) -> Nat -> Nat -> Nat -> Diagram -> Option (Nat, Diagram)
 boolean-f fuel operation left right state =
   if fuel == 0 then None
   else case spend state of

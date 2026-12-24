@@ -1,5 +1,5 @@
 #[decreases(n)]
-foo: Nat -> Nat
+foo: (n: Nat) -> Nat
 foo n = letrec go: Nat -> Nat; go k = go k in if 0 < n then foo (n - 1) else go n
 main: Int
 main = 0

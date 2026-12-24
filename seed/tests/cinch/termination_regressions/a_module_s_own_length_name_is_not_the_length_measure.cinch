@@ -2,7 +2,7 @@ bytes-length: Nat -> Nat
 bytes-length x = 5
 
 #[decreases(n)]
-walk: Nat -> Nat -> Nat
+walk: Nat -> (n: Nat) -> Nat
 walk x n = if bytes-length x < 0 then walk x n else n
 
 main: Int

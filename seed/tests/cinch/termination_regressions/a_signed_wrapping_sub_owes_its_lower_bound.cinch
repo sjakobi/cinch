@@ -1,5 +1,5 @@
 #[decreases(9223372036854775807 - a)]
-g: I64 -> I64 -> I64
+g: (a: I64) -> I64 -> I64
 g a b = if lt-i64 b 0 then (if le-i64 b a then g (wrapping-sub-i64 a b) b else 0) else 0
 
 main: Int

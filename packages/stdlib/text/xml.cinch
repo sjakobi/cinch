@@ -432,7 +432,7 @@ sax-prolog decoder = case decoder of
 
 -- | Read the quoted declaration fields using XML whitespace and name rules.
 #[decreases(len input - offset)]
-sax-declaration: Bytes -> Nat -> String -> Option String -> Option Bool -> Result Error Declaration
+sax-declaration: (input: Bytes) -> (offset: Nat) -> String -> Option String -> Option Bool -> Result Error Declaration
 sax-declaration input offset version encoding standalone =
   let start = space input offset in
   if start >= len input then Ok (Decl version encoding standalone)
@@ -764,7 +764,7 @@ pseudo-attribute content param = pseudo-from content param 0
 
 -- | Search for the parameter from an offset.
 #[decreases(len content - i)]
-pseudo-from: Bytes -> Bytes -> Nat -> Bytes
+pseudo-from: (content: Bytes) -> Bytes -> (i: Nat) -> Bytes
 pseudo-from content param i =
   if i >= len content then bytes/new 0
   else case find-bytes content param i of
@@ -803,7 +803,7 @@ comment-body s start i = case find-pair s i 45 45 of
 
 -- | "CDATA[" after "<![", then raw text through "]]>".
 #[decreases(6 - k)]
-cdata-section: Bytes -> Nat -> Nat -> Result Error (Option (Token, Nat, Bool))
+cdata-section: Bytes -> Nat -> (k: Nat) -> Result Error (Option (Token, Nat, Bool))
 cdata-section s i k =
   if k >= 6 then (case text s i 256 True Nil None Nil of
     Err error -> Err error
@@ -814,7 +814,7 @@ cdata-section s i k =
 
 -- | Scan through the matching directive close. Inner comments become a space.
 #[decreases(len source - offset)]
-directive: Bytes -> Nat -> List Nat -> Nat -> Nat -> Result Error (Option (Token, Nat, Bool))
+directive: (source: Bytes) -> (offset: Nat) -> List Nat -> Nat -> Nat -> Result Error (Option (Token, Nat, Bool))
 directive source offset kept quote depth =
   if offset >= len source then syntax source offset "unexpected EOF"
   else
@@ -851,7 +851,7 @@ start-tag s i entities = case ns-name s i of
 
 -- | Attributes (reversed so far) until the tag closes.
 #[decreases(len s - i)]
-attributes: Bytes -> Nat -> XmlName -> List Attr -> List XmlEntity -> Result Error (Option (Token, Nat, Bool))
+attributes: (s: Bytes) -> (i: Nat) -> XmlName -> List Attr -> List XmlEntity -> Result Error (Option (Token, Nat, Bool))
 attributes s i name attrs entities =
   let j = space s i in
   if j >= len s then syntax s j "unexpected EOF"
@@ -956,7 +956,7 @@ data Bad
 -- cdata reads a CDATA section through "]]>". pieces gather in reverse. Each step consumes the
 -- plain run found sixteen bytes at a time, or the byte (or sequence) it stopped at.
 #[decreases(len s - i)]
-text: Bytes -> Nat -> Nat -> Bool -> List Bytes -> Option Bad -> List XmlEntity -> Result Error (Bytes, Nat)
+text: (s: Bytes) -> (i: Nat) -> Nat -> Bool -> List Bytes -> Option Bad -> List XmlEntity -> Result Error (Bytes, Nat)
 text s i quote cdata pieces bad entities =
   if i >= len s then (if cdata then syntax s i "unexpected EOF in CDATA section" else done s i pieces bad)
   else
@@ -1120,7 +1120,7 @@ read-entities source =
 
 -- | Search outside quotes for a structural delimiter.
 #[decreases(len source - at-offset)]
-dtd-boundary: Bytes -> Nat -> Nat -> Option Nat
+dtd-boundary: (source: Bytes) -> (at-offset: Nat) -> Nat -> Option Nat
 dtd-boundary source at-offset delimiter =
   if at-offset >= len source then None else
     let byte = at source at-offset in
@@ -1132,7 +1132,7 @@ dtd-boundary source at-offset delimiter =
 
 -- | Gather declarations, keeping the first declaration of a name.
 #[decreases(len source - offset, 1)]
-entity-declarations: Bytes -> Nat -> Nat -> List (String, Bytes) -> Result Error (List (String, Bytes))
+entity-declarations: (source: Bytes) -> (offset: Nat) -> Nat -> List (String, Bytes) -> Result Error (List (String, Bytes))
 entity-declarations source offset count acc =
   let start = space source offset in
   if start >= len source then syntax source start "unterminated XML internal subset"
@@ -1151,7 +1151,7 @@ entity-declarations source offset count acc =
 
 -- | Parse a quoted general entity literal and evaluate declaration-time numbers.
 #[decreases(len source - offset, 0)]
-read-entity-declaration: Bytes -> Nat -> Nat -> List (String, Bytes) -> Result Error (List (String, Bytes))
+read-entity-declaration: (source: Bytes) -> (offset: Nat) -> Nat -> List (String, Bytes) -> Result Error (List (String, Bytes))
 read-entity-declaration source offset count acc =
   if at source offset == 37 then syntax source offset "parameter entities are unsupported"
   else case name source offset of
@@ -1182,7 +1182,7 @@ has-declaration key decls = case decls of
 
 -- | Canonicalize numeric references and line endings in a declaration literal.
 #[decreases(end - offset)]
-cook-entity: Bytes -> Nat -> Nat -> List Bytes -> Nat -> Result Error Bytes
+cook-entity: Bytes -> (offset: Nat) -> (end: Nat) -> List Bytes -> Nat -> Result Error Bytes
 cook-entity source offset end parts size =
   if offset >= end then Ok (build/concat (reverse parts))
   else if size >= 1048576 then syntax source offset "XML entity expansion limit exceeded"
@@ -1250,7 +1250,7 @@ resolve-entity-layer source pending prior ready deferred size = case pending of
 
 -- | Expand general references without rescanning replacement bytes from nested entities.
 #[decreases(len source - offset)]
-expand-entity-literal: Bytes -> Nat -> List XmlEntity -> Bool -> List Bytes -> Nat -> Result Error (Option Bytes)
+expand-entity-literal: (source: Bytes) -> (offset: Nat) -> List XmlEntity -> Bool -> List Bytes -> Nat -> Result Error (Option Bytes)
 expand-entity-literal source offset entities attribute parts size =
   if size > 1048576 then syntax source offset "XML entity expansion limit exceeded"
   else if offset >= len source then Ok (Some (build/concat (reverse parts)))
@@ -1288,7 +1288,7 @@ token-budget source offset entities budget =
 
 -- | Check all quoted values in a start tag against the same document budget.
 #[decreases(len source - offset)]
-attribute-budget: Bytes -> Nat -> List XmlEntity -> Nat -> Result Error Nat
+attribute-budget: (source: Bytes) -> (offset: Nat) -> List XmlEntity -> Nat -> Result Error Nat
 attribute-budget source offset entities budget =
   if offset >= len source || at source offset == 62 then Ok budget
   else
@@ -1303,7 +1303,7 @@ attribute-budget source offset entities budget =
 
 -- | Accumulate the covered reference costs in a text or attribute span.
 #[decreases(stop - offset)]
-reference-budget: Bytes -> Nat -> Nat -> List XmlEntity -> Bool -> Nat -> Result Error Nat
+reference-budget: Bytes -> (offset: Nat) -> (stop: Nat) -> List XmlEntity -> Bool -> Nat -> Result Error Nat
 reference-budget source offset stop entities attribute budget =
   let open = find-within source offset stop 38 in
   if open >= stop then Ok budget
@@ -1758,12 +1758,12 @@ find-byte b v i = let k = find-byte-from b v i in if k < len b then Some k else 
 
 -- | The offset of two consecutive bytes at or after i.
 #[decreases(len b - i)]
-find-pair: Bytes -> Nat -> Nat -> Nat -> Option Nat
+find-pair: (b: Bytes) -> (i: Nat) -> Nat -> Nat -> Option Nat
 find-pair b i x y = if i + 1 >= len b then None else if at b i == x && at b (i + 1) == y then Some i else find-pair b (i + 1) x y
 
 -- | The offset of a byte string at or after i.
 #[decreases(len b - i)]
-find-bytes: Bytes -> Bytes -> Nat -> Option Nat
+find-bytes: (b: Bytes) -> Bytes -> (i: Nat) -> Option Nat
 find-bytes b needle i =
   if i + len needle > len b then None
   else if matches b needle i 0 then Some i
@@ -2780,7 +2780,7 @@ name-second c =
 -- | Advance past plain XML text bytes sixteen bytes at a time, stopping at controls other than tab
 -- and line feed, non-ASCII bytes, ']' and an optional attribute quote. In CDATA, '<' and '&' are literal.
 #[decreases(len s - i)]
-text-span-end: Bytes -> I64 -> U8 -> Bool -> I64
+text-span-end: (s: Bytes) -> (i: I64) -> U8 -> Bool -> I64
 text-span-end s i extra cdata =
   let n = len-i64 s in
   if 16 <= n && 0 <= i && i <= wrapping-sub-i64 n 16 then
@@ -2811,7 +2811,7 @@ text-span-end s i extra cdata =
 -- | Advance past bytes that XML escaping leaves unchanged, sixteen bytes at a time with a scalar tail.
 -- Stops at controls, non-ASCII bytes, quotes, '&', '<' and '>'.
 #[decreases(len b - i)]
-escape-span-end: Bytes -> I64 -> I64
+escape-span-end: (b: Bytes) -> (i: I64) -> I64
 escape-span-end b i =
   let n = len-i64 b in
   if 16 <= n && 0 <= i && i <= wrapping-sub-i64 n 16 then
@@ -2838,7 +2838,7 @@ escape-span-end b i =
 
 -- | Scalar tail for bytes that XML escaping leaves unchanged.
 #[decreases(len b - i)]
-escape-span-tail: Bytes -> I64 -> I64
+escape-span-tail: (b: Bytes) -> (i: I64) -> I64
 escape-span-tail b i =
   if 0 <= i && i < len-i64 b then
     let c = get-u8-at b i in

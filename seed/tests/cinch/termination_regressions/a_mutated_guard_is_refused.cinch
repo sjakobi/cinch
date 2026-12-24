@@ -1,5 +1,5 @@
 #[decreases(n)]
-spin: U64 -> U64
+spin: (n: U64) -> U64
 spin n = if eq-u64 n 0 then 0 else spin (saturating-sub-u64 n 2)
 
 main: Int

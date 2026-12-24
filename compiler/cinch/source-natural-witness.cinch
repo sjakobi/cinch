@@ -67,7 +67,7 @@ evaluate-concrete: (Nat -> Option ConcreteNode) -> (Nat -> Nat -> Option Nat) ->
 evaluate-concrete lookup inputs id memo = evaluate-concrete-f 1000000 lookup inputs id memo
 
 #[decreases(fuel)]
-evaluate-concrete-f: Nat -> (Nat -> Option ConcreteNode) -> (Nat -> Nat -> Option Nat) -> Nat -> WitnessMemo -> Result String (ConcreteValue, WitnessMemo)
+evaluate-concrete-f: (fuel: Nat) -> (Nat -> Option ConcreteNode) -> (Nat -> Nat -> Option Nat) -> Nat -> WitnessMemo -> Result String (ConcreteValue, WitnessMemo)
 evaluate-concrete-f fuel lookup inputs id (WitnessMemoData memo) =
   if fuel == 0 then Err "semantic graph evaluation depth exceeded"
   else case hash-map/lookup id memo of
@@ -80,7 +80,7 @@ evaluate-concrete-f fuel lookup inputs id (WitnessMemoData memo) =
         Ok (value, next) -> Ok (value, remember id value next)
 
 #[decreases(fuel)]
-evaluate-pair-f: Nat -> (Nat -> Option ConcreteNode) -> (Nat -> Nat -> Option Nat) -> Nat -> Nat -> WitnessMemo -> Result String (ConcreteValue, ConcreteValue, WitnessMemo)
+evaluate-pair-f: (fuel: Nat) -> (Nat -> Option ConcreteNode) -> (Nat -> Nat -> Option Nat) -> Nat -> Nat -> WitnessMemo -> Result String (ConcreteValue, ConcreteValue, WitnessMemo)
 evaluate-pair-f fuel lookup inputs a b memo =
   if fuel == 0 then Err "semantic graph evaluation depth exceeded"
   else case evaluate-concrete-f (fuel - 1) lookup inputs a memo of
@@ -93,7 +93,7 @@ evaluate-pair: (Nat -> Option ConcreteNode) -> (Nat -> Nat -> Option Nat) -> Nat
 evaluate-pair lookup inputs a b memo = evaluate-pair-f 1000000 lookup inputs a b memo
 
 #[decreases(fuel)]
-evaluate-node-f: Nat -> (Nat -> Option ConcreteNode) -> (Nat -> Nat -> Option Nat) -> ConcreteNode -> WitnessMemo -> Result String (ConcreteValue, WitnessMemo)
+evaluate-node-f: (fuel: Nat) -> (Nat -> Option ConcreteNode) -> (Nat -> Nat -> Option Nat) -> ConcreteNode -> WitnessMemo -> Result String (ConcreteValue, WitnessMemo)
 evaluate-node-f fuel lookup inputs node memo =
   if fuel == 0 then Err "semantic graph evaluation depth exceeded"
   else case node of
@@ -161,7 +161,7 @@ bitwise op width x y = if width == 0 then 0 else
 reverse-bits: Nat -> Nat -> Nat -> Nat
 reverse-bits width x acc = if width == 0 then acc else reverse-bits (width - 1) (quotient x 2) (2 * acc + residue 1 x)
 #[decreases(fuel)]
-popcount-f: Nat -> Nat -> Nat
+popcount-f: (fuel: Nat) -> Nat -> Nat
 popcount-f fuel x = if fuel == 0 || x == 0 then 0 else residue 1 x + popcount-f (fuel - 1) (quotient x 2)
 popcount: Nat -> Nat
 popcount x = popcount-f (x + 1) x

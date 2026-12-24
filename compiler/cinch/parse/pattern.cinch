@@ -456,7 +456,7 @@ parse-pats: List LToken -> Bytes -> Ps (List Pat)
 parse-pats toks src = pats-loop-f (pat-fuel toks src) toks src []
 
 #[decreases(fuel)]
-pats-loop-f: Nat -> List LToken -> Bytes -> List Pat -> Ps (List Pat)
+pats-loop-f: (fuel: Nat) -> List LToken -> Bytes -> List Pat -> Ps (List Pat)
 pats-loop-f fuel toks src acc =
   if fuel == 0 then PBad
   else case toks of
@@ -471,7 +471,7 @@ pats-loop-f fuel toks src acc =
 -- Equation and lambda parameters are atomic. Full constructor application
 -- belongs inside parentheses or at a case-pattern root.
 #[decreases(fuel)]
-parse-parameter-pat-f: Nat -> List LToken -> Bytes -> Ps Pat
+parse-parameter-pat-f: (fuel: Nat) -> List LToken -> Bytes -> Ps Pat
 parse-parameter-pat-f fuel toks src =
   if fuel == 0 then PBad
   else case parse-as-atomic-f (fuel - 1) toks src of
@@ -485,7 +485,7 @@ parse-pat-no-tail: List LToken -> Bytes -> Ps Pat
 parse-pat-no-tail toks src = parse-pat-cons-f (pat-fuel toks src) toks src
 
 #[decreases(fuel)]
-parse-pat-f: Nat -> List LToken -> Bytes -> Ps Pat
+parse-pat-f: (fuel: Nat) -> List LToken -> Bytes -> Ps Pat
 parse-pat-f fuel toks src =
   if fuel == 0 then PBad
   else case parse-pat-cons-f (fuel - 1) toks src of
@@ -493,7 +493,7 @@ parse-pat-f fuel toks src =
     PBad -> PBad
 
 #[decreases(fuel)]
-parse-pat-cons-f: Nat -> List LToken -> Bytes -> Ps Pat
+parse-pat-cons-f: (fuel: Nat) -> List LToken -> Bytes -> Ps Pat
 parse-pat-cons-f fuel toks src =
   if fuel == 0 then PBad
   else case parse-pat-app-f (fuel - 1) toks src of
@@ -514,7 +514,7 @@ append-pat-args a b = case a of
   _ -> b
 
 #[decreases(fuel)]
-parse-pat-app-f: Nat -> List LToken -> Bytes -> Ps Pat
+parse-pat-app-f: (fuel: Nat) -> List LToken -> Bytes -> Ps Pat
 parse-pat-app-f fuel toks src =
   if fuel == 0 then PBad
   else case parse-pat-atomic-f (fuel - 1) toks src of
@@ -561,7 +561,7 @@ pat-tail p toks src = case toks of
   [] -> POk p toks
 
 #[decreases(fuel)]
-parse-pat-atomic-f: Nat -> List LToken -> Bytes -> Ps Pat
+parse-pat-atomic-f: (fuel: Nat) -> List LToken -> Bytes -> Ps Pat
 parse-pat-atomic-f fuel toks src =
   if fuel == 0 then PBad
   else case toks of
@@ -602,7 +602,7 @@ parse-pat-atomic-f fuel toks src =
 -- constructor's fields need parentheses here; otherwise they remain
 -- separate arguments of the enclosing function pattern.
 #[decreases(fuel)]
-parse-as-atomic-f: Nat -> List LToken -> Bytes -> Ps Pat
+parse-as-atomic-f: (fuel: Nat) -> List LToken -> Bytes -> Ps Pat
 parse-as-atomic-f fuel toks src =
   if fuel == 0 then PBad
   else case toks of
@@ -617,7 +617,7 @@ parse-as-atomic-f fuel toks src =
 -- A record keeps labels and written order. Declaration-order selection
 -- belongs to checked elaboration, never to a spelling-based parser sort.
 #[decreases(fuel)]
-parse-named-pat-f: Nat -> Span -> String -> List LToken -> Bytes -> Bool -> Ps Pat
+parse-named-pat-f: (fuel: Nat) -> Span -> String -> List LToken -> Bytes -> Bool -> Ps Pat
 parse-named-pat-f fuel sp name toks src applied =
   if fuel == 0 then PBad
   else case toks of
@@ -637,7 +637,7 @@ parse-named-pat-f fuel sp name toks src applied =
       else finish-named-pat-f (fuel - 1) sp name toks src applied
     [] -> finish-named-pat-f (fuel - 1) sp name toks src applied
 #[decreases(fuel)]
-finish-named-pat-f: Nat -> Span -> String -> List LToken -> Bytes -> Bool -> Ps Pat
+finish-named-pat-f: (fuel: Nat) -> Span -> String -> List LToken -> Bytes -> Bool -> Ps Pat
 finish-named-pat-f fuel sp name toks src applied =
   if fuel == 0 then PBad
   else if applied then
@@ -657,7 +657,7 @@ record-field-label toks = case toks of
     other -> PBad
   [] -> PBad
 #[decreases(fuel)]
-parse-record-pat-fields-f: Nat -> Span -> String -> List LToken -> Bytes -> List (String, Pat) -> Ps Pat
+parse-record-pat-fields-f: (fuel: Nat) -> Span -> String -> List LToken -> Bytes -> List (String, Pat) -> Ps Pat
 parse-record-pat-fields-f fuel sp name toks src acc =
   if fuel == 0 then PBad
   else case toks of
@@ -676,7 +676,7 @@ parse-record-pat-fields-f fuel sp name toks src acc =
         other -> PBad)
     [] -> PBad
 #[decreases(fuel)]
-record-pat-separator-f: Nat -> Span -> String -> List LToken -> Bytes -> List (String, Pat) -> Ps Pat
+record-pat-separator-f: (fuel: Nat) -> Span -> String -> List LToken -> Bytes -> List (String, Pat) -> Ps Pat
 record-pat-separator-f fuel sp name toks src acc =
   if fuel == 0 then PBad
   else case toks of
@@ -687,7 +687,7 @@ record-pat-separator-f fuel sp name toks src acc =
     [] -> PBad
 
 #[decreases(fuel)]
-parse-ctr-pats-f: Nat -> List LToken -> Bytes -> List Pat -> Ps (List Pat)
+parse-ctr-pats-f: (fuel: Nat) -> List LToken -> Bytes -> List Pat -> Ps (List Pat)
 parse-ctr-pats-f fuel toks src acc =
   if fuel == 0 then PBad
   else case toks of
@@ -700,7 +700,7 @@ parse-ctr-pats-f fuel toks src acc =
     [] -> POk (reverse acc) toks
 
 #[decreases(fuel)]
-parse-paren-pat-f: Nat -> Span -> List LToken -> Bytes -> Ps Pat
+parse-paren-pat-f: (fuel: Nat) -> Span -> List LToken -> Bytes -> Ps Pat
 parse-paren-pat-f fuel sp toks src =
   if fuel == 0 then PBad
   else case toks of
@@ -712,7 +712,7 @@ parse-paren-pat-f fuel sp toks src =
     [] -> PBad
 
 #[decreases(fuel)]
-pat-paren-items-f: Nat -> Span -> List LToken -> Bytes -> List Pat -> Ps Pat
+pat-paren-items-f: (fuel: Nat) -> Span -> List LToken -> Bytes -> List Pat -> Ps Pat
 pat-paren-items-f fuel sp toks src acc =
   if fuel == 0 then PBad
   else case parse-pat-f (fuel - 1) toks src of
@@ -730,7 +730,7 @@ pat-paren-items-f fuel sp toks src acc =
     PBad -> PBad
 
 #[decreases(fuel)]
-parse-list-pat-f: Nat -> Span -> List LToken -> Bytes -> Ps Pat
+parse-list-pat-f: (fuel: Nat) -> Span -> List LToken -> Bytes -> Ps Pat
 parse-list-pat-f fuel sp toks src =
   if fuel == 0 then PBad
   else case toks of
@@ -742,7 +742,7 @@ parse-list-pat-f fuel sp toks src =
     [] -> PBad
 
 #[decreases(fuel)]
-list-pat-items-f: Nat -> Span -> List LToken -> Bytes -> List Pat -> Ps Pat
+list-pat-items-f: (fuel: Nat) -> Span -> List LToken -> Bytes -> List Pat -> Ps Pat
 list-pat-items-f fuel sp toks src acc =
   if fuel == 0 then PBad
   else case parse-pat-f (fuel - 1) toks src of
@@ -858,7 +858,7 @@ parse-lemma-qual-name quals toks = case toks of
   other -> None
 
 #[decreases(fuel)]
-parse-tactic-lemma-items: Nat -> List LToken -> List String -> Option (List String)
+parse-tactic-lemma-items: (fuel: Nat) -> List LToken -> List String -> Option (List String)
 parse-tactic-lemma-items fuel toks acc =
   if fuel == 0 then None
   else case toks of

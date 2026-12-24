@@ -172,7 +172,7 @@ row-span: I64 -> Region -> Nat -> Result String Region
 row-span address region at = subregion region (word address at) (word address (at + 4))
 
 #[decreases(end - at)]
-sections: I64 -> Nat -> Nat -> Nat -> Nat -> Option (list/List Region)
+sections: I64 -> Nat -> (end: Nat) -> (at: Nat) -> Nat -> Option (list/List Region)
 sections address size end at previous =
   if at == end then (if previous == size then Some [] else None)
   else if at > end then None
@@ -262,7 +262,7 @@ fnv-plain-quoted-range hash address start size =
   else 0
 
 #[decreases(fuel)]
-hash-plain-utf8-f: Nat -> I64 -> I64 -> I64 -> U64 -> U64
+hash-plain-utf8-f: (fuel: Nat) -> I64 -> I64 -> I64 -> U64 -> U64
 hash-plain-utf8-f fuel address at end hash =
   if fuel == 0 then 0
   else if at == end then fnv-byte hash 34
@@ -507,12 +507,12 @@ operand-region: Region -> Nat -> Nat -> Result String Region
 operand-region region first count = subregion region (first * 4) (count * 4)
 
 #[decreases(end - at)]
-reversed-words: I64 -> Nat -> Nat -> list/List Nat -> list/List Nat
+reversed-words: I64 -> (at: Nat) -> (end: Nat) -> list/List Nat -> list/List Nat
 reversed-words address at end tail =
   if at >= end then tail else reversed-words address (at + 4) end ((word address at) : tail)
 
 #[decreases(end - start)]
-read-parameters: I64 -> Array String -> Nat -> Nat -> list/List String -> Result String (list/List String)
+read-parameters: I64 -> Array String -> (start: Nat) -> (end: Nat) -> list/List String -> Result String (list/List String)
 read-parameters address strings start end tail =
   if start >= end then Ok tail
   else if end < 4 then Err "truncated packed body parameter" else
@@ -525,7 +525,7 @@ read-parameters address strings start end tail =
 -- Read just the headers first so call sites can check forward references
 -- without decoding either the callee's expression or a temporary graph.
 #[decreases(fuel)]
-read-flat-signatures-f: Nat -> I64 -> Array String -> FlatBodies -> Nat -> Option String -> list/List PackedSignature -> Result String (Array PackedSignature)
+read-flat-signatures-f: (fuel: Nat) -> I64 -> Array String -> FlatBodies -> Nat -> Option String -> list/List PackedSignature -> Result String (Array PackedSignature)
 read-flat-signatures-f fuel address strings flat index previous rows =
   if fuel == 0 then Err "packed body signature limit exceeded"
   else case flat of
@@ -656,7 +656,7 @@ data PackedVisit
   | LeaveBody: Nat -> PackedVisit
 
 #[decreases(end - at)]
-stack-body-edges: I64 -> Nat -> Nat -> list/List PackedVisit -> list/List PackedVisit
+stack-body-edges: I64 -> (at: Nat) -> (end: Nat) -> list/List PackedVisit -> list/List PackedVisit
 stack-body-edges address at end rest =
   if at >= end then rest
   else stack-body-edges address (at + 4) end ((EnterBody (word address at)) : rest)
@@ -665,7 +665,7 @@ sig-step-budget: Array PackedSignature -> Nat
 sig-step-budget signatures = sig-step-budget-loop signatures 0 (array/length signatures)
 
 #[decreases(total - i)]
-sig-step-budget-loop: Array PackedSignature -> Nat -> Nat -> Nat
+sig-step-budget-loop: Array PackedSignature -> (i: Nat) -> (total: Nat) -> Nat
 sig-step-budget-loop signatures i total =
   if i >= total then 1
   else case array/get signatures i of
@@ -674,7 +674,7 @@ sig-step-budget-loop signatures i total =
       (len / 4 + 2) + sig-step-budget-loop signatures (i + 1) total
 
 #[decreases(fuel)]
-check-body-cycles-f: Nat -> I64 -> Array PackedSignature -> Nat -> list/List PackedVisit -> HashMap Nat Nat -> Bool
+check-body-cycles-f: (fuel: Nat) -> I64 -> Array PackedSignature -> Nat -> list/List PackedVisit -> HashMap Nat Nat -> Bool
 check-body-cycles-f fuel address signatures next pending visited =
   if fuel == 0 then False
   else case pending of
@@ -699,7 +699,7 @@ parameter-document: list/List String -> Json -> Json
 parameter-document backwards tail = foldl (\acc sort -> JArr (JStr sort) acc) tail backwards
 
 #[decreases(fuel)]
-check-flat-rows-f: Nat -> PackedTable -> Nat -> Nat -> Result String Unit
+check-flat-rows-f: (fuel: Nat) -> PackedTable -> Nat -> Nat -> Result String Unit
 check-flat-rows-f fuel table index first =
   if fuel == 0 then Err "packed body row limit exceeded"
   else case table of
@@ -730,7 +730,7 @@ body-document definitions = JObj "definitions" definitions (JObj "version" (JNum
 -- The verified signature table already carries the exact edge spans.
 -- Closure walks reuse those spans and never reread a definition header.
 #[decreases(fuel)]
-reachable-bodies-f: Nat -> PackedTable -> list/List Nat -> HashMap Nat Nat -> list/List Nat -> Result String (list/List Nat)
+reachable-bodies-f: (fuel: Nat) -> PackedTable -> list/List Nat -> HashMap Nat Nat -> list/List Nat -> Result String (list/List Nat)
 reachable-bodies-f fuel packed pending seen selected =
   if fuel == 0 then Err "packed body closure limit exceeded"
   else case (packed, pending) of
@@ -755,7 +755,7 @@ hash-node-text address table strings hash id = case array/get strings id of
   Some text -> Ok (digest-string address (Some table) hash id text)
 
 #[decreases(fuel)]
-hash-wire-term-f: Nat -> WireSyntax -> PackedTable -> StringTable -> U64 -> Nat -> Nat -> Result String U64
+hash-wire-term-f: (fuel: Nat) -> WireSyntax -> PackedTable -> StringTable -> U64 -> Nat -> Nat -> Result String U64
 hash-wire-term-f fuel syntax packed table hash id depth =
   if fuel == 0 then Err "packed body traversal limit exceeded"
   else case packed of
@@ -806,7 +806,7 @@ hash-wire-term syntax packed table hash id depth = case packed of
     hash-wire-term-f (region-size nodes + region-size operands + depth + 16) syntax packed table hash id depth
 
 #[decreases(fuel)]
-hash-wire-application-f: Nat -> WireSyntax -> PackedTable -> StringTable -> U64 -> Nat -> Nat -> Nat -> Result String U64
+hash-wire-application-f: (fuel: Nat) -> WireSyntax -> PackedTable -> StringTable -> U64 -> Nat -> Nat -> Nat -> Result String U64
 hash-wire-application-f fuel syntax packed table hash start count depth =
   if fuel == 0 then Err "packed body traversal limit exceeded"
   else case packed of
@@ -816,7 +816,7 @@ hash-wire-application-f fuel syntax packed table hash start count depth =
         Ok (Region at length) -> hash-wire-arguments-f (fuel - 1) syntax packed table at (at + length) depth (fnv64a-update hash (syntax.argumentsArray)))
 
 #[decreases(fuel)]
-hash-wire-arguments-f: Nat -> WireSyntax -> PackedTable -> StringTable -> Nat -> Nat -> Nat -> U64 -> Result String U64
+hash-wire-arguments-f: (fuel: Nat) -> WireSyntax -> PackedTable -> StringTable -> Nat -> Nat -> Nat -> U64 -> Result String U64
 hash-wire-arguments-f fuel syntax packed table at end depth hash =
   if fuel == 0 then Err "packed body argument limit exceeded"
   else if at >= end then Ok (fnv-byte hash 93) else case packed of
@@ -855,7 +855,7 @@ hash-wire-rows syntax packed table indices hash = case indices of
 -- A graph hashes the largest covered nodes in order. Leaves are built
 -- only when selected by a real contract's already validated closure.
 #[decreases(fuel)]
-range-summary-f: Nat -> HashMap Nat Json -> Nat -> Nat -> Nat -> HashMap Nat HashSummary -> Result String (HashSummary, HashMap Nat HashSummary)
+range-summary-f: (fuel: Nat) -> HashMap Nat Json -> Nat -> Nat -> Nat -> HashMap Nat HashSummary -> Result String (HashSummary, HashMap Nat HashSummary)
 range-summary-f fuel rows node start size cached =
   if fuel == 0 then Err "range summary depth exceeded"
   else case hash-map/lookup node cached of
@@ -880,7 +880,7 @@ range-summary: HashMap Nat Json -> Nat -> Nat -> Nat -> HashMap Nat HashSummary 
 range-summary rows node start size cached = range-summary-f (size + 1) rows node start size cached
 
 #[decreases(fuel)]
-apply-range-f: Nat -> HashMap Nat Json -> Nat -> Nat -> Nat -> Nat -> Nat -> U64 -> HashMap Nat HashSummary -> Result String (U64, HashMap Nat HashSummary)
+apply-range-f: (fuel: Nat) -> HashMap Nat Json -> Nat -> Nat -> Nat -> Nat -> Nat -> U64 -> HashMap Nat HashSummary -> Result String (U64, HashMap Nat HashSummary)
 apply-range-f fuel rows low high node start size hash cached =
   if fuel == 0 then Err "range summary depth exceeded"
   else if low == start && high == start + size then
@@ -901,7 +901,7 @@ apply-range: HashMap Nat Json -> Nat -> Nat -> Nat -> Nat -> Nat -> U64 -> HashM
 apply-range rows low high node start size hash cached = apply-range-f (size + 1) rows low high node start size hash cached
 
 #[decreases(fuel)]
-grow-power-of-two-f: Nat -> Nat -> Nat -> Nat
+grow-power-of-two-f: (fuel: Nat) -> Nat -> Nat -> Nat
 grow-power-of-two-f fuel limit size =
   if fuel == 0 || size == 0 || size >= limit then size else grow-power-of-two-f (fuel - 1) limit (size * 2)
 
@@ -997,7 +997,7 @@ read-package-definitions source strings flat = case flat of
           Ok unit -> Ok (IndexedDefinitions packed (retain-checked-body-table source strings nodes operands signatures) wire-syntax empty empty (BodyHashes 0 empty))))
 
 #[decreases(limit - at)]
-read-strings: Bytes -> I64 -> Region -> Nat -> Nat -> list/List String -> Result String (Array String)
+read-strings: Bytes -> I64 -> Region -> (at: Nat) -> (limit: Nat) -> list/List String -> Result String (Array String)
 read-strings source address raw at limit items =
   if at >= limit then Ok (array/from-list (reverse items)) else
     (case text-at source address raw at of
@@ -1056,7 +1056,7 @@ document-is-schema-twelve doc = case doc of
   _ -> False
 
 #[decreases(count - index)]
-read-rows: Bool -> Bytes -> I64 -> Region -> StringTable -> Array String -> Region -> Definitions -> Nat -> Nat -> Nat -> list/List PackageContract -> [IO] Result String (list/List PackageContract, Definitions)
+read-rows: Bool -> Bytes -> I64 -> Region -> StringTable -> Array String -> Region -> Definitions -> Nat -> (count: Nat) -> (index: Nat) -> list/List PackageContract -> [IO] Result String (list/List PackageContract, Definitions)
 read-rows ir-only source address raw table strings documents definitions base count index items =
   if index >= count then Ok (reverse items, definitions) else
     let id = word address (base + index * 36 + 32) in
@@ -1164,7 +1164,7 @@ read-package-bytes fd = case lseek fd 0 seek-end of
   Err error -> Err (string/concat "lseek(SEEK_END): " (package-sys-error error))
 
 #[decreases(fuel)]
-fill-package-buffer-f: Nat -> I64 -> Bytes -> I64 -> I64 -> [IO] Result String Bytes
+fill-package-buffer-f: (fuel: Nat) -> I64 -> Bytes -> I64 -> I64 -> [IO] Result String Bytes
 fill-package-buffer-f fuel fd bytes length used =
   if fuel == 0 then Err "interface package read iteration limit exceeded"
   else if used == length then Ok bytes else

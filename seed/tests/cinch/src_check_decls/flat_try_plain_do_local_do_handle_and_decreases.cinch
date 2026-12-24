@@ -53,7 +53,7 @@ use-handle n = handle (plain-step n) with Ask
   ask _ resume k -> k 40
 
 #[decreases(n)]
-dec-try: Int -> Option Int
+dec-try: (n: Int) -> Option Int
 dec-try n =
   if n <= 0 then Some 0
   else do

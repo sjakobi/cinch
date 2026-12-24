@@ -13,7 +13,7 @@ effect GetFn
   get-fn: Unit -> [GetFn] (Unit -> Unit)
 
 #[decreases(n)]
-rec-get: Int -> [GetFn] Int
+rec-get: (n: Int) -> [GetFn] Int
 rec-get n = do
   f <- get-fn ()
   let _ = f ()

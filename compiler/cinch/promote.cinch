@@ -203,7 +203,7 @@ pval-add-size v = case v of
   other -> 1
 
 #[decreases(fuel)]
-sym-add-f: forall a. Nat -> PVal a -> PVal a -> PVal a
+sym-add-f: forall a. (fuel: Nat) -> PVal a -> PVal a -> PVal a
 sym-add-f fuel a b =
   if fuel == 0 then PVSymAdd a b
   else case a of
@@ -738,7 +738,7 @@ json-node-size doc = case doc of
   other -> 1
 
 #[decreases(fuel)]
-read-ppat-json-f: Nat -> Json -> Option PPat
+read-ppat-json-f: (fuel: Nat) -> Json -> Option PPat
 read-ppat-json-f fuel doc =
   if fuel == 0 then None
   else case jfield "k" doc of
@@ -761,7 +761,7 @@ read-ppat-json: Json -> Option PPat
 read-ppat-json doc = read-ppat-json-f (json-node-size doc + 4) doc
 
 #[decreases(fuel)]
-read-ppat-list-json-f: Nat -> Json -> Option PPatList
+read-ppat-list-json-f: (fuel: Nat) -> Json -> Option PPatList
 read-ppat-list-json-f fuel doc =
   if fuel == 0 then None
   else case doc of
@@ -778,7 +778,7 @@ read-pexpr-json: Json -> Option PExpr
 read-pexpr-json doc = read-pexpr-json-f (json-node-size doc + 4) doc
 
 #[decreases(fuel)]
-read-pexpr-json-f: Nat -> Json -> Option PExpr
+read-pexpr-json-f: (fuel: Nat) -> Json -> Option PExpr
 read-pexpr-json-f fuel doc =
   if fuel == 0 then None
   else case jfield "k" doc of
@@ -818,7 +818,7 @@ read-pexpr-json-f fuel doc =
     other -> None
 
 #[decreases(fuel)]
-read-pexpr-list-json-f: Nat -> Json -> Option PExprList
+read-pexpr-list-json-f: (fuel: Nat) -> Json -> Option PExprList
 read-pexpr-list-json-f fuel doc =
   if fuel == 0 then None
   else case doc of
@@ -832,7 +832,7 @@ read-pexpr-list-json: Json -> Option PExprList
 read-pexpr-list-json doc = read-pexpr-list-json-f (json-node-size doc + 4) doc
 
 #[decreases(fuel)]
-read-palt-list-json-f: Nat -> Json -> Option PAltList
+read-palt-list-json-f: (fuel: Nat) -> Json -> Option PAltList
 read-palt-list-json-f fuel doc =
   if fuel == 0 then None
   else case doc of

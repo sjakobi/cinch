@@ -7,13 +7,13 @@ fresh: I64 -> List Nat
 fresh k = if bit-and-i64 k 1 == 0 then [10, 20, 30, 40] else [40, 30, 20, 5, 5]
 
 #[decreases(n)]
-writer: forall r. TVar (List Nat) -> I64 -> [STM, Cancel r] Result LoadError Nat
+writer: forall r. TVar (List Nat) -> (n: I64) -> [STM, Cancel r] Result LoadError Nat
 writer t n = if n < 1 then Ok 0 else case atomically-or-cancel (tvar-write t (fresh n)) of
   Some _ -> writer t (wrapping-sub-i64 n 1)
   None -> Ok 0
 
 #[decreases(n)]
-reader: forall r. TVar (List Nat) -> I64 -> Nat -> [STM, Cancel r] Result LoadError Nat
+reader: forall r. TVar (List Nat) -> (n: I64) -> Nat -> [STM, Cancel r] Result LoadError Nat
 reader t n bad = if n < 1 then Ok bad else
   case atomically-or-cancel (tvar-read t) of
     Some xs -> reader t (wrapping-sub-i64 n 1) (if sum 0 xs == 100 then bad else bad + 1)

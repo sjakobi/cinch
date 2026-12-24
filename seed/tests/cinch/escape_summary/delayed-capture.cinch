@@ -20,7 +20,7 @@ decide k =
   if k == 99 then let step = delta k in (\n -> alias (n + step)) else relay alias twice
 
 #[decreases(n)]
-loop: Nat -> Nat -> Nat
+loop: (n: Nat) -> Nat -> Nat
 loop n acc =
   if n == 0 then acc else loop (n - 1) (acc + decide n 10)
 

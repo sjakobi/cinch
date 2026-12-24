@@ -195,7 +195,7 @@ parse-partition s =
 
 -- Parse test CLI options; returns `(TestCliConfig, runtime, prefix, source)`.
 #[decreases(fuel)]
-parse-test-cli-loop-f: Nat -> TestCliConfig -> list/List String -> list/List String -> Result String (TestCliConfig, String, String, String)
+parse-test-cli-loop-f: (fuel: Nat) -> TestCliConfig -> list/List String -> list/List String -> Result String (TestCliConfig, String, String, String)
 parse-test-cli-loop-f fuel cfg pos ws =
   if fuel == 0 then Err "too many CLI arguments"
   else case ws of
@@ -422,7 +422,7 @@ strip-quotes s =
   else t
 
 #[decreases(fuel)]
-lex-filter-loop-f: Nat -> list/List Char -> list/List FilterTok -> Result String (list/List FilterTok)
+lex-filter-loop-f: (fuel: Nat) -> list/List Char -> list/List FilterTok -> Result String (list/List FilterTok)
 lex-filter-loop-f fuel cs acc =
   if fuel == 0 then Err "filter expression too long"
   else case skip-spaces cs of
@@ -461,7 +461,7 @@ lex-filter-loop: list/List Char -> list/List FilterTok -> Result String (list/Li
 lex-filter-loop cs acc = lex-filter-loop-f (length-nat cs + 1) cs acc
 
 #[decreases(fuel)]
-parse-filter-atom-f: Nat -> list/List FilterTok -> Result String (FilterExpr, list/List FilterTok)
+parse-filter-atom-f: (fuel: Nat) -> list/List FilterTok -> Result String (FilterExpr, list/List FilterTok)
 parse-filter-atom-f fuel ts =
   if fuel == 0 then Err "filter expression too deeply nested"
   else case ts of
@@ -484,7 +484,7 @@ parse-filter-atom-f fuel ts =
     other -> Err "expected predicate or `(` in filter expression"
 
 #[decreases(fuel)]
-parse-filter-unary-f: Nat -> list/List FilterTok -> Result String (FilterExpr, list/List FilterTok)
+parse-filter-unary-f: (fuel: Nat) -> list/List FilterTok -> Result String (FilterExpr, list/List FilterTok)
 parse-filter-unary-f fuel ts =
   if fuel == 0 then Err "filter expression too deeply nested"
   else case ts of
@@ -494,7 +494,7 @@ parse-filter-unary-f fuel ts =
     other -> parse-filter-atom-f (fuel - 1) ts
 
 #[decreases(fuel)]
-parse-filter-diff-tail-f: Nat -> FilterExpr -> list/List FilterTok -> Result String (FilterExpr, list/List FilterTok)
+parse-filter-diff-tail-f: (fuel: Nat) -> FilterExpr -> list/List FilterTok -> Result String (FilterExpr, list/List FilterTok)
 parse-filter-diff-tail-f fuel lhs ts =
   if fuel == 0 then Err "filter expression too deeply nested"
   else case ts of
@@ -504,7 +504,7 @@ parse-filter-diff-tail-f fuel lhs ts =
     other -> Ok (lhs, ts)
 
 #[decreases(fuel)]
-parse-filter-diff-f: Nat -> list/List FilterTok -> Result String (FilterExpr, list/List FilterTok)
+parse-filter-diff-f: (fuel: Nat) -> list/List FilterTok -> Result String (FilterExpr, list/List FilterTok)
 parse-filter-diff-f fuel ts =
   if fuel == 0 then Err "filter expression too deeply nested"
   else case parse-filter-unary-f (fuel - 1) ts of
@@ -512,7 +512,7 @@ parse-filter-diff-f fuel ts =
     Ok (lhs, rest) -> parse-filter-diff-tail-f (fuel - 1) lhs rest
 
 #[decreases(fuel)]
-parse-filter-and-tail-f: Nat -> FilterExpr -> list/List FilterTok -> Result String (FilterExpr, list/List FilterTok)
+parse-filter-and-tail-f: (fuel: Nat) -> FilterExpr -> list/List FilterTok -> Result String (FilterExpr, list/List FilterTok)
 parse-filter-and-tail-f fuel lhs ts =
   if fuel == 0 then Err "filter expression too deeply nested"
   else case ts of
@@ -522,7 +522,7 @@ parse-filter-and-tail-f fuel lhs ts =
     other -> Ok (lhs, ts)
 
 #[decreases(fuel)]
-parse-filter-and-f: Nat -> list/List FilterTok -> Result String (FilterExpr, list/List FilterTok)
+parse-filter-and-f: (fuel: Nat) -> list/List FilterTok -> Result String (FilterExpr, list/List FilterTok)
 parse-filter-and-f fuel ts =
   if fuel == 0 then Err "filter expression too deeply nested"
   else case parse-filter-diff-f (fuel - 1) ts of
@@ -530,7 +530,7 @@ parse-filter-and-f fuel ts =
     Ok (lhs, rest) -> parse-filter-and-tail-f (fuel - 1) lhs rest
 
 #[decreases(fuel)]
-parse-filter-or-tail-f: Nat -> FilterExpr -> list/List FilterTok -> Result String (FilterExpr, list/List FilterTok)
+parse-filter-or-tail-f: (fuel: Nat) -> FilterExpr -> list/List FilterTok -> Result String (FilterExpr, list/List FilterTok)
 parse-filter-or-tail-f fuel lhs ts =
   if fuel == 0 then Err "filter expression too deeply nested"
   else case ts of
@@ -540,7 +540,7 @@ parse-filter-or-tail-f fuel lhs ts =
     other -> Ok (lhs, ts)
 
 #[decreases(fuel)]
-parse-filter-or-f: Nat -> list/List FilterTok -> Result String (FilterExpr, list/List FilterTok)
+parse-filter-or-f: (fuel: Nat) -> list/List FilterTok -> Result String (FilterExpr, list/List FilterTok)
 parse-filter-or-f fuel ts =
   if fuel == 0 then Err "filter expression too deeply nested"
   else case parse-filter-and-f (fuel - 1) ts of
@@ -953,7 +953,7 @@ reap-spawned cfg s = case s of
                     classify-attempt cfg t code elapsed-ms to-ms att max-att out-s err-s
 
 #[decreases(rem)]
-retry-loop-f: Nat -> Path -> TestCliConfig -> TestResult -> [IO] TestResult
+retry-loop-f: (rem: Nat) -> Path -> TestCliConfig -> TestResult -> [IO] TestResult
 retry-loop-f rem exe-path cfg res =
   if rem == 0 then res
   else if outcome-is-failure res.outcome && res.attempts < res.max-attempts then
@@ -1076,7 +1076,7 @@ max-fail-reached cfg fails = case cfg.max-fail of
   Some limit -> fails >= limit
 
 #[decreases(fuel)]
-run-waves-f: Nat -> Path -> TestCliConfig -> Nat -> list/List DiscoveredTest -> Nat -> list/List TestResult -> [IO] (list/List TestResult, Nat)
+run-waves-f: (fuel: Nat) -> Path -> TestCliConfig -> Nat -> list/List DiscoveredTest -> Nat -> list/List TestResult -> [IO] (list/List TestResult, Nat)
 run-waves-f fuel exe-path cfg wave-size remaining fails acc =
   if fuel == 0 || max-fail-reached cfg fails then (acc, fails)
   else case remaining of
@@ -1377,7 +1377,7 @@ reap-mutation-wave cfg children = case children of
     result -> (ident, result) : reap-mutation-wave cfg rest
 
 #[decreases(fuel)]
-mutation-waves-f: Nat -> Path -> TestCliConfig -> Nat -> list/List (Nat, DiscoveredTest) -> [IO] list/List (Nat, TestResult)
+mutation-waves-f: (fuel: Nat) -> Path -> TestCliConfig -> Nat -> list/List (Nat, DiscoveredTest) -> [IO] list/List (Nat, TestResult)
 mutation-waves-f fuel executable cfg width cases =
   if fuel == 0 then []
   else case cases of

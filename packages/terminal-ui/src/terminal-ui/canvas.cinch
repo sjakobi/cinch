@@ -278,14 +278,14 @@ draw area cv b =
   draw-cv-rows area.x area.y 0 area.height area.width cv b
 
 #[decreases(max-r - r)]
-draw-cv-rows: Nat -> Nat -> Nat -> Nat -> Nat -> BrailleCanvas -> Buffer -> Buffer
+draw-cv-rows: Nat -> Nat -> (r: Nat) -> (max-r: Nat) -> Nat -> BrailleCanvas -> Buffer -> Buffer
 draw-cv-rows x0 y0 r max-r max-c cv b =
   if r >= max-r then b
   else if r >= cv.cv-rows then b
   else draw-cv-rows x0 y0 (r + 1) max-r max-c cv (draw-cv-cols x0 (y0 + r) r 0 max-c cv b)
 
 #[decreases(max-c - c)]
-draw-cv-cols: Nat -> Nat -> Nat -> Nat -> Nat -> BrailleCanvas -> Buffer -> Buffer
+draw-cv-cols: Nat -> Nat -> Nat -> (c: Nat) -> (max-c: Nat) -> BrailleCanvas -> Buffer -> Buffer
 draw-cv-cols x0 py r c max-c cv b =
   if c >= max-c then b
   else if c >= cv.cv-cols then b

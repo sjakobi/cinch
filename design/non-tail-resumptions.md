@@ -18,7 +18,7 @@ effect Ask
   ask: Nat -> [Ask] Nat
 
 #[decreases(n)]
-walk: Nat -> Nat -> [Ask] Nat
+walk: (n: Nat) -> Nat -> [Ask] Nat
 walk n x = if n == 0 then x else do
   y <- ask x
   walk (n - 1) y

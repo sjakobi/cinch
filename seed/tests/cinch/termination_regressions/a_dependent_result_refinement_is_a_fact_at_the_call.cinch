@@ -2,7 +2,7 @@ skip: (lim: Nat) -> (i: Nat) -> { r: Nat | i <= r }
 skip lim i = if i < lim then skip lim (i + 1) else i
 
 #[decreases(n - i)]
-walk: Nat -> Nat -> Nat
+walk: (n: Nat) -> (i: Nat) -> Nat
 walk n i = let j = skip 10 i in if j < n then walk n (j + 1) else j
 
 main: Int

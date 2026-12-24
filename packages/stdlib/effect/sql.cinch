@@ -379,14 +379,14 @@ u64-to-i64-clamped w = case checked-u64-to-i64 w of
 
 -- | Tail-recursive list length as `U64`.
 #[decreases(xs)]
-list-len-u64: forall a. List a -> U64 -> U64
+list-len-u64: forall a. (xs: List a) -> U64 -> U64
 list-len-u64 xs acc = case xs of
   Nil -> acc
   Cons _ rest -> list-len-u64 rest (wrapping-add-u64 acc 1)
 
 -- | Split a list into its first `k` elements to keep and the remaining elements to evict.
 #[decreases(xs)]
-split-keep: forall a. U64 -> List a -> List a -> (List a, List a)
+split-keep: forall a. U64 -> (xs: List a) -> List a -> (List a, List a)
 split-keep k xs kept =
   if eq-u64 k 0 then (reverse kept, xs)
   else case xs of

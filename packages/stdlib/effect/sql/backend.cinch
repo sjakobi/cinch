@@ -328,7 +328,7 @@ lru-extract:
   forall k v.
   Eq k =>
   k ->
-  List (CacheEntry k v) ->
+  (xs: List (CacheEntry k v)) ->
   List (CacheEntry k v) ->
   Option (v, List (CacheEntry k v))
 lru-extract target xs prefix-rev = case xs of
@@ -344,7 +344,7 @@ lookup-stmt key cache = case lru-extract key cache.entries Nil of
 
 -- | Pop the least-recently-used tail entry when `cache` is at capacity.
 #[decreases(xs)]
-pop-lru: forall k v. List (CacheEntry k v) -> List (CacheEntry k v) -> (List (CacheEntry k v), Option v)
+pop-lru: forall k v. (xs: List (CacheEntry k v)) -> List (CacheEntry k v) -> (List (CacheEntry k v), Option v)
 pop-lru xs acc-rev = case xs of
   Nil -> (reverse acc-rev, None)
   Cons last-item Nil -> (reverse acc-rev, Some last-item.stmt)
@@ -616,7 +616,7 @@ count-u64 = foldl (\acc _ -> wrapping-add-u64 acc 1) 0
 
 -- | Split a slot list into `(keep_prefix, evict_rest)` of length at most `k`.
 #[decreases(xs)]
-split-at-u64: forall a. U64 -> List a -> List a -> (List a, List a)
+split-at-u64: forall a. U64 -> (xs: List a) -> List a -> (List a, List a)
 split-at-u64 k xs kept =
   if k == 0 then (reverse kept, xs)
   else case xs of

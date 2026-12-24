@@ -414,7 +414,7 @@ hygienic-term-with roles fix e serial = hygiene roles fix e [] serial
 -- Name operands, quoted symbols, strings and record labels keep their spans
 -- and spellings rather than undergoing textual substitution.
 #[decreases(fuel)]
-hygiene-macro-call-f: Nat -> (String -> Option (list/List String)) -> list/List (String, Fix) -> Span -> String -> list/List MacroToken -> list/List (String, String) -> Nat -> (Expr, Nat)
+hygiene-macro-call-f: (fuel: Nat) -> (String -> Option (list/List String)) -> list/List (String, Fix) -> Span -> String -> list/List MacroToken -> list/List (String, String) -> Nat -> (Expr, Nat)
 hygiene-macro-call-f fuel roles fix site path tokens names serial =
   if fuel == 0 then (EMacroCall site path tokens, serial)
   else case roles path of
@@ -424,7 +424,7 @@ hygiene-macro-call-f fuel roles fix site path tokens names serial =
         (changes, after) -> (EMacroCall site path (map (hygiene-source-token changes) tokens), after)
 
 #[decreases(fuel)]
-hygiene-arguments-f: Nat -> (String -> Option (list/List String)) -> list/List (String, Fix) -> list/List String -> list/List (list/List LToken) -> list/List (String, String) -> Nat -> (list/List (U64, String), Nat)
+hygiene-arguments-f: (fuel: Nat) -> (String -> Option (list/List String)) -> list/List (String, Fix) -> list/List String -> list/List (list/List LToken) -> list/List (String, String) -> Nat -> (list/List (U64, String), Nat)
 hygiene-arguments-f fuel roles fix sorts groups names serial =
   if fuel == 0 then ([], serial)
   else case (sorts, groups) of
@@ -626,7 +626,7 @@ scoped-template home available stage-value names inputs handles introduced rhs =
   scoped-template-f (expr-hygiene-depth rhs * 2 + 32) home available stage-value names inputs handles introduced rhs
 
 #[decreases(fuel)]
-scoped-template-f: Nat -> String -> (String -> Bool) -> (String -> Bool) -> list/List String -> list/List String -> list/List (String, SyntaxHandle) -> list/List String -> Expr -> Option Expr
+scoped-template-f: (fuel: Nat) -> String -> (String -> Bool) -> (String -> Bool) -> list/List String -> list/List String -> list/List (String, SyntaxHandle) -> list/List String -> Expr -> Option Expr
 scoped-template-f fuel home available stage-value names inputs handles introduced rhs =
   if fuel == 0 then None
   else case rhs of
@@ -740,7 +740,7 @@ hygiene roles fix e renames serial =
   hygiene-f (expr-hygiene-depth e + 32) roles fix e renames serial
 
 #[decreases(fuel)]
-hygiene-f: Nat -> (String -> Option (list/List String)) -> list/List (String, Fix) -> Expr -> list/List (String, String) -> Nat -> (Expr, Nat)
+hygiene-f: (fuel: Nat) -> (String -> Option (list/List String)) -> list/List (String, Fix) -> Expr -> list/List (String, String) -> Nat -> (Expr, Nat)
 hygiene-f fuel roles fix e renames serial =
   if fuel == 0 then (e, serial)
   else case e of
@@ -864,7 +864,7 @@ hygiene-f fuel roles fix e renames serial =
     other -> (e, serial)
 
 #[decreases(fuel)]
-hygiene-bindings-f: Nat -> (String -> Option (list/List String)) -> list/List (String, Fix) -> Expr -> list/List (String, String) -> Nat -> (Expr, list/List (String, String), Nat)
+hygiene-bindings-f: (fuel: Nat) -> (String -> Option (list/List String)) -> list/List (String, Fix) -> Expr -> list/List (String, String) -> Nat -> (Expr, list/List (String, String), Nat)
 hygiene-bindings-f fuel roles fix bs renames serial =
   if fuel == 0 then (bs, renames, serial)
   else case bs of
@@ -879,7 +879,7 @@ hygiene-bindings-f fuel roles fix bs renames serial =
 -- under their internal spellings and the bodies are walked once the
 -- whole group's renames are known.
 #[decreases(fuel)]
-recursive-bindings-f: Nat -> (String -> Option (list/List String)) -> list/List (String, Fix) -> Expr -> list/List (String, String) -> Nat -> (Expr, list/List (String, String), Nat)
+recursive-bindings-f: (fuel: Nat) -> (String -> Option (list/List String)) -> list/List (String, Fix) -> Expr -> list/List (String, String) -> Nat -> (Expr, list/List (String, String), Nat)
 recursive-bindings-f fuel roles fix bs renames serial =
   if fuel == 0 then (bs, renames, serial)
   else case prebind bs renames serial of
@@ -892,7 +892,7 @@ prebind bs renames serial = case bs of
   other -> (renames, serial)
 
 #[decreases(fuel)]
-walk-recursive-f: Nat -> (String -> Option (list/List String)) -> list/List (String, Fix) -> Expr -> list/List (String, String) -> Nat -> (Expr, list/List (String, String), Nat)
+walk-recursive-f: (fuel: Nat) -> (String -> Option (list/List String)) -> list/List (String, Fix) -> Expr -> list/List (String, String) -> Nat -> (Expr, list/List (String, String), Nat)
 walk-recursive-f fuel roles fix bs group-renames serial =
   if fuel == 0 then (bs, group-renames, serial)
   else case bs of
@@ -905,7 +905,7 @@ walk-recursive-f fuel roles fix bs group-renames serial =
     other -> (bs, group-renames, serial)
 
 #[decreases(fuel)]
-hygiene-alts-f: Nat -> (String -> Option (list/List String)) -> list/List (String, Fix) -> Expr -> list/List (String, String) -> Nat -> (Expr, Nat)
+hygiene-alts-f: (fuel: Nat) -> (String -> Option (list/List String)) -> list/List (String, Fix) -> Expr -> list/List (String, String) -> Nat -> (Expr, Nat)
 hygiene-alts-f fuel roles fix alts renames serial =
   if fuel == 0 then (alts, serial)
   else case alts of
@@ -1006,7 +1006,7 @@ fill-splices-with reify e groups fix =
   fill-splices-with-mode (expr-hygiene-depth e * 2 + 32) (ReifyCustom reify) e groups fix
 
 #[decreases(fuel)]
-fill-splices-with-mode: Nat -> ReifyMode -> Expr -> list/List (String, list/List LToken) -> list/List (String, Fix) -> Result (list/List Diagnostic) Expr
+fill-splices-with-mode: (fuel: Nat) -> ReifyMode -> Expr -> list/List (String, list/List LToken) -> list/List (String, Fix) -> Result (list/List Diagnostic) Expr
 fill-splices-with-mode fuel mode e groups fix =
   if fuel == 0 then Ok e
   else case e of
@@ -1121,7 +1121,7 @@ fill-splices-with-mode fuel mode e groups fix =
     other -> Ok e
 
 #[decreases(fuel)]
-fill-node: Nat -> ReifyMode -> (Expr -> Expr) -> Expr -> list/List (String, list/List LToken) -> list/List (String, Fix) -> Result (list/List Diagnostic) Expr
+fill-node: (fuel: Nat) -> ReifyMode -> (Expr -> Expr) -> Expr -> list/List (String, list/List LToken) -> list/List (String, Fix) -> Result (list/List Diagnostic) Expr
 fill-node fuel mode build spine groups fix =
   if fuel == 0 then Ok (build spine)
   else case fill-splices-with-mode (fuel - 1) mode spine groups fix of
@@ -1129,7 +1129,7 @@ fill-node fuel mode build spine groups fix =
     Ok filled -> Ok (build filled)
 
 #[decreases(fuel)]
-fill-two: Nat -> ReifyMode -> (Expr -> Expr -> Expr) -> Expr -> Expr -> list/List (String, list/List LToken) -> list/List (String, Fix) -> Result (list/List Diagnostic) Expr
+fill-two: (fuel: Nat) -> ReifyMode -> (Expr -> Expr -> Expr) -> Expr -> Expr -> list/List (String, list/List LToken) -> list/List (String, Fix) -> Result (list/List Diagnostic) Expr
 fill-two fuel mode build first second groups fix =
   if fuel == 0 then Ok (build first second)
   else case fill-splices-with-mode (fuel - 1) mode first groups fix of

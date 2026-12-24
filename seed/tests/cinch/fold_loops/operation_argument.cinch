@@ -8,7 +8,7 @@ effect Pick
 -- The effect is in an argument of the recursive call. Resuming must
 -- finish evaluating that argument and run the rest of the recursion.
 #[decreases(n)]
-walk: Nat -> Nat -> [Pick] Nat
+walk: Nat -> (n: Nat) -> [Pick] Nat
 walk acc n = if n == 0 then acc else walk (pick acc) (n - 1)
 
 main: Int

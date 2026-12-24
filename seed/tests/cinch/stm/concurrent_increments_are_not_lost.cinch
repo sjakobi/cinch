@@ -3,7 +3,7 @@ import effect/stm (STM, atomically-or-cancel, tvar-modify, tvar-new-io, tvar-rea
 import data/machine
 
 #[decreases(n)]
-bump: forall r. TVar Nat -> I64 -> [STM, Cancel r] Result LoadError Nat
+bump: forall r. TVar Nat -> (n: I64) -> [STM, Cancel r] Result LoadError Nat
 bump t n = if n < 1 then Ok 0 else case atomically-or-cancel (tvar-modify t (\x -> x + 1)) of
   Some _ -> bump t (wrapping-sub-i64 n 1)
   None -> Ok 0

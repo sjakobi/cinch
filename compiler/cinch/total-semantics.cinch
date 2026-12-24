@@ -27,7 +27,7 @@ formals sorts index scope = case sorts of
   first : rest -> formals rest (index + 1) (push-body-slot scope (ExpandedLocal index))
 
 #[decreases(budget)]
-expand-call-arguments-b: Nat -> TotalGraph -> BodyScope ExpandedTerm -> TotalArguments -> Nat -> BodyScope ExpandedTerm -> (Option (BodyScope ExpandedTerm), Nat)
+expand-call-arguments-b: (budget: Nat) -> TotalGraph -> BodyScope ExpandedTerm -> TotalArguments -> Nat -> BodyScope ExpandedTerm -> (Option (BodyScope ExpandedTerm), Nat)
 expand-call-arguments-b budget graph caller arguments fuel callee =
   if budget == 0 then (None, 0)
   else case argument-node arguments of
@@ -38,7 +38,7 @@ expand-call-arguments-b budget graph caller arguments fuel callee =
     InvalidArguments -> (None, fuel)
 
 #[decreases(budget)]
-expand-primitive-b: Nat -> TotalGraph -> BodyScope ExpandedTerm -> String -> TotalArguments -> Nat -> (Option ExpandedTerm, Nat)
+expand-primitive-b: (budget: Nat) -> TotalGraph -> BodyScope ExpandedTerm -> String -> TotalArguments -> Nat -> (Option ExpandedTerm, Nat)
 expand-primitive-b budget graph scope operation arguments fuel =
   if budget == 0 then (None, 0)
   else case argument-node arguments of
@@ -60,7 +60,7 @@ expand-primitive-b budget graph scope operation arguments fuel =
 -- their checked branches; the arithmetic reader selects only known tests.
 -- Eliminated strict lets already have checked total, pure RHSs.
 #[decreases(budget)]
-expand-b: Nat -> TotalGraph -> BodyScope ExpandedTerm -> TotalTerm -> Nat -> (Option ExpandedTerm, Nat)
+expand-b: (budget: Nat) -> TotalGraph -> BodyScope ExpandedTerm -> TotalTerm -> Nat -> (Option ExpandedTerm, Nat)
 expand-b budget graph scope term fuel = if budget == 0 || fuel == 0 then (None, 0) else
   let left = fuel - 1 in case term-node term of
     LocalTerm index -> (body-slot index scope, left)
@@ -208,7 +208,7 @@ primitive-reading operation arguments = case arguments of
   [ReadBool value] -> if operation == "BoolNot" then Some (ReadBool (case value of Some flag -> Some (bool/not flag); None -> None)) else None
   other -> None
 #[decreases(budget)]
-read-body-b: Nat -> BodyScope BodyReading -> ExpandedTerm -> Nat -> (Option BodyReading, Nat)
+read-body-b: (budget: Nat) -> BodyScope BodyReading -> ExpandedTerm -> Nat -> (Option BodyReading, Nat)
 read-body-b budget scope body fuel = if budget == 0 || fuel == 0 then (None, 0) else
   let remaining = fuel - 1 in case body of
     ExpandedLocal slot -> (body-slot slot scope, remaining)

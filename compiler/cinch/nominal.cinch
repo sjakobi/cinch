@@ -120,7 +120,7 @@ decode-run: list/List Char -> list/List Char -> Option (list/List Char, list/Lis
 decode-run chars reversed = decode-run-f (decode-char-len chars + 1) chars reversed
 
 #[decreases(fuel)]
-decode-run-f: Nat -> list/List Char -> list/List Char -> Option (list/List Char, list/List Char)
+decode-run-f: (fuel: Nat) -> list/List Char -> list/List Char -> Option (list/List Char, list/List Char)
 decode-run-f fuel chars reversed =
   if fuel == 0 then None
   else case chars of
@@ -199,7 +199,7 @@ prim classify-identity-byte: U8 -> I64
     ret i64 %marked
   }
 #[decreases(fuel)]
-identity-escaped-size-f: Nat -> String -> I64 -> I64 -> I64 -> I64
+identity-escaped-size-f: (fuel: Nat) -> String -> I64 -> I64 -> I64 -> I64
 identity-escaped-size-f fuel input length at size =
   if fuel == 0 then size
   else if lt-i64 at length then
@@ -220,7 +220,7 @@ identity-digit code =
 -- I64 even at the maximum accepted input length. Check each destination
 -- against the actual buffer as well as the component's final position.
 #[decreases(fuel)]
-write-identity-loop: Nat -> String -> I64 -> I64 -> Bytes -> I64 -> I64 -> Bool
+write-identity-loop: (fuel: Nat) -> String -> I64 -> I64 -> Bytes -> I64 -> I64 -> Bool
 write-identity-loop fuel input length at output pos limit =
   if at == length then pos == limit
   else if fuel == 0 then False
@@ -315,7 +315,7 @@ interface-identity name =
 -- Scan the immutable string directly. A size pass counts one output byte
 -- per escape, including on malformed input. Only the writer admits a name.
 #[decreases(fuel)]
-raw-identity-size: Nat -> String -> I64 -> I64 -> I64 -> I64
+raw-identity-size: (fuel: Nat) -> String -> I64 -> I64 -> I64 -> I64
 raw-identity-size fuel input end at size =
   if fuel == 0 || at >= end then size
   else
@@ -343,7 +343,7 @@ valid-raw-interface-global: String -> Bool
 valid-raw-interface-global name =
   string-starts-with "i." name && valid-raw-identity-scan (byte-length name) name (byte-length-i64 name) 2
 #[decreases(fuel)]
-valid-raw-identity-scan: Nat -> String -> I64 -> I64 -> Bool
+valid-raw-identity-scan: (fuel: Nat) -> String -> I64 -> I64 -> Bool
 valid-raw-identity-scan fuel name end at =
   if at == end then True
   else if fuel == 0 || at > end then False
@@ -358,7 +358,7 @@ valid-raw-identity-scan fuel name end at =
     else False
 
 #[decreases(fuel)]
-write-raw-identity: Nat -> Bool -> I64 -> String -> I64 -> I64 -> Bytes -> I64 -> Bool
+write-raw-identity: (fuel: Nat) -> Bool -> I64 -> String -> I64 -> I64 -> Bytes -> I64 -> Bool
 write-raw-identity fuel canonical separator input end at output pos =
   if at == end then pos == len-i64 output
   else if fuel == 0 || at > end then False
@@ -438,7 +438,7 @@ dotted-owner fallback name =
     None -> fallback
 
 #[decreases(fuel)]
-member-separator: Nat -> String -> I64 -> I64 -> I64
+member-separator: (fuel: Nat) -> String -> I64 -> I64 -> I64
 member-separator fuel input end at =
   if fuel == 0 || at >= end then at
   else if eq-u8 (get-u8-at input at) 46 then at

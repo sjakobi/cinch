@@ -170,7 +170,7 @@ group-sync-with-owned conn gcfg protocol assign member-id still-owned =
 -- with the ID the coordinator assigned; a member that already has an ID is
 -- never asked again, so one rejoin is all `rejoins` ever spends.
 #[decreases(rejoins)]
-group-join-sync: forall (r: Region). BrokerPool r -> GroupConfig -> String -> (list/List MemberSubscription -> list/List MemberAssignment) -> String -> list/List TopicPartition -> Nat -> [IO, Mut r, Cancel r] Result errors/Error Membership
+group-join-sync: forall (r: Region). BrokerPool r -> GroupConfig -> String -> (list/List MemberSubscription -> list/List MemberAssignment) -> String -> list/List TopicPartition -> (rejoins: Nat) -> [IO, Mut r, Cancel r] Result errors/Error Membership
 group-join-sync conn gcfg protocol assign member-id still-owned rejoins =
   case encode-subscription gcfg.topics still-owned of
     Err we -> Err (mk-kafka-error NetworkError (error-message we))

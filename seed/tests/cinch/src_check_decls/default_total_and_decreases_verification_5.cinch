@@ -1,5 +1,5 @@
 #[decreases(x)]
-neg-down: Int -> Int
+neg-down: (x: Int) -> Int
 neg-down x = neg-down (x - 1)
 main: Int
 main = 0

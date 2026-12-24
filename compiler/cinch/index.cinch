@@ -207,7 +207,7 @@ rename-bound id fresh fresh-name term = case term of
 -- recursively substituted, so even a cyclic supplied map terminates.
 -- An inference store must separately reject cyclic solutions by occurs.
 #[decreases(fuel)]
-substitute-worker-f: Nat -> Bool -> list/List (Nat, IndexTerm) -> IndexTerm -> IndexTerm
+substitute-worker-f: (fuel: Nat) -> Bool -> list/List (Nat, IndexTerm) -> IndexTerm -> IndexTerm
 substitute-worker-f fuel metas pairs term =
   if fuel == 0 then term
   else case term of
@@ -311,7 +311,7 @@ edges-budget ess = foldr (\es acc -> 1 + length-nat es + acc) 0 ess
 -- outgoing edge of a newly visited vertex. Count those edges once per
 -- direction, even when every vertex forms a singleton component.
 #[decreases(fuel)]
-graph-finish-order-f: Nat -> HashMap String (list/List String) -> list/List String -> HashMap String (list/List String) -> list/List String -> (HashMap String (list/List String), list/List String)
+graph-finish-order-f: (fuel: Nat) -> HashMap String (list/List String) -> list/List String -> HashMap String (list/List String) -> list/List String -> (HashMap String (list/List String), list/List String)
 graph-finish-order-f fuel graph vertices seen order =
   if fuel == 0 then (seen, order)
   else case vertices of

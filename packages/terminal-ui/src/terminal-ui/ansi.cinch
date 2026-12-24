@@ -306,7 +306,7 @@ skip-escape-at bs i =
       else i + 2
 
 #[decreases(bytes/len bs - i)]
-skip-csi: Bytes -> Nat -> Nat
+skip-csi: (bs: Bytes) -> (i: Nat) -> Nat
 skip-csi bs i =
   if i >= bytes/len bs then bytes/len bs
   else case byte-at bs i of
@@ -316,7 +316,7 @@ skip-csi bs i =
       else skip-csi bs (i + 1)
 
 #[decreases(bytes/len bs - i)]
-skip-osc: Bytes -> Nat -> Nat
+skip-osc: (bs: Bytes) -> (i: Nat) -> Nat
 skip-osc bs i =
   if i >= bytes/len bs then bytes/len bs
   else case byte-at bs i of
@@ -330,7 +330,7 @@ skip-osc bs i =
       else skip-osc bs (i + 1)
 
 #[decreases(bytes/len bs - i)]
-skip-esc-intermediate: Bytes -> Nat -> Nat
+skip-esc-intermediate: (bs: Bytes) -> (i: Nat) -> Nat
 skip-esc-intermediate bs i =
   if i >= bytes/len bs then bytes/len bs
   else case byte-at bs i of
@@ -366,7 +366,7 @@ strip s =
   run (strip-ansi-loop bs 0 (bytes/len bs) builder/new)
 
 #[decreases(len - i)]
-visible-width-loop: Bytes -> Nat -> Nat -> Nat -> Nat
+visible-width-loop: Bytes -> (i: Nat) -> (len: Nat) -> Nat -> Nat
 visible-width-loop bs i len acc =
   if i >= len then acc
   else case byte-at bs i of
@@ -437,7 +437,7 @@ max-line-width s = max-line-width-loop (split-lines s) 0
 -- ------------------------------------------------------------------
 
 #[decreases(len - i)]
-trunc-loop: Bytes -> Nat -> Nat -> Nat -> Nat -> Bool -> Builder -> (Builder, Bool)
+trunc-loop: Bytes -> (i: Nat) -> (len: Nat) -> Nat -> Nat -> Bool -> Builder -> (Builder, Bool)
 trunc-loop bs i len cols limit had-ansi acc =
   if i >= len then (acc, had-ansi)
   else case byte-at bs i of
@@ -484,7 +484,7 @@ slice-cols start-col width-cols s =
   slice-cols-loop bs 0 (bytes/len bs) 0 start-col (start-col + width-cols) False builder/new
 
 #[decreases(len - i)]
-slice-cols-loop: Bytes -> Nat -> Nat -> Nat -> Nat -> Nat -> Bool -> Builder -> String
+slice-cols-loop: Bytes -> (i: Nat) -> (len: Nat) -> Nat -> Nat -> Nat -> Bool -> Builder -> String
 slice-cols-loop bs i len col start-c end-c had-ansi acc =
   if i >= len then
     run (if had-ansi then add-string sgr-reset acc else acc)
@@ -546,7 +546,7 @@ ansi-hard-wrap-line max-cols line =
     hard-wrap-loop bs 0 (bytes/len bs) 0 max-cols builder/new Nil
 
 #[decreases(len - i)]
-hard-wrap-loop: Bytes -> Nat -> Nat -> Nat -> Nat -> Builder -> List String -> List String
+hard-wrap-loop: Bytes -> (i: Nat) -> (len: Nat) -> Nat -> Nat -> Builder -> List String -> List String
 hard-wrap-loop bs i len col max-cols cur lines =
   if i >= len then reverse (Cons (run cur) lines)
   else case byte-at bs i of
@@ -590,7 +590,7 @@ split-words s =
   split-words-loop bs 0 0 (bytes/len bs) Nil
 
 #[decreases(len - i)]
-split-words-loop: Bytes -> Nat -> Nat -> Nat -> List String -> List String
+split-words-loop: Bytes -> Nat -> (i: Nat) -> (len: Nat) -> List String -> List String
 split-words-loop bs start i len acc =
   if i >= len then
     if i > start then reverse (Cons (bytes-slice-str bs start len) acc)

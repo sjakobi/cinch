@@ -2,7 +2,7 @@ width: Nat -> Nat
 width i = if i < 3 then 1 else 2
 
 #[decreases(n - i)]
-walk: Nat -> Nat -> Nat
+walk: (n: Nat) -> (i: Nat) -> Nat
 walk n i = if i < n then (let w = width i in if w == 0 then i else walk n (i + w)) else i
 
 main: Int

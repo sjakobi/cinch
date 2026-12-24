@@ -2,7 +2,7 @@ wrapping-add-u24: U64 -> U64 -> U64
 wrapping-add-u24 x y = if eq-u64 x x then x else y
 
 #[decreases(n - i)]
-f: U64 -> U64 -> U64
+f: (i: U64) -> (n: U64) -> U64
 f i n = if lt-u64 i n then f (wrapping-add-u24 i 1) n else i
 
 main: Int

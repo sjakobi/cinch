@@ -12,7 +12,7 @@ filter predicate xs = filterFrom predicate xs 0 n
 -- recursion independently of the proof used for each borrowed read.
 #[decreases(remaining)]
 filterFrom: forall a n region. (copy: Copy a) =>
-              (a -> Bool) -> Ref region (Vec n a) -> Nat -> Nat
+              (a -> Bool) -> Ref region (Vec n a) -> Nat -> (remaining: Nat)
               -> Sigma (m: Nat). Vec m a
 filterFrom predicate xs i remaining =
   if remaining == 0 then (0, Nil) else case decide (i < n) of

@@ -75,7 +75,7 @@ write-all-tcp sock buf = write-all-tcp-from sock buf 0 (wrapping-i64-to-u64 (len
 -- | Write the `rem` bytes of `buf` that start at `pos`. Every accepted write
 -- consumes at least one and at most `rem` of them, so `rem` shrinks.
 #[decreases(rem, 1)]
-write-all-tcp-from: Socket -> Bytes -> U64 -> U64 -> [IO] Result errors/Error Unit
+write-all-tcp-from: Socket -> Bytes -> U64 -> (rem: U64) -> [IO] Result errors/Error Unit
 write-all-tcp-from sock buf pos rem =
   if eq-u64 rem 0 then Ok ()
   else
@@ -99,7 +99,7 @@ write-all-tcp-from sock buf pos rem =
 
 -- | Account for a write of `n` bytes, then write the rest.
 #[decreases(rem, 0)]
-write-all-tcp-advance: Socket -> Bytes -> U64 -> U64 -> U64 -> [IO] Result errors/Error Unit
+write-all-tcp-advance: Socket -> Bytes -> U64 -> (rem: U64) -> U64 -> [IO] Result errors/Error Unit
 write-all-tcp-advance sock buf pos rem n =
   if eq-u64 n 0 then Err (mk-kafka-error NetworkError "TCP write returned 0 bytes")
   else if gt-u64 n rem then Err (mk-kafka-error NetworkError "TCP write reported more bytes than requested")
@@ -111,7 +111,7 @@ read-exact-tcp sock need = read-exact-tcp-from sock need (new 0)
 -- | Append reads to `acc` until `rem` more bytes have arrived; every
 -- non-empty read short of `rem` shrinks it.
 #[decreases(rem, 1)]
-read-exact-tcp-from: Socket -> U64 -> Bytes -> [IO] Result errors/Error Bytes
+read-exact-tcp-from: Socket -> (rem: U64) -> Bytes -> [IO] Result errors/Error Bytes
 read-exact-tcp-from sock rem acc =
   if eq-u64 rem 0 then Ok acc
   else
@@ -121,7 +121,7 @@ read-exact-tcp-from sock rem acc =
 
 -- | Account for a read of `n` bytes already appended to `acc`.
 #[decreases(rem, 0)]
-read-exact-tcp-append: Socket -> U64 -> Bytes -> U64 -> [IO] Result errors/Error Bytes
+read-exact-tcp-append: Socket -> (rem: U64) -> Bytes -> U64 -> [IO] Result errors/Error Bytes
 read-exact-tcp-append sock rem acc n =
   if eq-u64 n 0 then Err (mk-kafka-error NetworkError "TCP unexpected EOF")
   else if ge-u64 n rem then Ok acc
@@ -132,7 +132,7 @@ read-exact-tls conn need = read-exact-tls-from conn need (new 0)
 
 -- | `read-exact-tcp-from` over a TLS connection.
 #[decreases(rem, 1)]
-read-exact-tls-from: forall (r: Region). Conn r -> U64 -> Bytes -> [IO] Result errors/Error (Bytes, Conn r)
+read-exact-tls-from: forall (r: Region). Conn r -> (rem: U64) -> Bytes -> [IO] Result errors/Error (Bytes, Conn r)
 read-exact-tls-from conn rem acc =
   if eq-u64 rem 0 then Ok (acc, conn)
   else
@@ -143,7 +143,7 @@ read-exact-tls-from conn rem acc =
 
 -- | `read-exact-tcp-append` over a TLS connection.
 #[decreases(rem, 0)]
-read-exact-tls-append: forall (r: Region). Conn r -> U64 -> Bytes -> U64 -> [IO] Result errors/Error (Bytes, Conn r)
+read-exact-tls-append: forall (r: Region). Conn r -> (rem: U64) -> Bytes -> U64 -> [IO] Result errors/Error (Bytes, Conn r)
 read-exact-tls-append conn rem acc n =
   if eq-u64 n 0 then Err (mk-kafka-error NetworkError "TLS unexpected EOF")
   else if ge-u64 n rem then Ok (acc, conn)
@@ -266,7 +266,7 @@ write-all-tcp-until sock buf deadline honor-cancel =
 
 -- | `write-all-tcp-from` under a deadline.
 #[decreases(remaining, 1)]
-write-all-tcp-until-from: forall (r: Region). Socket -> Bytes -> U64 -> U64 -> I64 -> Bool -> [IO, Cancel r] Result errors/Error Unit
+write-all-tcp-until-from: forall (r: Region). Socket -> Bytes -> U64 -> (remaining: U64) -> I64 -> Bool -> [IO, Cancel r] Result errors/Error Unit
 write-all-tcp-until-from sock buf pos remaining deadline honor-cancel =
   if eq-u64 remaining 0 then Ok ()
   else do
@@ -290,7 +290,7 @@ write-all-tcp-until-from sock buf pos remaining deadline honor-cancel =
 
 -- | `write-all-tcp-advance` under a deadline.
 #[decreases(remaining, 0)]
-write-all-tcp-until-advance: forall (r: Region). Socket -> Bytes -> U64 -> U64 -> U64 -> I64 -> Bool -> [IO, Cancel r] Result errors/Error Unit
+write-all-tcp-until-advance: forall (r: Region). Socket -> Bytes -> U64 -> (remaining: U64) -> U64 -> I64 -> Bool -> [IO, Cancel r] Result errors/Error Unit
 write-all-tcp-until-advance sock buf pos remaining n deadline honor-cancel =
   if eq-u64 n 0 then Err (mk-kafka-error NetworkError "TCP write returned 0 bytes")
   else if gt-u64 n remaining then Err (mk-kafka-error NetworkError "TCP write reported more bytes than requested")
@@ -304,7 +304,7 @@ read-exact-until tr buffer deadline honor-cancel =
 -- | Fill the `rem` bytes of `buffer` that start at `pos`; every non-empty
 -- read is at most `rem` bytes, so `rem` shrinks.
 #[decreases(rem, 1)]
-read-exact-until-from: forall (r: Region). Transport r -> Bytes -> U64 -> U64 -> I64 -> Bool -> [IO, Cancel r] Result errors/Error (Bytes, Transport r)
+read-exact-until-from: forall (r: Region). Transport r -> Bytes -> U64 -> (rem: U64) -> I64 -> Bool -> [IO, Cancel r] Result errors/Error (Bytes, Transport r)
 read-exact-until-from tr buffer pos rem deadline honor-cancel =
   if eq-u64 rem 0 then Ok (buffer, tr)
   else do
@@ -326,7 +326,7 @@ read-exact-until-from tr buffer pos rem deadline honor-cancel =
 
 -- | Copy a read `chunk` of `got` bytes into `buffer` at `pos`, then fill the rest.
 #[decreases(rem, 0)]
-read-exact-until-copy: forall (r: Region). Transport r -> Bytes -> U64 -> U64 -> Bytes -> U64 -> I64 -> Bool -> [IO, Cancel r] Result errors/Error (Bytes, Transport r)
+read-exact-until-copy: forall (r: Region). Transport r -> Bytes -> U64 -> (rem: U64) -> Bytes -> U64 -> I64 -> Bool -> [IO, Cancel r] Result errors/Error (Bytes, Transport r)
 read-exact-until-copy tr buffer pos rem chunk got deadline honor-cancel =
   let n = len chunk in
   if eq-u64 got 0 then Err (mk-kafka-error NetworkError "unexpected EOF in response frame")

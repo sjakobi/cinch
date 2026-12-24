@@ -34,7 +34,7 @@ export try-parse-module-header-named
 -- ---------------------------------------------------------------------------
 
 #[decreases(len - pos)]
-collect-identifiers-bytes: Bytes -> Nat -> Nat -> HashMap String Unit -> HashMap String Unit
+collect-identifiers-bytes: Bytes -> (pos: Nat) -> (len: Nat) -> HashMap String Unit -> HashMap String Unit
 collect-identifiers-bytes bs pos len acc =
   if pos < len && pos < w-bytes/len bs then
     let b = w-bytes/get bs pos in
@@ -118,7 +118,7 @@ clean-line-end bs line-start line-end =
   else line-end
 
 #[decreases(end - pos)]
-parse-import-mod-items: Bytes -> Nat -> Nat -> List (String, String) -> Result (Nat, String) (List (String, String), Nat)
+parse-import-mod-items: Bytes -> (pos: Nat) -> (end: Nat) -> List (String, String) -> Result (Nat, String) (List (String, String), Nat)
 parse-import-mod-items bs pos end acc =
   let p0 = skip-horiz-ws-bytes bs pos end in
   let name-end = scan-word-end bs p0 end in
@@ -307,7 +307,7 @@ scan-syntax-decl-block bs line-start q end =
             Some (syn-name, body-start, block-end)
 
 #[decreases(end - pos)]
-scan-syntax-decl-body-end: Bytes -> Nat -> Nat -> Nat -> Nat -> Nat
+scan-syntax-decl-body-end: Bytes -> (pos: Nat) -> (end: Nat) -> Nat -> Nat -> Nat
 scan-syntax-decl-body-end bs pos end header-indent last-end =
   if pos >= end || pos >= w-bytes/len bs then last-end
   else
@@ -366,7 +366,7 @@ trim-end-horiz bs start end =
     else end
 
 #[decreases(end - pos)]
-split-syn-lines: Bytes -> Nat -> Nat -> List (Nat, String) -> List (Nat, String)
+split-syn-lines: Bytes -> (pos: Nat) -> (end: Nat) -> List (Nat, String) -> List (Nat, String)
 split-syn-lines bs pos end acc =
   if pos >= end || pos >= w-bytes/len bs then reverse acc
   else
@@ -393,7 +393,7 @@ find-eq-byte bs pos end =
   else find-eq-byte bs (pos + 1) end
 
 #[decreases(end - pos)]
-scan-syn-str-tok: Bytes -> Nat -> Nat -> List String -> Result String (String, Nat)
+scan-syn-str-tok: Bytes -> (pos: Nat) -> (end: Nat) -> List String -> Result String (String, Nat)
 scan-syn-str-tok bs pos end acc =
   if pos >= end || pos >= w-bytes/len bs then Err "unterminated string literal in syntax rule"
   else
@@ -417,7 +417,7 @@ scan-syn-str-tok bs pos end acc =
       None -> Err "invalid UTF-8 in syntax rule string"
 
 #[decreases(end - pos)]
-scan-syn-regex-tok: Bytes -> Nat -> Nat -> List String -> Result String (String, Nat)
+scan-syn-regex-tok: Bytes -> (pos: Nat) -> (end: Nat) -> List String -> Result String (String, Nat)
 scan-syn-regex-tok bs pos end acc =
   if pos >= end || pos >= w-bytes/len bs then Err "unterminated regex literal `/.../` in syntax rule"
   else
@@ -444,7 +444,7 @@ scan-syn-int-tok bs pos end acc =
   else (acc, pos)
 
 #[decreases(end - pos)]
-tokenize-syn-bytes: Bytes -> Nat -> Nat -> List SynTok -> Result String (List SynTok)
+tokenize-syn-bytes: Bytes -> (pos: Nat) -> (end: Nat) -> List SynTok -> Result String (List SynTok)
 tokenize-syn-bytes bs pos end acc =
   if pos >= end || pos >= w-bytes/len bs then Ok (reverse acc)
   else
@@ -876,7 +876,7 @@ skip-attr-bracket bs pos end =
   else find-rbracket-end bs (pos + 2) end 1 (pos + 2)
 
 #[decreases(end - pos)]
-find-rbracket-end: Bytes -> Nat -> Nat -> Nat -> Nat -> Option (String, Nat)
+find-rbracket-end: Bytes -> (pos: Nat) -> (end: Nat) -> Nat -> Nat -> Option (String, Nat)
 find-rbracket-end bs pos end depth body-start =
   if depth == 0 then Some (slice-to-str bs body-start (saturating-sub pos 1), pos)
   else if pos >= end || pos >= w-bytes/len bs then None

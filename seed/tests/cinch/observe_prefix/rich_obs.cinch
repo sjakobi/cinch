@@ -16,7 +16,7 @@ corec fibs pair = FibPulse {
 }
 
 #[decreases(n)]
-drive: FibPulse -> Nat -> Nat -> Nat
+drive: FibPulse -> (n: Nat) -> Nat -> Nat
 drive xs n acc =
   if n == 0 then acc
   else

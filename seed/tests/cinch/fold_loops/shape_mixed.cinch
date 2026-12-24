@@ -8,7 +8,7 @@ import data/string hiding (from-int, from-i64)
 -- The two-word arm's final field is outside the one-word closure.
 -- Testing the code pointer must still dominate either layout's reads.
 #[decreases(n)]
-fold-count: (Nat -> Nat) -> Nat -> Nat -> Nat
+fold-count: (Nat -> Nat) -> (n: Nat) -> Nat -> Nat
 fold-count f n acc =
   if n == 0 then acc else fold-count f (n - 1) (acc + f n)
 

@@ -237,7 +237,7 @@ marker-is commit b = if not b.attributes.is-control || not b.attributes.is-trans
     _ -> False
 
 #[decreases(count)]
-lose-end-acks: (seq: ResultSequencing String) => I32 -> String -> I64 -> I16 -> ClusterState -> Result String ClusterState
+lose-end-acks: (seq: ResultSequencing String) => (count: I32) -> String -> I64 -> I16 -> ClusterState -> Result String ClusterState
 lose-end-acks count tid pid epoch st = if le-i32 count 0 then Ok st else do
   frame <- request-frame 26 3 (finish-body tid pid epoch True)
   let (next, reply) = handle-frame st frame

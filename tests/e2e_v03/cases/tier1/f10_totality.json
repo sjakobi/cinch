@@ -6,7 +6,7 @@
     "title": "Default-total structural and #[decreases] non-structural recursion without Diverge",
     "kind": "run_pass",
     "files": {
-      "main.cinch": "#[decreases(hi - lo)]\ncount-range: Nat -> Nat -> Nat\ncount-range lo hi =\n  if lo >= hi then 0\n  else 1 + count-range (lo + 1) hi\n\nmain: Int\nmain =\n  if count-range 0 42 == 42 then 0 else 1\n"
+      "main.cinch": "#[decreases(hi - lo)]\ncount-range: (lo: Nat) -> (hi: Nat) -> Nat\ncount-range lo hi =\n  if lo >= hi then 0\n  else 1 + count-range (lo + 1) hi\n\nmain: Int\nmain =\n  if count-range 0 42 == 42 then 0 else 1\n"
     },
     "expect": {
       "exit_code": 0

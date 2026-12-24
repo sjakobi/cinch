@@ -117,7 +117,7 @@ expr-fuel: List LToken -> Bytes -> Nat
 expr-fuel toks src = token-budget toks src * 16 + 128
 
 #[decreases(fuel)]
-parse-prim-spec: Nat -> List LToken -> Bytes -> List (String, Fix) -> Ps (Option Expr)
+parse-prim-spec: (fuel: Nat) -> List LToken -> Bytes -> List (String, Fix) -> Ps (Option Expr)
 parse-prim-spec fuel toks src fix =
   if fuel == 0 then PBad
   else case toks of
@@ -133,7 +133,7 @@ parse-prim: Bool -> List LToken -> Bytes -> List (String, Fix) -> Ps Decl
 parse-prim unsafe-declaration toks src fix = parse-prim-f (expr-fuel toks src) unsafe-declaration toks src fix
 
 #[decreases(fuel)]
-parse-prim-f: Nat -> Bool -> List LToken -> Bytes -> List (String, Fix) -> Ps Decl
+parse-prim-f: (fuel: Nat) -> Bool -> List LToken -> Bytes -> List (String, Fix) -> Ps Decl
 parse-prim-f fuel unsafe-declaration toks src fix =
   if fuel == 0 then PBad
   else case toks of
@@ -154,7 +154,7 @@ parse-prim-f fuel unsafe-declaration toks src fix =
       PBad -> PBad)
     [] -> PBad
 #[decreases(fuel)]
-parse-prim-bodies: Nat -> Bool -> List LToken -> Bytes -> List (String, Fix) -> List PrimBody -> Ps (List PrimBody)
+parse-prim-bodies: (fuel: Nat) -> Bool -> List LToken -> Bytes -> List (String, Fix) -> List PrimBody -> Ps (List PrimBody)
 parse-prim-bodies fuel unsafe-declaration toks src fix acc =
   if fuel == 0 then PBad
   else case toks of
@@ -170,7 +170,7 @@ parse-prim-bodies fuel unsafe-declaration toks src fix acc =
 prim-word: Token -> String
 prim-word token = case token of TVar value -> value; TWord value -> value; other -> ""
 #[decreases(fuel)]
-parse-prim-body: Nat -> Bool -> List LToken -> Bytes -> List (String, Fix) -> Ps PrimBody
+parse-prim-body: (fuel: Nat) -> Bool -> List LToken -> Bytes -> List (String, Fix) -> Ps PrimBody
 parse-prim-body fuel unsafe-declaration toks src fix =
   if fuel == 0 then PBad
   else case toks of
@@ -178,7 +178,7 @@ parse-prim-body fuel unsafe-declaration toks src fix =
       else parse-prim-fragment (fuel - 1) unsafe-declaration toks src fix
     [] -> PBad
 #[decreases(fuel)]
-parse-prim-fragment: Nat -> Bool -> List LToken -> Bytes -> List (String, Fix) -> Ps PrimBody
+parse-prim-fragment: (fuel: Nat) -> Bool -> List LToken -> Bytes -> List (String, Fix) -> Ps PrimBody
 parse-prim-fragment fuel unsafe-body toks src fix =
   if fuel == 0 then PBad
   else case toks of
@@ -201,13 +201,13 @@ prim-clause-stop: Token -> Bool
 prim-clause-stop k = prim-clause k || clause-stop k
 
 #[decreases(fuel)]
-parse-prim-clause: Nat -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
+parse-prim-clause: (fuel: Nat) -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
 parse-prim-clause fuel toks src fix =
   if fuel == 0 then PBad
   else case take-region prim-clause-stop toks of
     (body, rest) -> (case parse-expr-f (fuel - 1) body src fix of POk value [] -> POk value rest; other -> PBad)
 #[decreases(fuel)]
-parse-prim-modifiers: Nat -> PrimBody -> List LToken -> Bytes -> List (String, Fix) -> Ps PrimBody
+parse-prim-modifiers: (fuel: Nat) -> PrimBody -> List LToken -> Bytes -> List (String, Fix) -> Ps PrimBody
 parse-prim-modifiers fuel body toks src fix =
   if fuel == 0 then PBad
   else case (body, toks) of
@@ -228,7 +228,7 @@ parse-prim-modifiers fuel body toks src fix =
       else POk body toks
     other -> POk body toks
 #[decreases(fuel)]
-parse-prim-uses: Nat -> List LToken -> Bytes -> List (String, TypeExpr) -> Ps (List (String, TypeExpr))
+parse-prim-uses: (fuel: Nat) -> List LToken -> Bytes -> List (String, TypeExpr) -> Ps (List (String, TypeExpr))
 parse-prim-uses fuel toks src acc =
   if fuel == 0 then PBad
   else case expect-punct-t toks "(" of
@@ -362,7 +362,7 @@ finish-machine sp name draft toks =
     other -> PBad
 
 #[decreases(fuel)]
-parse-by-lemma-items: Nat -> List LToken -> Bytes -> List (String, Fix) -> List Expr -> Ps (List Expr)
+parse-by-lemma-items: (fuel: Nat) -> List LToken -> Bytes -> List (String, Fix) -> List Expr -> Ps (List Expr)
 parse-by-lemma-items fuel toks src fix acc =
   if fuel == 0 then PBad
   else case toks of
@@ -381,7 +381,7 @@ parse-by-lemma-items fuel toks src fix acc =
     [] -> PBad
 
 #[decreases(fuel)]
-parse-by-lemma-list: Nat -> List LToken -> Bytes -> List (String, Fix) -> Ps (List Expr)
+parse-by-lemma-list: (fuel: Nat) -> List LToken -> Bytes -> List (String, Fix) -> Ps (List Expr)
 parse-by-lemma-list fuel toks src fix =
   if fuel == 0 then PBad
   else case toks of
@@ -389,7 +389,7 @@ parse-by-lemma-list fuel toks src fix =
     other -> PBad
 
 #[decreases(fuel)]
-parse-by-rewrite-step: Nat -> String -> Span -> List LToken -> Bytes -> List (String, Fix) -> Ps ByTacticStep
+parse-by-rewrite-step: (fuel: Nat) -> String -> Span -> List LToken -> Bytes -> List (String, Fix) -> Ps ByTacticStep
 parse-by-rewrite-step fuel mode sp rest src fix =
   if fuel == 0 then PBad
   else case parse-by-lemma-list (fuel - 1) rest src fix of
@@ -406,7 +406,7 @@ parse-by-rewrite-step fuel mode sp rest src fix =
     PBad -> PBad
 
 #[decreases(fuel)]
-parse-by-step: Nat -> List LToken -> Bytes -> List (String, Fix) -> Ps ByTacticStep
+parse-by-step: (fuel: Nat) -> List LToken -> Bytes -> List (String, Fix) -> Ps ByTacticStep
 parse-by-step fuel toks src fix =
   if fuel == 0 then PBad
   else case toks of
@@ -484,7 +484,7 @@ parse-by-step fuel toks src fix =
     [] -> PBad
 
 #[decreases(fuel)]
-parse-by-steps: Nat -> Bool -> Bool -> Option Nat -> List LToken -> Bytes -> List (String, Fix) -> List ByTacticStep -> Ps (List ByTacticStep)
+parse-by-steps: (fuel: Nat) -> Bool -> Bool -> Option Nat -> List LToken -> Bytes -> List (String, Fix) -> List ByTacticStep -> Ps (List ByTacticStep)
 parse-by-steps fuel in-braces allow-alt layout-col toks src fix acc =
   if fuel == 0 then PBad
   else case toks of
@@ -516,7 +516,7 @@ parse-by-steps fuel in-braces allow-alt layout-col toks src fix acc =
           [] -> if in-braces then PBad else POk (reverse (step : acc)) []
 
 #[decreases(fuel)]
-parse-by-tactic-body: Nat -> Span -> Bool -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
+parse-by-tactic-body: (fuel: Nat) -> Span -> Bool -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
 parse-by-tactic-body fuel by-sp allow-alt toks src fix =
   if fuel == 0 then PBad
   else case toks of
@@ -535,7 +535,7 @@ parse-by-tactic-body fuel by-sp allow-alt toks src fix =
     [] -> PBad
 
 #[decreases(fuel)]
-parse-by-tactic: Nat -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
+parse-by-tactic: (fuel: Nat) -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
 parse-by-tactic fuel toks src fix =
   if fuel == 0 then PBad
   else if not (starts-by-tactic toks) then PBad else case toks of
@@ -545,7 +545,7 @@ parse-by-tactic fuel toks src fix =
 -- Split a token stream before a top-level `by` token (depth 0), returning
 -- `Some (before, by-and-after)` if `by` is found before `;` / `}` / EOF.
 #[decreases(fuel)]
-parse-assert-by: Nat -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
+parse-assert-by: (fuel: Nat) -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
 parse-assert-by fuel toks src fix =
   if fuel == 0 then PBad
   else case toks of
@@ -570,7 +570,7 @@ parse-assert-by fuel toks src fix =
 
 -- `have <name> :: <Prop> by <tactic>` followed by newline, `;`, `then`, or `in`
 #[decreases(fuel)]
-parse-have-by: Nat -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
+parse-have-by: (fuel: Nat) -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
 parse-have-by fuel toks src fix =
   if fuel == 0 then PBad
   else case toks of
@@ -596,7 +596,7 @@ parse-have-by fuel toks src fix =
     other -> PBad
 
 #[decreases(fuel)]
-parse-calc-steps: Nat -> Span -> Bool -> Option Nat -> List LToken -> Bytes -> List (String, Fix) -> Option TypeExpr -> Nat -> List LocalSyntax -> Ps (List LocalSyntax)
+parse-calc-steps: (fuel: Nat) -> Span -> Bool -> Option Nat -> List LToken -> Bytes -> List (String, Fix) -> Option TypeExpr -> Nat -> List LocalSyntax -> Ps (List LocalSyntax)
 parse-calc-steps fuel sp in-braces layout-col toks src fix prev-rhs idx acc =
   if fuel == 0 then PBad
   else case toks of
@@ -634,7 +634,7 @@ parse-calc-steps fuel sp in-braces layout-col toks src fix prev-rhs idx acc =
 
 -- `calc` (braced or layout-indented, no semicolons required)
 #[decreases(fuel)]
-parse-calc: Nat -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
+parse-calc: (fuel: Nat) -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
 parse-calc fuel toks src fix =
   if fuel == 0 then PBad
   else case toks of
@@ -696,7 +696,7 @@ parse-expr: List LToken -> Bytes -> List (String, Fix) -> Ps Expr
 parse-expr toks src fix = parse-expr-f (expr-fuel toks src) toks src fix
 
 #[decreases(fuel)]
-parse-expr-f: Nat -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
+parse-expr-f: (fuel: Nat) -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
 parse-expr-f fuel toks src fix =
   if fuel == 0 then PBad
   else case parse-by-tactic (fuel - 1) toks src fix of
@@ -719,7 +719,7 @@ parse-expr-f fuel toks src fix =
             PBad -> PBad
 
 #[decreases(fuel)]
-parse-chain: Nat -> List LToken -> Bytes -> Nat -> List (String, Fix) -> Ps Expr
+parse-chain: (fuel: Nat) -> List LToken -> Bytes -> Nat -> List (String, Fix) -> Ps Expr
 parse-chain fuel toks src minp fix =
   if fuel == 0 then PBad
   else case parse-app (fuel - 1) toks src fix of
@@ -727,7 +727,7 @@ parse-chain fuel toks src minp fix =
     PBad -> PBad
 
 #[decreases(fuel)]
-chain-loop: Nat -> Expr -> List LToken -> Bytes -> Nat -> List (String, Fix) -> Ps Expr
+chain-loop: (fuel: Nat) -> Expr -> List LToken -> Bytes -> Nat -> List (String, Fix) -> Ps Expr
 chain-loop fuel lhs toks src minp fix =
   if fuel == 0 then PBad
   else case toks of
@@ -749,7 +749,7 @@ chain-loop fuel lhs toks src minp fix =
 -- Infix Boolean syntax short-circuits before name resolution. Prefix
 -- (&&)/(||) remain ordinary function values, as in the native parser.
 #[decreases(fuel)]
-chain-right: Nat -> Expr -> String -> List LToken -> Bytes -> Nat -> Nat -> List (String, Fix) -> Ps Expr
+chain-right: (fuel: Nat) -> Expr -> String -> List LToken -> Bytes -> Nat -> Nat -> List (String, Fix) -> Ps Expr
 chain-right fuel lhs op toks src prec minimum fix =
   if fuel == 0 then PBad
   else case parse-chain (fuel - 1) toks src prec fix of
@@ -757,7 +757,7 @@ chain-right fuel lhs op toks src prec minimum fix =
     PBad -> POk lhs toks
 
 #[decreases(fuel)]
-chain-left: Nat -> Expr -> String -> List LToken -> Bytes -> Nat -> Nat -> List (String, Fix) -> Ps Expr
+chain-left: (fuel: Nat) -> Expr -> String -> List LToken -> Bytes -> Nat -> Nat -> List (String, Fix) -> Ps Expr
 chain-left fuel lhs op toks src prec minimum fix =
   if fuel == 0 then PBad
   else case parse-chain (fuel - 1) toks src (prec + 1) fix of
@@ -765,7 +765,7 @@ chain-left fuel lhs op toks src prec minimum fix =
     PBad -> POk lhs toks
 
 #[decreases(fuel)]
-parse-app: Nat -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
+parse-app: (fuel: Nat) -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
 parse-app fuel toks src fix =
   if fuel == 0 then PBad
   else case parse-prefix (fuel - 1) toks src fix of
@@ -773,7 +773,7 @@ parse-app fuel toks src fix =
     PBad -> PBad
 
 #[decreases(fuel)]
-app-args: Nat -> Expr -> List LToken -> Bytes -> List (String, Fix) -> List Expr -> Ps Expr
+app-args: (fuel: Nat) -> Expr -> List LToken -> Bytes -> List (String, Fix) -> List Expr -> Ps Expr
 app-args fuel head toks src fix acc =
   if fuel == 0 then PBad
   else case toks of
@@ -796,7 +796,7 @@ parse-record-expr-fields sp build toks src fix acc =
   parse-record-expr-fields-f (expr-fuel toks src) sp build toks src fix acc
 
 #[decreases(fuel)]
-parse-record-expr-fields-f: Nat -> Span -> (Span -> Expr -> Expr) -> List LToken -> Bytes -> List (String, Fix) -> List Expr -> Ps Expr
+parse-record-expr-fields-f: (fuel: Nat) -> Span -> (Span -> Expr -> Expr) -> List LToken -> Bytes -> List (String, Fix) -> List Expr -> Ps Expr
 parse-record-expr-fields-f fuel sp build toks src fix acc =
   if fuel == 0 then PBad
   else case toks of
@@ -813,7 +813,7 @@ parse-record-expr-fields-f fuel sp build toks src fix acc =
 -- One field initializer: a path of names separated by tight `.`, then
 -- `= value` or (for a single segment) nothing.
 #[decreases(fuel)]
-record-init-step: Nat -> Span -> (Span -> Expr -> Expr) -> List LToken -> Bytes -> List (String, Fix) -> List Expr -> Ps Expr
+record-init-step: (fuel: Nat) -> Span -> (Span -> Expr -> Expr) -> List LToken -> Bytes -> List (String, Fix) -> List Expr -> Ps Expr
 record-init-step fuel sp build toks src fix acc =
   if fuel == 0 then PBad
   else case record-field-label toks of
@@ -835,7 +835,7 @@ record-init-step fuel sp build toks src fix acc =
 -- The rest of an update path: `a.b.c` continues while a tight `.` is
 -- followed by a field name.
 #[decreases(fuel)]
-record-init-path: Nat -> List LToken -> List String -> Ps (List String)
+record-init-path: (fuel: Nat) -> List LToken -> List String -> Ps (List String)
 record-init-path fuel toks acc =
   if fuel == 0 then PBad
   else case toks of
@@ -848,7 +848,7 @@ record-init-path fuel toks acc =
     [] -> POk acc []
 
 #[decreases(fuel)]
-record-init-separator: Nat -> Span -> (Span -> Expr -> Expr) -> List LToken -> Bytes -> List (String, Fix) -> List Expr -> Ps Expr
+record-init-separator: (fuel: Nat) -> Span -> (Span -> Expr -> Expr) -> List LToken -> Bytes -> List (String, Fix) -> List Expr -> Ps Expr
 record-init-separator fuel sp build toks src fix acc =
   if fuel == 0 then PBad
   else case toks of
@@ -889,7 +889,7 @@ record-init-spine sp fields =
   else record-update-spine sp fields
 
 #[decreases(fuel)]
-parse-prefix: Nat -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
+parse-prefix: (fuel: Nat) -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
 parse-prefix fuel toks src fix =
   if fuel == 0 then PBad
   else case toks of
@@ -907,7 +907,7 @@ parse-atom: List LToken -> Bytes -> List (String, Fix) -> Ps Expr
 parse-atom toks src fix = parse-atom-f (expr-fuel toks src) toks src fix
 
 #[decreases(fuel)]
-parse-atom-f: Nat -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
+parse-atom-f: (fuel: Nat) -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
 parse-atom-f fuel toks src fix =
   if fuel == 0 then PBad
   else case parse-atom-base (fuel - 1) toks src fix of
@@ -915,7 +915,7 @@ parse-atom-f fuel toks src fix =
     PBad -> PBad
 
 #[decreases(fuel)]
-parse-postfix: Nat -> Expr -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
+parse-postfix: (fuel: Nat) -> Expr -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
 parse-postfix fuel value toks src fix =
   if fuel == 0 then PBad
   else case toks of
@@ -967,7 +967,7 @@ parse-postfix fuel value toks src fix =
 -- reaches here as `TVar "f"` then `TPunct "!"`, while a name that itself
 -- ends in `!` needs one more bang to invoke (`f!!(x)`).
 #[decreases(fuel)]
-parse-atom-base: Nat -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
+parse-atom-base: (fuel: Nat) -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
 parse-atom-base fuel toks src fix =
   if fuel == 0 then PBad
   else case toks of
@@ -1027,7 +1027,7 @@ parse-atom-base fuel toks src fix =
 
 -- Find the contextual delimiter outside nested predicate applications.
 #[decreases(fuel)]
-parse-forget: Nat -> Span -> List LToken -> Bytes -> List (String, Fix) -> List LToken -> Ps Expr
+parse-forget: (fuel: Nat) -> Span -> List LToken -> Bytes -> List (String, Fix) -> List LToken -> Ps Expr
 parse-forget fuel site toks src fix reversed =
   if fuel == 0 then PBad
   else case toks of
@@ -1046,7 +1046,7 @@ parse-forget fuel site toks src fix reversed =
       else parse-forget (fuel - 1) site rest src fix (first : reversed)
     [] -> PBad
 #[decreases(fuel)]
-parse-quotation: Nat -> Span -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
+parse-quotation: (fuel: Nat) -> Span -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
 parse-quotation fuel start toks src fix =
   if fuel == 0 then PBad
   else case parse-expr-f (fuel - 1) toks src fix of
@@ -1061,7 +1061,7 @@ parse-splice: Span -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
 parse-splice start toks src fix = parse-splice-f (expr-fuel toks src) start toks src fix
 
 #[decreases(fuel)]
-parse-splice-f: Nat -> Span -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
+parse-splice-f: (fuel: Nat) -> Span -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
 parse-splice-f fuel start toks src fix =
   if fuel == 0 then PBad
   else case toks of
@@ -1078,7 +1078,7 @@ parse-splice-f fuel start toks src fix =
 -- `do { ... }` or `do (Provider) { ... }`: the optional parenthesized
 -- provider selects the sequencing class the block's binds use.
 #[decreases(fuel)]
-parse-do: Nat -> Span -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
+parse-do: (fuel: Nat) -> Span -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
 parse-do fuel sp toks src fix =
   if fuel == 0 then PBad
   else case toks of
@@ -1092,7 +1092,7 @@ parse-do fuel sp toks src fix =
     [] -> PBad
 
 #[decreases(fuel)]
-parse-do-provider: Nat -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
+parse-do-provider: (fuel: Nat) -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
 parse-do-provider fuel toks src fix =
   if fuel == 0 then PBad
   else case toks of
@@ -1106,7 +1106,7 @@ parse-do-provider fuel toks src fix =
     [] -> PBad
 
 #[decreases(fuel)]
-parse-do-body: Nat -> List LToken -> Bytes -> List (String, Fix) -> Ps (Expr)
+parse-do-body: (fuel: Nat) -> List LToken -> Bytes -> List (String, Fix) -> Ps (Expr)
 parse-do-body fuel toks src fix =
   if fuel == 0 then PBad
   else case toks of
@@ -1135,7 +1135,7 @@ is-irrefutable-do-tuple pat = case pat of
   _ -> False
 
 #[decreases(fuel)]
-do-body-statements: Nat -> List LToken -> Bytes -> List (String, Fix) -> List Expr -> Ps Expr
+do-body-statements: (fuel: Nat) -> List LToken -> Bytes -> List (String, Fix) -> List Expr -> Ps Expr
 do-body-statements fuel toks src fix acc =
   if fuel == 0 then PBad
   else case toks of
@@ -1149,7 +1149,7 @@ do-body-statements fuel toks src fix acc =
         PBad -> PBad)
     [] -> PBad
 #[decreases(fuel)]
-parse-do-statements: Nat -> Span -> List LToken -> Bytes -> List (String, Fix) -> List Expr -> Ps Expr
+parse-do-statements: (fuel: Nat) -> Span -> List LToken -> Bytes -> List (String, Fix) -> List Expr -> Ps Expr
 parse-do-statements fuel sp toks src fix previous =
   if fuel == 0 then PBad
   else case toks of
@@ -1165,7 +1165,7 @@ parse-do-statement: List LToken -> Bytes -> List (String, Fix) -> Ps Expr
 parse-do-statement toks src fix = parse-do-statement-f (expr-fuel toks src) toks src fix
 
 #[decreases(fuel)]
-parse-do-statement-list-f: Nat -> List LToken -> Bytes -> List (String, Fix) -> Ps (List Expr)
+parse-do-statement-list-f: (fuel: Nat) -> List LToken -> Bytes -> List (String, Fix) -> Ps (List Expr)
 parse-do-statement-list-f fuel toks src fix =
   if fuel == 0 then PBad
   else case toks of
@@ -1217,7 +1217,7 @@ parse-do-statement-list-f fuel toks src fix =
     [] -> PBad
 
 #[decreases(fuel)]
-parse-do-using: Nat -> Span -> List LToken -> Bytes -> List (String, Fix) -> Ps (List Expr)
+parse-do-using: (fuel: Nat) -> Span -> List LToken -> Bytes -> List (String, Fix) -> Ps (List Expr)
 parse-do-using fuel token-sp toks src fix =
   if fuel == 0 then PBad
   else case parse-pat toks src of
@@ -1247,12 +1247,12 @@ using-ebind sp binder value close = case close of
   Some c -> EBind sp (string/concat "#using:" binder) (ETuple sp (EArg sp value (EArg sp c (EArgsEnd sp))))
 
 #[decreases(fuel)]
-parse-do-statement-f: Nat -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
+parse-do-statement-f: (fuel: Nat) -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
 parse-do-statement-f fuel toks src fix = case parse-do-statement-list-f fuel toks src fix of
   POk (first : _) rest -> POk first rest
   _ -> PBad
 #[decreases(fuel)]
-parse-try-catch: Nat -> Span -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
+parse-try-catch: (fuel: Nat) -> Span -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
 parse-try-catch fuel sp toks src fix =
   if fuel == 0 then PBad
   else case toks of
@@ -1282,7 +1282,7 @@ parse-try-catch fuel sp toks src fix =
     [] -> PBad
 
 #[decreases(fuel)]
-parse-catch-alts: Nat -> List LToken -> Bytes -> List (String, Fix) -> List (Pat, Expr) -> Ps (List (Pat, Expr))
+parse-catch-alts: (fuel: Nat) -> List LToken -> Bytes -> List (String, Fix) -> List (Pat, Expr) -> Ps (List (Pat, Expr))
 parse-catch-alts fuel toks src fix acc =
   if fuel == 0 then PBad
   else case toks of
@@ -1296,7 +1296,7 @@ parse-catch-alts fuel toks src fix acc =
     [] -> POk (reverse acc) []
 
 #[decreases(fuel)]
-catch-alt-step: Nat -> List LToken -> Bytes -> List (String, Fix) -> List (Pat, Expr) -> Ps (List (Pat, Expr))
+catch-alt-step: (fuel: Nat) -> List LToken -> Bytes -> List (String, Fix) -> List (Pat, Expr) -> Ps (List (Pat, Expr))
 catch-alt-step fuel toks src fix acc =
   if fuel == 0 then PBad
   else case parse-catch-arm (fuel - 1) toks src fix of
@@ -1304,7 +1304,7 @@ catch-alt-step fuel toks src fix acc =
     PBad -> PBad
 
 #[decreases(fuel)]
-parse-catch-arm: Nat -> List LToken -> Bytes -> List (String, Fix) -> Ps (Pat, Expr)
+parse-catch-arm: (fuel: Nat) -> List LToken -> Bytes -> List (String, Fix) -> Ps (Pat, Expr)
 parse-catch-arm fuel toks src fix =
   if fuel == 0 then PBad
   else case parse-pat-no-tail toks src of
@@ -1323,7 +1323,7 @@ parse-catch-arm fuel toks src fix =
     PBad -> PBad
 
 #[decreases(fuel)]
-parse-catch-tail: Nat -> Span -> Pat -> Option Expr -> List LToken -> Bytes -> List (String, Fix) -> Ps (Pat, Expr)
+parse-catch-tail: (fuel: Nat) -> Span -> Pat -> Option Expr -> List LToken -> Bytes -> List (String, Fix) -> Ps (Pat, Expr)
 parse-catch-tail fuel sp pat guard toks src fix =
   if fuel == 0 then PBad
   else case toks of
@@ -1362,7 +1362,7 @@ parse-catch-tail fuel sp pat guard toks src fix =
 -- `handle e with Eff <clauses>`, whose effect name is followed by an
 -- explicit `{ ... }` clause block or an indented clause block.
 #[decreases(fuel)]
-parse-handle: Nat -> Span -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
+parse-handle: (fuel: Nat) -> Span -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
 parse-handle fuel sp toks src fix =
   if fuel == 0 then PBad
   else case parse-expr-f (fuel - 1) toks src fix of
@@ -1380,7 +1380,7 @@ parse-handle fuel sp toks src fix =
 -- or an indented clause block. The clause block is read as a handler
 -- value over that effect.
 #[decreases(fuel)]
-inline-handler: Nat -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
+inline-handler: (fuel: Nat) -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
 inline-handler fuel toks src fix =
   if fuel == 0 then PBad
   else case parse-type-app toks src of
@@ -1395,7 +1395,7 @@ inline-handler fuel toks src fix =
     PBad -> PBad
 
 #[decreases(fuel)]
-parse-with: Nat -> Span -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
+parse-with: (fuel: Nat) -> Span -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
 parse-with fuel sp toks src fix =
   if fuel == 0 then PBad
   else case expect-punct-t toks "(" of
@@ -1406,7 +1406,7 @@ parse-with fuel sp toks src fix =
     PBad -> PBad
 
 #[decreases(fuel)]
-parse-with-cap: Nat -> Span -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
+parse-with-cap: (fuel: Nat) -> Span -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
 parse-with-cap fuel sp rest src fix =
   if fuel == 0 then PBad
   else case parse-value-name rest of
@@ -1424,7 +1424,7 @@ parse-with-cap fuel sp rest src fix =
     PBad -> PBad
 
 #[decreases(fuel)]
-parse-with-repr: Nat -> Span -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
+parse-with-repr: (fuel: Nat) -> Span -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
 parse-with-repr fuel sp rest src fix =
   if fuel == 0 then PBad
   else case parse-type rest src of
@@ -1438,7 +1438,7 @@ parse-with-repr fuel sp rest src fix =
     other -> PBad
 
 #[decreases(fuel)]
-parse-handler: Nat -> Span -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
+parse-handler: (fuel: Nat) -> Span -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
 parse-handler fuel sp toks src fix =
   if fuel == 0 then PBad
   else case parse-type-app toks src of
@@ -1455,7 +1455,7 @@ parse-handler fuel sp toks src fix =
     PBad -> PBad
 
 #[decreases(fuel)]
-handler-clauses: Nat -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
+handler-clauses: (fuel: Nat) -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
 handler-clauses fuel toks src fix =
   if fuel == 0 then PBad
   else case toks of
@@ -1474,7 +1474,7 @@ handler-clauses fuel toks src fix =
     [] -> PBad
 
 #[decreases(fuel)]
-handler-resume: Nat -> Span -> String -> List Pat -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
+handler-resume: (fuel: Nat) -> Span -> String -> List Pat -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
 handler-resume fuel sp name pats toks src fix =
   if fuel == 0 then PBad
   else case toks of
@@ -1486,7 +1486,7 @@ handler-resume fuel sp name pats toks src fix =
     [] -> PBad
 
 #[decreases(fuel)]
-handler-clause-body: Nat -> Span -> String -> List Pat -> Option String -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
+handler-clause-body: (fuel: Nat) -> Span -> String -> List Pat -> Option String -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
 handler-clause-body fuel sp name pats continuation toks src fix =
   if fuel == 0 then PBad
   else case toks of
@@ -1500,7 +1500,7 @@ handler-clause-body fuel sp name pats continuation toks src fix =
     [] -> PBad
 
 #[decreases(fuel)]
-parse-paren-expr: Nat -> Span -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
+parse-paren-expr: (fuel: Nat) -> Span -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
 parse-paren-expr fuel sp toks src fix =
   if fuel == 0 then PBad
   else case toks of
@@ -1516,7 +1516,7 @@ parse-paren-expr fuel sp toks src fix =
     [] -> PBad
 
 #[decreases(fuel)]
-paren-items: Nat -> Span -> List LToken -> Bytes -> List (String, Fix) -> List Expr -> Ps Expr
+paren-items: (fuel: Nat) -> Span -> List LToken -> Bytes -> List (String, Fix) -> List Expr -> Ps Expr
 paren-items fuel sp toks src fix acc =
   if fuel == 0 then PBad
   else case parse-expr-f (fuel - 1) toks src fix of
@@ -1534,7 +1534,7 @@ paren-items fuel sp toks src fix acc =
     PBad -> PBad
 
 #[decreases(fuel)]
-parse-list-expr: Nat -> Span -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
+parse-list-expr: (fuel: Nat) -> Span -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
 parse-list-expr fuel sp toks src fix =
   if fuel == 0 then PBad
   else case toks of
@@ -1546,7 +1546,7 @@ parse-list-expr fuel sp toks src fix =
     [] -> PBad
 
 #[decreases(fuel)]
-list-items: Nat -> Span -> List LToken -> Bytes -> List (String, Fix) -> List Expr -> Ps Expr
+list-items: (fuel: Nat) -> Span -> List LToken -> Bytes -> List (String, Fix) -> List Expr -> Ps Expr
 list-items fuel sp toks src fix acc =
   if fuel == 0 then PBad
   else case parse-expr-f (fuel - 1) toks src fix of
@@ -1565,7 +1565,7 @@ list-items fuel sp toks src fix acc =
     PBad -> PBad
 
 #[decreases(fuel)]
-map-items: Nat -> Span -> List LToken -> Bytes -> List (String, Fix) -> List Expr -> Ps Expr
+map-items: (fuel: Nat) -> Span -> List LToken -> Bytes -> List (String, Fix) -> List Expr -> Ps Expr
 map-items fuel sp toks src fix previous =
   if fuel == 0 then PBad
   else case parse-expr-f (fuel - 1) toks src fix of
@@ -1581,7 +1581,7 @@ map-items fuel sp toks src fix previous =
     PBad -> PBad
 
 #[decreases(fuel)]
-range-end: Nat -> Span -> List Expr -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
+range-end: (fuel: Nat) -> Span -> List Expr -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
 range-end fuel sp prefix toks src fix =
   if fuel == 0 then PBad
   else case parse-expr-f (fuel - 1) toks src fix of
@@ -1591,7 +1591,7 @@ range-end fuel sp prefix toks src fix =
     PBad -> PBad
 
 #[decreases(fuel)]
-parse-lam: Nat -> Span -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
+parse-lam: (fuel: Nat) -> Span -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
 parse-lam fuel sp toks src fix =
   if fuel == 0 then PBad
   else case parse-pats toks src of
@@ -1606,7 +1606,7 @@ parse-lam fuel sp toks src fix =
     PBad -> PBad
 
 #[decreases(fuel)]
-parse-letrec: Nat -> Span -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
+parse-letrec: (fuel: Nat) -> Span -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
 parse-letrec fuel sp toks src fix =
   if fuel == 0 then PBad
   else case toks of
@@ -1615,7 +1615,7 @@ parse-letrec fuel sp toks src fix =
     [] -> PBad
 
 #[decreases(fuel)]
-parse-if: Nat -> Span -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
+parse-if: (fuel: Nat) -> Span -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
 parse-if fuel sp toks src fix =
   if fuel == 0 then PBad
   else case parse-expr-f (fuel - 1) toks src fix of
@@ -1631,12 +1631,12 @@ parse-if fuel sp toks src fix =
     PBad -> PBad
 
 #[decreases(fuel)]
-parse-let: Nat -> Span -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
+parse-let: (fuel: Nat) -> Span -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
 parse-let fuel sp toks src fix =
   if fuel == 0 then PBad
   else parse-let-group (fuel - 1) False sp toks src fix
 #[decreases(fuel)]
-parse-let-group: Nat -> Bool -> Span -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
+parse-let-group: (fuel: Nat) -> Bool -> Span -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
 parse-let-group fuel recursive sp toks src fix =
   if fuel == 0 then PBad
   else case toks of
@@ -1660,7 +1660,7 @@ parse-bindings: List LToken -> Bytes -> List (String, Fix) -> List LocalSyntax -
 parse-bindings toks src fix acc = parse-bindings-f (expr-fuel toks src) toks src fix acc
 
 #[decreases(fuel)]
-parse-bindings-f: Nat -> List LToken -> Bytes -> List (String, Fix) -> List LocalSyntax -> Ps (List LocalSyntax)
+parse-bindings-f: (fuel: Nat) -> List LToken -> Bytes -> List (String, Fix) -> List LocalSyntax -> Ps (List LocalSyntax)
 parse-bindings-f fuel toks src fix acc =
   if fuel == 0 then PBad
   else case toks of
@@ -1674,7 +1674,7 @@ parse-bindings-f fuel toks src fix acc =
     [] -> POk (reverse acc) []
 
 #[decreases(fuel)]
-binding-step: Nat -> List LToken -> Bytes -> List (String, Fix) -> List LocalSyntax -> Ps (List LocalSyntax)
+binding-step: (fuel: Nat) -> List LToken -> Bytes -> List (String, Fix) -> List LocalSyntax -> Ps (List LocalSyntax)
 binding-step fuel toks src fix acc =
   if fuel == 0 then PBad
   else case parse-local (fuel - 1) toks src fix of
@@ -1684,7 +1684,7 @@ binding-step fuel toks src fix acc =
         parse-bindings-f (fuel - 1) tail src fix ((LocalStrict (PUnmodeled sp (slice-src src sp)) (EUnmodeled sp (slice-src src sp))) : acc)
 
 #[decreases(fuel)]
-parse-local: Nat -> List LToken -> Bytes -> List (String, Fix) -> Ps LocalSyntax
+parse-local: (fuel: Nat) -> List LToken -> Bytes -> List (String, Fix) -> Ps LocalSyntax
 parse-local fuel toks src fix =
   if fuel == 0 then PBad
   else case expect-punct-t toks "~" of
@@ -1711,7 +1711,7 @@ starts-record-binding toks = case toks of
   _ -> False
 
 #[decreases(fuel)]
-parse-strict-local: Nat -> List LToken -> Bytes -> List (String, Fix) -> Ps LocalSyntax
+parse-strict-local: (fuel: Nat) -> List LToken -> Bytes -> List (String, Fix) -> Ps LocalSyntax
 parse-strict-local fuel toks src fix =
   if fuel == 0 then PBad
   else if starts-record-binding toks then case parse-tuple-binding (fuel - 1) toks src fix of
@@ -1738,7 +1738,7 @@ parse-strict-local fuel toks src fix =
     PBad -> (case parse-tuple-binding (fuel - 1) toks src fix of POk (pattern, value) rest -> POk (LocalStrict pattern value) rest; PBad -> PBad)
 
 #[decreases(fuel)]
-parse-tuple-binding: Nat -> List LToken -> Bytes -> List (String, Fix) -> Ps (Pat, Expr)
+parse-tuple-binding: (fuel: Nat) -> List LToken -> Bytes -> List (String, Fix) -> Ps (Pat, Expr)
 -- A parenthesized variable is that variable, so `let (x) = e` binds `x`
 -- exactly as `let x = e` does. Every other parenthesized pattern keeps
 -- the irrefutable-shape restriction below.
@@ -1754,7 +1754,7 @@ parse-tuple-binding fuel toks src fix =
     PBad -> PBad
 
 #[decreases(fuel)]
-tuple-binding-rhs: Nat -> Pat -> List LToken -> Bytes -> List (String, Fix) -> Ps (Pat, Expr)
+tuple-binding-rhs: (fuel: Nat) -> Pat -> List LToken -> Bytes -> List (String, Fix) -> Ps (Pat, Expr)
 tuple-binding-rhs fuel p toks src fix =
   if fuel == 0 then PBad
   else case toks of
@@ -1766,7 +1766,7 @@ tuple-binding-rhs fuel p toks src fix =
     [] -> PBad
 
 #[decreases(fuel)]
-parse-case: Nat -> Span -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
+parse-case: (fuel: Nat) -> Span -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
 parse-case fuel sp toks src fix =
   if fuel == 0 then PBad
   else case parse-expr-f (fuel - 1) toks src fix of
@@ -1783,7 +1783,7 @@ parse-case fuel sp toks src fix =
     PBad -> PBad
 
 #[decreases(fuel)]
-parse-alts: Nat -> List LToken -> Bytes -> List (String, Fix) -> List (Pat, Expr) -> Ps (List (Pat, Expr))
+parse-alts: (fuel: Nat) -> List LToken -> Bytes -> List (String, Fix) -> List (Pat, Expr) -> Ps (List (Pat, Expr))
 parse-alts fuel toks src fix acc =
   if fuel == 0 then PBad
   else case toks of
@@ -1797,7 +1797,7 @@ parse-alts fuel toks src fix acc =
     [] -> POk (reverse acc) []
 
 #[decreases(fuel)]
-alt-step: Nat -> List LToken -> Bytes -> List (String, Fix) -> List (Pat, Expr) -> Ps (List (Pat, Expr))
+alt-step: (fuel: Nat) -> List LToken -> Bytes -> List (String, Fix) -> List (Pat, Expr) -> Ps (List (Pat, Expr))
 alt-step fuel toks src fix acc =
   if fuel == 0 then PBad
   else case parse-alt (fuel - 1) toks src fix of
@@ -1808,7 +1808,7 @@ alt-step fuel toks src fix acc =
         in parse-alts (fuel - 1) tail src fix (((PUnmodeled sp text), EUnmodeled sp text) : acc)
 
 #[decreases(fuel)]
-parse-alt: Nat -> List LToken -> Bytes -> List (String, Fix) -> Ps (Pat, Expr)
+parse-alt: (fuel: Nat) -> List LToken -> Bytes -> List (String, Fix) -> Ps (Pat, Expr)
 parse-alt fuel toks src fix =
   if fuel == 0 then PBad
   else case parse-pat toks src of
@@ -1851,7 +1851,7 @@ type-arg-of toks src = case toks of
 -- index `k`); a trailing `.` recovers as an incomplete segment so an
 -- editor's completion stays live while a path is typed.
 #[decreases(fuel)]
-parse-optic-literal: Nat -> Span -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
+parse-optic-literal: (fuel: Nat) -> Span -> List LToken -> Bytes -> List (String, Fix) -> Ps Expr
 parse-optic-literal fuel sp toks src fix =
   if fuel == 0 then PBad
   else case parse-optic-segment (fuel - 1) toks src fix of
@@ -1859,7 +1859,7 @@ parse-optic-literal fuel sp toks src fix =
     PBad -> PBad
 
 #[decreases(fuel)]
-optic-segments: Nat -> Span -> List LToken -> Bytes -> List (String, Fix) -> List OpticSeg -> Ps Expr
+optic-segments: (fuel: Nat) -> Span -> List LToken -> Bytes -> List (String, Fix) -> List OpticSeg -> Ps Expr
 optic-segments fuel sp toks src fix acc =
   if fuel == 0 then PBad
   else case toks of
@@ -1873,7 +1873,7 @@ optic-segments fuel sp toks src fix acc =
 
 -- One optic segment, after its leading `.`.
 #[decreases(fuel)]
-parse-optic-segment: Nat -> List LToken -> Bytes -> List (String, Fix) -> Ps OpticSeg
+parse-optic-segment: (fuel: Nat) -> List LToken -> Bytes -> List (String, Fix) -> Ps OpticSeg
 parse-optic-segment fuel toks src fix =
   if fuel == 0 then PBad
   else case toks of

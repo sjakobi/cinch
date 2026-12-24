@@ -1,5 +1,5 @@
 #[decreases(n)]
-f: Nat -> Int
+f: (n: Nat) -> Int
 f n = if nat-zero n then 0 else g 1
   where
     g: Int -> Int

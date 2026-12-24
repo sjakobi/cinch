@@ -1,6 +1,6 @@
 import data/machine (WrappingSubI64)
 #[decreases(n)]
-walk: I64 -> I64
+walk: (n: I64) -> I64
 walk n = with (sub = WrappingSubI64) in if gt-i64 n 0 then walk (n - 1) else 0
 
 main: Int

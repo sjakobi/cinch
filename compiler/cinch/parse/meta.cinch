@@ -77,7 +77,7 @@ parse-meta-fields toks src acc = case toks of
   [] -> PBad
 
 #[decreases(fuel)]
-meta-fields-loop: Nat -> List LToken -> Bytes -> List (String, TypeExpr) -> Ps (List (String, TypeExpr))
+meta-fields-loop: (fuel: Nat) -> List LToken -> Bytes -> List (String, TypeExpr) -> Ps (List (String, TypeExpr))
 meta-fields-loop fuel toks src acc =
   if fuel == 0 then PBad
   else case toks of
@@ -91,7 +91,7 @@ meta-fields-loop fuel toks src acc =
     [] -> POk (reverse acc) []
 
 #[decreases(fuel)]
-meta-field-step: Nat -> List LToken -> Bytes -> List (String, TypeExpr) -> Ps (List (String, TypeExpr))
+meta-field-step: (fuel: Nat) -> List LToken -> Bytes -> List (String, TypeExpr) -> Ps (List (String, TypeExpr))
 meta-field-step fuel toks src acc =
   if fuel == 0 then PBad
   else
@@ -115,7 +115,7 @@ parse-meta-params toks src acc = case toks of
   [] -> POk (reverse acc) []
 
 #[decreases(fuel)]
-meta-params-loop: Nat -> List LToken -> Bytes -> List TypeParam -> Ps (List TypeParam)
+meta-params-loop: (fuel: Nat) -> List LToken -> Bytes -> List TypeParam -> Ps (List TypeParam)
 meta-params-loop fuel toks src acc =
   if fuel == 0 then PBad
   else case toks of
@@ -330,7 +330,7 @@ fact-payload sp scoped table toks src fix = case toks of
 
 -- A fact row's initializers: `name = e, name = e`.
 #[decreases(fuel)]
-parse-fact-row: Nat -> List LToken -> Bytes -> List (String, Fix) -> List (String, Expr) -> Ps (List (String, Expr))
+parse-fact-row: (fuel: Nat) -> List LToken -> Bytes -> List (String, Fix) -> List (String, Expr) -> Ps (List (String, Expr))
 parse-fact-row fuel toks src fix acc =
   if fuel == 0 then PBad
   else case toks of
@@ -352,7 +352,7 @@ parse-fact-row fuel toks src fix acc =
 
 -- A lattice cell: key atoms up to `=`, then the value expression.
 #[decreases(fuel)]
-fact-cell: Nat -> Span -> Bool -> String -> List LToken -> Bytes -> List (String, Fix) -> List Expr -> Ps Decl
+fact-cell: (fuel: Nat) -> Span -> Bool -> String -> List LToken -> Bytes -> List (String, Fix) -> List Expr -> Ps Decl
 fact-cell fuel sp scoped table toks src fix keys =
   if fuel == 0 then PBad
   else case toks of
@@ -445,7 +445,7 @@ use-meta-alias sp path args toks = case toks of
   [] -> POk (DMeta sp (MetaUse sp path args None)) []
 
 #[decreases(fuel)]
-parse-arg-list: Nat -> List LToken -> Bytes -> List (String, Fix) -> List Expr -> Ps (List Expr)
+parse-arg-list: (fuel: Nat) -> List LToken -> Bytes -> List (String, Fix) -> List Expr -> Ps (List Expr)
 parse-arg-list fuel toks src fix acc =
   if fuel == 0 then PBad
   else case toks of
@@ -478,7 +478,7 @@ snapshot-options sp name toks src fix = case toks of
   [] -> POk (DMeta sp (MetaSnapshot sp name [] None None)) []
 
 #[decreases(fuel)]
-parse-option-list: Nat -> List LToken -> Bytes -> List (String, Fix) -> List (String, Expr) -> Ps (List (String, Expr))
+parse-option-list: (fuel: Nat) -> List LToken -> Bytes -> List (String, Fix) -> List (String, Expr) -> Ps (List (String, Expr))
 parse-option-list fuel toks src fix acc =
   if fuel == 0 then PBad
   else case toks of
@@ -550,7 +550,7 @@ parse-pats: List LToken -> Bytes -> List Pat -> Ps (List Pat)
 parse-pats toks src acc = parse-pats-f (token-budget toks src + 1) toks src acc
 
 #[decreases(fuel)]
-parse-pats-f: Nat -> List LToken -> Bytes -> List Pat -> Ps (List Pat)
+parse-pats-f: (fuel: Nat) -> List LToken -> Bytes -> List Pat -> Ps (List Pat)
 parse-pats-f fuel toks src acc =
   if fuel == 0 then PBad
   else case toks of

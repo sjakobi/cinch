@@ -12,7 +12,7 @@ checked: Nat -> Nat -> [Throw Nat] FoldStep Nat
 checked acc x = if x == 3 then throw acc else More (acc + x)
 
 #[decreases(n)]
-manual: Nat -> Nat -> [Throw Nat] Nat
+manual: Nat -> (n: Nat) -> [Throw Nat] Nat
 manual acc n = if n == 0 then acc else if n == 3 then throw acc else manual (acc + n) (n - 1)
 
 main: Int

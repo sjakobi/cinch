@@ -18,7 +18,7 @@ data Saved = { pending: Pulse }
 
 -- This consumer publishes the unforced remainder to its caller.
 #[decreases(n)]
-drop-prefix: Pulse -> Nat -> Saved
+drop-prefix: Pulse -> (n: Nat) -> Saved
 drop-prefix xs n = if n == 0 then Saved { pending = xs } else drop-prefix (force xs.rest) (n - 1)
 
 run: Nat -> Nat -> Saved

@@ -468,7 +468,7 @@ generalizable-any current level ids st = case ids of
 -- itself contain type or value inference variables; no raw meta is
 -- smuggled into a supposedly generalized binder's annotation.
 #[decreases(fuel)]
-ordered-metas-b: Nat -> list/List Nat -> Store -> Option (list/List Nat)
+ordered-metas-b: (fuel: Nat) -> list/List Nat -> Store -> Option (list/List Nat)
 ordered-metas-b fuel pending st = if fuel == 0 then None else case pending of
   [] -> Some []
   other -> case ready-meta pending pending st of

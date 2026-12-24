@@ -11,7 +11,7 @@ step-triple: Nat -> Nat -> Nat
 step-triple acc x = acc + x * 3
 
 #[decreases(n)]
-fold-bin3: (Nat -> Nat -> Nat) -> Nat -> Nat -> Nat
+fold-bin3: (Nat -> Nat -> Nat) -> (n: Nat) -> Nat -> Nat
 fold-bin3 step n acc =
   if n == 0 then acc
   else fold-bin3 step (n - 1) (step acc n)
@@ -24,7 +24,7 @@ choose3 tag =
   else step-triple
 
 #[decreases(n)]
-phase-loop: (Nat -> Nat -> Nat) -> Nat -> Nat -> Nat
+phase-loop: (Nat -> Nat -> Nat) -> (n: Nat) -> Nat -> Nat
 phase-loop step n acc =
   if n == 0 then acc
   else if n == 5 then phase-loop step-double (n - 1) (step acc n)

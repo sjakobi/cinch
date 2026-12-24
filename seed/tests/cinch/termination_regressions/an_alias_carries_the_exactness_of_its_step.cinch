@@ -1,5 +1,5 @@
 #[decreases(i)]
-down: U64 -> U64
+down: (i: U64) -> U64
 down i =
   if eq-u64 i 0 then 0
   else let j = wrapping-sub-u64 i 1 in down j

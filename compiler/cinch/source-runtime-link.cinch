@@ -61,7 +61,7 @@ link-char-len: list/List Char -> Nat
 link-char-len cs = case cs of [] -> 0; _ : rest -> 1 + link-char-len rest
 
 #[decreases(fuel)]
-link-lex-f: Nat -> list/List Char -> Result String (list/List String)
+link-lex-f: (fuel: Nat) -> list/List Char -> Result String (list/List String)
 link-lex-f fuel chars =
   if fuel == 0 then Err "Source runtime link: LLVM token stream limit exceeded"
   else case chars of
@@ -79,13 +79,13 @@ link-lex-f fuel chars =
         if link-punctuation c then link-lex-cons-f (fuel - 1) (pack [c]) rest else link-lex-word-f (fuel - 1) chars
 
 #[decreases(fuel)]
-link-lex-word-f: Nat -> list/List Char -> Result String (list/List String)
+link-lex-word-f: (fuel: Nat) -> list/List Char -> Result String (list/List String)
 link-lex-word-f fuel chars =
   if fuel == 0 then Err "Source runtime link: LLVM token stream limit exceeded"
   else let (word, remaining) = link-word chars [] in link-lex-cons-f (fuel - 1) word remaining
 
 #[decreases(fuel)]
-link-lex-cons-f: Nat -> String -> list/List Char -> Result String (list/List String)
+link-lex-cons-f: (fuel: Nat) -> String -> list/List Char -> Result String (list/List String)
 link-lex-cons-f fuel token remaining =
   if fuel == 0 then Err "Source runtime link: LLVM token stream limit exceeded"
   else case link-lex-f (fuel - 1) remaining of
@@ -151,7 +151,7 @@ link-tok-len xs = case xs of [] -> 0; _ : rest -> 1 + link-tok-len rest
 -- A declaration is external only at module scope. In particular, tokens in
 -- an actual function body can neither supply nor duplicate such evidence.
 #[decreases(fuel)]
-link-skip-function-f: Nat -> list/List String -> Nat -> Result String (list/List String)
+link-skip-function-f: (fuel: Nat) -> list/List String -> Nat -> Result String (list/List String)
 link-skip-function-f fuel tokens depth =
   if fuel == 0 then Err "Source runtime link: LLVM function body token limit exceeded"
   else case tokens of
@@ -170,7 +170,7 @@ link-skip-function: list/List String -> Nat -> Result String (list/List String)
 link-skip-function tokens depth = link-skip-function-f (link-tok-len tokens + 1) tokens depth
 
 #[decreases(fuel)]
-link-scan-f: Nat -> String -> list/List String -> list/List String -> Nat -> Result String Nat
+link-scan-f: (fuel: Nat) -> String -> list/List String -> list/List String -> Nat -> Result String Nat
 link-scan-f fuel symbol expected tokens count =
   if fuel == 0 then Err "Source runtime link: LLVM module token limit exceeded"
   else case tokens of
@@ -209,7 +209,7 @@ link-scalar-type token =
     first : digit : rest -> first == 'i' && is-ascii-digit digit && all is-ascii-digit rest
     other -> False)
 #[decreases(fuel)]
-link-type-f: Nat -> list/List String -> Result String (String, list/List String)
+link-type-f: (fuel: Nat) -> list/List String -> Result String (String, list/List String)
 link-type-f fuel tokens =
   if fuel == 0 then Err "Source LLVM: type nesting limit exceeded"
   else case tokens of
@@ -224,7 +224,7 @@ link-type-list: list/List String -> String
 link-type-list types = case types of [] -> ""; [ty] -> ty; ty : rest -> concat ty (concat ", " (link-type-list rest))
 
 #[decreases(fuel)]
-link-struct-type-f: Nat -> list/List String -> list/List String -> Result String (String, list/List String)
+link-struct-type-f: (fuel: Nat) -> list/List String -> list/List String -> Result String (String, list/List String)
 link-struct-type-f fuel tokens reversed =
   if fuel == 0 then Err "Source LLVM: aggregate type limit exceeded"
   else case tokens of
@@ -248,7 +248,7 @@ source-llvm-return-type instruction = case link-lex (unpack instruction) of
   Ok other -> Err "Source LLVM: actual instruction is not a return"
 
 #[decreases(fuel)]
-link-raw-symbol-f: Nat -> list/List Char -> Result String String
+link-raw-symbol-f: (fuel: Nat) -> list/List Char -> Result String String
 link-raw-symbol-f fuel chars =
   if fuel == 0 then Err "Source LLVM: function header symbol limit exceeded"
   else case chars of
@@ -291,7 +291,7 @@ checked-source-runtime-link artifact profile actual-ir actual-symbol actual-para
 -- canonical declaration cannot license fastcc, varargs, operand attributes,
 -- bundles or a bitcast at the actual call site.
 #[decreases(fuel)]
-link-call-arguments-f: Nat -> list/List String -> Result String (list/List String, list/List String)
+link-call-arguments-f: (fuel: Nat) -> list/List String -> Result String (list/List String, list/List String)
 link-call-arguments-f fuel tokens =
   if fuel == 0 then Err "Source runtime link: call argument limit exceeded"
   else case tokens of
@@ -362,7 +362,7 @@ source-llvm-function-symbol line = case link-lex (unpack line) of
   Ok other -> Ok None
 
 #[decreases(fuel)]
-link-defined-count-f: Nat -> String -> list/List String -> Nat -> Result String Nat
+link-defined-count-f: (fuel: Nat) -> String -> list/List String -> Nat -> Result String Nat
 link-defined-count-f fuel symbol tokens count =
   if fuel == 0 then Err "Source LLVM: module token limit exceeded"
   else case tokens of
@@ -413,7 +413,7 @@ link-function-prefix tokens = case tokens of
     Ok (result, symbol : "(" : rest) -> if string-starts-with "@" symbol then Ok (symbol, result, rest) else Err "Source LLVM: function has no actual default-ccc symbol"
     Ok other -> Err "Source LLVM: unsupported actual function convention/result attributes"
 #[decreases(fuel)]
-link-function-parameters-f: Nat -> list/List String -> list/List (String, String) -> Result String (list/List (String, String))
+link-function-parameters-f: (fuel: Nat) -> list/List String -> list/List (String, String) -> Result String (list/List (String, String))
 link-function-parameters-f fuel tokens reversed =
   if fuel == 0 then Err "Source LLVM: function parameter limit exceeded"
   else case tokens of
@@ -453,7 +453,7 @@ link-alignment-number digits accumulated = case digits of
       Some next -> let total = accumulated * 10 + next in
         if total > 4294967296 then None else link-alignment-number rest total
 #[decreases(fuel)]
-link-power-of-two-f: Nat -> Nat -> Bool
+link-power-of-two-f: (fuel: Nat) -> Nat -> Bool
 link-power-of-two-f fuel value =
   if fuel == 0 then False
   else if value == 0 then False else if value == 1 then True else
@@ -487,7 +487,7 @@ link-constant-row tokens = case tokens of
     Ok other -> Err "Source LLVM: readonly word array requires its exact explicit alignment"
   other -> Err "Source LLVM: operand is not an actual initialized readonly word array"
 #[decreases(fuel)]
-link-find-constant-f: Nat -> String -> list/List String -> Option (list/List String, String) -> Result String (list/List String, String)
+link-find-constant-f: (fuel: Nat) -> String -> list/List String -> Option (list/List String, String) -> Result String (list/List String, String)
 link-find-constant-f fuel symbol tokens found =
   if fuel == 0 then Err "Source LLVM: module readonly search limit exceeded"
   else case tokens of

@@ -70,7 +70,7 @@ vec-stream xs = Producer vecStreamStep xs
 -- producer, vecStreamStep consumes one cell per Yield and never skips.
 -- Keep the linear walk and use the original length as its bound.
 #[decreases(remaining)]
-sum-steps: forall n region. Ref region (Vec n U32) -> Nat -> U32 -> U32
+sum-steps: forall n region. Ref region (Vec n U32) -> (remaining: Nat) -> U32 -> U32
 sum-steps xs remaining acc =
   if remaining == 0 then acc
   else case vecStreamStep xs of

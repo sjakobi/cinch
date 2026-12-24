@@ -14,7 +14,7 @@ identity: Nat -> Nat
 identity x = x
 
 #[decreases(n)]
-walk: Nat -> Nat -> Nat -> [Checkpoint] (Nat -> Nat)
+walk: (n: Nat) -> Nat -> Nat -> [Checkpoint] (Nat -> Nat)
 walk n acc mode =
   if n == 0 then (if acc == 391 then identity else add 99) else
     let next = acc + 1 + (n + 2) + (n + 1 + 3)

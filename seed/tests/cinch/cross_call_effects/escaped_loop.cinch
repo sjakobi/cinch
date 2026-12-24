@@ -9,7 +9,7 @@ data Step
   | Paused: Nat -> (Unit -> Step) -> Step
 
 #[decreases(n)]
-produce: Nat -> [Yield] Unit
+produce: (n: Nat) -> [Yield] Unit
 produce n = if n == 0 then () else do
   _ <- yield n
   produce (n - 1)

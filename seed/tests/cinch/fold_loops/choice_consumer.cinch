@@ -4,7 +4,7 @@ import fixture/dispatch_source
 import data/nat
 
 #[decreases(n)]
-fold-count: (Nat -> Nat) -> Nat -> Nat -> Nat
+fold-count: (Nat -> Nat) -> (n: Nat) -> Nat -> Nat
 fold-count f n acc =
   if n == 0 then acc else fold-count f (n - 1) (acc + f n)
 

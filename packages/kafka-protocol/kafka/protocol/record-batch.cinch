@@ -514,7 +514,7 @@ decode-record-batch buf = case decode-record-batch-at buf 0 (len-i64 buf) of
 -- Each decoded batch must end past its start and within `end`, so `end - pos`
 -- shrinks.
 #[decreases(end - pos)]
-decode-batches-rev: Bytes -> I64 -> I64 -> list/List RecordBatch -> Result BatchError (list/List RecordBatch)
+decode-batches-rev: Bytes -> (pos: I64) -> (end: I64) -> list/List RecordBatch -> Result BatchError (list/List RecordBatch)
 decode-batches-rev buf pos end acc =
   if ge-i64 pos end then Ok (reverse acc)
   else if lt-i64 (wrapping-sub-i64 end pos) 12 then

@@ -34,7 +34,7 @@ apply-summary (HashSummary factor table) hash =
   hold-package-source table (apply-table (bytes-data table) factor hash)
 
 #[decreases(fuel)]
-prime-power-f: Nat -> Nat -> U64 -> U64 -> U64
+prime-power-f: (fuel: Nat) -> Nat -> U64 -> U64 -> U64
 prime-power-f fuel count base result =
   if fuel == 0 || count == 0 then result else prime-power-f (fuel - 1) (count / 2) (wrapping-mul-u64 base base)
     (if count % 2 == 0 then result else wrapping-mul-u64 result base)
@@ -43,7 +43,7 @@ prime-power: Nat -> U64 -> U64 -> U64
 prime-power count base result = prime-power-f (count + 1) count base result
 
 #[decreases(len table - offset)]
-fill-table: I64 -> I64 -> Bytes -> Nat -> U64 -> Unit
+fill-table: I64 -> I64 -> (table: Bytes) -> (offset: Nat) -> U64 -> Unit
 fill-table source size table offset seed =
   if offset + 8 <= len table then
     let prefix = wrapping-mul-u64 (bit-xor-u64 seed 44) 1099511628211
@@ -52,7 +52,7 @@ fill-table source size table offset seed =
   else ()
 
 #[decreases(fuel)]
-visit-bytes-f: Nat -> I64 -> I64 -> I64 -> U64 -> U64
+visit-bytes-f: (fuel: Nat) -> I64 -> I64 -> I64 -> U64 -> U64
 visit-bytes-f fuel source size index hash =
   if fuel == 0 || index == size then hash else visit-bytes-f (fuel - 1) source size (wrapping-add-i64 index 1) (hash-byte-at source index hash)
 
@@ -63,7 +63,7 @@ visit-bytes source size index hash =
     None -> hash
 
 #[decreases(len output - offset)]
-compose-table: I64 -> I64 -> U64 -> Bytes -> Nat -> Unit
+compose-table: I64 -> I64 -> U64 -> (output: Bytes) -> (offset: Nat) -> Unit
 compose-table left right factor output offset =
   if offset + 8 <= len output then
     let before = read-hash left (to-i64 offset)

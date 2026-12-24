@@ -12,13 +12,13 @@ push q peak x = do
   if m < n then tvar-write peak n else pure ()
 
 #[decreases(n)]
-produce: forall r. TBQueue Nat -> TVar U64 -> I64 -> Nat -> [STM, Cancel r] Result LoadError Nat
+produce: forall r. TBQueue Nat -> TVar U64 -> (n: I64) -> Nat -> [STM, Cancel r] Result LoadError Nat
 produce q peak n x = if n < 1 then Ok 0 else case atomically-or-cancel (push q peak x) of
   Some _ -> produce q peak (wrapping-sub-i64 n 1) (x + 1)
   None -> Ok 0
 
 #[decreases(n)]
-consume: forall r. TBQueue Nat -> I64 -> Nat -> [STM, Cancel r] Result LoadError Nat
+consume: forall r. TBQueue Nat -> (n: I64) -> Nat -> [STM, Cancel r] Result LoadError Nat
 consume q n acc = if n < 1 then Ok acc else
   case atomically-or-cancel (read q) of
     Some x -> consume q (wrapping-sub-i64 n 1) (acc + x)

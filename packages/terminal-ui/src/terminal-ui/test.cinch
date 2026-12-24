@@ -525,7 +525,7 @@ str-contains hay needle =
   else contains-at hay needle 0 hlen nlen
 
 #[decreases(hlen - i)]
-contains-at: String -> String -> Nat -> Nat -> Nat -> Bool
+contains-at: String -> String -> (i: Nat) -> (hlen: Nat) -> Nat -> Bool
 contains-at hay needle i hlen nlen =
   if i + nlen > hlen then False
   else if slice hay i (i + nlen) == needle then True

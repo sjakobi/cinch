@@ -2,7 +2,7 @@ up: (i: Nat) -> { r: Nat | i < r }
 up i = if i < 5 then i + 1 else i + 2
 
 #[decreases(i)]
-walk: Nat -> Nat
+walk: (i: Nat) -> Nat
 walk i = if i > 0 then (let i = up i in walk i) else 0
 
 main: Int

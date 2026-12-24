@@ -23,7 +23,7 @@ params-unmodeled ps = sum 0 (list/map (\p -> case (p: TypeParam).kind of
 -- ---------------------------------------------------------------- patterns
 
 #[decreases(t)]
-type-unmodeled-count: TypeExpr -> Nat
+type-unmodeled-count: (t: TypeExpr) -> Nat
 type-unmodeled-count t = case t of
   TName s n -> 0
   TIndex s n -> 0
@@ -63,7 +63,7 @@ type-unmodeled-count t = case t of
 -- projecting to a `List`: a list element is not a structural subterm of the
 -- value that held it, so a projection would break the checker's descent.
 #[decreases(ts)]
-type-unmodeleds: TypeExpr -> Nat
+type-unmodeleds: (ts: TypeExpr) -> Nat
 type-unmodeleds ts = case ts of
   TArgsEnd s -> 0
   TArg s t rest -> type-unmodeled-count t + type-unmodeleds rest
@@ -72,14 +72,14 @@ type-unmodeleds ts = case ts of
 -- The bound spine is walked as its own `TypeExpr` (`TBound`), for the same
 -- descent reason as the other spines.
 #[decreases(bs)]
-bounds-unmodeled: TypeExpr -> Nat
+bounds-unmodeled: (bs: TypeExpr) -> Nat
 bounds-unmodeled bs = case bs of
   TBoundsEnd s -> 0
   TBound s name t rest -> type-unmodeled-count t + bounds-unmodeled rest
   other -> 0
 
 #[decreases(p)]
-pat-unmodeled-count: Pat -> Nat
+pat-unmodeled-count: (p: Pat) -> Nat
 pat-unmodeled-count p = case p of
   PWild s -> 0
   PVar s n -> 0
@@ -101,7 +101,7 @@ pat-unmodeled-count p = case p of
   PUnmodeled s text -> 1
 
 #[decreases(ps)]
-pats-unmodeled: Pat -> Nat
+pats-unmodeled: (ps: Pat) -> Nat
 pats-unmodeled ps = case ps of
   PArgsEnd s -> 0
   PArg s p rest -> pat-unmodeled-count p + pats-unmodeled rest
@@ -113,7 +113,7 @@ pat-list-unmodeled: list/List Pat -> Nat
 pat-list-unmodeled ps = sum 0 (list/map pat-unmodeled-count ps)
 
 #[decreases(e)]
-expr-unmodeled-count: Expr -> Nat
+expr-unmodeled-count: (e: Expr) -> Nat
 expr-unmodeled-count e = case e of
   EVar s n -> 0
   EClosedMutationQuote s owner original operand -> expr-unmodeled-count operand
@@ -189,7 +189,7 @@ expr-unmodeled-count e = case e of
   EMacroCall s path tokens -> 0
 
 #[decreases(es)]
-exprs-unmodeled: Expr -> Nat
+exprs-unmodeled: (es: Expr) -> Nat
 exprs-unmodeled es = case es of
   EArgsEnd s -> 0
   EArg s e rest -> expr-unmodeled-count e + exprs-unmodeled rest
@@ -203,7 +203,7 @@ expr-list-unmodeled es = sum 0 (list/map expr-unmodeled-count es)
 -- The binding spine is walked as its own `Expr` (`EBind`), not by
 -- projecting to a list, for the same descent reason as the other spines.
 #[decreases(bs)]
-bindings-unmodeled: Expr -> Nat
+bindings-unmodeled: (bs: Expr) -> Nat
 bindings-unmodeled bs = case bs of
   EBindingsEnd s -> 0
   EBinding s name e rest -> expr-unmodeled-count e + bindings-unmodeled rest
@@ -211,7 +211,7 @@ bindings-unmodeled bs = case bs of
 
 -- The alternative spine is walked as its own `Expr` (`EAlt`).
 #[decreases(alts)]
-alts-unmodeled: Expr -> Nat
+alts-unmodeled: (alts: Expr) -> Nat
 alts-unmodeled alts = case alts of
   EAltsEnd s -> 0
   EAlt s p e rest -> pat-unmodeled-count p + expr-unmodeled-count e + alts-unmodeled rest
@@ -228,7 +228,7 @@ ctor-unmodeled c = case c of
   (name, t) -> type-unmodeled-count t
 
 #[decreases(d)]
-decl-unmodeled-count: Decl -> Nat
+decl-unmodeled-count: (d: Decl) -> Nat
 decl-unmodeled-count d = case d of
   DSource s name metadata -> 0
   DInterface s name hash metadata -> 0
@@ -346,7 +346,7 @@ law-unmodeled-count syntax = case syntax of
   LawProposition ty -> type-unmodeled-count ty
 
 #[decreases(ds)]
-decls-unmodeled: Decl -> Nat
+decls-unmodeled: (ds: Decl) -> Nat
 decls-unmodeled ds = case ds of
   DDeclsEnd s -> 0
   DDecl s d rest -> decl-unmodeled-count d + decls-unmodeled rest
@@ -436,7 +436,7 @@ source-identity-pat-list value = case value of
 -- members state the measure. (Identity must distinguish `.a.b` from `.c.d`:
 -- incremental reuse keys on this document.)
 #[decreases(seg)]
-source-identity-optic-seg: OpticSeg -> Json
+source-identity-optic-seg: (seg: OpticSeg) -> Json
 source-identity-optic-seg seg = case seg of
   OpticField name -> JArr (JStr "field") (JArr (JStr name) JArrEnd)
   OpticCtor name -> JArr (JStr "ctor") (JArr (JStr name) JArrEnd)
@@ -444,7 +444,7 @@ source-identity-optic-seg seg = case seg of
   OpticIx index -> JArr (JStr "ix") (JArr (source-identity-expr index) JArrEnd)
 
 #[decreases(path)]
-source-identity-optic-path: Expr -> Json
+source-identity-optic-path: (path: Expr) -> Json
 source-identity-optic-path path = case path of
   EOpticEnd sp -> JArrEnd
   EOptic sp seg rest -> JArr (source-identity-optic-seg seg) (source-identity-optic-path rest)
@@ -459,13 +459,13 @@ source-identity-init-value value = case value of
   Some inner -> JArr (JStr "ERecordInitValue") (JArr inner JArrEnd)
 
 #[decreases(value)]
-option-identity: Option Expr -> Option Json
+option-identity: (value: Option Expr) -> Option Json
 option-identity value = case value of
   None -> None
   Some inner -> Some (source-identity-expr inner)
 
 #[decreases(value)]
-source-identity-expr: Expr -> Json
+source-identity-expr: (value: Expr) -> Json
 source-identity-expr value = case value of
   EVar part0 part1 -> JArr (JStr "EVar") (JArr (JStr part1) (JArrEnd))
   EFamilyCon sp fallback candidate args -> JArr (JStr "EFamilyCon") (JArr (JStr fallback) (JArr (JStr candidate) (JArr (source-identity-expr args) JArrEnd)))
@@ -1373,7 +1373,7 @@ source-expression-children expression = case expression of
 -- `.[k]` holds a term, so the segment's count recurses into the expression
 -- counter; both members state the measure.
 #[decreases(seg)]
-optic-seg-unmodeled: OpticSeg -> Nat
+optic-seg-unmodeled: (seg: OpticSeg) -> Nat
 optic-seg-unmodeled seg = case seg of
   OpticField name -> 0
   OpticCtor name -> 0

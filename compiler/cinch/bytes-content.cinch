@@ -219,7 +219,7 @@ segments-equal: forall a. BytesArithmetic a -> list/List (BytesSegment a) -> lis
 segments-equal ops left right = segments-equal-f (length-nat left + length-nat right + 1) ops left right
 
 #[decreases(fuel)]
-segments-equal-f: forall a. Nat -> BytesArithmetic a -> list/List (BytesSegment a) -> list/List (BytesSegment a) -> Bool
+segments-equal-f: forall a. (fuel: Nat) -> BytesArithmetic a -> list/List (BytesSegment a) -> list/List (BytesSegment a) -> Bool
 segments-equal-f fuel ops left right =
   if fuel == 0 then False
   else case (left, right) of

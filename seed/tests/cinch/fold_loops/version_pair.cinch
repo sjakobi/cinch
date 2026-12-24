@@ -5,7 +5,7 @@ import data/nat
 
 -- Two callback identities and a separately live tag enter a single loop.
 #[decreases(n)]
-consume: (Nat -> Nat) -> Bool -> Nat -> Nat -> Nat -> Nat
+consume: (Nat -> Nat) -> Bool -> Nat -> (n: Nat) -> Nat -> Nat
 consume f tag k n acc =
   if n == 0 then acc else
     let x = if tag then n else n + 1 in

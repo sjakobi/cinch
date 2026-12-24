@@ -1,6 +1,6 @@
 import data/nat as nat
 #[decreases(n)]
-same: Nat -> Nat
+same: (n: Nat) -> Nat
 same n = if n > 0 then same (nat/div n 1) else 0
 
 main: Int

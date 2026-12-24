@@ -9,7 +9,7 @@ data Chain
   | Link: (Nat -> Nat) -> Chain -> Chain
 
 #[decreases(n)]
-grow-let: Chain -> Nat -> Nat -> Nat
+grow-let: Chain -> (n: Nat) -> Nat -> Nat
 grow-let stack n acc =
   if n == 0 then acc else case stack of
     End -> acc
@@ -19,7 +19,7 @@ grow-let stack n acc =
       in grow-let next (n - 1) (acc + f n)
 
 #[decreases(n)]
-grow-nontail: Chain -> Nat -> Nat
+grow-nontail: Chain -> (n: Nat) -> Nat
 grow-nontail stack n =
   if n == 0 then 0 else case stack of
     End -> 0
@@ -28,7 +28,7 @@ grow-nontail stack n =
       in sub + f n
 
 #[decreases(n)]
-reset-let: Chain -> Nat -> Nat -> Nat
+reset-let: Chain -> (n: Nat) -> Nat -> Nat
 reset-let stack n acc =
   if n == 0 then acc else case stack of
     End -> acc

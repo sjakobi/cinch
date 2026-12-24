@@ -1,8 +1,8 @@
 #[decreases(n)]
-even-n: Int -> Bool
+even-n: (n: Int) -> Bool
 
 #[decreases(n)]
-odd-n: Int -> Bool
+odd-n: (n: Int) -> Bool
 
 even-n n = if n > 0 then odd-n (n - 1) else True
 odd-n n = if n > 0 then even-n (n - 1) else False

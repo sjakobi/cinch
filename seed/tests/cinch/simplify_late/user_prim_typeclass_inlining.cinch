@@ -56,7 +56,7 @@ transform-pair tf blk key =
 -- Recursive generic typeclass stream loop.
 #[inline(never)]
 #[decreases(n)]
-run-stream: forall t. (bt: BlockTransform t) => t -> Nat -> U64 -> U64 -> U64
+run-stream: forall t. (bt: BlockTransform t) => t -> (n: Nat) -> U64 -> U64 -> U64
 run-stream tf n acc key =
   if n == 0 then acc
   else run-stream tf (n - 1) (transform-block tf acc key) (wrapping-add-u64 key 1)
@@ -71,7 +71,7 @@ ref-lz4-step blk key =
   in m ^ (m >> 32)
 
 #[decreases(n)]
-ref-cascade-stream: U64 -> Nat -> U64 -> U64 -> U64
+ref-cascade-stream: U64 -> (n: Nat) -> U64 -> U64 -> U64
 ref-cascade-stream salt n acc key =
   if n == 0 then acc
   else

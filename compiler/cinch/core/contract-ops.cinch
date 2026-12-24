@@ -544,7 +544,7 @@ core-bv-compare relation first second =
   else if relation == "sgt" then Some (BvComparison BvSignedLess second first)
   else if relation == "sge" then Some (BvNot 1 (BvComparison BvSignedLess first second)) else None
 #[decreases(width - offset)]
-core-bv-swap: Nat -> Nat -> BvExpr -> BvExpr -> BvExpr
+core-bv-swap: (width: Nat) -> (offset: Nat) -> BvExpr -> BvExpr -> BvExpr
 core-bv-swap width offset input acc = if offset + 8 > width then acc else
   let byte = BvResize 8 False (BvShift width BvLshr input (BvLiteral offset))
       placed = BvShift width BvShl (BvResize width False byte) (BvLiteral (width - (8 + offset)))

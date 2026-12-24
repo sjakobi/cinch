@@ -328,7 +328,7 @@ chacha4-finalize-bytes k0l k0h k1l k1h n0 n1 n2 ctr input out lim16-n lim16 o v0
 #[inline(always)]
 #[no-alloc]
 #[decreases(rem, 0)]
-c8-diag-b: (lim16-n + 16 <= bytes/len input, lim16-n + 16 <= bytes/len out) => { r: U32 | 1 <= r } -> U64 -> U64 -> U64 -> U64 -> U32 -> U32 -> U32 -> U32 -> (input: Bytes) -> (out: Bytes) -> (lim16-n: Nat) -> (lim16: { r: I64 | r == lim16-n }) -> I64 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> Unit
+c8-diag-b: (lim16-n + 16 <= bytes/len input, lim16-n + 16 <= bytes/len out) => (rem: { r: U32 | 1 <= r }) -> U64 -> U64 -> U64 -> U64 -> U32 -> U32 -> U32 -> U32 -> (input: Bytes) -> (out: Bytes) -> (lim16-n: Nat) -> (lim16: { r: I64 | r == lim16-n }) -> I64 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> Unit
 c8-diag-b rem k0l k0h k1l k1h n0 n1 n2 ctr input out lim16-n lim16 o x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 v12 v13 v14 v15 =
   let e0 = simd-u32x4-add v0 v5 in let h3 = simd-u32x4-rotl (chacha-xor-v4 v15 e0) 16 in let g2 = simd-u32x4-add v10 h3 in let f1 = simd-u32x4-rotl (chacha-xor-v4 v5 g2) 12 in
   let e0b = simd-u32x4-add e0 f1 in let h3b = simd-u32x4-rotl (chacha-xor-v4 h3 e0b) 8 in let g2b = simd-u32x4-add g2 h3b in let f1b = simd-u32x4-rotl (chacha-xor-v4 f1 g2b) 7 in
@@ -344,7 +344,7 @@ c8-diag-b rem k0l k0h k1l k1h n0 n1 n2 ctr input out lim16-n lim16 o x0 x1 x2 x3
 #[inline(always)]
 #[no-alloc]
 #[decreases(rem, 1)]
-c8-diag-a: (lim16-n + 16 <= bytes/len input, lim16-n + 16 <= bytes/len out) => { r: U32 | 1 <= r } -> U64 -> U64 -> U64 -> U64 -> U32 -> U32 -> U32 -> U32 -> (input: Bytes) -> (out: Bytes) -> (lim16-n: Nat) -> (lim16: { r: I64 | r == lim16-n }) -> I64 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> Unit
+c8-diag-a: (lim16-n + 16 <= bytes/len input, lim16-n + 16 <= bytes/len out) => (rem: { r: U32 | 1 <= r }) -> U64 -> U64 -> U64 -> U64 -> U32 -> U32 -> U32 -> U32 -> (input: Bytes) -> (out: Bytes) -> (lim16-n: Nat) -> (lim16: { r: I64 | r == lim16-n }) -> I64 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> Unit
 c8-diag-a rem k0l k0h k1l k1h n0 n1 n2 ctr input out lim16-n lim16 o v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 v12 v13 v14 v15 y0 y1 y2 y3 y4 y5 y6 y7 y8 y9 y10 y11 y12 y13 y14 y15 =
   let e0 = simd-u32x4-add v0 v5 in let h3 = simd-u32x4-rotl (chacha-xor-v4 v15 e0) 16 in let g2 = simd-u32x4-add v10 h3 in let f1 = simd-u32x4-rotl (chacha-xor-v4 v5 g2) 12 in
   let e0b = simd-u32x4-add e0 f1 in let h3b = simd-u32x4-rotl (chacha-xor-v4 h3 e0b) 8 in let g2b = simd-u32x4-add g2 h3b in let f1b = simd-u32x4-rotl (chacha-xor-v4 f1 g2b) 7 in
@@ -360,7 +360,7 @@ c8-diag-a rem k0l k0h k1l k1h n0 n1 n2 ctr input out lim16-n lim16 o v0 v1 v2 v3
 #[inline(always)]
 #[no-alloc]
 #[decreases(rem, 2)]
-c8-col-b: (lim16-n + 16 <= bytes/len input, lim16-n + 16 <= bytes/len out) => { r: U32 | 1 <= r } -> U64 -> U64 -> U64 -> U64 -> U32 -> U32 -> U32 -> U32 -> (input: Bytes) -> (out: Bytes) -> (lim16-n: Nat) -> (lim16: { r: I64 | r == lim16-n }) -> I64 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> Unit
+c8-col-b: (lim16-n + 16 <= bytes/len input, lim16-n + 16 <= bytes/len out) => (rem: { r: U32 | 1 <= r }) -> U64 -> U64 -> U64 -> U64 -> U32 -> U32 -> U32 -> U32 -> (input: Bytes) -> (out: Bytes) -> (lim16-n: Nat) -> (lim16: { r: I64 | r == lim16-n }) -> I64 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> Unit
 c8-col-b rem k0l k0h k1l k1h n0 n1 n2 ctr input out lim16-n lim16 o x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 v12 v13 v14 v15 =
   let a0 = simd-u32x4-add v0 v4 in let d0 = simd-u32x4-rotl (chacha-xor-v4 v12 a0) 16 in let c0 = simd-u32x4-add v8 d0 in let b0 = simd-u32x4-rotl (chacha-xor-v4 v4 c0) 12 in
   let a0b = simd-u32x4-add a0 b0 in let d0b = simd-u32x4-rotl (chacha-xor-v4 d0 a0b) 8 in let c0b = simd-u32x4-add c0 d0b in let b0b = simd-u32x4-rotl (chacha-xor-v4 b0 c0b) 7 in
@@ -377,7 +377,7 @@ c8-col-b rem k0l k0h k1l k1h n0 n1 n2 ctr input out lim16-n lim16 o x0 x1 x2 x3 
 #[no-alloc]
 #[unroll(0)]
 #[decreases(rem, 3)]
-c8-col-a: (lim16-n + 16 <= bytes/len input, lim16-n + 16 <= bytes/len out) => U32 -> U64 -> U64 -> U64 -> U64 -> U32 -> U32 -> U32 -> U32 -> (input: Bytes) -> (out: Bytes) -> (lim16-n: Nat) -> (lim16: { r: I64 | r == lim16-n }) -> I64 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> Unit
+c8-col-a: (lim16-n + 16 <= bytes/len input, lim16-n + 16 <= bytes/len out) => (rem: U32) -> U64 -> U64 -> U64 -> U64 -> U32 -> U32 -> U32 -> U32 -> (input: Bytes) -> (out: Bytes) -> (lim16-n: Nat) -> (lim16: { r: I64 | r == lim16-n }) -> I64 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> Unit
 c8-col-a rem k0l k0h k1l k1h n0 n1 n2 ctr input out lim16-n lim16 o v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 v12 v13 v14 v15 y0 y1 y2 y3 y4 y5 y6 y7 y8 y9 y10 y11 y12 y13 y14 y15 =
   if 1 <= rem then
     let a0 = simd-u32x4-add v0 v4 in let d0 = simd-u32x4-rotl (chacha-xor-v4 v12 a0) 16 in let c0 = simd-u32x4-add v8 d0 in let b0 = simd-u32x4-rotl (chacha-xor-v4 v4 c0) 12 in
@@ -433,7 +433,7 @@ xor-blocks-x8 k0l k0h k1l k1h n0 n1 n2 ctr input out lim16-n lim16 lim512 o end 
 -- split across 4+4+2 `#[inline(always)]` stages (zero inner-loop i128 phis, zero spills).
 #[inline(never)]
 #[decreases(lim16 + 64 - o, 2)]
-xor-blocks-fast: (lim16-n + 16 <= bytes/len input, lim16-n + 16 <= bytes/len out) => U128 -> U128 -> U128 -> (input: Bytes) -> (out: Bytes) -> (lim16-n: Nat) -> (lim16: { r: I64 | r == lim16-n }) -> I64 -> I64 -> Unit
+xor-blocks-fast: (lim16-n + 16 <= bytes/len input, lim16-n + 16 <= bytes/len out) => U128 -> U128 -> U128 -> (input: Bytes) -> (out: Bytes) -> (lim16-n: Nat) -> (lim16: { r: I64 | r == lim16-n }) -> (o: I64) -> I64 -> Unit
 xor-blocks-fast k0 k1 i3 input out lim16-n lim16 o end =
   let o1 = wrapping-add-i64 o 16 in
   let o2 = wrapping-add-i64 o 32 in

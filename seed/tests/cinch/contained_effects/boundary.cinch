@@ -80,7 +80,7 @@ shadow x = handle (do
       pick a resume k -> k (a + 100))
 
 #[decreases(n)]
-repeatstep: Nat -> Nat -> [IO] Nat
+repeatstep: (n: Nat) -> Nat -> [IO] Nat
 repeatstep n x = if n == 0 then x else do
   y <- handle (relay step x) with (handler Pick
     return r -> r

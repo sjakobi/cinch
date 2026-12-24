@@ -22,7 +22,7 @@ pick: I64 -> I64
 pick s = bit-and-i64 (wrapping-shr-i64 s 33) 7
 
 #[decreases(n)]
-mover: forall r. list/List (TVar Nat) -> TVar Nat -> I64 -> I64 -> [STM, Cancel r] Result LoadError Nat
+mover: forall r. list/List (TVar Nat) -> TVar Nat -> (n: I64) -> I64 -> [STM, Cancel r] Result LoadError Nat
 mover accts d n seed = if n < 1 then Ok 0 else
   let s1 = next seed in
   let s2 = next s1 in
@@ -39,7 +39,7 @@ total xs = case xs of
     pure (a + b)
 
 #[decreases(n)]
-audit: forall r. list/List (TVar Nat) -> I64 -> Nat -> [STM, Cancel r] Result LoadError Nat
+audit: forall r. list/List (TVar Nat) -> (n: I64) -> Nat -> [STM, Cancel r] Result LoadError Nat
 audit accts n bad = if n < 1 then Ok bad else
   case atomically-or-cancel (total accts) of
     Some t -> audit accts (wrapping-sub-i64 n 1) (if t == 800 then bad else bad + 1)

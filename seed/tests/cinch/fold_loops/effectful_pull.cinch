@@ -16,7 +16,7 @@ visit acc x = if x == 3 then Halt acc else
   do { _written <- ioWrite (to-bytes (if x == 6 then "y" else "x")); More (acc + x) }
 
 #[decreases(n)]
-manual: Nat -> Nat -> [IO] Nat
+manual: Nat -> (n: Nat) -> [IO] Nat
 manual acc n = do
   _read <- ioWrite (to-bytes "r")
   if n == 0 then acc else if n == 3 then acc else

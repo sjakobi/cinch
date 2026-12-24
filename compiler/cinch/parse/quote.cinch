@@ -96,7 +96,7 @@ parse-quote-block parse-sub kind kw-sp open-tok rest src fix =
 
 #[decreases(fuel)]
 quote-block-loop:
-  Nat ->
+  (fuel: Nat) ->
   (List LToken -> Bytes -> List (String, Fix) -> Ps Expr) ->
   String ->
   Span ->

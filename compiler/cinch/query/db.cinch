@@ -68,7 +68,7 @@ fnv-step: U64 -> U64 -> U64
 fnv-step h b = wrapping-mul-u64 (bit-xor-u64 h b) 0x00000100000001B3
 
 #[decreases(fuel)]
-fnv-str-blocks: Nat -> String -> I64 -> I64 -> U64 -> U64
+fnv-str-blocks: (fuel: Nat) -> String -> I64 -> I64 -> U64 -> U64
 fnv-str-blocks fuel s i len h =
   if fuel == 0 then h
   else if wrapping-add-i64 i (8: I64) <= len then
@@ -273,7 +273,7 @@ find-oldest-payload entries best = case entries of
         else find-oldest-payload rest best
 
 #[decreases(fuel)]
-evict-payloads-fuel: forall a. Nat -> I64 -> Atomic I64 -> StrTable (PayloadEntry a) -> [MVar] Unit
+evict-payloads-fuel: forall a. (fuel: Nat) -> I64 -> Atomic I64 -> StrTable (PayloadEntry a) -> [MVar] Unit
 evict-payloads-fuel fuel cap-i64 cnt tbl =
   if fuel == 0 then ()
   else if load cnt Relaxed <= cap-i64 then ()

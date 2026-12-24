@@ -433,7 +433,7 @@ all-spres-bound-by-prop body pres params =
   all (\(p, _) -> not (sprops-mention-svar p pres) || sprop-mentions-svar p body) params
 
 #[decreases(len bs - idx)]
-parse-nat-bytes: Bytes -> Nat -> Nat -> Option Nat
+parse-nat-bytes: (bs: Bytes) -> (idx: Nat) -> Nat -> Option Nat
 parse-nat-bytes bs idx acc =
   if idx < len bs then
     let b = get bs idx in
@@ -664,7 +664,7 @@ parse-int-text: String -> Option Int
 parse-int-text s = parse-int-digits (to-bytes s) 0 0
 
 #[decreases(len bs - i)]
-parse-int-digits: Bytes -> Nat -> Int -> Option Int
+parse-int-digits: (bs: Bytes) -> (i: Nat) -> Int -> Option Int
 parse-int-digits bs i acc =
   if len bs == 0 then None
   else if i < len bs then

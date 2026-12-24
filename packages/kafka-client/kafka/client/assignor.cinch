@@ -307,7 +307,7 @@ assigned-partition-count assignments acc = case assignments of
 -- starts at most `p * p` for `p` assigned partitions, so a budget of `p * p`
 -- moves is never the reason the loop stops.
 #[decreases(budget)]
-sticky-rebalance-moves: Nat -> list/List MemberSubscription -> list/List MemberAssignment -> list/List MemberAssignment
+sticky-rebalance-moves: (budget: Nat) -> list/List MemberSubscription -> list/List MemberAssignment -> list/List MemberAssignment
 sticky-rebalance-moves budget subs assignments =
   if budget == 0 then assignments
   else case sticky-find-move assignments subs assignments of

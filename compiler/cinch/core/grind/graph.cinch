@@ -113,7 +113,7 @@ grind-gpoly-mul a b =
           Some p2 -> grind-gpoly-mul-terms (a.gp-terms) (b.gp-terms) p2
 
 #[decreases(count)]
-grind-gpoly-pow-mul: Int -> GPoly -> GPoly -> Option GPoly
+grind-gpoly-pow-mul: (count: Int) -> GPoly -> GPoly -> Option GPoly
 grind-gpoly-pow-mul count rhs acc =
   if count <= 0 then Some acc
   else case grind-gpoly-mul acc rhs of
@@ -238,7 +238,7 @@ grind-has-active-mono: GBitSet -> list/List (GMono, GBitSet, Int, GPoly) -> Bool
 grind-has-active-mono pvars rules = any (\(_, lmask, _, _) -> gbs-is-superset pvars lmask) rules
 
 #[decreases(steps)]
-grind-reduce-mono-rules: Int -> list/List (GMono, GBitSet, Int, GPoly) -> GPoly -> Option GPoly
+grind-reduce-mono-rules: (steps: Int) -> list/List (GMono, GBitSet, Int, GPoly) -> GPoly -> Option GPoly
 grind-reduce-mono-rules steps mono-rules p = case mono-rules of
   [] -> Some p
   _ : _ ->
@@ -441,7 +441,7 @@ grind-scale-opt: Int -> GPoly -> Option GPoly
 grind-scale-opt s p = if s == 1 then Some p else grind-gpoly-scale s p
 
 #[decreases(pairs-left)]
-grind-spoly-loop: Int -> GrindGraph -> list/List GrindFact -> list/List (GMono, GMono) -> GPolyState -> GPolyState
+grind-spoly-loop: (pairs-left: Int) -> GrindGraph -> list/List GrindFact -> list/List (GMono, GMono) -> GPolyState -> GPolyState
 grind-spoly-loop pairs-left gg facts seen st =
   if pairs-left <= 0 || length-nat (st.gps-monos) < (2: Nat) then st
   else case grind-spoly-pick-outer (st.gps-monos) seen of
@@ -702,7 +702,7 @@ grind-rewrite-node gg id = case grind-term-of gg id of
   None -> None
 
 #[decreases(depth)]
-grind-peel-scalar: GrindGraph -> Int -> Int -> (Int, Int)
+grind-peel-scalar: GrindGraph -> Int -> (depth: Int) -> (Int, Int)
 grind-peel-scalar gg id depth =
   if depth <= 0 then (1, id)
   else case grind-node-of gg id of
@@ -949,7 +949,7 @@ grind-trans-ords-outer scan all-ords any =
       grind-trans-ords-outer rest next-ords a1
 
 #[decreases(passes)]
-grind-close-signs-ords: Int -> GrindSigns -> list/List (Int, Int, Int) -> (GrindSigns, list/List (Int, Int, Int))
+grind-close-signs-ords: (passes: Int) -> GrindSigns -> list/List (Int, Int, Int) -> (GrindSigns, list/List (Int, Int, Int))
 grind-close-signs-ords passes s ords =
   if passes <= 0 then (s, ords)
   else
@@ -1427,7 +1427,7 @@ grind-bf-relax edges changed dist = case edges of
       other -> grind-bf-relax rest changed dist
 
 #[decreases(rounds)]
-grind-bf-loop: Int -> list/List (Int, Int, Int) -> GMap Int -> Option (GMap Int)
+grind-bf-loop: (rounds: Int) -> list/List (Int, Int, Int) -> GMap Int -> Option (GMap Int)
 grind-bf-loop rounds edges dist =
   let (changed, d1) = grind-bf-relax edges False dist in
   if bool/not changed then Some d1

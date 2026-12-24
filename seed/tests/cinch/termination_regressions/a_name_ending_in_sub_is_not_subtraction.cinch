@@ -3,7 +3,7 @@ keep-sub 0 b = 0
 keep-sub a b = a
 
 #[decreases(n)]
-walk: Nat -> Nat
+walk: (n: Nat) -> Nat
 walk n = if 0 < n then walk (keep-sub n 1) else 0
 
 main: Int

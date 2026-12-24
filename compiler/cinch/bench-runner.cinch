@@ -287,7 +287,7 @@ bench-flag flag rest cfg = case canonical-flag flag of
       valued (flag <> " requires " <> missing) (\v -> flag <> " expects " <> expected <> " (got `" <> v <> "`)") store rest
 
 #[decreases(fuel)]
-parse-bench-cli-loop-f: Nat -> BenchCliConfig -> list/List String -> list/List String -> Result String (BenchCliConfig, String, String, String)
+parse-bench-cli-loop-f: (fuel: Nat) -> BenchCliConfig -> list/List String -> list/List String -> Result String (BenchCliConfig, String, String, String)
 parse-bench-cli-loop-f fuel cfg pos ws =
   if fuel == 0 then Err "too many CLI arguments"
   else case ws of
@@ -364,7 +364,7 @@ read-pred-arg cs depth acc = case cs of
     else read-pred-arg rest depth (list/Cons ch acc)
 
 #[decreases(fuel)]
-lex-filter-loop-f: Nat -> list/List Char -> list/List BenchFilterTok -> Result String (list/List BenchFilterTok)
+lex-filter-loop-f: (fuel: Nat) -> list/List Char -> list/List BenchFilterTok -> Result String (list/List BenchFilterTok)
 lex-filter-loop-f fuel cs acc =
   if fuel == 0 then Err "filter expression too long"
   else case skip-spaces cs of
@@ -408,7 +408,7 @@ parse-filter-pred name arg = case name of
   _ -> Err ("unknown filter predicate `" <> name <> "`")
 
 #[decreases(fuel)]
-parse-filter-atom-f: Nat -> list/List BenchFilterTok -> Result String (BenchFilterExpr, list/List BenchFilterTok)
+parse-filter-atom-f: (fuel: Nat) -> list/List BenchFilterTok -> Result String (BenchFilterExpr, list/List BenchFilterTok)
 parse-filter-atom-f fuel ts =
   if fuel == 0 then Err "filter expression too deeply nested"
   else case ts of
@@ -425,7 +425,7 @@ parse-filter-atom-f fuel ts =
     other -> Err "expected predicate or `(` in filter expression"
 
 #[decreases(fuel)]
-parse-filter-and-tail-f: Nat -> BenchFilterExpr -> list/List BenchFilterTok -> Result String (BenchFilterExpr, list/List BenchFilterTok)
+parse-filter-and-tail-f: (fuel: Nat) -> BenchFilterExpr -> list/List BenchFilterTok -> Result String (BenchFilterExpr, list/List BenchFilterTok)
 parse-filter-and-tail-f fuel lhs ts =
   if fuel == 0 then Err "filter expression too deeply nested"
   else case ts of
@@ -438,7 +438,7 @@ parse-filter-and-tail-f fuel lhs ts =
     other -> Ok (lhs, ts)
 
 #[decreases(fuel)]
-parse-filter-and-f: Nat -> list/List BenchFilterTok -> Result String (BenchFilterExpr, list/List BenchFilterTok)
+parse-filter-and-f: (fuel: Nat) -> list/List BenchFilterTok -> Result String (BenchFilterExpr, list/List BenchFilterTok)
 parse-filter-and-f fuel ts =
   if fuel == 0 then Err "filter expression too deeply nested"
   else case parse-filter-atom-f (fuel - 1) ts of
@@ -446,7 +446,7 @@ parse-filter-and-f fuel ts =
     Ok (lhs, rest) -> parse-filter-and-tail-f (fuel - 1) lhs rest
 
 #[decreases(fuel)]
-parse-filter-or-tail-f: Nat -> BenchFilterExpr -> list/List BenchFilterTok -> Result String (BenchFilterExpr, list/List BenchFilterTok)
+parse-filter-or-tail-f: (fuel: Nat) -> BenchFilterExpr -> list/List BenchFilterTok -> Result String (BenchFilterExpr, list/List BenchFilterTok)
 parse-filter-or-tail-f fuel lhs ts =
   if fuel == 0 then Err "filter expression too deeply nested"
   else case ts of
@@ -456,7 +456,7 @@ parse-filter-or-tail-f fuel lhs ts =
     other -> Ok (lhs, ts)
 
 #[decreases(fuel)]
-parse-filter-or-f: Nat -> list/List BenchFilterTok -> Result String (BenchFilterExpr, list/List BenchFilterTok)
+parse-filter-or-f: (fuel: Nat) -> list/List BenchFilterTok -> Result String (BenchFilterExpr, list/List BenchFilterTok)
 parse-filter-or-f fuel ts =
   if fuel == 0 then Err "filter expression too deeply nested"
   else case parse-filter-and-f (fuel - 1) ts of
@@ -889,7 +889,7 @@ format-signed-pct v =
   (if fgt-f64 v (i64-to-f64 0) then "+" else "") <> format-f64-fixed 2 v <> "%"
 
 #[decreases(fuel)]
-pad-right-f: Nat -> Nat -> String -> String
+pad-right-f: (fuel: Nat) -> Nat -> String -> String
 pad-right-f fuel width s =
   if fuel == 0 || length s >= width then s <> " "
   else pad-right-f (fuel - 1) width (s <> " ")

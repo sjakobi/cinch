@@ -166,7 +166,7 @@ buf-set-stringn px py max-w text st b =
   set-str-loop px py 0 max-w bs 0 (bytes/len bs) st b
 
 #[decreases(len - i)]
-set-str-loop: Nat -> Nat -> Nat -> Nat -> Bytes -> Nat -> Nat -> Style -> Buffer -> Buffer
+set-str-loop: Nat -> Nat -> Nat -> Nat -> Bytes -> (i: Nat) -> (len: Nat) -> Style -> Buffer -> Buffer
 set-str-loop px py col max-w bs i len st b =
   if i >= len then b
   else if col >= max-w then b

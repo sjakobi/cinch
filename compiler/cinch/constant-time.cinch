@@ -147,7 +147,7 @@ decimal-loop cs acc = case cs of
 decimal: String -> Result String Nat
 decimal s = if length s == 0 then Err "empty integer" else decimal-loop (unpack s) 0
 #[decreases(fuel)]
-parse-type-f: Nat -> list/List String -> Result String (CtType, list/List String)
+parse-type-f: (fuel: Nat) -> list/List String -> Result String (CtType, list/List String)
 parse-type-f fuel ts =
   if fuel == 0 then Err "LLVM type nesting limit exceeded"
   else case ts of
@@ -174,7 +174,7 @@ parse-type: list/List String -> Result String (CtType, list/List String)
 parse-type ts = parse-type-f (length-nat ts * 4 + 16) ts
 
 #[decreases(fuel)]
-parse-fields-f: Nat -> list/List String -> Result String (list/List CtType, list/List String)
+parse-fields-f: (fuel: Nat) -> list/List String -> Result String (list/List CtType, list/List String)
 parse-fields-f fuel ts =
   if fuel == 0 then Err "LLVM type nesting limit exceeded"
   else case ts of
@@ -187,7 +187,7 @@ parse-fields-f fuel ts =
         other -> Err "invalid aggregate type"
 
 #[decreases(fuel)]
-parse-value-f: Nat -> CtType -> list/List String -> Result String (CtOperand, list/List String)
+parse-value-f: (fuel: Nat) -> CtType -> list/List String -> Result String (CtOperand, list/List String)
 parse-value-f fuel ty ts =
   if fuel == 0 then Err "LLVM value nesting limit exceeded"
   else case ts of
@@ -209,7 +209,7 @@ parse-value: CtType -> list/List String -> Result String (CtOperand, list/List S
 parse-value ty ts = parse-value-f (length-nat ts * 4 + 16) ty ts
 
 #[decreases(fuel)]
-vector-constant-f: Nat -> Nat -> CtType -> list/List String -> Result String (list/List String)
+vector-constant-f: (fuel: Nat) -> Nat -> CtType -> list/List String -> Result String (list/List String)
 vector-constant-f fuel remaining element ts =
   if fuel == 0 then Err "LLVM vector constant limit exceeded"
   else if remaining == 0 then expect ">" ts
@@ -220,7 +220,7 @@ vector-constant-f fuel remaining element ts =
       None -> if remaining == 1 then vector-constant-f (fuel - 1) 0 element tail else case expect "," tail of Err e -> Err e; Ok rest -> vector-constant-f (fuel - 1) (remaining - 1) element rest
 
 #[decreases(fuel)]
-parse-typed-value-f: Nat -> list/List String -> Result String (CtOperand, list/List String)
+parse-typed-value-f: (fuel: Nat) -> list/List String -> Result String (CtOperand, list/List String)
 parse-typed-value-f fuel ts =
   if fuel == 0 then Err "LLVM typed value nesting limit exceeded"
   else case parse-type-f (fuel - 1) ts of Err e -> Err e; Ok (ty, rest) -> parse-value-f (fuel - 1) ty rest
@@ -247,7 +247,7 @@ empty-abi = MkCtAbi CTVoid list/Nil "ccc"
 comma-value: list/List String -> Result String (CtOperand, list/List String)
 comma-value ts = case expect "," ts of Err e -> Err e; Ok rest -> parse-typed-value rest
 #[decreases(fuel)]
-parse-args-f: Nat -> list/List String -> Result String (list/List CtOperand, list/List String)
+parse-args-f: (fuel: Nat) -> list/List String -> Result String (list/List CtOperand, list/List String)
 parse-args-f fuel ts =
   if fuel == 0 then Err "call argument limit exceeded"
   else case ts of
@@ -271,7 +271,7 @@ alignment ts = case ts of
   list/Cons "," (list/Cons "align" (list/Cons amount rest)) -> case decimal amount of Err e -> Err e; Ok n -> if power-two n then Ok rest else Err "invalid alignment"
   other -> Err "unsupported LLVM instruction suffix"
 #[decreases(fuel)]
-power-two-f: Nat -> Nat -> Bool
+power-two-f: (fuel: Nat) -> Nat -> Bool
 power-two-f fuel n =
   if fuel == 0 then False
   else if n == 1 then True
@@ -373,7 +373,7 @@ valid-cast op a b = case op of
     (CTVector n (CTInt x), CTVector m (CTInt y)) -> n == m && (if op == "trunc" then x > y else x < y)
     other -> False
 #[decreases(fuel)]
-gep-indices-f: Nat -> list/List String -> Result String (list/List CtOperand)
+gep-indices-f: (fuel: Nat) -> list/List String -> Result String (list/List CtOperand)
 gep-indices-f fuel ts =
   if fuel == 0 then Err "GEP index limit exceeded"
   else case ts of
@@ -410,7 +410,7 @@ branch-inst block result ts = case ts of
         other -> Err "branch target"
     other -> Err "malformed branch"
 #[decreases(fuel)]
-phi-inputs-f: Nat -> CtType -> list/List String -> Result String (list/List CtOperand, list/List String)
+phi-inputs-f: (fuel: Nat) -> CtType -> list/List String -> Result String (list/List CtOperand, list/List String)
 phi-inputs-f fuel ty ts =
   if fuel == 0 then Err "phi incoming edge limit exceeded"
   else case expect "[" ts of
@@ -431,7 +431,7 @@ phi-inputs ty ts = phi-inputs-f (length-nat ts + 1) ty ts
 skip-linkage: list/List String -> list/List String
 skip-linkage ts = case ts of list/Cons x rest -> if elem x ["internal", "private", "dso_local", "linkonce_odr", "hidden"] then skip-linkage rest else ts; list/Nil -> list/Nil
 #[decreases(fuel)]
-header-params-f: Nat -> list/List String -> Nat -> Result String (list/List CtType, list/List String, list/List String)
+header-params-f: (fuel: Nat) -> list/List String -> Nat -> Result String (list/List CtType, list/List String, list/List String)
 header-params-f fuel ts index =
   if fuel == 0 then Err "function parameter limit exceeded"
   else case ts of
@@ -483,7 +483,7 @@ function-body name abi params lines block reversed blocks saw-label = case lines
       if elem next base then Err "duplicate basic block" else function-body name abi params rest next reversed (list/Cons next base) True
     Ok ts -> case instruction block ts of Err e -> Err e; Ok inst -> function-body name abi params rest block (list/Cons inst reversed) blocks saw-label
 #[decreases(fuel)]
-module-loop-f: Nat -> list/List String -> String -> String -> list/List CtFunction -> list/List (String, CtAbi) -> Result String CtModule
+module-loop-f: (fuel: Nat) -> list/List String -> String -> String -> list/List CtFunction -> list/List (String, CtAbi) -> Result String CtModule
 module-loop-f fuel lines triple layout functions declarations =
   if fuel == 0 then Err "LLVM module line limit exceeded"
   else case lines of
@@ -572,7 +572,7 @@ label-budget body = case body of
   list/Cons (CtInst r ty op args name abi labels phi b) rest -> length-nat labels + 1 + label-budget rest
 
 #[decreases(fuel)]
-reaches-without-f: Nat -> String -> String -> String -> list/List CtInst -> list/List String -> list/List String -> Bool
+reaches-without-f: (fuel: Nat) -> String -> String -> String -> list/List CtInst -> list/List String -> list/List String -> Bool
 reaches-without-f fuel entry destination avoid body pending visited =
   if fuel == 0 then False
   else case pending of
@@ -740,7 +740,7 @@ facts-json facts = case facts of list/Nil -> JObjEnd; list/Cons (MkCtDerivation 
 context-key: CtContext -> String
 context-key context = hash-json (context-json context)
 #[decreases(fuel)]
-produce-fixed-f: Nat -> CtPolicy -> CtModule -> list/List CtDerivation -> Result String (list/List CtDerivation)
+produce-fixed-f: (fuel: Nat) -> CtPolicy -> CtModule -> list/List CtDerivation -> Result String (list/List CtDerivation)
 produce-fixed-f fuel policy graph facts =
   if fuel == 0 then Err "constant-time fixed-point iteration limit exceeded"
   else case produce-pass facts policy graph facts of
@@ -764,7 +764,7 @@ total-inst-budget fs = case fs of
   list/Cons (CtFunction n abi ps body blocks) rest -> length-nat body + 1 + total-inst-budget rest
 
 #[decreases(fuel)]
-closure-f: Nat -> list/List CtContext -> list/List CtContext -> list/List CtDerivation -> list/List CtFunction -> Result String (list/List CtContext)
+closure-f: (fuel: Nat) -> list/List CtContext -> list/List CtContext -> list/List CtDerivation -> list/List CtFunction -> Result String (list/List CtContext)
 closure-f fuel pending visited facts functions =
   if fuel == 0 then Err "constant-time call closure limit exceeded"
   else case pending of
@@ -880,7 +880,7 @@ raw-has-function name functions = any (\f -> case f of (n, header, body) -> name
 raw-has-declaration: String -> list/List (String, String) -> Bool
 raw-has-declaration name declarations = any (\pair -> case pair of (n, header) -> name == n) declarations
 #[decreases(fuel)]
-raw-module-f: Nat -> list/List String -> list/List String -> list/List String -> list/List (String, String, list/List String) -> list/List (String, String) -> Result String (list/List String, list/List (String, String, list/List String), list/List (String, String))
+raw-module-f: (fuel: Nat) -> list/List String -> list/List String -> list/List String -> list/List (String, String, list/List String) -> list/List (String, String) -> Result String (list/List String, list/List (String, String, list/List String), list/List (String, String))
 raw-module-f fuel lines preamble targets functions declarations =
   if fuel == 0 then Err "LLVM raw module line limit exceeded"
   else case lines of
@@ -942,7 +942,7 @@ total-raw-lines fs = case fs of
   list/Cons (n, header, body) rest -> length-nat body + 1 + total-raw-lines rest
 
 #[decreases(fuel)]
-raw-select-f: Nat -> list/List String -> list/List String -> list/List (String, String, list/List String) -> list/List (String, String) -> list/List String -> Result String (list/List String)
+raw-select-f: (fuel: Nat) -> list/List String -> list/List String -> list/List (String, String, list/List String) -> list/List (String, String) -> list/List String -> Result String (list/List String)
 raw-select-f fuel pending visited functions declarations selected =
   if fuel == 0 then Err "constant-time raw selection limit exceeded"
   else case pending of

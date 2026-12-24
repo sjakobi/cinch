@@ -5,7 +5,7 @@ effect Ask
   ask: Nat -> [Ask] Nat
 
 #[decreases(n)]
-loop: Nat -> Nat -> [Ask] Nat
+loop: (n: Nat) -> Nat -> [Ask] Nat
 loop n x = if n == 0 then x else do
   y <- ask x
   loop (n - 1) y

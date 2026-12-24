@@ -1,5 +1,5 @@
 #[decreases(n)]
-f: Int -> Int
+f: (n: Int) -> Int
 f n = if n <= 0 then 0 else g 1
   where
     g: Int -> Int

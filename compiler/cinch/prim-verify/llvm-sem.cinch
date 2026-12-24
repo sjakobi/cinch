@@ -1158,7 +1158,7 @@ bb-const-bits: Nat -> U64 -> list/List Int
 bb-const-bits w v = bb-const-bits-pair w v 0
 
 #[decreases(w)]
-bb-fresh-bits: Nat -> BlastState -> (list/List Int, BlastState)
+bb-fresh-bits: (w: Nat) -> BlastState -> (list/List Int, BlastState)
 bb-fresh-bits w st =
   if w == 0 then (list/Nil, st)
   else

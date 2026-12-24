@@ -8,7 +8,7 @@ effect Pick
 -- Resuming the uncommon branch must retain both the pending update
 -- and all subsequent iterations. The ordinary branch can jump directly.
 #[decreases(n)]
-walk: Nat -> Nat -> [Pick] Nat
+walk: Nat -> (n: Nat) -> [Pick] Nat
 walk acc n = if n == 0 then acc else do
   value <- if n == 2 then pick acc else acc + n
   walk (value + 1) (n - 1)
