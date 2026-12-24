@@ -1,0 +1,10 @@
+-- #363
+-- expect: check
+
+#[decreases(hi - lo)]
+up: (lo: Nat) -> (hi: Nat) -> Nat
+up a b = if a < b then down b (a + 1) else 0
+
+#[decreases(top - bottom)]
+down: (top: Nat) -> (bottom: Nat) -> Nat
+down x y = if y < x then up (y + 1) x else 0

@@ -4,7 +4,8 @@
 
 import algebra/semigroup
 import cinch/ast (
-  DCorec, DForeign, DInlineHint, DModuleProfile, DPrim, DProof, DSpec, Decl, decl-name
+  DCorec, DForeign, DInlineHint, DModuleProfile, DPrim, DProof, DSig, DSpec, Decl, TBound, TForall,
+  TFun, TFunEff, TUsageArrow, TUsing, TypeExpr, decl-name
 )
 import cinch/core/ops (
   CoreClause, CoreDefinition, core-def-index, scheme-concludes-prop, total-core-has
@@ -21,11 +22,12 @@ import cinch/export-type (defining-name)
 import cinch/index (fold-graph-components, graph-neighbors, graph-walk, reverse-graph-edges)
 import cinch/infer/termination/arith (
   MArrayLen, MBytesLen, MListLen, MStringLen, MVar, MVectorLen, MeasureExpr, TermEnv,
-  arg-arith-with-facts, arith-var, bind-given, bind-let-facts, case-arm-facts, cond-branch-facts,
-  empty-term-env, eval-measure-at, guard-measures-in-term, has-diverge-effect, lookup-let-rhs,
-  parse-decreases-measures, pattern-entry-facts, prove-omega, prove-unsat, refinement-prop,
-  resolve-local-id, scheme-binder-facts, scheme-param-facts, short-global-name, term-arith,
-  type-bounds-for-var, unwrap-app, unwrap-wrappers, with-helpers, with-hyp
+  arg-arith-with-facts, arith-var, bind-given, bind-let-facts, bound-parameter, case-arm-facts,
+  cond-branch-facts, empty-term-env, eval-measure-at, guard-measures-in-term, has-diverge-effect,
+  lookup-let-rhs, measure-names, parse-decreases-measures, pattern-entry-facts, prove-omega,
+  prove-unsat, refinement-prop, resolve-local-id, scheme-binder-facts, scheme-param-facts,
+  short-global-name, term-arith, type-bounds-for-var, unwrap-app,
+  unwrap-wrappers, with-helpers, with-hyp
 )
 import cinch/logical (check-local-sct, check-runtime-sct-reason, check-runtime-sct-scc-reason)
 import cinch/nominal (GlobalSymbol, dotted-owner)
@@ -36,15 +38,19 @@ import cinch/proof (
   AtMost, Comparison, Equal, Greater, Less, PBoth, PCompare, PEither, PFalsehood, PNegate, PTruth,
   Proposition, arithmetic-equal
 )
-import cinch/type (Scheme, mono, scheme-body)
+import cinch/type (Scheme, mono)
+import cinch/type/pretty (display-type-text)
 import cinch/type/syntax (Store, UError, UType, add-error)
 import data/bool
 import data/hash-map (HashMap, empty)
 import data/hash-map as hash-map
-import data/list (all, any, concat-map, filter, filter-map, length-nat, map, reverse, take)
+import data/list (
+  all, any, concat-map, filter, filter-map, length-nat, map, reverse, take, zip, zip-with
+)
 import data/list as list
 import data/nat (to-int)
 import data/option (None, Option, Some)
+import data/option as option
 import data/result (Err, Ok, Result)
 import data/string (concat-all, length, pack, unpack)
 import effect/sequencing (OptionSequencing)
@@ -214,52 +220,69 @@ pattern-binder-info pat = case pat of
   CPField _ f rest -> pattern-binder-info f <> pattern-binder-info rest
   other -> []
 
-clause-param-subst: list/List CorePattern -> list/List (String, Arithmetic)
-clause-param-subst pats = case pats of
-  [] -> []
-  p : rest -> param-entries (pattern-binder-info p) <> clause-param-subst rest
+-- | The signature's names for the parameters that the clauses bind.
+parameter-names: list/List Decl -> CoreDefinition -> list/List (Option String)
+parameter-names ds def = case first-clause-params (def.clauses) of
+  Some pats -> take (length-nat pats) (signature-names ds def)
+  None -> []
 
-param-entries: list/List (String, Nat, UType) -> list/List (String, Arithmetic)
-param-entries infos = case infos of
-  [] -> []
-  (nm, id, _) : rest ->
-    let av = arith-var id in
-    (nm, av)
-      : ("#bytes:" <> nm, AVariable ("#bytes-length:" <> show-nat id))
-      : ("#string:" <> nm, AVariable ("#length:" <> show-nat id))
-      : ("#array:" <> nm, AVariable ("#array-length:" <> show-nat id))
-      : ("#vector:" <> nm, AVariable ("#vector-length:" <> show-nat id))
-      : ("#list:" <> nm, AVariable ("#length-nat:" <> show-nat id))
-      : param-entries rest
+-- | The signature's name for each parameter. Names inside a type alias are left
+-- out, since the reader of the signature cannot see them.
+signature-names: list/List Decl -> CoreDefinition -> list/List (Option String)
+signature-names ds def = option/from [] $ list/head $ filter-map named ds where
+  named: Decl -> Option (list/List (Option String))
+  named d = case d of
+    DSig _ name ty | decl-matches-name name (def.name) -> Some (arrow-names ty)
+    _ -> None
+
+arrow-names: TypeExpr -> list/List (Option String)
+arrow-names ty = case ty of
+  TFun _ domain body -> domain-name domain : arrow-names body
+  TFunEff _ domain _ body -> domain-name domain : arrow-names body
+  TUsageArrow _ _ body -> arrow-names body
+  TUsing _ _ body -> arrow-names body
+  TForall _ _ body -> arrow-names body
+  _ -> []
+
+domain-name: TypeExpr -> Option String
+domain-name domain = case domain of
+  TBound _ name _ _ -> Some name
+  _ -> None
+
+-- | The values of the names in a measure, for one clause.
+measure-subst: list/List Decl -> CoreDefinition -> list/List CorePattern -> list/List (String, Arithmetic)
+measure-subst ds owner pats = list/concat (zip-with entries (parameter-names ds owner) pats) where
+  entries: Option String -> CorePattern -> list/List (String, Arithmetic)
+  entries declared pat = case (declared, bound-parameter pat) of
+    (Some name, Some (_, id)) -> (name, arith-var id) : length-entries name id
+    _ -> []
+
+length-entries: String -> Nat -> list/List (String, Arithmetic)
+length-entries name id =
+  [("#bytes:" <> name, AVariable ("#bytes-length:" <> show-nat id)),
+   ("#string:" <> name, AVariable ("#length:" <> show-nat id)),
+   ("#array:" <> name, AVariable ("#array-length:" <> show-nat id)),
+   ("#vector:" <> name, AVariable ("#vector-length:" <> show-nat id)),
+   ("#list:" <> name, AVariable ("#length-nat:" <> show-nat id))]
 
 show-nat: Nat -> String
 show-nat n = nat-to-string n
 
-zip-args-to-subst-at: Nat -> TermEnv -> list/List CorePattern -> list/List CoreTerm -> (TermEnv, Option (list/List (String, Arithmetic)))
-zip-args-to-subst-at idx env pats args = case (pats, args) of
+zip-args-to-subst-at: Nat -> TermEnv -> list/List (Option String) -> list/List CoreTerm -> (TermEnv, Option (list/List (String, Arithmetic)))
+zip-args-to-subst-at idx env names args = case (names, args) of
   ([], _) -> (env, Some [])
-  (p : prest, a : arest) ->
-    let (env1, first-opt) = case p of
-          CPVar _ _ _ nm ->
-            let len-entries = case unwrap-wrappers a of
-                  CLocal _ _ raw-lid _ _ ->
-                    let lid = resolve-local-id 8 env raw-lid in
-                    [("#bytes:" <> nm, AVariable ("#bytes-length:" <> show-nat lid)),
-                     ("#string:" <> nm, AVariable ("#length:" <> show-nat lid)),
-                     ("#array:" <> nm, AVariable ("#array-length:" <> show-nat lid)),
-                     ("#vector:" <> nm, AVariable ("#vector-length:" <> show-nat lid)),
-                     ("#list:" <> nm, AVariable ("#length-nat:" <> show-nat lid))]
-                  other -> [] in
-            let (next-env, val-opt) = arg-arith-with-facts idx env a in
-            let val-entries = case val-opt of
-                  Some av -> [(nm, av)]
-                  None -> [] in
-            (next-env, Some (val-entries <> len-entries))
-          other -> (env, Some []) in
-    let (env2, rest-opt) = zip-args-to-subst-at (idx + 1) env1 prest arest in
-    (env2, case (first-opt, rest-opt) of
-      (Some e1, Some e2) -> Some (e1 <> e2)
-      other -> None)
+  (None : more, _ : arest) -> zip-args-to-subst-at (idx + 1) env more arest
+  (Some name : more, arg : arest) ->
+    let
+      lengths = case unwrap-wrappers arg of
+        CLocal _ _ id _ _ -> length-entries name (resolve-local-id 8 env id)
+        other -> []
+      (env1, value) = arg-arith-with-facts idx env arg
+      values = case value of
+        Some v -> [(name, v)]
+        None -> []
+      (env2, others) = zip-args-to-subst-at (idx + 1) env1 more arest
+    in (env2, option/map (\entries -> values <> lengths <> entries) others)
   other -> (env, None)
 
 -- Collect call edges in first-use order and remember which definitions
@@ -520,15 +543,13 @@ lex-step hyps lhs rhs = case (lhs, rhs) of
 check-explicit-measures-for-clause: list/List Decl -> list/List CoreDefinition -> CoreDefinition -> list/List MeasureExpr -> TermEnv -> CoreClause -> Bool
 check-explicit-measures-for-clause ds scc-defs owner measures base-env clause = case clause of
   CoreClause _ pats body ->
-    let caller-subst = clause-param-subst pats in
-    let entry-env = pattern-entry-facts pats (scheme-binder-facts (owner.scheme) caller-subst (scheme-param-facts (owner.scheme) base-env)) in
-    let caller-ariths = eval-measure-list measures caller-subst in
-    case caller-ariths of
-      None -> False
-      Some cms ->
-        let names = map (\d -> (d: CoreDefinition).name) scc-defs in
-        let (calls, _) = collect-calls-in-term 512 names entry-env body in
-        all-calls-descend ds scc-defs measures cms calls
+    let entry-env = pattern-entry-facts pats (scheme-binder-facts (owner.scheme) pats (scheme-param-facts (owner.scheme) base-env)) in
+    let names = map (\d -> (d: CoreDefinition).name) scc-defs in
+    let (calls, _) = collect-calls-in-term 512 names entry-env body in
+    case (calls, eval-measure-list measures (measure-subst ds owner pats)) of
+      ([], _) -> True
+      (_, Some cms) -> all-calls-descend ds scc-defs cms calls
+      (_, None) -> False
 
 eval-measure-list: list/List MeasureExpr -> list/List (String, Arithmetic) -> Option (list/List Arithmetic)
 eval-measure-list ms subst = case ms of
@@ -542,27 +563,50 @@ find-def-by-name wanted defs = case defs of
   [] -> None
   d : rest -> if d.name == wanted then Some d else find-def-by-name wanted rest
 
-callee-measures-for: list/List Decl -> list/List MeasureExpr -> String -> Option (list/List MeasureExpr)
-callee-measures-for ds fallback callee-name =
-  case find-decreases-hint callee-name ds of
-    Some raw -> parse-decreases-measures raw
-    None -> Some fallback
+all-calls-descend: list/List Decl -> list/List CoreDefinition -> list/List Arithmetic -> list/List CallSite -> Bool
+all-calls-descend ds scc-defs cms calls = all descends calls where
+  descends: CallSite -> Bool
+  descends cs = case (find-def-by-name (cs.cs-callee) scc-defs, written-measure ds (cs.cs-callee)) of
+    (Some callee, Some callee-ms) -> case zip-args-to-subst-at 0 (cs.cs-env) (parameter-names ds callee) (cs.cs-args) of
+      (call-env, Some csubst) -> case eval-measure-list callee-ms csubst of
+        Some rms -> measure-lex-proves (call-env.te-hyps) cms rms
+        None -> False
+      (_, None) -> False
+    _ -> False
 
-all-calls-descend: list/List Decl -> list/List CoreDefinition -> list/List MeasureExpr -> list/List Arithmetic -> list/List CallSite -> Bool
-all-calls-descend ds scc-defs measures cms calls = case calls of
-  [] -> True
-  cs : rest ->
-    case find-def-by-name (cs.cs-callee) scc-defs of
-      None -> False
-      Some callee-def ->
-        (case (callee-def.clauses, callee-measures-for ds measures (callee-def.name)) of
-          ((CoreClause _ cpats _) : _, Some callee-ms) ->
-            (case zip-args-to-subst-at 0 (cs.cs-env) cpats (cs.cs-args) of
-              (_, None) -> False
-              (call-env, Some csubst) -> case eval-measure-list callee-ms csubst of
-                None -> False
-                Some rms -> measure-lex-proves (call-env.te-hyps) cms rms && all-calls-descend ds scc-defs measures cms rest)
-          other -> False)
+written-measure: (seq: OptionSequencing) => list/List Decl -> String -> Option (list/List MeasureExpr)
+written-measure ds name = do
+  raw <- find-decreases-hint name ds
+  parse-decreases-measures raw
+
+undeclared-measure-error: list/List Decl -> CoreDefinition -> Option String
+undeclared-measure-error ds def = case written-measure ds (def.name) of
+  None -> None
+  Some measures -> list/head (filter-map (undeclared-name-error ds def) (concat-map measure-names measures))
+
+undeclared-name-error: list/List Decl -> CoreDefinition -> String -> Option String
+undeclared-name-error ds def name =
+  let
+    found = length-nat (filter (\declared -> declared == Some name) names)
+    function = "`" <> short-global-name (def.name) <> "`"
+    uses-name = "`#[decreases]` uses `" <> name <> "`, "
+  in if found == 1 then None
+  else if found == 0 then Some (uses-name <> "which is not a parameter in the signature of " <> function <> hint)
+  else Some (uses-name <> "but the signature of " <> function <> " has more than one parameter with that name")
+  where
+    names: list/List (Option String)
+    names = signature-names ds def
+    uses: list/List (Option String, CorePattern)
+    uses = concat-map (\(CoreClause _ pats _) -> zip names pats) (def.clauses)
+    named-here: (Option String, CorePattern) -> Option (Option String, UType)
+    named-here use = case use of
+      (declared, CPVar _ ty _ bound) | bound == name -> Some (declared, ty)
+      _ -> None
+    hint: String
+    hint = case filter-map named-here uses of
+      (Some declared, _) : _ -> ". The signature calls it `" <> declared <> "`."
+      (None, ty) : _ -> ". Write `(" <> name <> ": " <> display-type-text ty <> ")` to name it."
+      [] -> ""
 
 check-explicit-decreases-def: Store -> list/List Decl -> TermEnv -> list/List CoreDefinition -> CoreDefinition -> Option String
 check-explicit-decreases-def st ds base-env scc-defs def =
@@ -723,7 +767,7 @@ clause-frames: list/List String -> CoreDefinition -> TermEnv -> list/List CoreCl
 clause-frames names def env clauses = case clauses of
   [] -> []
   CoreClause _ pats body : rest ->
-    let entry-env = pattern-entry-facts pats (scheme-binder-facts (def.scheme) (clause-param-subst pats) env) in
+    let entry-env = pattern-entry-facts pats (scheme-binder-facts (def.scheme) pats env) in
     let (calls, _) = collect-calls-in-term 512 names entry-env body in
     let guards = case calls of
           [] -> []
@@ -845,7 +889,7 @@ collect-local-groups-clauses: CoreDefinition -> TermEnv -> list/List CoreClause 
 collect-local-groups-clauses def base-env clauses = case clauses of
   [] -> []
   CoreClause _ pats body : rest ->
-    let entry-env = pattern-entry-facts pats (scheme-binder-facts (def.scheme) (clause-param-subst pats) (scheme-param-facts (def.scheme) base-env)) in
+    let entry-env = pattern-entry-facts pats (scheme-binder-facts (def.scheme) pats (scheme-param-facts (def.scheme) base-env)) in
     let (_, grps) = collect-calls-in-term 512 [] entry-env body in
     grps <> collect-local-groups-clauses def base-env rest
 
@@ -968,17 +1012,15 @@ divergence-roots defs roots = case defs of
   [] -> roots
   d : rest -> divergence-roots rest (if def-calls-diverge-effect d then (d.name) : roots else roots)
 
--- Only these attributes affect the SCC checks. Preserve source order for
--- the first matching decreases clause, including unqualified names.
+-- | The declarations that the checks below read, in source order.
 termination-attributes: list/List Decl -> list/List Decl
-termination-attributes ds = case ds of
-  [] -> []
-  (DInlineHint sp name (Ok h)) : rest ->
-    if h == "diverges" || string-starts-with "decreases:" h then
-      (DInlineHint sp name (Ok h)) : termination-attributes rest
-    else termination-attributes rest
-  (DModuleProfile sp tag) : rest -> (DModuleProfile sp tag) : termination-attributes rest
-  other : rest -> termination-attributes rest
+termination-attributes ds = filter relevant ds where
+  relevant: Decl -> Bool
+  relevant d = case d of
+    DInlineHint _ _ (Ok h) -> h == "diverges" || string-starts-with "decreases:" h
+    DModuleProfile _ _ -> True
+    DSig _ name _ -> option/is-some (find-decreases-hint name ds)
+    _ -> False
 
 -- Probe each definition & check non-diverges ones
 process-sccs: (String -> Bool) -> CompileTuning -> String -> list/List Decl -> Store -> CallGraph -> list/List (String, list/List (Nat, UType), CoreTerm) -> HashMap String CoreDefinition -> list/List (list/List String) -> (list/List CandidateInfo, list/List String, Store)
@@ -995,7 +1037,9 @@ process-sccs productive tuning home ds st graph helpers all-defs sccs = case scc
       -- Use its exact binding index for the outer cycle only. Mixed
       -- groups and local recursive helpers still need termination.
       let reason-opt = if all (\d -> productive ((d: CoreDefinition).name)) scc-defs then None
-                       else verify-scc-terminates st2 ds (with-helpers helpers empty-term-env) (graph.callees) scc-defs in
+                       else case filter-map (undeclared-measure-error ds) scc-defs of
+                         reason : _ -> Some reason
+                         [] -> verify-scc-terminates st2 ds (with-helpers helpers empty-term-env) (graph.callees) scc-defs in
       case reason-opt of
         Some reason -> (more-cands, more-proved, add-error (hd.s) reason st2)
         None ->

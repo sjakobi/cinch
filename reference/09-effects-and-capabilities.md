@@ -155,6 +155,14 @@ The checker proves most loops terminating without an annotation. It accepts:
 - **A checked step.** In the `Some next` arm of `case checked-add-i64 e 1 of`, `next` is the exact sum, and the room left below the top of the carrier is the measure. `checked-sub-*` falls towards the bottom the same way.
 - **A callee's refined result.** The checker does not look inside a helper, but it reads the helper's result type, which the helper's own body was checked against. `step: (i: Nat) -> { r: Nat | i < r }` lets `walk n (step i)` advance, and `Option (Char, { w: Nat | 1 <= w })` lets a decoder loop move by the width it was handed. When the type also says the width fits the buffer (`{ w: Nat | 1 <= w && i + w <= bytes/len b }`), the loop needs no bound check of its own: the room left in the buffer is the measure. The promise is read at the arguments the call passed, so it bounds the caller's cursor only when that cursor is the one handed over. The helper builds that pair with its second component checked against the refinement where it stands, so `Some (c, w)` needs `1 <= w` and `i + w <= bytes/len b` to hold on that branch.
 
+The measure in `#[decreases(expr)]` refers to the parameters by their names in the signature. The names bound by a clause are not in scope, and neither are names that appear only inside a type alias. In the following function, the measure is `hi - lo`, although the clause calls the parameters `a` and `b`:
+
+```cinch
+#[decreases(hi - lo)]
+span: (lo: Nat) -> (hi: Nat) -> Nat
+span a b = if a < b then 1 + span (a + 1) b else 0
+```
+
 A derived measure is checked by the same proof as a written `#[decreases(expr)]`. When a loop's progress is a fact about a helper's result, state that fact as a refinement on the helper's result type; write `#[decreases(expr)]` when the measure itself is something the guards do not show.
 
 `#[diverges]` is non-viral on callers by default, stays opaque to the type and proof kernel, and records transitively in compiled `.cpk` interfaces. Its return type must be provably inhabited (`Nonempty`, a type with at least one value such as `Int`, never an empty type) so a diverging function cannot forge impossible evidence. Emptiness is structural: a data type with no constructors is empty, and so is one each of whose constructors needs a value of an empty type; a bare type variable needs a `Nonempty a =>` constraint. Both compilers refuse the same programs, with one narrowing: the self-hosted compiler reads a type that comes from a compiled interface as inhabited, because an abstract export shows it no constructors.

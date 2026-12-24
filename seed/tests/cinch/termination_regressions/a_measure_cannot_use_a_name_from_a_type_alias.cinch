@@ -1,0 +1,8 @@
+-- #363
+-- expect: refuse "`#[decreases]` uses `hi`, which is not a parameter in the signature of `span`"
+
+type Rest = (hi: Nat) -> Nat
+
+#[decreases(hi - lo)]
+span: (lo: Nat) -> Rest
+span lo hi = if lo < hi then 1 + span (lo + 1) hi else 0

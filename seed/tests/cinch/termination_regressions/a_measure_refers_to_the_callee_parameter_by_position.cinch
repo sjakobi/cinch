@@ -1,0 +1,7 @@
+-- `spin 4 5` calls `spin 4 5` (#363).
+-- expect: refuse "#[decreases" "spin"
+
+#[decreases(n)]
+spin: (n: Nat) -> (m: Nat) -> Nat
+spin n 0 = 0
+spin m n = if n == 0 then 0 else spin (n - 1) n

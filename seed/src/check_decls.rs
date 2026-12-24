@@ -1078,6 +1078,8 @@ struct ModuleEquations {
     world_groups: std::collections::BTreeSet<usize>,
     /// Each group is numbered by the position of its first equation.
     groups: Vec<Vec<usize>>,
+    /// The equations are dropped once the module is checked.
+    released: bool,
 }
 
 impl ModuleEquations {
@@ -5048,6 +5050,7 @@ impl Checker {
             }
             self.decreases_attrs.insert(fn_key.to_string(), (measures, dec_span));
         }
+        self.signature_params.insert(fn_key.to_string(), Self::signature_param_names(ty));
         if let Some(hp) = set.hotpatch {
             self.record_hotpatch_entry(&module, "fn", &name.text, hp);
         }
@@ -12021,7 +12024,8 @@ impl Checker {
                 BodyRelease::All => true,
             };
             if can_release_user_eqs && releasable {
-                if let Some(mod_eqs) = self.top_eqs_by_module.get(name) {
+                if let Some(mod_eqs) = self.top_eqs_by_module.get_mut(name) {
+                    mod_eqs.released = true;
                     for (index, group) in mod_eqs.groups.iter().enumerate() {
                         if mod_eqs.world_groups.contains(&index) { continue; }
                         for &pos in group {
@@ -14214,44 +14218,20 @@ impl Checker {
                 // verified when that module finished checking. A later module's
                 // pass would read its calls in the wrong scope, since the reader
                 // resolves each call head through the module being checked, so
-                // only the current module's cycles are verified here.
+                // only the current module's cycles are verified here. The final
+                // pass over the whole program skips them all, because the
+                // equations of every module have been released by then.
                 for &m_idx in &members {
                     let (mod_m, name_m) = &names[m_idx];
-                    if *mod_m != self.current_module {
+                    if *mod_m != self.current_module || self.top_eqs_by_module.get(mod_m).is_some_and(|eqs| eqs.released) {
                         continue;
                     }
                     let id = fn_id(mod_m, name_m);
-                    if let Some((measures, dec_span)) = self.decreases_attrs.get(id.as_str()).cloned() {
-                        let eq_arcs: Vec<Arc<ast::Equation>> = self
-                            .top_eqs_by_module
-                            .get(mod_m)
-                            .and_then(|me| {
-                                me.groups
-                                    .iter()
-                                    .find(|g| g.first().map(|&p| self.top_eqs[p].1.as_str()) == Some(name_m.as_str()))
-                                    .map(|g| g.iter().map(|&p| Arc::clone(&self.top_eqs[p].2)).collect())
-                            })
-                            .unwrap_or_default();
-                        let eq_refs: Vec<&ast::Equation> = eq_arcs.iter().map(|e| e.as_ref()).collect();
-                        let mut doms = Vec::new();
-                        if let Some(scheme) = self.top_schemes.get(&(mod_m.clone(), name_m.clone())) {
-                            let mut cur = &scheme.ty;
-                            loop {
-                                match cur {
-                                    Ty::Fun(d, _, _, c) => {
-                                        doms.push(d.as_ref().clone());
-                                        cur = c.as_ref();
-                                    }
-                                    Ty::Pi { dom, cod, .. } => {
-                                        doms.push(dom.as_ref().clone());
-                                        cur = cod.as_ref();
-                                    }
-                                    _ => break,
-                                }
-                            }
-                        }
-                        self.verify_decreases_attribute(mod_m, name_m, &eq_refs, &doms, &measures, dec_span)?;
-                    }
+                    let (Some(measure), Some((eqs, doms))) = (self.decreases_for(id.as_str()), self.cycle_member_source(mod_m, name_m)) else {
+                        return Err(Error::plain(format!("cannot check `#[decreases]` on `{name_m}`: its signature or clauses are missing")));
+                    };
+                    let eq_refs: Vec<&ast::Equation> = eqs.iter().map(|e| e.as_ref()).collect();
+                    self.verify_decreases_attribute(mod_m, name_m, &eq_refs, &doms, &measure)?;
                 }
                 continue;
             }
@@ -14302,8 +14282,15 @@ impl Checker {
 
     /// A definition's termination measure: the one it declares, or the one
     /// `synthesize_cycle_measures` proved for its cycle.
-    fn decreases_for(&self, id: &str) -> Option<&(Vec<ast::Term>, ast::Span)> {
-        self.decreases_attrs.get(id).or_else(|| self.synth_decreases.get(id))
+    fn decreases_for(&self, id: &str) -> Option<Measure> {
+        match self.decreases_attrs.get(id) {
+            Some((components, span)) => Some(Measure {
+                params: self.signature_params.get(id).cloned().unwrap_or_default(),
+                components: components.clone(),
+                span: *span,
+            }),
+            None => self.synth_decreases.get(id).cloned(),
+        }
     }
 
     /// The equations and parameter domains of a top-level definition of the
@@ -14342,9 +14329,8 @@ impl Checker {
     ///
     /// The candidates are the gaps the members' own guards state
     /// (`guard_measure_candidates`), each read positionally: `bytes-len b -
-    /// i` in a member whose parameters are `b i` is "the length of parameter
-    /// 0 minus parameter 1", and is tried at every member under that
-    /// member's own parameter names. A cycle often has a member that calls a
+    /// i` in a clause whose parameters are `b i` is "the length of parameter
+    /// 0 minus parameter 1". A cycle often has a member that calls a
     /// peer without advancing (a dispatcher handing the same index to a
     /// worker), so each shape is also tried with a second, constant component
     /// ranking the members: a call that leaves the gap unchanged must then go
@@ -14364,7 +14350,6 @@ impl Checker {
         const MAX_MEMBERS: usize = 6;
         const MAX_SHAPES: usize = 8;
         const MAX_ATTEMPTS: usize = 48;
-        const SLOT: char = '\u{1}';
         if members.len() < 2 || members.len() > MAX_MEMBERS {
             return false;
         }
@@ -14377,37 +14362,14 @@ impl Checker {
             name: String,
             eqs: Vec<Arc<ast::Equation>>,
             doms: Vec<Ty>,
-            /// The name every equation gives the parameter at each position,
-            /// when they agree and bind it as a plain variable.
-            positions: Vec<Option<String>>,
         }
-        fn rename(t: &ast::Term, map: &HashMap<String, String>) -> Option<ast::Term> {
-            Some(match t {
-                ast::Term::Var(p) if p.quals.is_empty() => match map.get(p.name.text.as_str()) {
-                    Some(to) => ast::Term::Var(ast::VarPath {
-                        quals: Vec::new(),
-                        name: ast::Name::new(to, p.name.span),
-                    }),
-                    None => t.clone(),
-                },
-                ast::Term::Var(_) | ast::Term::Int(..) => t.clone(),
-                ast::Term::Infix(terms, ops, span) => ast::Term::Infix(
-                    terms.iter().map(|x| rename(x, map)).collect::<Option<Vec<_>>>()?,
-                    ops.clone(),
-                    *span,
-                ),
-                ast::Term::App(f, args, span) => ast::Term::App(
-                    f.clone(),
-                    args.iter().map(|x| rename(x, map)).collect::<Option<Vec<_>>>()?,
-                    *span,
-                ),
-                ast::Term::Neg(inner, span) => ast::Term::Neg(Box::new(rename(inner, map)?), *span),
-                _ => return None,
-            })
-        }
-        /// A span-free spelling, to tell two shapes apart.
-        fn key(t: &ast::Term, out: &mut String) {
+        /// A spelling without spans, in which a parameter is given by its position.
+        /// Shapes that differ only in parameter names have the same key.
+        fn key(t: &ast::Term, shape: &Measure, out: &mut String) {
             match t {
+                ast::Term::Var(p) if p.quals.is_empty() && shape.position(&p.name.text).is_some() => {
+                    out.push_str(&format!("#{}", shape.position(&p.name.text).unwrap_or_default()));
+                }
                 ast::Term::Var(p) => {
                     for q in &p.quals {
                         out.push_str(&q.text);
@@ -14424,37 +14386,24 @@ impl Checker {
                             out.push_str(&ops[i - 1].text);
                             out.push(' ');
                         }
-                        key(x, out);
+                        key(x, shape, out);
                     }
                     out.push(')');
                 }
                 ast::Term::App(f, args, _) => {
                     out.push('(');
-                    key(f, out);
+                    key(f, shape, out);
                     for a in args {
                         out.push(' ');
-                        key(a, out);
+                        key(a, shape, out);
                     }
                     out.push(')');
                 }
                 ast::Term::Neg(inner, _) => {
                     out.push('-');
-                    key(inner, out);
+                    key(inner, shape, out);
                 }
                 _ => out.push('?'),
-            }
-        }
-        fn slots_of(t: &ast::Term, out: &mut Vec<usize>) {
-            match t {
-                ast::Term::Var(p) => {
-                    if let Some(n) = p.name.text.strip_prefix(SLOT).and_then(|d| d.parse::<usize>().ok()) {
-                        out.push(n);
-                    }
-                }
-                ast::Term::Infix(terms, _, _) => terms.iter().for_each(|x| slots_of(x, out)),
-                ast::Term::App(_, args, _) => args.iter().for_each(|x| slots_of(x, out)),
-                ast::Term::Neg(inner, _) => slots_of(inner, out),
-                _ => {}
             }
         }
         let mut group: Vec<Member> = Vec::with_capacity(members.len());
@@ -14465,44 +14414,15 @@ impl Checker {
                 return false;
             }
             let Some((eqs, doms)) = self.cycle_member_source(module, name) else { return false };
-            let Some(first) = eqs.first() else { return false };
-            let positions: Vec<Option<String>> = (0..first.pats.len())
-                .map(|pos| {
-                    let mut agreed: Option<&str> = None;
-                    for eq in &eqs {
-                        match eq.pats.get(pos) {
-                            Some(ast::Pat::Var(n, _)) if agreed.is_none_or(|a| a == n.text) => {
-                                agreed = Some(n.text.as_str());
-                            }
-                            _ => return None,
-                        }
-                    }
-                    agreed.map(str::to_owned)
-                })
-                .collect();
-            group.push(Member { id, module: module.clone(), name: name.clone(), eqs, doms, positions });
+            group.push(Member { id, module: module.clone(), name: name.clone(), eqs, doms });
         }
-        // The shapes, each member's candidates abstracted over its parameter
-        // positions, in member order and without repeats.
-        let mut shapes: Vec<ast::Term> = Vec::new();
+        let mut shapes: Vec<Measure> = Vec::new();
         let mut seen: HashSet<String> = HashSet::new();
         for member in &group {
-            let to_slot: HashMap<String, String> = member
-                .positions
-                .iter()
-                .enumerate()
-                .filter_map(|(pos, n)| n.as_ref().map(|n| (n.clone(), format!("{SLOT}{pos}"))))
-                .collect();
             let eq_refs: Vec<&ast::Equation> = member.eqs.iter().map(|e| e.as_ref()).collect();
-            for candidate in Self::guard_measure_candidates(&eq_refs) {
-                let Some(shape) = rename(&candidate, &to_slot) else { continue };
-                let mut used = Vec::new();
-                slots_of(&shape, &mut used);
-                if used.is_empty() {
-                    continue;
-                }
+            for shape in Self::guard_measure_candidates(&eq_refs) {
                 let mut k = String::new();
-                key(&shape, &mut k);
+                key(&shape.components[0], &shape, &mut k);
                 if seen.insert(k) {
                     shapes.push(shape);
                 }
@@ -14550,45 +14470,22 @@ impl Checker {
         }
         let mut attempts = 0usize;
         for shape in &shapes {
-            // The shape at each member, under that member's parameter names.
-            let mut instances: Vec<ast::Term> = Vec::with_capacity(group.len());
-            for member in &group {
-                let mut used = Vec::new();
-                slots_of(shape, &mut used);
-                if used.iter().any(|&pos| member.positions.get(pos).is_none_or(|n| n.is_none())) {
-                    break;
-                }
-                let from_slot: HashMap<String, String> = member
-                    .positions
-                    .iter()
-                    .enumerate()
-                    .filter_map(|(pos, n)| n.as_ref().map(|n| (format!("{SLOT}{pos}"), n.clone())))
-                    .collect();
-                match rename(shape, &from_slot) {
-                    Some(instance) => instances.push(instance),
-                    None => break,
-                }
-            }
-            if instances.len() != group.len() {
-                continue;
-            }
             for ranking in &rankings {
                 if attempts >= MAX_ATTEMPTS {
                     return false;
                 }
                 attempts += 1;
                 for (i, member) in group.iter().enumerate() {
-                    let span = member.eqs[0].span;
-                    let mut measures = vec![instances[i].clone()];
+                    let mut measure = shape.clone();
                     if let Some(rank) = ranking {
-                        measures.push(ast::Term::Int(rank[i].to_string(), span));
+                        measure.components.push(ast::Term::Int(rank[i].to_string(), shape.span));
                     }
-                    self.synth_decreases.insert(member.id.clone(), (measures, span));
+                    self.synth_decreases.insert(member.id.clone(), measure);
                 }
                 let proved = group.iter().all(|member| {
                     let eq_refs: Vec<&ast::Equation> = member.eqs.iter().map(|e| e.as_ref()).collect();
-                    let (measures, span) = self.synth_decreases[member.id.as_str()].clone();
-                    self.verify_decreases_attribute(&member.module, &member.name, &eq_refs, &member.doms, &measures, span)
+                    let measure = &self.synth_decreases[member.id.as_str()];
+                    self.verify_decreases_attribute(&member.module, &member.name, &eq_refs, &member.doms, measure)
                         .is_ok()
                 });
                 if proved {
@@ -15970,18 +15867,7 @@ impl Checker {
     /// it (well-founded and strictly decreasing at each recursive call)
     /// before the definition is accepted, exactly as for a written
     /// `#[decreases(...)]`.
-    fn guard_measure_candidates(eqs: &[&ast::Equation]) -> Vec<ast::Term> {
-        fn param_names(eqs: &[&ast::Equation]) -> HashSet<String> {
-            let mut out = HashSet::new();
-            for eq in eqs {
-                for p in &eq.pats {
-                    if let ast::Pat::Var(n, _) = p {
-                        out.insert(n.text.clone());
-                    }
-                }
-            }
-            out
-        }
+    fn guard_measure_candidates(eqs: &[&ast::Equation]) -> Vec<Measure> {
         fn var_name(t: &ast::Term) -> Option<&str> {
             match t {
                 ast::Term::Var(p) if p.quals.is_empty() => Some(p.name.text.as_str()),
@@ -16415,9 +16301,19 @@ impl Checker {
                 _ => {}
             }
         }
-        let params = param_names(eqs);
-        let mut out = Vec::new();
+        let mut measures = Vec::new();
+        let mut seen = HashSet::new();
         for eq in eqs {
+            let names: Vec<Option<String>> = eq
+                .pats
+                .iter()
+                .map(|p| match p {
+                    ast::Pat::Var(n, _) => Some(n.text.clone()),
+                    _ => None,
+                })
+                .collect();
+            let params: HashSet<String> = names.iter().flatten().cloned().collect();
+            let mut out = Vec::new();
             let mut eq_map = HashMap::new();
             for d in &eq.locals {
                 match d {
@@ -16436,10 +16332,14 @@ impl Checker {
                 visit(g, &params, &eq_map, &mut out);
             }
             visit(&eq.body, &params, &eq_map, &mut out);
+            out.retain(|t| seen.insert(format!("{t:?}")));
+            measures.extend(out.into_iter().map(|component| Measure {
+                params: names.clone(),
+                components: vec![component],
+                span: eq.span,
+            }));
         }
-        let mut seen = HashSet::new();
-        out.retain(|t| seen.insert(format!("{t:?}")));
-        out
+        measures
     }
 
     /// Genuine verification of `#[decreases(e1, ..., ek)]`:
@@ -16453,8 +16353,7 @@ impl Checker {
         name: &str,
         eqs: &[&ast::Equation],
         doms: &[Ty],
-        measures: &[ast::Term],
-        dec_span: ast::Span,
+        measure: &Measure,
     ) -> Result<()> {
         use crate::omega::omega_entails;
         use crate::types::IdxCmp;
@@ -17771,6 +17670,10 @@ impl Checker {
                         }
                     }
                 }
+                ast::Pat::As(n, inner, span) => {
+                    record_pat_constraints(&ast::Pat::Var(n.clone(), *span), outer_rv, env, shadow_seq, false);
+                    record_pat_constraints(inner, Some(&n.text), env, shadow_seq, false);
+                }
                 _ => {}
             }
         }
@@ -17809,7 +17712,7 @@ impl Checker {
             module: &str,
             pat: &ast::Pat,
             ty: &Ty,
-            param_subst: &[(String, String)],
+            param_subst: &HashMap<String, ITerm>,
             env: &mut DecEnv,
         ) {
             let tz = checker.uni.zonk(ty);
@@ -17837,14 +17740,9 @@ impl Checker {
                         }
                     }
                     if let Some(rv) = checker.refine_view(&tz) {
-                        let mut pred = rv.pred;
-                        for (formal, actual) in param_subst {
-                            if formal != &rv.binder {
-                                pred = pred.subst(formal, &ITerm::Var(actual.clone().into()));
-                            }
-                        }
-                        pred = pred.subst(&rv.binder, &ITerm::Var(v.text.clone().into()));
-                        env.hyps.push(baked_lengths(&pred));
+                        let mut map = param_subst.clone();
+                        map.insert(rv.binder.to_string(), ITerm::Var(v.text.clone().into()));
+                        env.hyps.push(baked_lengths(&subst_pterm_map(&rv.pred, &map)));
                     }
                     env.var_tys.insert(v.text.clone(), tz);
                 }
@@ -18247,21 +18145,12 @@ impl Checker {
                     && callee_reaches_caller(checker, module, callee_name, self_name);
 
                 if in_syntactic_group || in_runtime_scc {
-                    // Determine the callee's formal parameter names & measures.
-                    let (callee_param_names, callee_measures, callee_measure_iterms): (
-                        Vec<Option<String>>,
-                        Vec<ast::Term>,
-                        Vec<Option<ITerm>>,
-                    ) = if callee_name == self_name {
-                        (
-                            param_names.to_vec(),
-                            measures.to_vec(),
-                            measures.iter().map(|m| term_to_iterm(m, Rd { checker, module, locals: &env.bound_names, measure: true })).collect(),
-                        )
+                    // The callee's measure refers to the callee's parameter names.
+                    let (callee_param_names, callee_measures): (Vec<Option<String>>, Vec<ast::Term>) = if callee_name == self_name {
+                        (param_names.to_vec(), measures.to_vec())
                     } else {
                         let callee_id = fn_id(module, callee_name);
-                        let Some((c_measures, _)) = checker.decreases_for(callee_id.as_str())
-                        else {
+                        let Some(callee) = checker.decreases_for(callee_id.as_str()) else {
                             return Err(Error::at(
                                 term.span(),
                                 format!(
@@ -18269,48 +18158,29 @@ impl Checker {
                                 ),
                             ));
                         };
-                        if c_measures.len() != measures.len() {
+                        if callee.components.len() != measures.len() {
                             return Err(Error::at(
                                 term.span(),
                                 format!(
                                     "mutually recursive `#[decreases]` calls between `{self_name}` and `{callee_name}` must have the same measure tuple length ({} vs {})",
                                     measures.len(),
-                                    c_measures.len()
+                                    callee.components.len()
                                 ),
                             ));
                         }
-                        let c_eqs: Vec<Arc<ast::Equation>> = checker
-                            .top_eqs_by_module
-                            .get(module)
-                            .and_then(|me| {
-                                me.groups
-                                    .iter()
-                                    .find(|g| g.first().map(|&p| checker.top_eqs[p].1.as_str()) == Some(callee_name))
-                                    .map(|g| g.iter().map(|&p| Arc::clone(&checker.top_eqs[p].2)).collect())
-                            })
-                            .unwrap_or_default();
-                        let arity = c_eqs.first().map(|e| e.pats.len()).unwrap_or(0);
-                        let mut c_pnames = vec![None; arity];
-                        for eq in &c_eqs {
-                            for (idx, p) in eq.pats.iter().enumerate() {
-                                if idx < arity && c_pnames[idx].is_none() {
-                                    if let ast::Pat::Var(n, _) = p {
-                                        c_pnames[idx] = Some(n.text.clone());
-                                    }
-                                }
-                            }
-                        }
-                        let mut c_locals_vec: Vec<String> = Vec::new();
-                        for eq in &c_eqs {
-                            for p in &eq.pats {
-                                collect_pat_bound_vars(p, &mut c_locals_vec);
-                            }
-                        }
-                        let c_locals: std::collections::HashSet<String> = c_locals_vec.into_iter().collect();
-                        let c_iterms =
-                            c_measures.iter().map(|m| term_to_iterm(m, Rd { checker, module, locals: &c_locals, measure: true })).collect();
-                        (c_pnames, c_measures.clone(), c_iterms)
+                        let arity = checker
+                            .cycle_member_source(module, callee_name)
+                            .and_then(|(eqs, _)| eqs.first().map(|e| e.pats.len()))
+                            .unwrap_or(0);
+                        let mut params = callee.params;
+                        params.resize(arity, None);
+                        (params, callee.components)
                     };
+                    let callee_locals: HashSet<String> = callee_param_names.iter().flatten().cloned().collect();
+                    let callee_measure_iterms: Vec<Option<ITerm>> = callee_measures
+                        .iter()
+                        .map(|m| term_to_iterm(m, Rd { checker, module, locals: &callee_locals, measure: true }))
+                        .collect();
 
                     if call_args.len() < callee_param_names.len() {
                         return Err(Error::at(
@@ -18671,7 +18541,7 @@ impl Checker {
                             }
                             record_pat_constraints(&arm.pat, scrut_name, &mut alt_env, shadow_seq, true);
                             if let Some(sty) = &scrut_ty {
-                                record_pat_types(checker, module, &arm.pat, sty, &[], &mut alt_env);
+                                record_pat_types(checker, module, &arm.pat, sty, &HashMap::new(), &mut alt_env);
                             }
                             if let Some(exact) = checked_step_fact(
                                 scrut,
@@ -19197,52 +19067,81 @@ impl Checker {
         }
 
         let group = self.rec_group(name);
-        // The measure expression is read before any one equation's environment
-        // exists, so the names it must not resolve through the arithmetic table
-        // are the union of every equation's bound names. That over-approximates
-        // the locals in scope for any single clause, which can only make the
-        // reader refuse more.
-        let measure_locals: std::collections::HashSet<String> = {
-            let mut names = Vec::new();
-            for eq in eqs {
-                for pat in &eq.pats {
-                    collect_pat_bound_vars(pat, &mut names);
+        let measures = measure.components.as_slice();
+        let dec_span = measure.span;
+        let arity = eqs.first().map_or(0, |eq| eq.pats.len());
+        let mut param_names = measure.params.clone();
+        param_names.resize(arity, None);
+        let measure_locals: HashSet<String> = param_names.iter().flatten().cloned().collect();
+        let measure_iterms: Vec<Option<ITerm>> =
+            measures.iter().map(|m| term_to_iterm(m, Rd { checker: self, module, locals: &measure_locals, measure: true })).collect();
+        for (j, iterm) in measure_iterms.iter().enumerate() {
+            let mut used = Vec::new();
+            match iterm {
+                Some(it) => it.free_vars(&mut used),
+                None => {
+                    return Err(Error::at(
+                        dec_span,
+                        format!(
+                            "`#[decreases]` measure component #{} on `{name}` must be an integer arithmetic expression or structural parameter",
+                            j + 1
+                        ),
+                    ));
                 }
             }
-            names.into_iter().collect()
-        };
-        let init_measure_iterms: Vec<Option<ITerm>> =
-            measures.iter().map(|m| term_to_iterm(m, Rd { checker: self, module, locals: &measure_locals, measure: true })).collect();
-        let init_measure_struct_vars: Vec<Option<String>> = measures
-            .iter()
-            .map(|m| {
-                if let ast::Term::Var(p) = m {
-                    if p.quals.is_empty() {
-                        Some(p.name.text.clone())
-                    } else {
-                        None
+            for used in &used {
+                match measure.position(used) {
+                    Some(pos) if pos < arity => {}
+                    Some(_) => {
+                        return Err(Error::at(
+                            dec_span,
+                            format!("`#[decreases]` uses `{used}`, but the clauses of `{name}` take fewer parameters than the signature"),
+                        ));
                     }
-                } else {
-                    None
+                    None => {
+                        let bound_at = eqs.iter().find_map(|eq| {
+                            eq.pats.iter().position(|p| matches!(p, ast::Pat::Var(n, _) if n.text == *used))
+                        });
+                        let hint = match bound_at.map(|pos| (param_names[pos].as_ref(), doms.get(pos))) {
+                            Some((Some(declared), _)) => format!(". The signature calls it `{declared}`."),
+                            Some((None, Some(ty))) => format!(". Write `({used}: {})` to name it.", self.uni.zonk(ty)),
+                            _ => String::new(),
+                        };
+                        return Err(Error::at(
+                            dec_span,
+                            format!("`#[decreases]` uses `{used}`, which is not a parameter in the signature of `{name}`{hint}"),
+                        ));
+                    }
                 }
-            })
-            .collect();
-        for (j, m_it) in init_measure_iterms.iter().enumerate() {
-            if m_it.is_none() && init_measure_struct_vars[j].is_none() {
-                return Err(Error::at(
-                    dec_span,
-                    format!(
-                        "`#[decreases]` measure component #{} on `{name}` must be an integer arithmetic expression or structural parameter",
-                        j + 1
-                    ),
-                ));
             }
         }
         let mut shadow_seq: usize = 0;
         for eq in eqs {
+            // The variable for each parameter in this clause.
+            let roots: Vec<String> = eq
+                .pats
+                .iter()
+                .enumerate()
+                .map(|(pos, pat)| match pat {
+                    ast::Pat::Var(n, _) | ast::Pat::As(n, _, _) => n.text.clone(),
+                    // No variable in the source contains `#`.
+                    _ => format!("{}#{pos}", param_names[pos].as_deref().unwrap_or("_")),
+                })
+                .collect();
+            let root_of: HashMap<String, ITerm> = param_names
+                .iter()
+                .zip(&roots)
+                .filter_map(|(name, root)| Some((name.clone()?, ITerm::Var(root.clone().into()))))
+                .collect();
             let mut env = DecEnv {
-                measure_struct_vars: init_measure_struct_vars.clone(),
-                measure_iterms: init_measure_iterms.clone(),
+                measure_struct_vars: measures
+                    .iter()
+                    .map(|m| match m {
+                        ast::Term::Var(p) if p.quals.is_empty() => measure.position(&p.name.text).map(|pos| roots[pos].clone()),
+                        _ => None,
+                    })
+                    .collect(),
+                measure_iterms: measure_iterms.iter().map(|it| it.as_ref().map(|it| subst_iterm_map(it, &root_of))).collect(),
                 local_eqs: Vec::new(),
                 alias_sides: Vec::new(),
                 // Every variable the head patterns bind is a local name: a
@@ -19263,7 +19162,7 @@ impl Checker {
                 sorts: crate::types::Sorts::default(),
                 var_tys: HashMap::new(),
             };
-            let mut param_subst: Vec<(String, String)> = Vec::new();
+            let mut param_subst: HashMap<String, ITerm> = HashMap::new();
             let mut scheme_preds: Vec<PTerm> = Vec::new();
             if let Some(scheme) = self.top_schemes.get(&(module.to_string(), name.to_string())) {
                 let mut cur_ty = &scheme.ty;
@@ -19271,16 +19170,16 @@ impl Checker {
                 loop {
                     match cur_ty {
                         Ty::Pi { var, cod, .. } => {
-                            if let Some(ast::Pat::Var(pn, _)) = eq.pats.get(idx) {
-                                param_subst.push((var.to_string(), pn.text.clone()));
-                                param_subst.push((format!("$a{idx}"), pn.text.clone()));
+                            if let Some(root) = roots.get(idx) {
+                                param_subst.insert(var.to_string(), ITerm::Var(root.clone().into()));
+                                param_subst.insert(format!("$a{idx}"), ITerm::Var(root.clone().into()));
                             }
                             idx += 1;
                             cur_ty = cod.as_ref();
                         }
                         Ty::Fun(_, _, _, cod) => {
-                            if let Some(ast::Pat::Var(pn, _)) = eq.pats.get(idx) {
-                                param_subst.push((format!("$a{idx}"), pn.text.clone()));
+                            if let Some(root) = roots.get(idx) {
+                                param_subst.insert(format!("$a{idx}"), ITerm::Var(root.clone().into()));
                             }
                             idx += 1;
                             cur_ty = cod.as_ref();
@@ -19294,23 +19193,18 @@ impl Checker {
                     }
                 }
             }
-            let mut param_names: Vec<Option<String>> = Vec::with_capacity(eq.pats.len());
-            for (i, pat) in eq.pats.iter().enumerate() {
-                let pname = match pat {
-                    ast::Pat::Var(n, _) => Some(n.text.clone()),
-                    _ => None,
-                };
-                if let Some(dty) = doms.get(i) {
+            for ((pat, root), dty) in eq.pats.iter().zip(&roots).zip(doms) {
+                let whole = ast::Pat::Var(ast::Name::new(root, pat.span()), pat.span());
+                record_pat_types(self, module, &whole, dty, &param_subst, &mut env);
+                if !matches!(pat, ast::Pat::Var(..)) {
                     record_pat_types(self, module, pat, dty, &param_subst, &mut env);
                 }
-                record_pat_constraints(pat, pname.as_deref(), &mut env, &mut shadow_seq, false);
-                param_names.push(pname);
             }
-            for mut sp in scheme_preds {
-                for (formal, actual) in &param_subst {
-                    sp = sp.subst(formal, &ITerm::Var(actual.clone().into()));
-                }
-                env.hyps.push(baked_lengths(&sp));
+            for (pat, root) in eq.pats.iter().zip(&roots) {
+                record_pat_constraints(pat, Some(root), &mut env, &mut shadow_seq, false);
+            }
+            for sp in &scheme_preds {
+                env.hyps.push(baked_lengths(&subst_pterm_map(sp, &param_subst)));
             }
             // Walk equation-local `where` bindings (`eq.locals`) before `eq.guard` and `eq.body`
             // (matching elaboration order in `check_decls.rs:12877`).
@@ -21507,8 +21401,8 @@ impl Checker {
                         let mut self_ok = false;
                         let mut probe_calls: Option<Vec<LogicalCallSite>> = None;
                         if !eager_self_cycle {
-                            if let Some((measures, dec_span)) = self.decreases_attrs.get(id.as_str()).cloned() {
-                                if self.verify_decreases_attribute(&module, name, eqs, &doms_safety, &measures, dec_span).is_ok()
+                            if let Some(measure) = self.decreases_for(id.as_str()) {
+                                if self.verify_decreases_attribute(&module, name, eqs, &doms_safety, &measure).is_ok()
                                     && self.verify_local_cycles_after_self_proof(id, name, &term_params, term_body, &local_rec_members, eqs[0].span).is_ok()
                                 {
                                     self_ok = true;
@@ -21529,15 +21423,7 @@ impl Checker {
                                         let fallback_ok = structural_proof_for(eqs, &doms_safety, &facts, eqs[0].span).is_some()
                                             || sct_termination_proof_for(eqs, &doms_safety, &facts, &display).is_ok()
                                             || Self::guard_measure_candidates(eqs).iter().any(|m| {
-                                                self.verify_decreases_attribute(
-                                                    &module,
-                                                    name,
-                                                    eqs,
-                                                    &doms_safety,
-                                                    std::slice::from_ref(m),
-                                                    eqs[0].span,
-                                                )
-                                                .is_ok()
+                                                self.verify_decreases_attribute(&module, name, eqs, &doms_safety, m).is_ok()
                                             });
                                         if fallback_ok
                                             && self.verify_local_cycles_after_self_proof(id, name, &term_params, term_body, &local_rec_members, eqs[0].span).is_ok()
@@ -21597,8 +21483,8 @@ impl Checker {
                     } else {
                         (param_ids.clone(), &body)
                     };
-                    if let Some((measures, dec_span)) = self.decreases_attrs.get(id.as_str()).cloned() {
-                        self.verify_decreases_attribute(&module, name, eqs, &doms_safety, &measures, dec_span)?;
+                    if let Some(measure) = self.decreases_for(id.as_str()) {
+                        self.verify_decreases_attribute(&module, name, eqs, &doms_safety, &measure)?;
                         self.verify_local_cycles_after_self_proof(id, name, &term_params, term_body, &local_rec_members, eqs[0].span)?;
                     } else {
                         match self.check_termination_with_group(id, &term_params, term_body, eqs[0].span, name, false, &local_rec_members) {
@@ -21619,15 +21505,7 @@ impl Checker {
                                 let fallback_ok = structural_proof_for(eqs, &doms_safety, &facts, eqs[0].span).is_some()
                                     || sct_termination_proof_for(eqs, &doms_safety, &facts, &display).is_ok()
                                     || Self::guard_measure_candidates(eqs).iter().any(|m| {
-                                        self.verify_decreases_attribute(
-                                            &module,
-                                            name,
-                                            eqs,
-                                            &doms_safety,
-                                            std::slice::from_ref(m),
-                                            eqs[0].span,
-                                        )
-                                        .is_ok()
+                                        self.verify_decreases_attribute(&module, name, eqs, &doms_safety, m).is_ok()
                                     });
                                 if fallback_ok {
                                     self.verify_local_cycles_after_self_proof(id, name, &term_params, term_body, &local_rec_members, eqs[0].span)?;

@@ -47,9 +47,9 @@ export MeasureExpr, MLit, MVar, MBytesLen, MStringLen, MArrayLen, MVectorLen, ML
   MSub, MMul
 export TermEnv (..), empty-term-env, with-helpers, with-hyp, bind-given, prove-omega, prove-unsat
 export arith-var, short-global-name, unwrap-app, unwrap-wrappers, lookup-let-rhs, resolve-local-id
-export parse-decreases-measures, eval-measure-at
+export parse-decreases-measures, measure-names, eval-measure-at
 export type-bounds-for-var, refinement-prop, pattern-entry-facts, scheme-param-facts,
-  scheme-binder-facts
+  scheme-binder-facts, bound-parameter
 export term-cond, term-arith, arg-arith-with-facts, bind-let-facts, case-arm-facts,
   guard-measures-in-term
 export cond-branch-facts, has-diverge-effect
@@ -1267,15 +1267,15 @@ scheme-param-facts sc env =
   let hs = scheme-reqs-props (scheme-requirements sc) in
   TermEnv (hs <> env.te-hyps) (env.te-var-tys) (env.te-let-map) (env.te-nonneg) (env.te-givens) (env.te-helpers)
 
--- A requirement names the scheme's own binders and a clause names its
--- patterns. A parameter is one value under both names.
-scheme-binder-names: UType -> list/List (Nat, String)
-scheme-binder-names ty = case ty of
-  UPi id name _ _ body -> (id, name) : scheme-binder-names body
-  UFun _ body -> scheme-binder-names body
-  UFunEff _ _ body -> scheme-binder-names body
-  URequire _ body -> scheme-binder-names body
-  UUsageArrow _ body -> scheme-binder-names body
+-- | The id, name and type of each parameter that the signature names.
+signature-parameters: UType -> list/List (Option (Nat, String, UType))
+signature-parameters ty = case ty of
+  UPi id name domain _ body -> Some (id, name, domain) : signature-parameters body
+  UFun _ body -> None : signature-parameters body
+  UFunEff _ _ body -> None : signature-parameters body
+  UProofFun _ _ body -> None : signature-parameters body
+  URequire _ body -> signature-parameters body
+  UUsageArrow _ body -> signature-parameters body
   other -> []
 
 required-props: UType -> list/List Proposition
@@ -1294,16 +1294,27 @@ scheme-body-requirements ty = case ty of
   UUsageArrow _ body -> scheme-body-requirements body
   other -> []
 
-binder-links: list/List (Nat, String) -> list/List (String, Arithmetic) -> list/List Proposition
-binder-links binders named = case binders of
-  [] -> []
-  (id, name) : rest -> case lookup-named-arith name named of
-    Some value -> PCompare Equal (arith-var id) value : binder-links rest named
-    None -> binder-links rest named
+-- Requirements refer to the parameters of the signature, but each clause has
+-- variables of its own for them. These equations identify the two.
+parameter-link: (Option (Nat, String, UType), CorePattern) -> list/List Proposition
+parameter-link (declared, pat) = case (declared, bound-parameter pat) of
+  (Some (id, _, domain), Some (_, bound)) -> PCompare Equal (arith-var id) (arith-var bound) : (case unwrap-carrier domain of
+    UCon "Bytes" _ -> [PCompare Equal (bytes-len-var id) (bytes-len-var bound)]
+    _ -> [])
+  _ -> []
 
-scheme-binder-facts: Scheme -> list/List (String, Arithmetic) -> TermEnv -> TermEnv
-scheme-binder-facts sc named env =
-  TermEnv (binder-links (scheme-binder-names (scheme-body sc)) named <> scheme-body-requirements (scheme-body sc) <> env.te-hyps) (env.te-var-tys) (env.te-let-map) (env.te-nonneg) (env.te-givens) (env.te-helpers)
+-- | The variable, if any, that a pattern binds to the whole argument.
+bound-parameter: CorePattern -> Option (String, Nat)
+bound-parameter pat = case pat of
+  CPVar _ _ id name -> Some (name, id)
+  CPErasedValue _ _ id name -> Some (name, id)
+  CPAs _ _ id name _ -> Some (name, id)
+  _ -> None
+
+scheme-binder-facts: Scheme -> list/List CorePattern -> TermEnv -> TermEnv
+scheme-binder-facts sc pats env =
+  let links = concat-map parameter-link (zip (signature-parameters (scheme-body sc)) pats) in
+  TermEnv (links <> scheme-body-requirements (scheme-body sc) <> env.te-hyps) (env.te-var-tys) (env.te-let-map) (env.te-nonneg) (env.te-givens) (env.te-helpers)
 
 case-arm-facts: TermEnv -> CoreTerm -> CorePattern -> TermEnv
 case-arm-facts env scrut pat =
@@ -1519,6 +1530,20 @@ lookup-named-arith: String -> list/List (String, Arithmetic) -> Option Arithmeti
 lookup-named-arith name pairs = case pairs of
   [] -> None
   (k, v) : rest -> if k == name then Some v else lookup-named-arith name rest
+
+measure-names: MeasureExpr -> list/List String
+measure-names expr = case expr of
+  MLit _ -> []
+  MVar name -> [name]
+  MBytesLen name -> [name]
+  MStringLen name -> [name]
+  MArrayLen name -> [name]
+  MVectorLen name -> [name]
+  MListLen name -> [name]
+  MNeg inner -> measure-names inner
+  MAdd x y -> measure-names x <> measure-names y
+  MSub x y -> measure-names x <> measure-names y
+  MMul x y -> measure-names x <> measure-names y
 
 eval-measure-at: MeasureExpr -> list/List (String, Arithmetic) -> Option Arithmetic
 eval-measure-at expr subst = case expr of

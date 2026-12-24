@@ -1,0 +1,7 @@
+-- `flip 5 5 True` never returns (#363).
+-- expect: refuse "#[decreases" "flip"
+
+#[decreases(n)]
+flip: (n: Nat) -> (m: Nat) -> Bool -> Nat
+flip n m True = if 0 < n then flip (n - 1) (m + 1) False else 0
+flip m n False = if 0 < n then flip (m + 1) (n - 1) True else 0

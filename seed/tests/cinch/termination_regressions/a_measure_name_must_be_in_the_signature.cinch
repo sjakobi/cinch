@@ -1,0 +1,6 @@
+-- #363
+-- expect: refuse "`#[decreases]` uses `k`, which is not a parameter in the signature of `down`. Write `(k: Nat)` to name it."
+
+#[decreases(k)]
+down: Nat -> Nat
+down k = if k == 0 then 0 else down (k - 1)

@@ -1,0 +1,26 @@
+-- #363
+-- expect: check
+
+#[decreases(hi - lo)]
+span: (lo: Nat) -> (hi: Nat) -> Bool -> Nat
+span _ _ False = 0
+span lo hi True = if lo < hi then 1 + span (lo + 1) hi True else 0
+
+#[decreases(n)]
+down: (n: Nat) -> Nat
+down k = if k == 0 then 0 else down (k - 1)
+
+#[decreases(xs)]
+size: (xs: List Nat) -> Nat
+size (Cons _ rest) = 1 + size rest
+size Nil = 0
+
+#[decreases(xs)]
+size-as: (xs: List Nat) -> Nat
+size-as whole@(Cons _ rest) = 1 + size-as rest
+size-as Nil = 0
+
+#[decreases(n)]
+swap: (n: Nat) -> (m: Nat) -> Bool -> Nat
+swap n m True = if 0 < n then swap (n - 1) m False else 0
+swap m n False = if 0 < m then swap (m - 1) n True else 0

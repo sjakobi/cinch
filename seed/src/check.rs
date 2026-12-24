@@ -343,6 +343,21 @@ impl Drop for UniRollbackGuard<'_> {
     }
 }
 
+/// A termination measure. The `components` refer to the parameters by the names
+/// in `params`, which has an entry for each parameter.
+#[derive(Clone)]
+struct Measure {
+    params: Vec<Option<String>>,
+    components: Vec<ast::Term>,
+    span: ast::Span,
+}
+
+impl Measure {
+    fn position(&self, name: &str) -> Option<usize> {
+        self.params.iter().position(|p| p.as_deref() == Some(name))
+    }
+}
+
 struct CheckerUnifier(RefCell<Unifier>);
 
 impl Default for CheckerUnifier {
@@ -9180,11 +9195,13 @@ struct Checker {
     reaches_uncancellable_diverges: HashSet<String>,
     /// M1.2c: `#[decreases(expr, ...)]` attributes attached per `Module.name`.
     decreases_attrs: HashMap<String, (Vec<ast::Term>, ast::Span)>,
+    /// The parameter names in the signature of each `Module.name`.
+    signature_params: HashMap<String, Vec<Option<String>>>,
     /// Measures the checker found for a mutual recursion cycle whose members
     /// carry no `#[decreases(...)]` of their own and have no size-change
     /// descent. Each was proved by `verify_decreases_attribute` exactly as a
     /// written measure is; a peer call reads its callee's measure from here.
-    synth_decreases: HashMap<String, (Vec<ast::Term>, ast::Span)>,
+    synth_decreases: HashMap<String, Measure>,
     /// M1.2c: modules carrying `#![profile "jpl"]`.
     #[allow(dead_code)]
     profile_jpl_modules: HashSet<String>,
@@ -10042,6 +10059,7 @@ impl Checker {
             diverges_reached: HashSet::new(),
             reaches_uncancellable_diverges: HashSet::new(),
             decreases_attrs: HashMap::new(),
+            signature_params: HashMap::new(),
             synth_decreases: HashMap::new(),
             profile_jpl_modules: HashSet::new(),
             branch_has_cancel_checkpoint: false,
@@ -25482,6 +25500,25 @@ impl Checker {
             return Ok(scheme.ty);
         }
         Ok(Ty::Forall(Box::new(scheme)))
+    }
+
+    fn signature_param_names(ty: &ast::Type) -> Vec<Option<String>> {
+        let mut out = Vec::new();
+        let mut cur = ty;
+        loop {
+            cur = match cur {
+                ast::Type::Forall(_, body, _) | ast::Type::Constraint(_, body, _) | ast::Type::Comp(_, body, _) => body,
+                ast::Type::DepFun(name, _, _, res, _) => {
+                    out.push(Some(name.text.clone()));
+                    res
+                }
+                ast::Type::Fun { res, .. } => {
+                    out.push(None);
+                    res
+                }
+                _ => return out,
+            }
+        }
     }
 
     /// Scan top-level `DepFun` binder names across `Constraint` / `Fun` / `DepFun` spines.
