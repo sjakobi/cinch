@@ -41,7 +41,7 @@ Cinch leapfrogs `tree-sitter`-based linters and untyped AST linters (`hlint`) by
 
 - **`perf/n-plus-one`:** Loops or HOF traversals (`list/map`, `foldable/for-each`, `traversable/traverse`, optics `over .[]` via `meta/param-calls { in_loop = True }`) whose callback transitively calls `#[db-query]` / `#[rpc]` or performs `[Db]`, `[Http]`, or `[Fs]` effects.
 - **`perf/quadratic-concat`:** `String`, `Bytes`, or `List` accumulators updated via `acc <> chunk` inside a self-recursive loop instead of `data/string/Builder` / `data/bytes/build`.
-- **`perf/quadratic-nub`:** `list/nub` on `Ord` or `Hash` element types (`O(N^2)`), steering to `O(N log N)` / `O(N)` deduplication.
+- **`perf/quadratic-nub`:** `list/nub` (`O(N^2)`), steering to `hash-nub` from `data/list/distinct` (`O(N)`) for element types with `Hash`.
 - **`perf/hoist-guard-out-of-resource-scope`:** Pure `pure x` bodies or pure `when` / `unless` / `foldable/for_` guards inside `#[resource-scope]` calls (`db/transact (when b act)` → `when b (db/transact act)`), avoiding empty transactions and pool/lock contention.
 - **`perf/uneliminated-abstraction`:** Unspecialized dictionary calls or unexpected Perceus heap allocations (`meta/fn-allocs`) inside `#[hot-path]` or `#[fip]` functions.
 - **`sql/use-exists-over-get` & `sql/null-equality-trap`:** `is-some <$> db/get id` → `db/exists id`, and SQL `NULL` equality (`== None` / `/= None` in SQL DSL queries) → `sql/is-null`.

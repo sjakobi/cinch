@@ -102,3 +102,9 @@ fn list_bounded_generators_and_subsequences() {
         common::cinch_corpus::source("lib_list", "list_bounded_generators_and_subsequences"),
     );
 }
+
+#[test]
+fn hash_nub() {
+    let src = common::cinch_corpus::source("lib_list", "hash_nub");
+    assert_eq!(run_source(src), Ok(0));
+}

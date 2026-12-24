@@ -607,7 +607,8 @@ join-lists xss = case xss of
 
 -- The list with later duplicates removed, keeping the first
 -- occurrence of each element (`base`'s `nub`; the `Eq` constraint is
--- what decides sameness).
+-- what decides sameness). Quadratic; for long lists of a type with
+-- `Hash`, use `hash-nub` from `data/list/distinct`.
 nub: forall a. (eq: Eq a) => List a -> List a
 nub xs = case xs of
   Nil -> Nil

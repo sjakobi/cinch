@@ -1,0 +1,14 @@
+-- expect: run 0
+import data/list (append, iterate)
+import data/list/distinct (hash-nub, hash-nub-on)
+
+numbers: List Nat
+numbers = iterate 100 (\n -> n + 1) 0
+
+main: Int
+main =
+  if not (hash-nub ([]: List Nat) == []) then 1
+  else if not (hash-nub ["b", "a", "b", "c", "a"] == ["b", "a", "c"]) then 2
+  else if not (hash-nub (append numbers numbers) == numbers) then 3
+  else if not (hash-nub-on byte-length ["one", "three", "two", "four"] == ["one", "three", "four"]) then 4
+  else 0

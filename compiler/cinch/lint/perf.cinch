@@ -338,7 +338,7 @@ check-expr-perf-hazards u fname body =
                     , lf-span = sp
                     , lf-key = u.lu-module <> "::" <> fname <> "::nub"
                     , lf-message = "`list/nub` uses O(n^2) equality scans"
-                    , lf-guidance = "prefer O(n log n) `list/ord-nub` or O(n) `set/from-list`"
+                    , lf-guidance = "for a type with `Hash`, use O(n) `hash-nub` from `data/list/distinct`"
                     , lf-picture = None
                     , lf-fix = None
                     } : acc

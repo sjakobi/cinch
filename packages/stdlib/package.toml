@@ -167,6 +167,7 @@ modules = [
   { path = "data/mutable/vec.cinch" },
   { path = "data/mutable/bytes.cinch" },
   { path = "data/mutable.cinch" },
+  { path = "data/list/distinct.cinch" },
   { path = "effect/state.cinch" },
   { path = "data/array-list.cinch" },
   { path = "data/vector/kernel.cinch" },

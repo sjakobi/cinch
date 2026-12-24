@@ -15,6 +15,54 @@
   "schema": 1,
   "units": [
     {
+      "classes": "O",
+      "symbol": "data/list/distinct.hash-nub"
+    },
+    {
+      "classes": "R",
+      "symbol": "data/list/distinct.hash-nub"
+    },
+    {
+      "classes": "T",
+      "symbol": "data/list/distinct.hash-nub"
+    },
+    {
+      "classes": "OO",
+      "symbol": "data/list/distinct.hash-nub-on"
+    },
+    {
+      "classes": "OR",
+      "symbol": "data/list/distinct.hash-nub-on"
+    },
+    {
+      "classes": "OT",
+      "symbol": "data/list/distinct.hash-nub-on"
+    },
+    {
+      "classes": "RO",
+      "symbol": "data/list/distinct.hash-nub-on"
+    },
+    {
+      "classes": "RR",
+      "symbol": "data/list/distinct.hash-nub-on"
+    },
+    {
+      "classes": "RT",
+      "symbol": "data/list/distinct.hash-nub-on"
+    },
+    {
+      "classes": "TO",
+      "symbol": "data/list/distinct.hash-nub-on"
+    },
+    {
+      "classes": "TR",
+      "symbol": "data/list/distinct.hash-nub-on"
+    },
+    {
+      "classes": "TT",
+      "symbol": "data/list/distinct.hash-nub-on"
+    },
+    {
       "classes": "OO",
       "symbol": "foreign/managed.with-alive"
     },

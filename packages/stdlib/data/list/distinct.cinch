@@ -1,0 +1,34 @@
+-- | Dropping repeated elements from a list, with a hash set.
+
+import data/hash (Hash)
+import data/list (Cons, List, Nil, foldl, reverse)
+import data/mutable (run-mut)
+import data/mutable/hash-set (HashSet)
+import data/mutable/hash-set as hash-set
+import function/combinators (identity)
+import prim/machine (wrapping-add-u64)
+import relation/eq (Eq)
+
+export hash-nub, hash-nub-on
+
+-- | The list with only the first occurrence of each element, in the original
+-- order. Like `list/nub`, but in linear instead of quadratic time.
+hash-nub: forall a. (h: Hash a, eq: Eq a) => List a -> List a
+hash-nub xs = hash-nub-on identity xs
+
+-- | Like `hash-nub`, but elements count as equal when `key` gives the same
+-- result for them.
+hash-nub-on: forall a k. (h: Hash k, eq: Eq k) => (a -> k) -> List a -> List a
+hash-nub-on key xs = run-mut $ do
+  -- Room for every element, so that the set never has to grow. `list/length`
+  -- would need stack space for long lists.
+  seen <- hash-set/with-capacity (foldl (\n _ -> wrapping-add-u64 n 1) 0 xs)
+  nub-from key seen xs Nil
+
+-- `acc` holds the elements kept so far, last one first.
+nub-from: forall r a k. (h: Hash k, eq: Eq k) => (a -> k) -> HashSet r k -> List a -> List a -> [Mut r] List a
+nub-from key seen xs acc = case xs of
+  Nil -> reverse acc
+  Cons x rest -> do
+    is-new <- hash-set/insert seen (key x)
+    nub-from key seen rest (if is-new then Cons x acc else acc)
