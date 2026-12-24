@@ -216,6 +216,7 @@ data WireEvent
   | ExecDiscardAll
   -- | Fatal socket EOF or framing error.
   | FatalTransport
+  deriving (Eq, Show)
 
 -- | Map `WireEvent` to its compact `U8` opcode (`1..26`) for `wire-pod-step`.
 event-code: WireEvent -> U8

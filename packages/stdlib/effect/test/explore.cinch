@@ -25,7 +25,7 @@ export World (..), Claim (..), explore
 data World event state = {
   start: state,
   -- | `None` refuses the event.
-  step: event -> state -> Option state,
+  step: state -> event -> Option state,
   events: List event,
   -- | States beyond this range are not visited.
   within: state -> Bool,
@@ -86,7 +86,7 @@ graph w todo g = case todo of
   Nil -> g
   Cons s rest ->
     let
-      out = filter-map (\e -> option/map (\next -> Edge { before = s, event = e, after = next }) (w.step e s)) w.events
+      out = filter-map (\e -> option/map (\next -> Edge { before = s, event = e, after = next }) (w.step s e)) w.events
       (inside, beyond) = partition (\edge -> w.within edge.after) out
       states = foldl add g.states (map (\edge -> edge.after) inside)
       new = drop (length-nat g.states) states
@@ -104,7 +104,7 @@ add xs x = if elem x xs then xs else append xs (Cons x Nil)
 
 stuck: forall e s. (Show e, Eq s) => World e s -> Graph e s -> Option String
 stuck w g =
-  let moves = \s -> any (\e -> case w.step e s of { Some next -> next /= s; None -> False }) w.events
+  let moves = \s -> any (\e -> case w.step s e of { Some next -> next /= s; None -> False }) w.events
   in option/map (\s -> "nothing changes any more after " <> way w g s Nil) (find (\s -> not (w.final s) && not (moves s)) g.states)
 
 impossible: forall e s. (Eq e, Show e) => World e s -> Graph e s -> Option String
@@ -116,22 +116,24 @@ refute-claim: forall e s. (Eq e, Show e, Eq s) => World e s -> Graph e s -> Clai
 refute-claim w g claim = case claim of
   Always _ p -> option/map (\s -> "fails after " <> way w g s Nil) (find (\s -> not (p s)) g.states)
   EachStep _ p ->
-    let bad = \s -> find (\e -> not (p s e (w.step e s))) w.events
+    let bad = \s -> find (\e -> not (p s e (w.step s e))) w.events
     in find-map (\s -> option/map (\e -> "fails after " <> way w g s (Cons e Nil)) (bad s)) g.states
   LeadsTo _ from to sure ->
     let
       short = filter (\edge -> not (to edge.before) && not (to edge.after)) g.edges
       begin = filter (\s -> from s && not (to s)) g.states
       waits = reach short begin begin
-    in option/map (\s -> "can stay away forever after " <> way w g s Nil) (find (lingers w short sure) waits)
+    in if not (any from g.states) then Some "the first part never holds"
+      else option/map (\s -> "can stay away forever after " <> way w g s Nil) (find (lingers w short sure) waits)
 
 -- Whether a run can use only `edges` from `s` on, and not put off a `sure` event forever.
+-- What happens out of range is unknown, so an event that leads there counts as put off.
 lingers: forall e s. (Eq e, Eq s) => World e s -> List (Edge e s) -> List e -> s -> Bool
 lingers w edges sure s =
   let
     from = \t -> reach edges (Cons t Nil) (Cons t Nil)
     loop = filter (\t -> elem s (from t)) (from s)
-    refuses = \e t -> case w.step e t of { Some _ -> False; None -> True }
+    refuses = \e t -> case w.step t e of { Some next -> not (w.within next); None -> True }
     happens = \e -> any (\edge -> edge.event == e && elem edge.before loop && elem edge.after loop) edges
   in all (\e -> happens e || any (refuses e) loop) sure
 
