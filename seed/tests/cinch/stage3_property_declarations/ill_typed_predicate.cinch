@@ -1,0 +1,12 @@
+next: Bool -> Option Bool
+next b = Some (not b)
+
+machine M
+  state = Bool
+  init = False
+  actions = [next]
+
+property x of M = always (\s -> s + 1)
+
+main: Int
+main = 0

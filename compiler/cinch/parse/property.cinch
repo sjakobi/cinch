@@ -1,0 +1,143 @@
+-- `property NAME of MACHINE = FORM` states what holds for every run of a machine:
+--
+--     property bounded of Mutex = always at-most-two
+--     property drains of Mutex = busy leads-to idle assuming honest
+--     property safe of Mutex = refines Spec by view decreasing rank
+--
+-- Its words are read by their position, so they stay ordinary names elsewhere.
+
+import algebra/semigroup
+import cinch/ast
+import cinch/parse/expr (at-boundary, parse-atom, parse-ctor-name)
+import cinch/parse/pattern (expect-punct-t, parse-value-name)
+import cinch/parse/token (Fix, list-start-span, recover-decl)
+import cinch/parse/type (PBad, POk, Ps, is-punct-t, sp-of)
+import cinch/report
+import data/bool
+import data/bytes
+import data/list
+import data/option (None, Option, Some)
+import data/result (Err, Ok, Result)
+import effect/sequencing (ResultSequencing)
+import function/combinators (snd)
+import text/lex (LToken, TOp, TPunct, TVar, TWord, lt-token)
+import text/lex/token (Span)
+
+export parse-property, starts-property
+
+-- Whether `toks`, the tokens after the word `property`, start a property. A function
+-- may be named `property` as well.
+starts-property: List LToken -> Bool
+starts-property toks = case parse-value-name toks of
+  POk _ rest -> next-word rest == "of"
+  PBad -> False
+
+-- Reads what follows the word `property` at `site`.
+parse-property: Span -> List LToken -> Bytes -> List (String, Fix) -> Ps Decl
+parse-property site toks src fix = case property site toks src fix of
+  Ok (declaration, rest) -> POk declaration rest
+  Err (at, message) -> POk (DUnmodeled at message) (snd (recover-decl toks))
+
+-- A parsed part and the tokens after it, or an error and its place.
+type Parsed a = Result (Span, String) (a, List LToken)
+
+property: (ResultSequencing (Span, String)) => Span -> List LToken -> Bytes -> List (String, Fix) -> Parsed Decl
+property site toks src fix = do
+  (name, after-name) <- need "the name of the property" parse-value-name toks
+  (machine, after-machine) <- need "the name of a machine" parse-ctor-name (without-block (drop 1 after-name))
+  (_, body) <- need "`=`" (\rest -> expect-punct-t rest "=") after-machine
+  (form, after-form) <- parse-form body src fix
+  (assumptions, rest) <- parse-assumption after-form src fix
+  declaration <- if at-boundary rest then declare site name machine form assumptions else Err (list-start-span rest, forms)
+  Ok (declaration, rest)
+
+declare: Span -> String -> String -> Form -> List ContractClause -> Result (Span, String) Decl
+declare site name machine form assumptions = case (form, assumptions) of
+  (Formula _ (ContractDeadlockFree at _), _ : _) -> Err (at, "`deadlock-free` takes no assumption")
+  (Formula kind formula, _) -> Ok (DContract site kind name machine (formula : assumptions))
+  (Refinement abstract view rank, []) -> Ok (DRefines site machine (MkRefinesSyntax abstract view rank))
+  _ -> Err (site, "a refinement takes no assumption")
+
+data Form
+  | Formula: String -> ContractClause -> Form
+  | Refinement: String -> Expr -> Option Expr -> Form
+
+forms: String
+forms = concat-all
+  ["a property is `always P`, `eventually P`, `P leads-to Q`, `always eventually P`, `eventually always P`, "
+  , "`deadlock-free` or `refines M by V`; write a predicate that is not a plain name in parentheses"]
+
+parse-form: (ResultSequencing (Span, String)) => List LToken -> Bytes -> List (String, Fix) -> Parsed Form
+parse-form toks src fix =
+  let site = list-start-span toks
+      about = \kind operator count -> do
+        (predicate, rest) <- operand (drop count toks) src fix
+        Ok (Formula kind (ContractFormula site operator predicate), rest)
+  in case (next-word toks, next-word (drop 1 toks)) of
+    (_, "leads-to") -> parse-leads-to toks src fix
+    ("always", "eventually") -> about "recurrence" "recur" 2
+    ("eventually", "always") -> about "stability" "stable" 2
+    ("always", _) -> about "safety" "always" 1
+    ("eventually", _) -> about "liveness" "eventually" 1
+    ("deadlock-free", _) -> Ok (Formula "safety" (ContractDeadlockFree site "deadlock_free"), drop 1 toks)
+    ("refines", _) -> parse-refinement (drop 1 toks) src fix
+    _ -> parse-leads-to toks src fix
+
+operand: List LToken -> Bytes -> List (String, Fix) -> Parsed Expr
+operand toks src fix = need-or forms (\rest -> parse-atom rest src fix) toks
+
+parse-leads-to: (ResultSequencing (Span, String)) => List LToken -> Bytes -> List (String, Fix) -> Parsed Form
+parse-leads-to toks src fix = do
+  (before, rest) <- operand toks src fix
+  (after, end) <- need-or forms (\ts -> if next-word ts == "leads-to" then parse-atom (drop 1 ts) src fix else PBad) rest
+  Ok (Formula "liveness" (ContractLeadsTo (list-start-span toks) "leads_to" before after), end)
+
+parse-refinement: (ResultSequencing (Span, String)) => List LToken -> Bytes -> List (String, Fix) -> Parsed Form
+parse-refinement toks src fix = do
+  (abstract, after-abstract) <- need "the name of a machine" parse-ctor-name toks
+  (view, after-view) <- need "`by` and a function from the state of this machine to the state of the other"
+    (\rest -> if next-word rest == "by" then parse-atom (drop 1 rest) src fix else PBad) after-abstract
+  case next-word after-view of
+    "decreasing" -> do
+      (rank, end) <- need "a function that gives the rank of a state" (\rest -> parse-atom rest src fix) (drop 1 after-view)
+      Ok (Refinement abstract view (Some rank), end)
+    _ -> Ok (Refinement abstract view None, after-view)
+
+parse-assumption: (ResultSequencing (Span, String)) => List LToken -> Bytes -> List (String, Fix) -> Parsed (List ContractClause)
+parse-assumption toks src fix = case next-word toks of
+  "assuming" -> do
+    (predicate, rest) <- need "a predicate" (\ts -> parse-atom ts src fix) (drop 1 toks)
+    Ok ([ContractAssume (list-start-span toks) predicate], rest)
+  _ -> Ok ([], toks)
+
+-- `of` opens a block, which only a `case` needs: removes its braces and separators.
+without-block: List LToken -> List LToken
+without-block toks = case toks of
+  t : rest | is-punct-t (lt-token t) "{" -> close-block 0 rest
+  _ -> toks
+
+close-block: Nat -> List LToken -> List LToken
+close-block depth toks = case toks of
+  [] -> []
+  t : rest -> case lt-token t of
+    TPunct "{" -> t : close-block (depth + 1) rest
+    TPunct "}" -> if depth == 0 then rest else t : close-block (depth - 1) rest
+    TPunct ";" | depth == 0 -> close-block depth rest
+    _ -> t : close-block depth rest
+
+need: forall a. String -> (List LToken -> Ps a) -> List LToken -> Parsed a
+need what parse toks = need-or ("expected " <> what) parse toks
+
+need-or: forall a. String -> (List LToken -> Ps a) -> List LToken -> Parsed a
+need-or message parse toks = case parse toks of
+  POk part rest -> Ok (part, rest)
+  PBad -> Err (list-start-span toks, message)
+
+-- The word that `toks` starts with, or `""`.
+next-word: List LToken -> String
+next-word toks = case toks of
+  t : _ -> case lt-token t of
+    TVar word -> word
+    TWord word -> word
+    _ -> ""
+  [] -> ""

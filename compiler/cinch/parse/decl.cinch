@@ -40,6 +40,7 @@ import cinch/parse/pragma (
   parse-repr-justify, parse-rewrite, parse-sig-or-eq, parse-static, parse-type-or-family,
   parse-upgrade
 )
+import cinch/parse/property (parse-property, starts-property)
 import cinch/parse/retired (refuse-retired, retired-message, retired-span)
 import cinch/parse/token (
   Fix, PTBench, PTBenchOnly, PTErr, PTOGroup, PTOIgnore, PTOMeasurement, PTORetries, PTOSamples
@@ -877,6 +878,7 @@ parse-decl fuel toks src fix =
         (case parse-machine toks src fix of
           POk decl tail -> POk decl tail
           PBad -> parse-sig-or-eq toks src fix)
+        else if s == "property" && starts-property rest then parse-property (sp-of t) rest src fix
         else if s == "static" then
         (case parse-static (sp-of t) rest src fix of
           POk decl tail -> POk decl tail

@@ -1,0 +1,22 @@
+data Count = { total: Nat, silent: Nat }
+
+work: Count -> Option Count
+work s = if s.silent == 2 then Some (Count { ..s, silent = 1 }) else if s.silent == 1 then Some (Count { ..s, silent = 0 }) else if s.total < 2 then Some (Count { total = s.total + 1, silent = 2 }) else None
+
+up: Nat -> Option Nat
+up n = if n < 2 then Some (n + 1) else None
+
+machine Concrete
+  state = Count
+  init = Count { total = 0, silent = 0 }
+  actions = [work]
+
+machine Spec
+  state = Nat
+  init = 0
+  actions = [up]
+
+property counts of Concrete = refines Spec by (\s -> s.total) decreasing (\s -> s.total)
+
+main: Int
+main = 0

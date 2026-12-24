@@ -1,0 +1,13 @@
+next: Bool -> Option Bool
+next b = Some (not b)
+
+machine M
+  state = Bool
+  init = False
+  actions = [next]
+
+property x of M = deadlock-free
+property x of M = deadlock-free
+
+main: Int
+main = 0

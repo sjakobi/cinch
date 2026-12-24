@@ -856,6 +856,8 @@ rename-decl home visible declarations methods d = case d of
   DContract s keyword name subject clauses ->
     if not (defines-value subject declarations || defines-machine subject declarations) then
       ([], fail s (cat ["the temporal contract `", name, "` names no definition `", home, ".", subject, "`: a contract attaches to a definition or machine of its own module that the checker elaborates (core specification section 10)"]))
+    else if any (is-earlier-property s name) declarations then
+      ([], fail s (cat ["there is already a property `", name, "` in this module"]))
     else case rename-contract-clauses visible (contract-scope subject declarations) clauses of
       (renamed, errors) -> ([DContract s keyword name (global-name home subject) renamed], errors)
   DMachine s name (MkMachineSyntax state-ty init-expr actions fair sf sym max-st obs) ->
@@ -981,6 +983,11 @@ defines-value name declarations = case declarations of
   (DSig s actual ty) : rest -> name == actual || defines-value name rest
   (DFun s actual clauses) : rest -> name == actual || defines-value name rest
   other : rest -> defines-value name rest
+
+is-earlier-property: Span -> String -> Decl -> Bool
+is-earlier-property here name d = case d of
+  DContract at _ other _ _ -> other == name && span-start at < span-start here
+  _ -> False
 
 defines-machine: String -> list/List Decl -> Bool
 defines-machine name declarations = case declarations of

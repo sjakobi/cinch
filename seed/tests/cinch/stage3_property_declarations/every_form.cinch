@@ -1,0 +1,47 @@
+data Light | Red | Green | Broken
+
+switch: Light -> Option Light
+switch light = case light of
+  Red -> Some Green
+  Green -> Some Red
+  Broken -> None
+
+wait: Light -> Option Light
+wait light = Some light
+
+break: Light -> Option Light
+break light = Some Broken
+
+machine Crossing
+  state = Light
+  init = Red
+  actions = [switch, wait, break]
+  fair = [switch, break]
+
+is-green: Light -> Bool
+is-green light = case light of
+  Green -> True
+  _ -> False
+
+is-broken: Light -> Bool
+is-broken light = case light of
+  Broken -> True
+  _ -> False
+
+property safe of Crossing = always (\light -> is-green light || is-broken light || True)
+property breaks of Crossing = eventually is-broken
+property stays-broken of Crossing = eventually always is-broken
+property turns-green of Crossing =
+  always eventually is-green assuming (\light -> not (is-broken light))
+property turns-red of Crossing =
+  is-green leads-to (\light -> not (is-green light))
+    assuming (\light -> not (is-broken light))
+property goes-on of Crossing = deadlock-free
+property is-a-crossing of Crossing = refines Crossing by (\light -> light)
+
+-- The words of a property stay ordinary names.
+property: Int -> Int
+property always = always
+
+main: Int
+main = property 0
