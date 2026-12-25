@@ -96,6 +96,7 @@ any-source-claimed shape partition claims = case claims of
   list/Nil -> False
   list/Cons tp rest -> (eq-i32 tp.partition partition && member tp.topic shape.sources) || any-source-claimed shape partition rest
 
+#[diverges]
 owned-range: TaskShape -> I32 -> list/List TopicPartition -> list/List TopicPartition
 owned-range shape partition claims =
   if ge-i32 partition shape.count then list/Nil
@@ -127,6 +128,7 @@ source-partitions sources partition = case sources of
   list/Nil -> list/Nil
   list/Cons source rest -> list/Cons (TopicPartition { topic = source, partition = partition }) (source-partitions rest partition)
 
+#[diverges]
 expand-range: TaskShape -> I32 -> list/List TopicPartition -> list/List TopicPartition
 expand-range shape partition virtual =
   if ge-i32 partition shape.count then list/Nil

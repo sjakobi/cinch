@@ -1,0 +1,77 @@
+-- expect: run 0
+-- `crypto/tls` asks the kernel whether a message is allowed, but sets the next phase itself.
+import crypto/tls/kernel
+import data/bool
+import data/finite (Finite, enumerate)
+import data/list (List, elem, filter)
+import data/string (to-bytes)
+import effect/test (render-report, report-ok, run-suite)
+import effect/test/explore
+import relation/eq (Eq, (/=), (==))
+import text/show (Show)
+
+data Message deriving (Eq, Show, Finite)
+  | ServerHello | HelloRetryRequest | EncryptedExtensions | CertificateRequest | Certificate
+  | CertificateVerify | Finished | NewSessionTicket | KeyUpdate
+
+data Client deriving (Eq, Show) = { phase: U8, retried: Bool }
+
+client: StateMachine Client Message
+client = StateMachine {
+  start = Client { phase = cli-wait-sh, retried = False },
+  step,
+  events = enumerate (),
+  within = anywhere,
+}
+
+step: Client -> Message -> Option Client
+step c message =
+  let after = case message of
+        HelloRetryRequest -> Client { phase = kernel-step-client-hrr c.phase (if c.retried then 1 else 0), retried = True }
+        _ -> Client { ..c, phase = kernel-step-client-hs c.phase (number message) }
+  in if after.phase == cli-alert then None else Some after
+
+-- RFC 8446, section 4. A HelloRetryRequest is a ServerHello with a special random value.
+number: Message -> U8
+number message = case message of
+  ServerHello -> 2
+  HelloRetryRequest -> 2
+  NewSessionTicket -> 4
+  EncryptedExtensions -> 8
+  Certificate -> 11
+  CertificateRequest -> 13
+  CertificateVerify -> 15
+  Finished -> 20
+  KeyUpdate -> 24
+
+connected: Client -> Bool
+connected c = c.phase == cli-established
+
+afterwards: List Message
+afterwards = [NewSessionTicket, KeyUpdate]
+
+main: [IO] Int
+main = do
+  report <- run-suite $ explore "client" client [
+    every-step "a certificate can't be left out" {
+      when = (\_ _ after -> after.phase == cli-wait-cv),
+      holds = (\_ message _ -> message == Certificate),
+    },
+    every-step "its signature can't be left out" {
+      when = (\before _ after -> before.phase /= cli-wait-fin && after.phase == cli-wait-fin),
+      holds = (\before message _ -> before.phase == cli-wait-cv && message == CertificateVerify),
+    },
+    every-step "Finished ends the handshake" {
+      when = (\before _ after -> not (connected before) && connected after),
+      holds = (\before message _ -> before.phase == cli-wait-fin && message == Finished),
+    },
+    must-refuse "the server can ask for one retry" { when = (\c -> c.retried), events = [HelloRetryRequest] },
+    must-accept "tickets and new keys come later" { when = connected, events = afterwards },
+    must-refuse "there is no second handshake" {
+      when = connected,
+      events = filter (\message -> not (elem message afterwards)) (enumerate ()),
+    },
+    can-reach "every handshake can finish" { from = anywhere, to = connected }
+  ]
+  _ <- ioWrite (to-bytes (render-report report))
+  if report-ok report then 0 else 1

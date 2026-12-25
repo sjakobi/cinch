@@ -5,8 +5,7 @@
 -- `LISTEN`/`NOTIFY` delivery.
 --
 -- Every protocol transition is gated through `postgres/kernel.step-wire`
--- (the exact kernel proved by `by bv_decide` and Models P1-P3 in
--- `postgres/spec`).
+-- (the exact kernel proved by `by bv_decide`).
 
 import algebra/semigroup ((<>))
 import category/functor ((<$>))

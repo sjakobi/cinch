@@ -3,6 +3,8 @@
 import data/bool
 import data/machine
 import data/option
+import relation/eq (Eq)
+import text/show (Show)
 
 export EosControl (..), eos-empty, eos-step, eos-commit-allowed
 export eos-created, eos-restoring, eos-running, eos-open, eos-committing
@@ -57,7 +59,7 @@ data EosControl = {
   phase: U8,
   ack-mask: U8,
   dirty: Bool,
-}
+} deriving (Eq, Show)
 eos-empty: EosControl
 eos-empty = EosControl { phase = eos-created, ack-mask = 0, dirty = False }
 

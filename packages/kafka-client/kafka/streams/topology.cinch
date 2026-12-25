@@ -163,6 +163,7 @@ plan-neighbors node nodes = case nodes of
     if plan-linked node other then list/Cons other.node-id (plan-neighbors node rest)
     else plan-neighbors node rest
 
+#[diverges]
 plan-component: list/List Node -> list/List String -> list/List String -> list/List String
 plan-component nodes todo seen = case todo of
   list/Nil -> seen
@@ -196,6 +197,7 @@ plan-stores stores names = case stores of
     if plan-member store.store-name names then list/Cons store (plan-stores rest names)
     else plan-stores rest names
 
+#[diverges]
 plan-cycle: list/List Node -> list/List String -> list/List String -> Bool
 plan-cycle nodes todo stack = case todo of
   list/Nil -> False

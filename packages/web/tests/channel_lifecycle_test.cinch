@@ -1,0 +1,67 @@
+-- | Every channel event in every phase, for a client that is signed in and for one that isn't.
+
+import algebra/semigroup ((<>))
+import data/bool
+import data/string (to-bytes)
+import effect/test (render-report, report-ok, run-suite)
+import effect/test/explore
+import relation/eq (Eq, (/=), (==))
+import text/show (Show)
+import web/channel/kernel
+
+-- The kernel knows events by number, so the name is for the failure messages.
+data Event deriving (Eq, Show) | Event String U8
+
+join-topic: Event
+join-topic = Event "join" chan-evt-join
+
+push: Event
+push = Event "push" chan-evt-push
+
+heartbeat: Event
+heartbeat = Event "heartbeat" chan-evt-heartbeat
+
+leave: Event
+leave = Event "leave" chan-evt-leave
+
+endings: List Event
+endings = [Event "close" chan-evt-close, Event "timeout" chan-evt-timeout, Event "bad-frame" chan-evt-bad-frame]
+
+-- Whether the client is signed in is settled before the handshake.
+channel: Bool -> StateMachine U8 Event
+channel signed-in = StateMachine {
+  start = chan-state-connecting,
+  step = \phase (Event _ code) ->
+    let result = chan-kernel-step phase (if signed-in then 1 else 0) code
+    in if chan-ok result == 1 then Some (chan-next-state result) else None,
+  events = [Event "handshake" chan-evt-handshake, join-topic, push, heartbeat, leave] <> endings,
+  within = anywhere,
+}
+
+joined: U8 -> Bool
+joined phase = phase == chan-state-joined
+
+leaving: U8 -> Bool
+leaving phase = phase == chan-state-closing || phase == chan-state-closed
+
+main: [IO] Int
+main = do
+  report <- run-suite $ explore "signed in" (channel True) [
+    must-accept "a member can push" { when = joined, events = [push] },
+    must-refuse "nobody else can push" { when = (\phase -> not (joined phase)), events = [push] },
+    every-step "only joining makes a member" {
+      when = (\before _ after -> not (joined before) && joined after),
+      holds = (\_ event _ -> event == join-topic),
+    },
+    can-reach "a client that left can join again" { from = (\phase -> not (leaving phase)), to = joined },
+    must-accept "every connection can be ended" { when = (\phase -> phase /= chan-state-closed), events = endings },
+    every-step "there is no way back from closing" {
+      when = (\before _ _ -> leaving before),
+      holds = (\_ _ after -> leaving after),
+    }
+  ] <> explore "signed out" (channel False) [
+    every-state "a stranger is never a member" { when = anywhere, holds = (\phase -> not (joined phase)) },
+    must-accept "a stranger can stay connected" { when = (\phase -> phase == chan-state-open), events = [heartbeat] }
+  ]
+  _ <- ioWrite (to-bytes (render-report report))
+  if report-ok report then 0 else 1

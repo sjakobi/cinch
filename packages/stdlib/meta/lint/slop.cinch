@@ -5,7 +5,7 @@ import algebra/semigroup ((<>))
 import data/reflect (Span, Symbol)
 import meta/compiler (CompilerDiagnostic, diag)
 
-export sentinel-swallow, impure-kernel, unwired-machine, totality-dodge, passthrough-wrapper
+export sentinel-swallow, impure-kernel, totality-dodge, passthrough-wrapper
 
 sentinel-swallow: Span -> Symbol -> String -> CompilerDiagnostic
 sentinel-swallow sp fn-sym key =
@@ -20,14 +20,7 @@ impure-kernel sp fn-sym key detail =
   diag/error "slop/impure-kernel" sp ("sans-I/O kernel carries runtime I/O boundary: " <> detail)
     |> diag/for-symbol fn-sym
     |> diag/key key
-    |> diag/guidance "keep `*/kernel` 100% pure sans-I/O so both runtime drivers and `machine` specs share it"
-    |> diag/policy 'Architectural
-
-unwired-machine: Span -> String -> String -> CompilerDiagnostic
-unwired-machine sp machine-name key =
-  diag/warning "slop/unwired-machine" sp ("`machine " <> machine-name <> "` defines standalone simulated transitions not wired to a sibling kernel/runtime module")
-    |> diag/key key
-    |> diag/guidance "wire `machine` actions directly to the shipped sans-I/O `*/kernel` functions"
+    |> diag/guidance "keep `*/kernel` 100% pure sans-I/O so the runtime driver and the tests share it"
     |> diag/policy 'Architectural
 
 totality-dodge: Span -> Symbol -> String -> CompilerDiagnostic

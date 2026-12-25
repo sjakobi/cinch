@@ -1,7 +1,7 @@
 //! Offline verification of the pure-Cinch PostgreSQL client package
 //! (`packages/postgres`): its native test suites (built leak-checked and run
-//! without a server), its uncapped protocol models, and mutations of the
-//! proved wire kernel that must fail verification.
+//! without a server), and mutations of the proved wire kernel that must fail
+//! verification.
 //!
 //! The live-server suites (`live_*`) need a running PostgreSQL and are driven
 //! by `packages/postgres/scripts/run-live-matrix.sh` instead.
@@ -52,7 +52,6 @@ fn package_copy(tag: &str) -> PathBuf {
 }
 
 fn setup_env() {
-    std::env::set_var("CINCH_MODEL_FAIL_ON_CAPPED", "1");
     std::env::set_var("CINCH_BASE", Path::new(env!("CARGO_MANIFEST_DIR")).join("../packages/stdlib"));
 }
 
@@ -93,20 +92,23 @@ fn leaked_blocks(out: &Output) -> u64 {
 /// root (suites read `vendor/` and `snapshots/` relative to it), and require
 /// `expected_exit` with zero leaked blocks.
 fn run_suite(suite: &str, expected_exit: i32) {
+    run_suite_in(&package_copy(suite), suite, expected_exit);
+}
+
+fn run_suite_in(dir: &Path, suite: &str, expected_exit: i32) {
     setup_env();
-    let dir = package_copy(suite);
     let exe = dir.join(suite);
     let profile = TargetProfile { reclaim: true, ..TargetProfile::native() };
     common::drive_with_profile(
         Mode::Build,
         StageMode::Refresh,
-        &dir,
+        dir,
         &format!("tests/{suite}.cinch"),
         Some(exe.clone()),
         &profile,
     )
     .unwrap_or_else(|e| panic!("{suite}: build failed: {e}"));
-    let out = run_with_timeout(&exe, &dir);
+    let out = run_with_timeout(&exe, dir);
     assert_eq!(
         out.status.code(),
         Some(expected_exit),
@@ -115,12 +117,38 @@ fn run_suite(suite: &str, expected_exit: i32) {
         String::from_utf8_lossy(&out.stderr),
     );
     assert_eq!(leaked_blocks(&out), 0, "{suite}: leaked blocks\nstderr: {}", String::from_utf8_lossy(&out.stderr));
-    common::cleanup(&dir);
+    common::cleanup(dir);
 }
 
 #[test]
 fn wire_codecs_scram_and_dependent_versions() {
     run_suite("wire_types_pool_test", 0);
+}
+
+/// Run a suite that must fail once `from` is replaced by `to` in the wire kernel.
+fn mutated_kernel_fails(suite: &str, from: &str, to: &str) {
+    let dir = package_copy(&format!("{suite}_mutated"));
+    let path = dir.join("src/postgres/kernel.cinch");
+    let kernel = std::fs::read_to_string(&path).expect("read kernel");
+    assert!(kernel.contains(from));
+    std::fs::write(&path, kernel.replace(from, to)).expect("write kernel");
+    run_suite_in(&dir, suite, 1);
+}
+
+#[test]
+fn every_wire_event_in_every_state() {
+    run_suite("wire_protocol_test", 0);
+    // The kernel once refused a server error during COPY FROM STDIN.
+    let done = "      18 -> pod-allow 6 tx sy ab li gu\n";
+    let error = "      15 -> pod-allow 6 tx sy 1 li gu\n";
+    mutated_kernel_fails("wire_protocol_test", &format!("{done}{error}"), done);
+}
+
+#[test]
+fn check_in_of_every_connection_state() {
+    run_suite("pool_checkin_test", 0);
+    // After `LISTEN` and `SET`, only `UNLISTEN *` would run.
+    mutated_kernel_fails("pool_checkin_test", "  else if ne-u8 li 0 && ne-u8 gu 0 then 3\n", "");
 }
 
 #[test]
@@ -170,29 +198,6 @@ fn schema_reflection_reports_an_unmapped_table() {
 #[test]
 fn parser_accepts_pg19_regression_corpus() {
     run_suite("parser_corpus_test", 200);
-}
-
-/// The protocol machines and their refinements in `postgres/spec` check
-/// with capped model exploration treated as failure.
-#[test]
-fn protocol_models_check_uncapped() {
-    setup_env();
-    let dir = package_copy("spec");
-    std::fs::write(
-        dir.join("tests/spec_check.cinch"),
-        common::cinch_corpus::source("pkg_postgres", "protocol_models_check_uncapped"),
-    )
-    .expect("write spec check entry");
-    let res = common::drive_with_profile(
-        Mode::Check,
-        StageMode::Refresh,
-        &dir,
-        "tests/spec_check.cinch",
-        None,
-        &TargetProfile::native(),
-    );
-    common::cleanup(&dir);
-    res.unwrap_or_else(|e| panic!("postgres/spec must verify uncapped: {e}"));
 }
 
 /// Check `source` as a standalone copy of the wire kernel (it imports only

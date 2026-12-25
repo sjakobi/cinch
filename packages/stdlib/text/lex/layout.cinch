@@ -33,12 +33,12 @@ export tokens
 --     that token's column.
 --   * `where` is restricted to function-local blocks (`f x = e where
 --     ...`); a `where` on a declaration or handler header is refused.
---   * `module`, `signature`, `instance`, `effect`, `prim`, `machine`,
---     `handler`, and an inline `handle ... with <Eff>` use
---     header-triggered blocks: an explicit `{` opens a `{ ; }` block (a
---     header's implicit type binder `{a}` does not), an indented
---     following line opens an implicit block, and a line at or outside
---     the header's column closes an empty `{ }`.
+--   * `module`, `signature`, `instance`, `effect`, `prim`, `handler`,
+--     and an inline `handle ... with <Eff>` use header-triggered blocks:
+--     an explicit `{` opens a `{ ; }` block (a header's implicit type
+--     binder `{a}` does not), an indented following line opens an
+--     implicit block, and a line at or outside the header's column
+--     closes an empty `{ }`.
 --   * `of`, `let`, `do` (skipping a same-line `(Provider)`), and the
 --     `quote-*` forms open layout blocks immediately unless followed by
 --     `{`.
@@ -1040,7 +1040,7 @@ next-token-line-differs toks sp = case toks of
   other -> False
 
 -- The header-triggered constructs: `module`, `signature`, `instance`,
--- `effect`, `prim`, `machine`, `handler`.
+-- `effect`, `prim`, `handler`.
 header-open-info: list/List LToken -> Lay -> Token -> Span -> Bool -> Option HeaderPending
 header-open-info toks l kind sp field-keyword =
   let prev-kind = lay-prev-kind l in
@@ -1061,8 +1061,6 @@ header-open-info toks l kind sp field-keyword =
     Some (HPend (span-col sp) (frame-count (lay-stack l)) False)
   else if is-word-sp kind "prim" && not field-keyword then
     Some (HPend (unsafe-column l sp) (frame-count (lay-stack l)) False)
-  else if is-var-sp kind "machine" && at-boundary && is-con-kind next then
-    Some (HPend (span-col sp) (frame-count (lay-stack l)) False)
   else if is-var-sp kind "handler" && not (is-qual-or-dot prev-kind)
       && is-effect-path-at (drop-n toks 1) then
     Some (HPend (enclosing-col l) (frame-count (lay-stack l)) False)

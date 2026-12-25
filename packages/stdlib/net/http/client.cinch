@@ -12,9 +12,9 @@
 --     Wraps `Net.Http.Proxy.Pool.UpstreamPool` with origin key
 --     `(ipv4, port, tls-flag, proto)` for O(1) keep-alive H1/H2 slot acquire,
 --     idle TTL eviction, EWMA latency tracking, and circuit-breaker tripping.
---     Enforces M16 `noPoisonedPoolReuse`: returns connections to the idle pool
---     ONLY when `h1-client-conn-can-reuse` holds (never returning EOF-framed,
---     unread, non-keep-alive, or smuggled/errored sockets).
+--     Returns connections to the idle pool ONLY when
+--     `h1-client-conn-can-reuse` holds (never returning EOF-framed, unread,
+--     non-keep-alive, or smuggled/errored sockets).
 --   * **Bounded DMA `Alt-Svc` Cache (`#[no-alloc]`):**
 --     Zero-allocation RFC 7838 parser (`http-client-alt-svc-parse-h3-port`)
 --     and 64-slot fixed DMA cache (`http-client-alt-svc-record` /
@@ -998,8 +998,8 @@ pool-acquire hc bid now-ns = pool/acquire hc.pool bid now-ns
 pool-attach-fd: Client -> U16 -> U32 -> Fd -> U8 -> [MVar] Bool
 pool-attach-fd hc bid slot fd proto = attach-fd hc.pool bid slot fd proto
 
--- | M16 `noPoisonedPoolReuse` gate (`#[no-alloc]`): returns a pooled H1
--- slot to idle ONLY when `h1-client-conn-can-reuse conn` is `True`.
+-- | Pool reuse gate (`#[no-alloc]`): returns a pooled H1 slot to idle ONLY
+-- when `h1-client-conn-can-reuse conn` is `True`.
 -- Otherwise releases the slot as closed (`pool-release-close`) and returns
 -- `False` so the caller MUST close the OS `Fd`.
 #[inline(always)] #[no-alloc]

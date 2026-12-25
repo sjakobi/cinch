@@ -1,0 +1,81 @@
+-- expect: run 0
+-- The connection starts two records before the sequence numbers run out.
+import algebra/semigroup ((<>))
+import crypto/tls/kernel
+import data/bool
+import data/finite (Finite, enumerate)
+import data/list (elem)
+import data/string (to-bytes)
+import effect/test (render-report, report-ok, run-suite)
+import effect/test/explore
+import relation/eq (Eq, (/=), (==))
+import relation/ord ((<), (<=), (>), (>=))
+import text/show (Show, show)
+
+data Event deriving (Eq, Show, Finite) | Seal | Open | NewWriteKey | NewReadKey | Close
+
+number: Event -> U8
+number event = case event of
+  Seal -> evt-seal
+  Open -> evt-open
+  NewWriteKey -> evt-tx-key-update
+  NewReadKey -> evt-rx-key-update
+  Close -> evt-close
+
+instance Show RecordState
+  show s = "phase " <> show s.rs-phase
+    <> ", write key " <> show s.rs-tx-epoch <> " record " <> show s.rs-tx-seq
+    <> ", read key " <> show s.rs-rx-epoch <> " record " <> show s.rs-rx-seq
+
+instance Eq RecordState
+  (==) a b = show a == show b
+  (/=) a b = show a /= show b
+
+almost-last: U64
+almost-last = wrapping-sub-u64 kernel-max-seq 2
+
+records: StateMachine RecordState Event
+records = StateMachine {
+  start = record-state-established almost-last almost-last,
+  step = \s event ->
+    let next = kernel-step-record s (number event)
+    in if next.rs-last-ok == 1 then Some next else None,
+  events = enumerate (),
+  within = \s -> few s.rs-tx-epoch s.rs-tx-seq && few s.rs-rx-epoch s.rs-rx-seq,
+}
+
+-- Up to the last record of the first key, and the first two of the next one.
+few: U32 -> U64 -> Bool
+few key record = key <= 1 && (record <= 2 || record >= almost-last)
+
+open: RecordState -> Bool
+open s = s.rs-phase == rec-phase-established
+
+main: [IO] Int
+main = do
+  report <- run-suite $ explore "records" records [
+    every-step "a sealed record uses up its number" {
+      when = (\_ event _ -> event == Seal),
+      holds = (\before _ after -> after.rs-tx-epoch == before.rs-tx-epoch && after.rs-tx-seq > before.rs-tx-seq),
+    },
+    every-step "an opened record uses up its number" {
+      when = (\_ event _ -> event == Open),
+      holds = (\before _ after -> after.rs-rx-epoch == before.rs-rx-epoch && after.rs-rx-seq > before.rs-rx-seq),
+    },
+    every-step "only a new key starts again from zero" {
+      when = (\before _ after -> after.rs-tx-seq < before.rs-tx-seq),
+      holds = (\before event after -> event == NewWriteKey && after.rs-tx-seq == 0 && after.rs-tx-epoch > before.rs-tx-epoch),
+    },
+    must-refuse "the last number isn't used" { when = (\s -> s.rs-tx-seq == kernel-max-seq), events = [Seal] },
+    must-accept "a new key helps when the numbers have run out" {
+      when = (\s -> open s && s.rs-tx-seq == kernel-max-seq),
+      events = [NewWriteKey],
+    },
+    every-step "reading doesn't change the write side" {
+      when = (\_ event _ -> elem event [Open, NewReadKey]),
+      holds = (\before _ after -> after.rs-tx-epoch == before.rs-tx-epoch && after.rs-tx-seq == before.rs-tx-seq),
+    },
+    must-refuse "nothing is sent or read after a close" { when = (\s -> not (open s)), events = enumerate () }
+  ]
+  _ <- ioWrite (to-bytes (render-report report))
+  if report-ok report then 0 else 1

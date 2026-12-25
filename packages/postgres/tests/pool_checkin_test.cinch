@@ -1,0 +1,50 @@
+-- | How `decide-pg-checkin` wants a returned connection cleaned, in every state of a session.
+
+import data/bool
+import data/finite (enumerate)
+import data/list (elem)
+import data/string (to-bytes)
+import effect/test (render-report, report-ok, run-suite)
+import effect/test/explore
+import postgres/kernel
+import relation/eq (Eq, (/=), (==))
+import relation/ord ((<=))
+import text/show (Show)
+
+session: StateMachine ConnState WireEvent
+session = StateMachine {
+  start = ConnState { ..conn-init, wire-phase = Ready },
+  step = step-wire,
+  events = enumerate (),
+  within = \c -> c.pending-syncs <= 2,
+}
+
+verdict: ConnState -> CheckinVerdict
+verdict = decide-pg-checkin False
+
+-- Between two queries, outside of a transaction.
+at-rest: ConnState -> Bool
+at-rest c = c.wire-phase == Ready && c.tx-status == TxIdle
+
+main: [IO] Int
+main = do
+  report <- run-suite $ explore "check-in" session [
+    every-state "only a clean connection is kept as it is" {
+      when = (\c -> verdict c == KeepClean),
+      holds = (\c -> at-rest c && not c.dirty-listen && not c.dirty-guc),
+    },
+    every-state "LISTEN is undone" {
+      when = (\c -> at-rest c && c.dirty-listen),
+      holds = (\c -> elem (verdict c) [UnlistenAndKeep, DiscardAllAndKeep]),
+    },
+    every-state "SET is undone" {
+      when = (\c -> at-rest c && c.dirty-guc),
+      holds = (\c -> elem (verdict c) [ResetGucAndKeep, DiscardAllAndKeep]),
+    },
+    every-step "after a reset, nothing is left to clean" {
+      when = (\_ event _ -> event == ExecDiscardAll),
+      holds = (\_ _ after -> verdict after == KeepClean),
+    }
+  ]
+  _ <- ioWrite (to-bytes (render-report report))
+  if report-ok report then 0 else 1

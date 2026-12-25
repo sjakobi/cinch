@@ -1,0 +1,140 @@
+-- | Every event in every state of the transaction kernel and the two Kafka Streams kernels. The
+-- broker isn't modelled: an acknowledgement is an event that may come at any time.
+
+import data/bool
+import data/finite (cross)
+import data/list (concat, elem, filter, map)
+import data/string (to-bytes)
+import effect/test (render-report, report-ok, run-suite)
+import effect/test/explore
+import kafka/client/kernel as client
+import kafka/streams/kernel
+import relation/eq (Eq, (/=), (==))
+import relation/ord ((<=), (>=))
+import text/show (Show)
+
+-- The kernels know events by number, so the name is for the failure messages.
+data Event deriving (Eq, Show) | Event String U8
+
+-- The second argument tells whether the local store holds everything that was committed.
+data EosEvent deriving (Eq, Show) | EosEvent Event Bool
+
+eos: StateMachine EosControl EosEvent
+eos = StateMachine {
+  start = eos-empty,
+  step = \state (EosEvent (Event _ code) restored) -> eos-step state code restored,
+  events = cross (map EosEvent [
+    Event "restore-start" eos-restore-start, Event "restore-done" eos-restore-done,
+    Event "begin" eos-begin, Event "process" eos-process, Event "outputs-ack" eos-outputs-ack,
+    Event "changelog-ack" eos-changelog-ack, Event "offsets-ack" eos-offsets-ack,
+    Event "request-commit" eos-request-commit, Event "commit-ack" eos-commit-ack,
+    Event "recover" eos-recover, Event "fence" eos-fence, Event "close" eos-close
+  ]) [False, True],
+  within = anywhere,
+}
+
+is: U8 -> EosEvent -> Bool
+is code (EosEvent (Event _ other) _) = code == other
+
+over: EosControl -> Bool
+over s = s.phase == eos-fenced || s.phase == eos-closed
+
+recovery: StateMachine client/StreamsRecovery Event
+recovery = StateMachine {
+  start = client/streams-recovery-empty,
+  step = \state (Event _ code) -> client/streams-recovery-step state code,
+  events = [
+    Event "start-restore" client/st-evt-start-restore, Event "replay" client/st-evt-replay,
+    Event "restore-done" client/st-evt-restore-done, Event "process" client/st-evt-process,
+    Event "begin-commit" client/st-evt-begin-commit, Event "finish-commit" client/st-evt-finish-commit,
+    Event "crash" client/st-evt-crash, Event "close" client/st-evt-close
+  ],
+  within = \s -> s.processed-src <= 3,
+}
+
+-- The first `Bool` tells whether the partition was added to the transaction, the second whether the
+-- producer's epoch is current.
+data TxnEvent deriving (Eq, Show) | TxnEvent Event Bool Bool
+
+transaction: StateMachine U8 TxnEvent
+transaction = StateMachine {
+  start = client/txn-phase-uninit,
+  step = \phase (TxnEvent (Event _ code) added current) ->
+    let result = client/txn-step phase (bit added) (bit current) code
+    in if client/ok result == 1 then Some (client/next result) else None,
+  events = cross (cross (map TxnEvent [
+    Event "init" client/txn-evt-init, Event "begin" client/txn-evt-begin,
+    Event "add-part" client/txn-evt-add-part, Event "produce" client/txn-evt-produce,
+    Event "commit" client/txn-evt-commit, Event "abort" client/txn-evt-abort,
+    Event "fenced" client/txn-evt-fenced, Event "reinit" client/txn-evt-reinit,
+    Event "close" client/txn-evt-close
+  ]) [False, True]) [False, True],
+  within = anywhere,
+}
+
+bit: Bool -> U8
+bit b = if b then 1 else 0
+
+main: [IO] Int
+main = do
+  report <- run-suite $ concat [explore "transaction" transaction [
+    must-accept "an open transaction can commit or abort" {
+      when = (\phase -> phase == client/txn-phase-in-txn),
+      events = filter (\(TxnEvent (Event _ code) _ current) ->
+        current && elem code [client/txn-evt-commit, client/txn-evt-abort]) transaction.events,
+    },
+    must-refuse "the partition has to be added first" {
+      when = anywhere,
+      events = filter (\(TxnEvent (Event _ code) added _) ->
+        code == client/txn-evt-produce && not added) transaction.events,
+    },
+    can-reach "a producer can start a transaction until it is fenced or closed" {
+      from = (\phase -> phase /= client/txn-phase-fenced && phase /= client/txn-phase-closed),
+      to = (\phase -> phase == client/txn-phase-in-txn),
+    }
+  ], explore "exactly once" eos [
+    every-state "a commit has all three acknowledgements" {
+      when = (\s -> s.phase == eos-committing),
+      holds = (\s -> s.ack-mask == 7),
+    },
+    every-step "new input needs new acknowledgements" {
+      when = (\_ event _ -> is eos-process event),
+      holds = (\_ _ after -> after.ack-mask == 0),
+    },
+    every-step "a task runs once its store is restored" {
+      when = (\before _ after -> before.phase /= eos-running && after.phase == eos-running),
+      holds = (\before event _ -> before.phase == eos-restoring && is eos-restore-done event || before.phase == eos-committing),
+    },
+    every-step "a fenced task can only close" {
+      when = (\before _ _ -> over before),
+      holds = (\_ event after -> is eos-close event && after.phase == eos-closed),
+    },
+    must-accept "an open transaction can recover" {
+      when = (\s -> s.phase == eos-open || s.phase == eos-committing),
+      events = filter (is eos-recover) eos.events,
+    },
+    can-reach "a task that isn't over can run" { from = (\s -> not (over s)), to = (\s -> s.phase == eos-running) }
+  ], explore "recovery" recovery [
+    every-state "a running task has caught up" {
+      when = (\s -> s.phase == client/st-phase-running),
+      holds = (\s -> s.store-offset == s.changelog-end),
+    },
+    every-state "only processed input is committed" {
+      when = anywhere,
+      holds = (\s -> s.committed-src <= s.processed-src),
+    },
+    every-step "a commit isn't lost" {
+      when = any-step,
+      holds = (\before _ after -> after.committed-src >= before.committed-src && after.changelog-end >= before.changelog-end),
+    },
+    every-step "a crash goes back to the last commit" {
+      when = (\_ (Event _ code) _ -> code == client/st-evt-crash),
+      holds = (\before _ after -> after.processed-src == before.committed-src),
+    },
+    can-reach "a crashed task can run again" {
+      from = (\s -> s.phase == client/st-phase-created),
+      to = (\s -> s.phase == client/st-phase-running),
+    }
+  ]]
+  _ <- ioWrite (to-bytes (render-report report))
+  if report-ok report then 0 else 1

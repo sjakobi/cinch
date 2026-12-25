@@ -1,0 +1,45 @@
+-- expect: run 0
+import data/bool
+import data/finite (enumerate)
+import data/list (filter)
+import data/sql/kernel
+import data/string (to-bytes)
+import effect/test (render-report, report-ok, run-suite)
+import effect/test/explore
+import relation/eq (Eq, (/=), (==))
+import relation/ord ((<=), (>))
+import text/show (Show)
+
+transaction: StateMachine TxState TxEvent
+transaction = StateMachine {
+  start = tx-init,
+  step = step-tx,
+  events = enumerate (),
+  within = \s -> s.sp-depth <= 3,
+}
+
+in-phase: TxPhase -> TxState -> Bool
+in-phase phase s = s.phase == phase
+
+main: [IO] Int
+main = do
+  report <- run-suite $ explore "transaction" transaction [
+    every-state "an idle connection has nothing left over" {
+      when = in-phase Idle,
+      holds = (\s -> s.sp-depth == 0 && not s.read-only),
+    },
+    must-refuse "after an error, only a rollback helps" {
+      when = in-phase Aborted,
+      events = filter (\event -> event /= Rollback && event /= RollbackTo) (enumerate ()),
+    },
+    must-refuse "XA commits only what was prepared" { when = (\s -> s.phase /= XaPrepared), events = [XaCommit] },
+    must-refuse "a read-only transaction doesn't write" { when = (\s -> s.read-only), events = [QueryRw] },
+    must-accept "a statement can fail" { when = in-phase Active, events = [StmtFail] },
+    must-accept "a savepoint can be returned to" {
+      when = (\s -> (s.phase == Active || s.phase == Aborted) && s.sp-depth > 0),
+      events = [RollbackTo],
+    },
+    can-reach "every transaction can end" { from = anywhere, to = in-phase Idle }
+  ]
+  _ <- ioWrite (to-bytes (render-report report))
+  if report-ok report then 0 else 1

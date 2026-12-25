@@ -16,9 +16,6 @@
 --      `Data.Mutable.Array` and `Data.Mutable.Var` for arbitrary Cinch values.
 --      Freeing a slot overwrites its payload with `None` immediately so values
 --      are released without leaking.
---
--- Formal safety, deadlock-freedom, liveness, and abstract-map refinement proofs
--- live in `Engine.Mem.Slab.Spec` (M1 `SlabMachine`).
 
 import data/bool
 import data/core

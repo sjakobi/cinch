@@ -1,0 +1,106 @@
+-- | Two members join and leave in any order, with a rebalance at any time. The one task reads
+-- both "left" and "right", so whoever has a partition of one needs the same partition of the other.
+
+import algebra/semigroup ((<>))
+import category/monad (Monad, (>>=))
+import data/bool
+import data/finite (Finite, enumerate)
+import data/list (List, any, find-map, is-empty, map)
+import data/option as option
+import data/result (Err, Ok)
+import data/string (join, to-bytes)
+import effect/test (render-report, report-ok, run-suite)
+import effect/test/explore
+import kafka/client/assignor (MemberAssignment, MemberSubscription)
+import kafka/common (TopicPartition)
+import kafka/streams/assignor (task-assigner)
+import kafka/streams/topology (TopologyTask)
+import relation/eq (Eq, (/=), (==))
+import text/show (Show, show)
+
+data Member deriving (Eq) | Away | Owns (List TopicPartition)
+
+instance Show Member
+  show member = case member of
+    Away -> "away"
+    Owns parts -> "[" <> join (map (\p -> p.topic <> "-" <> show p.partition) parts) ", " <> "]"
+
+data Group deriving (Eq, Show) = { a: Member, b: Member }
+
+data Event deriving (Eq, Show, Finite) | JoinA | JoinB | LeaveA | LeaveB | Rebalance
+
+step: Group -> Event -> Option Group
+step group event = case (event, group.a, group.b) of
+  (JoinA, Away, _) -> Some (Group { ..group, a = Owns [] })
+  (JoinB, _, Away) -> Some (Group { ..group, b = Owns [] })
+  (LeaveA, Owns _, _) -> Some (Group { ..group, a = Away })
+  (LeaveB, _, Owns _) -> Some (Group { ..group, b = Away })
+  (Rebalance, _, _) -> rebalance group
+  _ -> None
+
+rebalance: Group -> Option Group
+rebalance group =
+  case task-assigner [
+    TopologyTask { task-name = "join", source-topics = ["left", "right"], task-stores = [] }
+  ] [("left", 2), ("right", 2)] of
+    Err _ -> None
+    Ok assign ->
+      let
+        given = assign (subscription "a" group.a <> subscription "b" group.b)
+        after = \name member -> case member of
+          Away -> Away
+          Owns _ -> Owns (option/from [] (find-map (\m -> if m.member-id == name then Some m.partitions else None) given))
+      in Some (Group { a = after "a" group.a, b = after "b" group.b })
+
+subscription: String -> Member -> List MemberSubscription
+subscription name member = case member of
+  Away -> []
+  Owns parts -> [MemberSubscription { member-id = name, topics = ["left", "right"], owned-partitions = parts }]
+
+has: Member -> String -> I32 -> Bool
+has member topic partition = case member of
+  Away -> False
+  Owns parts -> any (\p -> p.topic == topic && p.partition == partition) parts
+
+task: Member -> I32 -> Bool
+task member partition = has member "left" partition && has member "right" partition
+
+whole: Member -> Bool
+whole member = has member "left" 0 == has member "right" 0 && has member "left" 1 == has member "right" 1
+
+-- Whether both have some partition of `before` and `after`.
+overlap: Member -> Member -> Bool
+overlap before after = case before of
+  Away -> False
+  Owns parts -> any (\p -> has after p.topic p.partition) parts
+
+present: Member -> Bool
+present member = member /= Away
+
+main: [IO] Int
+main = do
+  report <- run-suite $ explore "assignor" (StateMachine {
+    start = Group { a = Away, b = Away },
+    step,
+    events = enumerate (),
+    within = anywhere,
+  }) [
+    every-state "a task gets the same partition of both topics" {
+      when = anywhere,
+      holds = (\g -> whole g.a && whole g.b),
+    },
+    every-state "no partition has two owners" { when = anywhere, holds = (\g -> not (overlap g.a g.b)) },
+    every-step "a partition is given up before it moves" {
+      when = any-step,
+      holds = (\before _ after -> not (overlap before.a after.b) && not (overlap before.b after.a)),
+    },
+    -- In the first one, the old owner gives up what has to move.
+    every-state "after two rebalances, two members share the work" {
+      when = (\g -> present g.a && present g.b),
+      holds = (\g -> option/maybe False
+        (\after -> task after.a 0 && task after.b 1 || task after.a 1 && task after.b 0)
+        (rebalance g >>= rebalance)),
+    }
+  ]
+  _ <- ioWrite (to-bytes (render-report report))
+  if report-ok report then 0 else 1

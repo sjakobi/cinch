@@ -4,7 +4,6 @@ version = "0.1.0"
 
 modules = [
   { name = "postgres/kernel", path = "src/postgres/kernel.cinch" },
-  { name = "postgres/spec", path = "src/postgres/spec.cinch" },
   { name = "postgres/parser/keywords", path = "src/postgres/parser/keywords.cinch" },
   { name = "postgres/parser/tables/yytable", path = "src/postgres/parser/tables/yytable.cinch" },
   { name = "postgres/parser/tables/yycheck", path = "src/postgres/parser/tables/yycheck.cinch" },

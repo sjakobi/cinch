@@ -1,0 +1,70 @@
+-- | Every wire event in every state of `step-wire`, with at most two open syncs.
+
+import data/bool
+import data/finite (enumerate)
+import data/list (elem)
+import data/string (to-bytes)
+import effect/test (render-report, report-ok, run-suite)
+import effect/test/explore
+import postgres/kernel
+import relation/eq (Eq, (/=), (==))
+import relation/ord ((<=), (>), (>=))
+import text/show (Show)
+
+wire: StateMachine ConnState WireEvent
+wire = StateMachine {
+  start = conn-init,
+  step = step-wire,
+  events = enumerate (),
+  within = \c -> c.pending-syncs <= 2,
+}
+
+in-phase: WirePhase -> ConnState -> Bool
+in-phase phase c = c.wire-phase == phase
+
+copying: ConnState -> Bool
+copying c = in-phase CopyIn c || in-phase CopyOut c
+
+becomes: WirePhase -> ConnState -> WireEvent -> ConnState -> Bool
+becomes phase before _ after = not (in-phase phase before) && in-phase phase after
+
+main: [IO] Int
+main = do
+  report <- run-suite $ explore "wire" wire [
+    every-state "a ready connection owes nothing" {
+      when = in-phase Ready,
+      holds = (\c -> c.pending-syncs == 0 && not c.pipeline-aborted),
+    },
+    every-state "copying is inside a sync" { when = copying, holds = (\c -> c.pending-syncs > 0) },
+
+    every-step "only ReadyForQuery settles a sync" {
+      when = (\before _ after -> after.pending-syncs < before.pending-syncs),
+      holds = (\_ event _ -> elem event [RecvReadyIdle, RecvReadyTx, RecvReadyFailed]),
+    },
+    every-step "signing in takes the server's OK" {
+      when = becomes StartupParams,
+      holds = (\_ event _ -> elem event [RecvAuthOkPlain, RecvAuthOkAfterSasl]),
+    },
+    every-step "SASL takes the server's signature" {
+      when = becomes AuthVerified,
+      holds = (\_ event _ -> event == RecvAuthSaslFinalVerified),
+    },
+    must-refuse "SASL can't be skipped once it has begun" {
+      when = (\c -> in-phase AuthSaslInit c || in-phase AuthSaslFinal c),
+      events = [RecvAuthOkPlain, RecvAuthOkAfterSasl],
+    },
+
+    must-accept "a running query can fail" {
+      when = (\c -> in-phase PipelineBusy c || copying c),
+      events = [RecvErrorResponse],
+    },
+    every-step "an error aborts the pipeline" {
+      when = (\_ event _ -> event == RecvErrorResponse),
+      holds = (\_ _ after -> after.pipeline-aborted),
+    },
+    must-accept "copying to the server can end" { when = in-phase CopyIn, events = [SendCopyDone] },
+    must-accept "copying from the server can end" { when = in-phase CopyOut, events = [RecvCopyDone] },
+    can-reach "after copying, the connection can be ready again" { from = copying, to = in-phase Ready }
+  ]
+  _ <- ioWrite (to-bytes (render-report report))
+  if report-ok report then 0 else 1

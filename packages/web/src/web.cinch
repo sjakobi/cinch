@@ -1,7 +1,5 @@
 -- Web: top-level ergonomic facade re-exporting all runtime modules of
--- `cinch/web`. Formal compile-time specification modules (`Web.Resource.Spec`
--- and `Web.Channel.Spec`) are intentionally excluded from this facade so
--- normal imports do not trigger model checking.
+-- `cinch/web`.
 
 import web/types
 import web/codec

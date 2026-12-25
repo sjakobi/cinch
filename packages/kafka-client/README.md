@@ -18,7 +18,7 @@ Pure-Cinch Apache Kafka client and `Kafka.Streams` engine built on top of `kafka
   - `Producer` (idempotent `InitProducerId`, Murmur2/round-robin routing, per-partition `BatchAccumulator`, all 5 compression codecs)
   - `Consumer` (`subscribe`, `assign`, `poll`, `seek`, `seek-to-beginning`, `seek-to-end`, `pause`/`resume`, `commit-sync`, `committed`)
   - `Group` (`FindCoordinator`, Classic Join/Sync/Heartbeat/Leave, KIP-848 `ConsumerGroupHeartbeat`, KIP-932 `ShareGroupHeartbeat`) and partition assignors (`Range`, `RoundRobin`, `Sticky`, `CooperativeSticky`)
-  - Cooperative assignment uses the same `kernel/rebal-transfer` checked by `Kafka.Client.Spec`; partitions remain unassigned until their previous owners advertise revocation.
+  - Cooperative assignment goes through the proved `kernel/rebal-transfer`; partitions remain unassigned until their previous owners advertise revocation.
   - Sticky balancing makes joining members eligible for existing partitions; `group/rejoin-and-sync` preserves member identity and advertises only ownership remaining after local revocation.
   - Active subscriptions require a visible `group/Service` owner: real coordinator join/sync, committed-offset initialization, reset policy, heartbeat-triggered rejoin and generation-fenced commits. `consumer/assign` remains explicit manual assignment and rejects mixing with an active subscription.
   - `Kafka.Client.Group.Runtime` provides `with-group-consumer`, `run-consumer` and `run-batched-consumer`. Its structured bracket owns a dedicated heartbeat worker/socket, stops and joins it before LeaveGroup, and leaves borrowed foreground pools usable.
@@ -37,11 +37,11 @@ Pure-Cinch Apache Kafka client and `Kafka.Streams` engine built on top of `kafka
   - State stores: `KeyValueStore`, `TimestampedKvStore`, `VersionedKvStore`, `TtlKvStore`, `WindowStore`, `SessionStore`
   - Topology description + Graphviz DOT export (`topology/describe`, `topology/to-dot`)
   - `TopologyTestDriver` and live `run-streams-poll-cycle` (`Consumer` → Topology → `Producer`)
-  - `driver/checkpoint`, `driver/crash`, `driver/restore`, and `driver/from-checkpoint` use the same recovery counters/transitions as `Kafka.Client.Spec`; restore discards uncommitted local changes.
+  - `driver/checkpoint`, `driver/crash`, `driver/restore`, and `driver/from-checkpoint` use the recovery counters and transitions of `kafka/client/kernel`; restore discards uncommitted local changes.
   - Checkpoints are in-process values whose durable storage is caller-owned. The live bridge retains outputs on failed delivery and retries before polling again; delivery is **at least once**, not a remote EOS transaction. Callers must restore source offsets alongside checkpoints.
   - `runtime/Streams` is the separate production ExactlyOnceV2 path. Outputs, key/value and window changelog deltas, durable task checkpoints, and actual `TxnOffsetCommit` offsets share one transaction.
   - Connected topology components and partition numbers identify isolated tasks. Input and restore readers use `read_committed`; restoration pauses source processing until broker offsets, checkpoint identity and exact changelog bounds agree.
-  - Formal scope: shipped transition kernels, finite client/environment explorations, checked temporal refinements and scalar bit-vector proofs. Remote Kafka atomicity, stable offset fetch, isolation, and sufficient changelog/tombstone retention remain explicit broker/operator assumptions.
+  - Formal scope: scalar bit-vector proofs about the shipped transition kernels; `tests/test-kernels.cinch` also tries every event in every reachable state of the two Streams kernels. Remote Kafka atomicity, stable offset fetch, isolation, and sufficient changelog/tombstone retention remain explicit broker/operator assumptions.
 
 ## Usage
 
@@ -142,7 +142,7 @@ unknown-member response counts as already released. DNS preparation happens
 outside the controlled service lifetime and is not a bounded resolver API.
 
 Remote broker generation fencing, durable offsets and transaction atomicity
-remain external assumptions, not consequences of the finite local model.
+remain external assumptions, not consequences of the kernel proofs.
 
 ## Transactional Streams
 
@@ -215,7 +215,7 @@ rm -f ./TestClient.cinch
 ```
 
 The compiler checkout runs the shipped native suite, real TCP managed-service
-acceptance, and attached formal contracts with:
+acceptance, and the kernel proofs with:
 
 ```sh
 cd seed
@@ -252,6 +252,5 @@ task isolation, tombstones and malformed/foreign state. Default-loop cases
 exercise actual advertised-host re-preparation and cancellation; an affine
 body's error must not cause callback replay. A separate partial-EndTxn-response
 case requires peer socket closure while the client remains alive, then checks
-fresh broker-truth restoration. Uncapped models check the shipped EOS controller
-and whole-task assigner; mutations of actual commit, restore, Closed, Fenced and
-retained-source guards must produce counterexamples.
+fresh broker-truth restoration. `tests/test-kernels.cinch` tries every event in
+every state of the shipped EOS controller.

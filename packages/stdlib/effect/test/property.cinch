@@ -9,10 +9,8 @@
 -- data structures and failing state-machine traces shrink automatically
 -- without writing manual shrinkers.
 --
--- Use compile-time `machine` declarations for exhaustive small-scope checking
--- (with type-checked `symmetry`, static POR, `refines`, and manifest provenance),
--- and reuse the exact same pure action functions with `prop-check-machine` for
--- fast native randomized simulation over large or unbounded state spaces.
+-- `prop-check-machine` runs a state machine with random events. If there are few enough states to
+-- try every event in each of them, use `effect/test/explore`.
 
 import data/bool
 import data/finite (Finite, enumerate)
@@ -166,7 +164,7 @@ machine-failure-choices f = case f of MachineFailure _ _ _ _ cs -> cs
 -- Internal choice-stream primitives
 -- ---------------------------------------------------------------------
 
--- Local saturating subtraction built from TemporalMc-supported U64 primitives.
+-- Saturating subtraction.
 sub-sat-u64: U64 -> U64 -> U64
 sub-sat-u64 a b = if ge-u64 a b then wrapping-sub-u64 a b else 0
 

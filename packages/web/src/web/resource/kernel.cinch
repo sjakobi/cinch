@@ -1,10 +1,9 @@
 -- Web.Resource.Kernel: pure sans-I/O RFC 9110 Webmachine decision kernel and
 -- bit-vector LRAT proofs (`by bv_decide`).
 --
--- Single source of truth shared by `Web.Resource.Machine` (runtime execution)
--- and `Web.Resource.Spec` (compile-time TLA+/refinement model). All state is
--- packed into a loop-free 32-bit `ResourceKernelInput` descriptor yielding a
--- packed 16-bit outcome `(status:10 | phase:4 | allow_mutation:1 | revalidated:1)`.
+-- Executed at run time by `Web.Resource.Machine`. All state is packed into a
+-- loop-free 32-bit `ResourceKernelInput` descriptor yielding a packed 16-bit
+-- outcome `(status:10 | phase:4 | allow_mutation:1 | revalidated:1)`.
 
 import data/machine
 
@@ -20,7 +19,7 @@ export res-phase-precond, res-phase-mutate, res-phase-respond
 
 -- Packed POD input descriptor, builders, flag getters, and flag setters
 export ResourceKernelInput, rk-flags
-export res-input-from-word, res-input-word, res-input-empty, res-input-default
+export res-input-empty, res-input-default
 export res-flag-method, res-flag-service-available, res-flag-known-method
 export res-flag-uri-too-long, res-flag-method-allowed, res-flag-malformed
 export res-flag-authorized, res-flag-forbidden, res-flag-valid-content-hdrs
@@ -226,16 +225,6 @@ set-bit-u32 word shift bitval =
   let cleared = bit-and-u32 word clear-mask in
   let bit32 = wrapping-shl-u32 (bit-and-u32 (u8-to-u32 bitval) 1) shift in
   bit-or-u32 cleared bit32
-
-#[inline(always)]
-#[no-alloc]
-res-input-from-word: U32 -> U32
-res-input-from-word word = word
-
-#[inline(always)]
-#[no-alloc]
-res-input-word: U32 -> U32
-res-input-word inp = inp
 
 #[inline(always)]
 #[no-alloc]
@@ -748,7 +737,7 @@ resource-kernel-step inp =
     dispatch-missing-resource inp m
 
 -- =========================================================================
--- 5. Reachability & Status Classification Predicates (for Proofs & Spec)
+-- 5. Reachability & Status Classification Predicates (for Proofs)
 -- =========================================================================
 
 #[inline(always)]

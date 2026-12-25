@@ -1,21 +1,11 @@
 //! Formal verification integration tests for the Kafka client & stdlib compression:
-//! 1. Uncapped exhaustive temporal model checking (`CINCH_MODEL_FAIL_ON_CAPPED=1`) of
-//!    `Kafka.Client.Spec` across all 4 `machine` models, 15 safety/stability/liveness
-//!    contracts, and 4 checked stuttering refinements (`refines ... with measure`):
-//!      - `KafkaTxnMachine` refines `AbstractAtomicTxn` (KIP-98/447 EOS + epoch fencing)
-//!      - `KafkaRebalanceMachine` refines `AbstractPartitionOwnership` (cooperative sticky sharding, zero split-brain)
-//!      - `KafkaIdempotentRecoveryMachine` refines `AbstractExactlyOnceQueue`
-//!        under an explicit EXTERNAL broker deduplication contract.
-//!      - `KafkaStreamsRecoveryMachine` uses the shipped checkpoint transitions;
-//!        persistent storage and atomic remote commits are EXTERNAL assumptions.
-//! 2. Machine-checked `by bv_decide` LRAT `KernelCert` proofs attached directly to
+//! 1. Machine-checked `by bv_decide` LRAT `KernelCert` proofs attached directly to
 //!    `Kafka.Client.RetryClassifier` (`compute-backoff-ms-bounded`, `compute-backoff-ms-monotone`)
 //!    and `Kafka.Client.Murmur2` (`to-positive-nonneg-and-idempotent`).
-//! 3. Negative tamper-sensitivity tests verifying that:
+//! 2. Negative tamper-sensitivity tests verifying that:
 //!      - Removing the shift-overflow guard from `compute-backoff-ms` is disproved by `bv_decide`.
-//!      - Removing the revocation guard from `KafkaRebalanceMachine` is caught as a split-brain
-//!        counterexample trace by the model checker.
 //!      - Tampering with `snappy-mask-crc32c` is disproved by `bv_decide`.
+//!      - Removing a guard from the shipped `Kafka.Client.Kernel` is disproved by `bv_decide`.
 //!
 //! Routed through `common::drive_with_profile` / `common::source_frontend` for full Stage 3 parity.
 mod common;
@@ -24,71 +14,6 @@ use cinch::check::StageMode;
 use cinch::core::TargetProfile;
 use cinch::driver::Mode;
 use common::source_frontend::check_sources;
-
-#[test]
-fn kafka_client_spec_four_machines_refinements_uncapped_zero_violations() {
-    std::env::set_var("CINCH_MODEL_FAIL_ON_CAPPED", "1");
-    let dir = common::project(
-        "kafka_client_spec_models",
-        &[
-            (
-                "kafka/client/kernel.cinch",
-                include_str!("../../packages/kafka-client/Kafka/Client/Kernel.cinch"),
-            ),
-            (
-                "kafka/client/spec.cinch",
-                include_str!("../../packages/kafka-client/Kafka/Client/Spec.cinch"),
-            ),
-            (
-                "Main.cinch",
-                common::cinch_corpus::source("kafka_formal_proofs", "kafka_client_spec_four_machines_refinements_uncapped_zero_violations"),
-            ),
-        ],
-    );
-    let res = common::drive_with_profile(
-        Mode::Check,
-        StageMode::Refresh,
-        &dir,
-        "Main.cinch",
-        None,
-        &TargetProfile::native(),
-    );
-    if let Err(e) = res {
-        common::cleanup(&dir);
-        panic!("Kafka.Client.Spec formal verification failed:\n{e}");
-    }
-    let manifest = std::fs::read_to_string(dir.join("build/Main.manifest.json"))
-        .unwrap_or_else(|e| panic!("missing build/Main.manifest.json: {e}"));
-    common::cleanup(&dir);
-
-    for needle in [
-        "\"contract\":\"ktxnSafety\"",
-        "\"contract\":\"ktxnTerminalAbsorbing\"",
-        "\"contract\":\"ktxnDeadlockFree\"",
-        "\"contract\":\"ktxnEventuallyResolves\"",
-        "\"contract\":\"rebalZeroSplitBrain\"",
-        "\"contract\":\"rebalDeadlockFree\"",
-        "\"contract\":\"rebalConverges\"",
-        "\"contract\":\"ipExactlyOnceSafety\"",
-        "\"contract\":\"ipClosedAbsorbing\"",
-        "\"contract\":\"ipDeadlockFree\"",
-        "\"contract\":\"ipInFlightResolves\"",
-        "\"contract\":\"stRecoverySafety\"",
-        "\"contract\":\"stClosedAbsorbing\"",
-        "\"contract\":\"stDeadlockFree\"",
-        "\"contract\":\"stEventuallyRestores\"",
-        "0 violations",
-    ] {
-        assert!(
-            manifest.contains(needle),
-            "expected verified contract {needle} in manifest:\n{manifest}"
-        );
-    }
-    assert!(
-        !manifest.contains("\"capped\":true"),
-        "all 4 Kafka machines must be exhaustively verified uncapped:\n{manifest}"
-    );
-}
 
 #[test]
 fn kafka_client_bv_decide_backoff_and_murmur2_proofs_verify() {
@@ -101,11 +26,11 @@ fn kafka_client_bv_decide_backoff_and_murmur2_proofs_verify() {
             ),
             (
                 "kafka/errors.cinch",
-                include_str!("../../packages/kafka-client/Kafka/Errors.cinch"),
+                include_str!("../../packages/kafka-client/kafka/errors.cinch"),
             ),
             (
                 "kafka/client/murmur2.cinch",
-                include_str!("../../packages/kafka-client/Kafka/Client/Murmur2.cinch"),
+                include_str!("../../packages/kafka-client/kafka/client/murmur2.cinch"),
             ),
             (
                 "kafka/client/retry-classifier.cinch",
@@ -130,30 +55,23 @@ fn formal_proofs_are_mutation_sensitive_and_catch_real_bugs() {
         "bv_decide must disprove shift-wrapping exponential backoff"
     );
 
-    // 2. Buggy cooperative rebalance: c1 grabs p1 without waiting for c0 to revoke -> split-brain!
-    let buggy_rebal = common::cinch_corpus::source("kafka_formal_proofs", "formal_proofs_are_mutation_sensitive_and_catch_real_bugs_2");
-    assert!(
-        check_sources(buggy_rebal, "buggy-rebal.cinch").is_err(),
-        "temporal model checker must catch split-brain partition ownership"
-    );
-
-    // 3. Buggy Snappy CRC-32C unmask (wrong rotation count 14 instead of 15) must be disproved by bv_decide!
-    let buggy_snappy = common::cinch_corpus::source("kafka_formal_proofs", "formal_proofs_are_mutation_sensitive_and_catch_real_bugs_3");
+    // 2. Buggy Snappy CRC-32C unmask (wrong rotation count 14 instead of 15) must be disproved by bv_decide!
+    let buggy_snappy = common::cinch_corpus::source("kafka_formal_proofs", "formal_proofs_are_mutation_sensitive_and_catch_real_bugs_2");
     assert!(
         check_sources(buggy_snappy, "buggy-snappy.cinch").is_err(),
         "bv_decide must disprove corrupted Snappy CRC-32C unmask"
     );
 
-    // 4. Tampering with the real `Kafka.Client.Kernel.txn-kernel-step` (dropping the `part-added == 1`
-    // guard before `txn-evt-produce`) MUST be disproved by `bv_decide` AND caught by `KafkaTxnMachine`!
-    let tampered_kernel = include_str!("../../packages/kafka-client/Kafka/Client/Kernel.cinch")
+    // 3. Tampering with the real `Kafka.Client.Kernel.txn-kernel-step` (dropping the `part-added == 1`
+    // guard before `txn-evt-produce`) MUST be disproved by `bv_decide`!
+    let tampered_kernel = include_str!("../../packages/kafka-client/kafka/client/kernel.cinch")
         .replace(
-            "if eq-u8 part-added 1 then pack txn-phase-in-txn 1\n        else pack txn-phase-in-txn 0",
+            "if eq-u8 part-added 1 then pack txn-phase-in-txn 1\n      else pack txn-phase-in-txn 0",
             "pack txn-phase-in-txn 1",
         );
     assert_ne!(
         tampered_kernel,
-        include_str!("../../packages/kafka-client/Kafka/Client/Kernel.cinch"),
+        include_str!("../../packages/kafka-client/kafka/client/kernel.cinch"),
         "tamper replacement must match Kafka.Client.Kernel"
     );
     let tamper_dir = common::project(
@@ -161,12 +79,8 @@ fn formal_proofs_are_mutation_sensitive_and_catch_real_bugs() {
         &[
             ("kafka/client/kernel.cinch", &tampered_kernel),
             (
-                "kafka/client/spec.cinch",
-                include_str!("../../packages/kafka-client/Kafka/Client/Spec.cinch"),
-            ),
-            (
                 "Main.cinch",
-                common::cinch_corpus::source("kafka_formal_proofs", "formal_proofs_are_mutation_sensitive_and_catch_real_bugs_4"),
+                common::cinch_corpus::source("kafka_formal_proofs", "formal_proofs_are_mutation_sensitive_and_catch_real_bugs_3"),
             ),
         ],
     );
@@ -185,26 +99,45 @@ fn formal_proofs_are_mutation_sensitive_and_catch_real_bugs() {
     );
 }
 
-#[test]
-fn streams_checkpoint_model_checks_the_shipped_counter_update() {
-    let kernel = include_str!("../../packages/kafka-client/Kafka/Client/Kernel.cinch");
-    let tampered = kernel.replace(
-        "changelog-end = if finished then s.processed-src else s.changelog-end,",
-        "changelog-end = s.changelog-end,",
-    );
-    assert_ne!(kernel, tampered, "mutation must hit the shipped checkpoint update");
-    let dir = common::project(
-        "kafka_streams_checkpoint_tamper",
-        &[
-            ("kafka/client/kernel.cinch", &tampered),
-            ("kafka/client/spec.cinch", include_str!("../../packages/kafka-client/Kafka/Client/Spec.cinch")),
-            ("Main.cinch", common::cinch_corpus::source("kafka_formal_proofs", "streams_checkpoint_model_checks_the_shipped_counter_update")),
-        ],
-    );
-    let result = common::drive_with_profile(
-        Mode::Check, StageMode::Refresh, &dir, "Main.cinch", None, &TargetProfile::native(),
-    );
+/// Run a test program of the package, with `from` replaced by `to` in one of its modules.
+fn explore(test: &str, module: &str, from: &str, to: &str) -> Result<i32, String> {
+    let dir = common::kafka_broker::project("kafka_explore", &[("Main.cinch", test)])?;
+    let path = dir.join(module);
+    let source = std::fs::read_to_string(&path).map_err(|e| e.to_string())?;
+    assert!(source.contains(from), "{module} doesn't contain {from}");
+    std::fs::write(&path, source.replace(from, to)).map_err(|e| e.to_string())?;
+    let result =
+        common::drive_with_profile(Mode::Run, StageMode::Refresh, &dir, "Main.cinch", None, &TargetProfile::native());
     common::cleanup(&dir);
-    let error = result.expect_err("omitting the runtime checkpoint update must violate recovery safety");
-    assert!(error.contains("stRecoverySafety"), "expected the attached recovery contract to fail:\n{error}");
+    result
+}
+
+#[test]
+fn every_streams_event_in_every_state() {
+    let test = include_str!("../../packages/kafka-client/tests/test-kernels.cinch");
+    let kernel = "kafka/streams/kernel.cinch";
+    assert_eq!(explore(test, kernel, "", ""), Ok(0));
+    // New input after an acknowledgement would be committed without being written.
+    let process = "phase = eos-open, ack-mask = 0, dirty = True";
+    assert_eq!(explore(test, kernel, process, "phase = eos-open, ack-mask = s.ack-mask, dirty = True"), Ok(1));
+}
+
+#[test]
+fn members_join_and_leave_in_any_order() {
+    let test = include_str!("../../packages/kafka-client/tests/test-task-assignor.cinch");
+    let assignor = "kafka/streams/assignor.cinch";
+    assert_eq!(explore(test, assignor, "", ""), Ok(0));
+    // The assignor would forget what the members own already.
+    let owned = "(eq-i32 tp.partition partition && member tp.topic shape.sources)";
+    assert_eq!(explore(test, assignor, owned, "False"), Ok(1));
+}
+
+#[test]
+fn consumers_rebalance_in_any_order() {
+    let test = include_str!("../../packages/kafka-client/tests/test-rebalance.cinch");
+    let assignor = "kafka/client/assignor.cinch";
+    assert_eq!(explore(test, assignor, "", ""), Ok(0));
+    // A partition would be assigned while its old owner still has it.
+    let allowed = "eq-u8 owner owner-c0 || eq-u8 (ok (rebal-transfer owner owner-c0)) 1";
+    assert_eq!(explore(test, assignor, allowed, "True"), Ok(1));
 }

@@ -1,24 +1,19 @@
 -- | Sans-I/O PostgreSQL 19 v3.0/v3.2 wire-protocol, SCRAM mutual-auth,
--- Extended Query pipelining, `COPY` streaming, `LISTEN`/GUC pool-hygiene,
--- and advisory-lock migration transition kernel.
+-- Extended Query pipelining, `COPY` streaming, and `LISTEN`/GUC pool-hygiene
+-- transition kernel.
 --
 -- Single source of truth:
 --   1. The shipped PostgreSQL wire driver (`postgres/wire`, `postgres/io`,
---      `postgres/conn`, `postgres/pool`, `postgres/migrate`) executes every
---      frame and lifecycle transition through `step-wire`, `decide-pg-checkin`,
---      and `step-migrator`.
+--      `postgres/conn`, `postgres/pool`) executes every frame and lifecycle
+--      transition through `step-wire` and `decide-pg-checkin`.
 --   2. The bit-blasted LRAT proofs below (`by bv_decide`) verify the packed
 --      64-bit transition functions across all `2^64` machine states.
---   3. The uncapped TLA+-style state machines in `postgres/spec` verify
---      safety, stuttering refinement, and fairness liveness directly over
---      these exact functions under `CINCH_MODEL_FAIL_ON_CAPPED=1`.
 
 import data/bool
-import data/machine
-import data/nat
+import data/finite (Finite)
+import data/machine hiding (Finite)
 import data/option
 import relation/eq (Eq, (/=), (==))
-import relation/ord ((<), (<=), (>), (>=))
 import text/show (Show, show)
 
 export WirePhase
@@ -44,10 +39,6 @@ export wire-pod-phase, wire-pod-tx, wire-pod-syncs, wire-pod-aborted, wire-pod-l
 export wire-pod-step, pod-checkin
 export sasl-mutual-auth-no-bypass, ready-never-has-pending-syncs, sync-counter-never-overflows
 export copy-mode-isolates-queries, pipeline-abort-clears-on-rfq, checkin-never-leaks-listen-or-tx
-export MigratorNodePhase, Idle, LockHeld, ApplyingDdl, Done
-export MigrationClusterState (..), migration-cluster-init, step-migrator-acquire,
-  step-migrator-begin-ddl
-export step-migrator-commit-ddl, step-migrator-fail-ddl, step-migrator-release
 
 -- | PostgreSQL v3.0/v3.2 frontend/backend wire protocol state.
 data WirePhase
@@ -127,6 +118,7 @@ data TxStatus
   | TxInBlock
   -- | `'E'` (`0x45`): inside a failed transaction block (queries rejected until `ROLLBACK` / `ROLLBACK TO`).
   | TxFailed
+  deriving (Eq, Show)
 
 -- | Encode `TxStatus` as `0..2`.
 tx-code: TxStatus -> U8
@@ -156,11 +148,6 @@ tx-status-to-byte t = case t of
   TxIdle -> 73
   TxInBlock -> 84
   TxFailed -> 69
-
--- | Structural equality for `TxStatus`.
-instance Eq TxStatus
-  (==) a b = tx-code a == tx-code b
-  (/=) a b = tx-code a /= tx-code b
 
 -- | Sans-I/O wire protocol events driving `step-wire`.
 data WireEvent
@@ -216,6 +203,7 @@ data WireEvent
   | ExecDiscardAll
   -- | Fatal socket EOF or framing error.
   | FatalTransport
+  deriving (Eq, Finite, Show)
 
 -- | Map `WireEvent` to its compact `U8` opcode (`1..26`) for `wire-pod-step`.
 event-code: WireEvent -> U8
@@ -411,6 +399,7 @@ wire-pod-step w evt =
     7 -> case evt of
       17 -> pod-allow 7 tx sy ab li gu
       18 -> pod-allow 6 tx sy ab li gu
+      15 -> pod-allow 6 tx sy 1 li gu
       19 -> pod-allow 6 tx sy 1 li gu
       _ -> pod-deny ph tx sy ab li gu
     8 -> case evt of
@@ -428,18 +417,7 @@ data ConnState = {
   pipeline-aborted: Bool,
   dirty-listen: Bool,
   dirty-guc: Bool,
-}
-
--- | Structural equality for `ConnState`.
-instance Eq ConnState
-  (==) a b =
-    a.wire-phase == b.wire-phase
-    && a.tx-status == b.tx-status
-    && a.pending-syncs == b.pending-syncs
-    && a.pipeline-aborted == b.pipeline-aborted
-    && a.dirty-listen == b.dirty-listen
-    && a.dirty-guc == b.dirty-guc
-  (/=) a b = not (a == b)
+} deriving (Eq, Show)
 
 -- | Initial `ConnState` upon opening a fresh socket.
 conn-init: ConnState
@@ -625,112 +603,3 @@ proof checkin-never-leaks-listen-or-tx:
   (h: Eq (pod-needs-cleanup w) 1) ->
   Eq (ne-u8 (pod-checkin closed w) 0) True
 checkin-never-leaks-listen-or-tx closed w h = by bv_decide
-
--- | Per-node state in the PostgreSQL advisory-lock migration runner (`postgres/migrate`).
-data MigratorNodePhase
-  -- | Node has not yet acquired `pg_try_advisory_lock(migration_lock_id)`.
-  | Idle
-  -- | Node holds session advisory lock and inspected `schema_migrations`.
-  | LockHeld
-  -- | Node opened `BEGIN` transaction and is executing migration DDL + ledger insert.
-  | ApplyingDdl
-  -- | Node observed `db_version == target_version` and released its advisory lock.
-  | Done
-
--- | Structural equality for `MigratorNodePhase`.
-instance Eq MigratorNodePhase
-  (==) a b = case (a, b) of
-    (Idle, Idle) -> True
-    (LockHeld, LockHeld) -> True
-    (ApplyingDdl, ApplyingDdl) -> True
-    (Done, Done) -> True
-    _ -> False
-  (/=) a b = not (a == b)
-
--- | Executable 2-node cluster state shared by `postgres/migrate` and Model P4 (`PgAdvisoryMigrationMachine`).
-data MigrationClusterState = {
-  db-version: Nat,
-  target-version: Nat,
-  lock-holder: Nat,
-  applied-count: Nat,
-  fault-budget: Nat,
-  node1: MigratorNodePhase,
-  node2: MigratorNodePhase,
-}
-
--- | Initial cluster state with `db-version = 1`, `target-version = 2`, `lock-holder = 0` (unlocked).
-migration-cluster-init: MigrationClusterState
-migration-cluster-init = MigrationClusterState {
-  db-version = 1,
-  target-version = 2,
-  lock-holder = 0,
-  applied-count = 0,
-  fault-budget = 1,
-  node1 = Idle,
-  node2 = Idle,
-}
-
--- | Node `nid` (`1` or `2`) attempts `pg_try_advisory_lock`: succeeds iff `lock-holder == 0`.
-step-migrator-acquire: Nat -> MigrationClusterState -> Option MigrationClusterState
-step-migrator-acquire nid s =
-  if s.lock-holder /= 0 then None
-  else if nid == 1 && s.node1 == Idle then
-    Some (MigrationClusterState { ..s, lock-holder = 1, node1 = LockHeld })
-  else if nid == 2 && s.node2 == Idle then
-    Some (MigrationClusterState { ..s, lock-holder = 2, node2 = LockHeld })
-  else None
-
--- | Lock-holding node checks `db-version`: if `< target-version`, enters `MigApplyingDdl`;
--- if already `== target-version`, skips idempotently and releases lock (`MigDone`).
-step-migrator-begin-ddl: Nat -> MigrationClusterState -> Option MigrationClusterState
-step-migrator-begin-ddl nid s =
-  if nid == 1 && s.lock-holder == 1 && s.node1 == LockHeld then
-    if s.db-version < s.target-version then
-      Some (MigrationClusterState { ..s, node1 = ApplyingDdl })
-    else
-      Some (MigrationClusterState { ..s, lock-holder = 0, node1 = Done })
-  else if nid == 2 && s.lock-holder == 2 && s.node2 == LockHeld then
-    if s.db-version < s.target-version then
-      Some (MigrationClusterState { ..s, node2 = ApplyingDdl })
-    else
-      Some (MigrationClusterState { ..s, lock-holder = 0, node2 = Done })
-  else None
-
--- | Lock-holding node commits transactional DDL + `INSERT INTO schema_migrations`, advancing `db-version`.
-step-migrator-commit-ddl: Nat -> MigrationClusterState -> Option MigrationClusterState
-step-migrator-commit-ddl nid s =
-  if nid == 1 && s.lock-holder == 1 && s.node1 == ApplyingDdl then
-    Some (MigrationClusterState {
-      ..s,
-      db-version = s.target-version,
-      applied-count = s.applied-count + 1,
-      node1 = LockHeld,
-    })
-  else if nid == 2 && s.lock-holder == 2 && s.node2 == ApplyingDdl then
-    Some (MigrationClusterState {
-      ..s,
-      db-version = s.target-version,
-      applied-count = s.applied-count + 1,
-      node2 = LockHeld,
-    })
-  else None
-
--- | Transient DDL/network failure rolls back the migration transaction AND releases session advisory lock on disconnect.
-step-migrator-fail-ddl: Nat -> MigrationClusterState -> Option MigrationClusterState
-step-migrator-fail-ddl nid s =
-  let fb = s.fault-budget in
-  if fb == 0 then None
-  else if nid == 1 && s.lock-holder == 1 && s.node1 == ApplyingDdl then
-    Some (MigrationClusterState { ..s, lock-holder = 0, fault-budget = fb - 1, node1 = Idle })
-  else if nid == 2 && s.lock-holder == 2 && s.node2 == ApplyingDdl then
-    Some (MigrationClusterState { ..s, lock-holder = 0, fault-budget = fb - 1, node2 = Idle })
-  else None
-
--- | Lock-holding node that finished applying `target-version` releases `pg_advisory_unlock` and transitions to `MigDone`.
-step-migrator-release: Nat -> MigrationClusterState -> Option MigrationClusterState
-step-migrator-release nid s =
-  if nid == 1 && s.lock-holder == 1 && s.node1 == LockHeld && s.db-version == s.target-version then
-    Some (MigrationClusterState { ..s, lock-holder = 0, node1 = Done })
-  else if nid == 2 && s.lock-holder == 2 && s.node2 == LockHeld && s.db-version == s.target-version then
-    Some (MigrationClusterState { ..s, lock-holder = 0, node2 = Done })
-  else None

@@ -1,6 +1,0 @@
-
-import net/tls/fast/spec as tls-spec
-import net/tls/fast/spec (safety-ok)
-
-main: Int
-main = if safety-ok tls-spec/init then 0 else 1

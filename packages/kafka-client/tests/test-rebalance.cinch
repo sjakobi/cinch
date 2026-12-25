@@ -1,0 +1,87 @@
+-- | Three members of a consumer group join and leave in any order, with a cooperative rebalance at
+-- any time. They share the three partitions of "orders", and report what they own in each rebalance.
+
+import algebra/semigroup ((<>))
+import data/bool
+import data/list (List, all, any, elem, filter, is-empty, length, map)
+import data/string (join, to-bytes)
+import effect/test (render-report, report-ok, run-suite)
+import effect/test/explore
+import kafka/client/assignor (
+  CooperativeStickyAssignor, MemberAssignment, MemberSubscription, assign-partitions
+)
+import kafka/common (TopicPartition)
+import relation/eq (Eq, (/=), (==))
+import relation/ord ((<=))
+import text/show (Show, show)
+
+data Member deriving (Eq) = { name: String, owned: List I32 }
+
+instance Show (List Member)
+  show members = join (map (\m -> m.name <> " [" <> join (map show m.owned) ", " <> "]") members) ", "
+
+data Event deriving (Eq, Show) | Join String | Leave String | Rebalance
+
+-- The members are in the order in which they joined.
+group: StateMachine (List Member) Event
+group = StateMachine {
+  start = [],
+  step,
+  events = Rebalance : map Join ["a", "b", "c"] <> map Leave ["a", "b", "c"],
+  within = anywhere,
+}
+
+step: List Member -> Event -> Option (List Member)
+step members event = case event of
+  Join name | present name members -> None
+  Join name -> Some (members <> [Member { name, owned = [] }])
+  Leave name | present name members -> Some (filter (\m -> m.name /= name) members)
+  Leave _ -> None
+  Rebalance -> Some (rebalance members)
+
+rebalance: List Member -> List Member
+rebalance members = map member (assign-partitions CooperativeStickyAssignor [("orders", 3)] (map subscription members))
+
+subscription: Member -> MemberSubscription
+subscription m = MemberSubscription {
+  member-id = m.name,
+  topics = ["orders"],
+  owned-partitions = map (\partition -> TopicPartition { topic = "orders", partition }) m.owned,
+}
+
+member: MemberAssignment -> Member
+member given = Member { name = given.member-id, owned = map (\p -> p.partition) given.partitions }
+
+present: String -> List Member -> Bool
+present name members = any (\m -> m.name == name) members
+
+-- Whether some partition has one owner in `before` and another one in `after`.
+moved: List Member -> List Member -> Bool
+moved before after = any (\old -> any (\new -> old.name /= new.name && any (\p -> elem p new.owned) old.owned) after) before
+
+-- Every partition has an owner, and no member has two more than another.
+shared: List Member -> Bool
+shared members =
+  all (\p -> any (\m -> elem p m.owned) members) [0, 1, 2]
+    && all (\m -> all (\n -> length m.owned <= length n.owned + 1) members) members
+
+main: [IO] Int
+main = do
+  report <- run-suite $ explore "group" group [
+    every-state "no partition has two owners" { when = anywhere, holds = (\members -> not (moved members members)) },
+    every-step "a partition is given up before it moves" {
+      when = any-step,
+      holds = (\before _ after -> not (moved before after)),
+    },
+    -- In the first one, the old owners give up what has to move.
+    every-state "after two rebalances, all the work is shared fairly" {
+      when = (\members -> not (is-empty members)),
+      holds = (\members -> shared (rebalance (rebalance members))),
+    },
+    every-step "a fair assignment stays as it is" {
+      when = (\before event _ -> event == Rebalance && shared before),
+      holds = (\before _ after -> after == before),
+    }
+  ]
+  _ <- ioWrite (to-bytes (render-report report))
+  if report-ok report then 0 else 1

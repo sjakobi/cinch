@@ -2,10 +2,8 @@
 -- Cinch Kafka client (`Kafka.Client.Kernel`).
 --
 -- Following the `Crypto.Tls.Kernel` architecture, EVERY transition rule below
--- is shared directly by BOTH:
---   1. The live runtime client (`Kafka.Client.Transaction`, `Kafka.Client.Producer`,
---      `Kafka.Client.Group`, `Kafka.Streams.Driver`), AND
---   2. The exhaustively model-checked `machine` specifications in `Kafka.Client.Spec`.
+-- is executed by the live runtime client (`Kafka.Client.Transaction`,
+-- `Kafka.Client.Producer`, `Kafka.Client.Group`, `Kafka.Streams.Driver`).
 --
 -- Scalar bit-vector proofs below cover their stated transition predicates; they
 -- do not prove a remote broker, network, or storage implementation. In particular
@@ -16,6 +14,8 @@ import data/bool
 import data/machine
 import data/nat
 import data/option
+import relation/eq (Eq)
+import text/show (Show)
 
 -- Result packing helpers (`next-state | (ok << 4)`)
 export pack, next, ok
@@ -413,7 +413,7 @@ data StreamsRecovery = {
   store-offset: Nat,
   processed-src: Nat,
   committed-src: Nat,
-}
+} deriving (Eq, Show)
 streams-recovery-empty: StreamsRecovery
 streams-recovery-empty = StreamsRecovery {
   phase = st-phase-created, changelog-end = 0, store-offset = 0,

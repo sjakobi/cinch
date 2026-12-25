@@ -50,4 +50,4 @@ Run from the repository root with the Cinch build prerequisites available.
 cargo test --locked --manifest-path seed/Cargo.toml --test web_framework --test web_formal_proofs --test syntax_islands
 ```
 
-The [design notes](../../design/web-framework.md) describe what the finite models check and where their guarantees end.
+The [design notes](../../design/web-framework.md) describe what the proofs cover and where their guarantees end.
