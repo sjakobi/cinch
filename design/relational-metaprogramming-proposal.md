@@ -654,27 +654,21 @@ All `meta/*` tables are populated exclusively by the compiler. Direct `insert` i
 > **`CoreExprKind`:** `LitInt | LitStr | LitBytes | Var | Call | Ctor | FieldProj | Case | Lam | Perform | Handle | Alloc`.
 > **`SsaDefKind`:** `Param | Let | Phi | MutWrite | CallOut`.
 
-#### Step 3 verification & state-machine tables (Proofs, Assumptions, `machine` / `refines`)
+#### Step 3 verification tables (Proofs, Assumptions)
 
 | Table | Row schema | Populated | Exported to `world`? |
 | --- | --- | --- | --- |
 | `meta/lemmas` | `{ symbol: Symbol, conclusion_head: Symbol, lhs_head: Option Symbol, rhs_head: Option Symbol, is_eq: Bool, attrs: List Attr, span: Span }` | Always (for `Prop`-returning defs & `law`s) | Exported lemmas |
 | `meta/proofs` | `{ symbol: Symbol, goal_prop: TypeExpr, status: ProofStatus, tactics_used: List String, elapsed_ms: Nat, span: Span }` | Always | Summary (status + elapsed) |
 | `meta/assumptions` | `{ symbol: Symbol, kind: AssumptionKind, detail: String, span: Span }` | Always | Yes (strictly transitive!) |
-| `meta/machines` | `{ symbol: Symbol, state_type: Symbol, init_fn: Symbol, state_count: Nat, edge_count: Nat, was_capped: Bool, symmetry_reduced: Bool, span: Span }` | Always (from `Cinch.TemporalMc`) | Exported machines |
-| `meta/machine-actions` | `{ machine: Symbol, action_name: String, kernel_fn: Symbol, read_fields: List String, write_fields: List String, fairness: FairnessKind }` | Always | Exported machines |
-| `meta/machine-contracts` | `{ machine: Symbol, name: String, kind: ContractKind, verified: Bool, counterexample_len: Option Nat, span: Span }` | Always | Exported machines |
-| `meta/refinements` | `{ concrete_machine: Symbol, abstract_machine: Symbol, view_fn: Symbol, verified: Bool, span: Span }` | Always | Exported refinements |
-| `meta/machine-states` | `{ machine: Symbol, state_id: Nat, is_init: Bool, is_deadlock: Bool }` | **Demand-driven** | Package-local |
-| `meta/machine-transitions` | `{ machine: Symbol, from_state: Nat, to_state: Nat, action_name: String }` | **Demand-driven** (flat `u32` CSR) | Package-local |
-| `meta/deps` | `{ from_sym: Symbol, to_sym: Symbol, kind: DepKind, span: Span }` | Always (unified `pg_depend` across types, calls, instances, effects, wraps, machines) | Compact summary |
+| `meta/deps` | `{ from_sym: Symbol, to_sym: Symbol, kind: DepKind, span: Span }` | Always (unified `pg_depend` across types, calls, instances, effects, wraps) | Compact summary |
 | `meta/compile-stats` | `{ symbol: Symbol, core_nodes: Nat, ir_bytes: Nat, proof_ms: Nat, opt_passes: Nat }` | Always (`pg_stat_*` telemetry for code-size / proof-budget lints) | Exported summary |
 | `meta/rule-stats` | `{ rule: Symbol, stratum: Nat, iters: Nat, rows_emitted: Nat, elapsed_us: Nat }` | Always (live rule profiling) | Package-local |
 | `meta/elab-info` | `{ span: Span, module: ModulePath, expected_ty: Option TypeExpr, inferred_ty: TypeExpr, goal_before: Option String, goal_after: Option String, local_ctx: List (String, TypeExpr) }` | **Demand-driven** (Lean 4 `InfoTree` for LSP Infoview & tactic/meta debugging) | Local / LSP only |
 
 > **`ProofStatus`:** `KernelChecked | LratChecked | SmtChecked | Assumed | Sorry`.
-> **`AssumptionKind`:** `PrimAssumed | ForeignImport | Axiom | CappedModel`.
-> **`DepKind`:** `TypeRef | ValueCall | InstanceUse | EffectUse | AttrUse | WrapTarget | MachineAction`.
+> **`AssumptionKind`:** `PrimAssumed | ForeignImport | Axiom`.
+> **`DepKind`:** `TypeRef | ValueCall | InstanceUse | EffectUse | AttrUse | WrapTarget`.
 
 **Call-graph precision note (`meta/calls`, `meta/method-calls`, `meta/effect-ops`, `meta/arg-fns`):**
 - `in_loop` is `True` iff the call site resides inside a syntactic/Core loop or inside a recursive function SCC (`f -> ... -> f`) where the call can execute more than once per entry.
@@ -1362,7 +1356,6 @@ Because the hot in-memory `u32` tables and `DenseCsrIndex` slices stay resident 
 - **Dynamic CodeLenses & virtual AST expansion (`textDocument/codeLens`):**
   - Above `data Invoice deriving (Eq, ToJson)`: `derived: Eq, ToJson (flat: 5 fields) · 1 generated test — [expand] [run]` (`[expand]` opens a read-only virtual buffer of the stamped `ExpSite` AST—live `cargo expand` in the editor).
   - Above `open data AppError`: `14 variants across 6 modules — [peek all]` (jumps to every `extend AppError` site across `world`).
-  - Above `machine TlsHandshake`: `✓ 1,428 states (uncapped) · 4 invariants · 2 liveness · refines TlsSpec [inspect]`.
   - Above any `meta table` / `meta rule`: live `14 rows · 0.3ms — [inspect spreadsheet]`.
 - **Interactive Infoview & live rule debugger (`meta/elab-info`, Lean 4 `InfoTree`):**
   Demand-driven `meta/elab-info` records the exact elaboration state at every source span so the LSP powers two Lean-grade interactive views with zero custom backend code:
@@ -1422,7 +1415,7 @@ Removing symbols from a module's scope ("Safe Haskell", `#![no-alloc]` crypto mo
   Hiding an *implicit* `instance` in `in_module` makes resolving `(Sig, T)` in `in_module` a hard error (`E-META-HIDDEN-SYMBOL`); it **never** causes an overlapping implicit instance to silently take over.
 - **Zero ambient magic:** Dependency rules require `"allow": ["scope"]` in `.cinchpkg` (or explicit `use meta ...`) to write `compiler/HideSymbol` rows for your package.
 
-### 11.8 Proofs, tactics, and state machines (`machine` / `refines`)
+### 11.8 Proofs and tactics
 
 > **Small-TCB invariant ([`design/safety-and-verification.md`](safety-and-verification.md)):** `meta rule`s are **untrusted** proof and obligation producers—never part of the trusted computing base. Every proof term, rewrite step, or certificate emitted by a `meta rule` is independently verified by Cinch's kernel (or LRAT checker); a buggy rule can fail to discharge a goal, never forge a false theorem.
 
@@ -1440,12 +1433,7 @@ Removing symbols from a module's scope ("Safe Haskell", `#![no-alloc]` crypto mo
    - **Effect-aware commutation & parallelization:** `SideCond::Pure e` / `SideCond::EffectDisjoint e1 e2` (checked via `meta/fn-effects` and `meta/effects`) safely authorizes reordering, deduplication, or parallelization (`foldl op z xs -> par-reduce op z xs` when `op` is proven associative & pure) at call sites where effects do not interfere.
    - **One verified table for both tactics and optimizer:** [`seed/src/simp.rs`](../seed/src/simp.rs) / [`Cinch.MathTactics.cinch`](../compiler/Cinch.MathTactics.cinch) consume `Bidirectional` rules (emitting kernel-checked `cong`/`trans`/`symm` witnesses), while `Cinch.Simp` / `Cinch.PartialEval` consume cost-reducing rules (`cost_delta < 0`, including `#[rewrite(target = Arm64Neon)]` SIMD lowering backed by `by bv_decide` proofs)—with zero TCB expansion.
 3. **Transitive trust-boundary auditing (`meta/assumptions`):**
-   - Propagating `TransitiveAssumptions (fn: Symbol): Set AssumptionKind` across `world/meta/calls` (never stopped by `#[trustworthy]`) lets teams enforce zero-axiom / zero-`PrimAssumed` / zero-`CappedModel` gates on security-critical packages and track trust-base shrinkage via `cinch meta diff`.
-4. **Mechanically enforced `machine` / `refines` integrity ([`Cinch.TemporalMc.cinch`](../compiler/Cinch.TemporalMc.cinch)):**
-   - **Single-source-of-truth enforcement:** join `meta/machine-actions` with `world/meta/calls` and `meta/core-stores` to reject both dead/simulated models (kernel action never called by runtime) and unmodeled runtime backdoors (state constructed/mutated outside verified actions), plus enforce `not m.was_capped` per `#[critical]` machine without env-var conventions!
-   - **Auto-derived `Data.Finite.Finite`:** a 10-line `meta rule` over `meta/machines` inserts `compiler/DeriveRequest` rows for `Data.Finite.Finite` across the reachable type tree of `m.state_type` and action parameters.
-   - **Auto-generated guard mutation tests:** join `meta/machine-actions` with `meta/core-guards` to register negative mutation checks into `compiler/Test` for every real guard in a verified kernel transition.
-   - **Demand-driven state-graph queries & multi-machine composition:** query `meta/machine-transitions` directly with `reach+` for custom protocol/deadlock checks, or verify cross-package `ClientMachine ↔ ServerMachine` message coverage at `world` scope.
+   - Propagating `TransitiveAssumptions (fn: Symbol): Set AssumptionKind` across `world/meta/calls` (never stopped by `#[trustworthy]`) lets teams enforce zero-axiom / zero-`PrimAssumed` gates on security-critical packages and track trust-base shrinkage via `cinch meta diff`.
 
 ---
 
@@ -1921,9 +1909,9 @@ Running `cinch check --format sarif` emits standard SARIF 2.1.0 `codeFlows` dire
 
 ---
 
-### Walkthrough 9: Mechanically enforcing `machine` / runtime parity & zero-assumption crypto audits
+### Walkthrough 9: Zero-assumption crypto audits
 
-Turns `AGENTS.md`'s "no simulated models, uncapped checking" discipline and [`design/safety-and-verification.md`](safety-and-verification.md)'s trust-base shrinking into live compile-time checks:
+Turns the trust-base shrinking of [`design/safety-and-verification.md`](safety-and-verification.md) into live compile-time checks:
 
 ```cinch
 -- verify/governance.cinch
@@ -1940,7 +1928,7 @@ meta rule propagate-assumptions = do
   s <- world/TransitiveAssumptions[c.callee]
   join-cell TransitiveAssumptions c.caller s
 
--- 1. Enforce zero axioms / unverified prims / capped models in `#[zero-assumptions]` modules
+-- Enforce zero axioms / unverified prims in `#[zero-assumptions]` modules
 meta lint no-unverified-assumptions = do
   m <- package/meta/modules
   guard (has-attr-in m.attrs "zero-assumptions")
@@ -1948,20 +1936,6 @@ meta lint no-unverified-assumptions = do
   s <- world/TransitiveAssumptions[f.symbol]
   error-at f.span
     ("function " <> show f.symbol <> " in #[zero-assumptions] module transitively depends on: " <> show s)
-
--- 2. Enforce that every `machine` action's kernel function is actually wired into shipped runtime code
-meta lint machine-actions-wired-to-runtime = do
-  act <- package/meta/machine-actions
-  guard (none? (world/meta/calls { callee = act.kernel_fn }))
-  error-at act.span
-    ("machine `" <> show act.machine <> "` action `" <> act.action_name
-      <> "` points to `" <> show act.kernel_fn <> "`, which is never called by shipped runtime code (no simulated models!)")
-
--- 3. Enforce uncapped exploration on every `#[critical]` machine (no env-var discipline needed!)
-meta lint critical-machines-uncapped = do
-  m <- package/meta/machines { was_capped = True }
-  guard (has-attr m.symbol "critical")
-  error-at m.span ("#[critical] machine `" <> show m.symbol <> "` hit exploration cap (" <> show m.state_count <> " states)")
 ```
 
 ---
@@ -2071,7 +2045,7 @@ Per [`AGENTS.md`](../AGENTS.md), every milestone requires parity between `seed/`
 | --- | --- | --- |
 | **M1: Core Engine, Typed Sinks & Mutually Recursive Modules** | Surface syntax (`meta table/lattice/attr/rule/test`, `fact`, `scoped` facts/rules, `#[key]`/`#[check]`/`#[foreign-key]`, keyed `Table { k = v }` / `Lattice[k]`, multi-slot `quote-*`, `reach+`/`reach*`), `MetaData` + certified `Lattice` combinators (with optional `widen`), Module SCC interface hashing (`scc_hash`), Step-2a/2b mutually recursive resolution, `meta_stratify`, `RelPlan` optimizer (dense `u32` interning, `FlatTable` + `DenseCsrIndex` + `IntrusiveHashIndex`, cardinality-driven join reordering, native register fast path, `#[materialize]`, `W-META-CARTESIAN`), semi-naive `meta_eval`, Step-1/2 `meta/*` (incl. `meta/target`, `meta/tables`, `meta/columns`, `meta/deps`) & `meta/source-*` tables, `compiler/{Type,Instance,Value}Decl` + `compiler/Diagnostic` + `compiler/AllowLint` + `compiler/HideSymbol`, `.cinchpkg` `"meta_plugins"`, `cinch meta schema/query/inspect/explain/stats`, inline `meta test`. | Mutually recursive 2-module package builds per-module `.o`s without `.hs-boot`; Step-2 `compiler/HideSymbol` hides symbols from scope & LSP; `meta attr` rejects typos & ill-typed args; `#[check]`/`#[foreign-key]` catch malformed rows; `cinch meta query` executes ad-hoc queries in <20ms; `meta test` executes in-memory in <50ms; 50k-row join completes in <20ms; Stage 3 fixed point green. |
 | **M2: Relational Deriving & `derive.rs` Retirement** | `compiler/DeriveRequest`, `E-META-UNHANDLED-DERIVE`, `compiler/InstanceIndex` coherence + orphan check, `meta/derive` 2-stratum `ParamNeeds` lattice + `derived-constraints`, move `Generic`/`Eq`/`Show`/`ToJson`/`FromJson` into `packages/stdlib/`, `compiler/Test`, delete `seed/src/derive.rs`. | All existing deriving tests & JSON streaming benchmarks pass with identical or better runtime/compile-time numbers; mutually recursive parameterized `deriving` produces zero spurious conflicts; `derive.rs` deleted from both `seed/` and `compiler/`. |
-| **M3: Step-3 Call/Dispatch/Verification Graph, `.cinchif` v11, & `world` Scope** | `meta/calls`, `meta/method-calls`, `meta/effect-ops`, `meta/handler-bindings`, `meta/param-calls`, `meta/arg-fns`, `meta/fn-effects`, `meta/fn-allocs`, `meta/lemmas`, `meta/proofs`, `meta/assumptions`, `meta/machines*`, `meta/refinements`, `meta/compile-stats`, `meta/rule-stats`, `meta/std` recipes (`calls/reaches-attr`, `calls/repeated`, `scope/forbid-*`) with cross-rule CSE, `.cinchif` `SCHEMA_VERSION = 11` (`scc_hash`, `meta_schemas`, `meta_facts`, `meta_rules`, `.cpk` `meta_reachable` Core units, `call_summary` + `flow_summary`), [`seed/src/query.rs`](../seed/src/query.rs) `MetaTable`/`MetaTableBucket` early cutoff, Step-4 `world` link execution, transitive `compiler/HideSymbol` (Safe Cinch `#![safe]`/`#[trustworthy]`), `compiler/Artifact`, `snapshot` leaf integration. | 4-line N+1 lint catches direct, HOF, and `[Db r]` effect queries across 3 files + precompiled dep package; Safe Cinch rejects transitive `prim`/`foreign` calls while allowing `#[trustworthy]` wrappers; `machine-actions-wired-to-runtime` & `no-unverified-assumptions` pass; HTTP router + `openapi.json` across mutually recursive modules; incremental body edit hits 100% Step-2 early cutoff. |
+| **M3: Step-3 Call/Dispatch/Verification Graph, `.cinchif` v11, & `world` Scope** | `meta/calls`, `meta/method-calls`, `meta/effect-ops`, `meta/handler-bindings`, `meta/param-calls`, `meta/arg-fns`, `meta/fn-effects`, `meta/fn-allocs`, `meta/lemmas`, `meta/proofs`, `meta/assumptions`, `meta/compile-stats`, `meta/rule-stats`, `meta/std` recipes (`calls/reaches-attr`, `calls/repeated`, `scope/forbid-*`) with cross-rule CSE, `.cinchif` `SCHEMA_VERSION = 11` (`scc_hash`, `meta_schemas`, `meta_facts`, `meta_rules`, `.cpk` `meta_reachable` Core units, `call_summary` + `flow_summary`), [`seed/src/query.rs`](../seed/src/query.rs) `MetaTable`/`MetaTableBucket` early cutoff, Step-4 `world` link execution, transitive `compiler/HideSymbol` (Safe Cinch `#![safe]`/`#[trustworthy]`), `compiler/Artifact`, `snapshot` leaf integration. | 4-line N+1 lint catches direct, HOF, and `[Db r]` effect queries across 3 files + precompiled dep package; Safe Cinch rejects transitive `prim`/`foreign` calls while allowing `#[trustworthy]` wrappers; `no-unverified-assumptions` passes; HTTP router + `openapi.json` across mutually recursive modules; incremental body edit hits 100% Step-2 early cutoff. |
 | **M4: CodeQL Parity, Proof-Guided Rewrites & Phase 2 Power Features** | Parameterized `meta` modules (`use meta mod (cfg) as alias`), demand-driven Core AST/SSA/Store-Read/CFG/Euler-tour `DomTree`/Guards tables (`meta/core-*`), `DiscrTree` flat `u32` discrimination tree index for `compiler/RewriteRule`/`meta/lemmas`/`meta/instances`, demand-driven `meta/elab-info` (`InfoTree`), `meta/dataflow` & `meta/taint` IFDS standard libraries, `shortest-witness` + SARIF 2.1.0 `--format sarif`, `compiler/RewriteRule` (conditional `%0` side conditions, law harvesting, effect-aware rewrites for `seed/src/simp.rs` + `Cinch.Simp`), `compiler/WrapFn` (companion AOP spec), `open data` + `extend` + `compiler/OpenVariant` (linker-resolved self-describing ABI for `scope = world`), `compiler/OptHint` → `Cinch.PartialEval`, `compiler/ProofObligation`, `meta-count`/`meta-witness` type-level bridge, `suggest_edit` verified quick-fixes, `Cinch.Lsp` `#[lsp-badge]` / CodeLenses / Infoview & live rule row-count hover / virtual AST expand, `cinch meta diff`. | End-to-end SQL injection taint test passes with field sensitivity, `BarrierGuard` barrier, and valid SARIF 2.1.0 `codeFlows`; conditional `#[rewrite]` fires via $O(\text{depth})$ `DiscrTree` lookup from dominating guard & `Interval` lattice; `Interval` widening converges in <10 iterations; `world`-sealed `open data` links without library `.o` rebuilds; verified quick-fix rejects ill-typed patches; `cinch meta diff` CI gate green. |
 
 ---
@@ -2088,7 +2062,7 @@ In tandem with [`surface-syntax-v2-proposal.md`](surface-syntax-v2-proposal.md),
 | `rewrite` / `target rewrite` (`Decl::Rewrite`) | `#[rewrite]` / `#[rewrite(target = ...)]` on normal equality lemmas → `compiler/RewriteRule` (§11.8) | Eliminates bespoke `rewrite` parser grammar while adding conditional, law-harvested, effect-aware rewrites |
 | `when <clause> ...` (`Decl::Conditional`) | Ordinary `#[when(target/os == Linux)]` attribute evaluated over Step-1 `meta/target` | Deletes the wrapping `Decl::Conditional` AST node & parser lookahead across every decl and import |
 | `upgrade Old to New` (`Decl::Upgrade`) | Standard `instance Upgrade Old New` + 10-line `meta rule` over `meta/fields` for additive record views | Eliminates bespoke `upgrade ... to ...` grammar while preserving verified schema evolution |
-| `contract <kind> ... for <def>` (`Decl::Contract`) & `refines C A` (`Decl::Refines`) | Lean `machine` + ordinary typed functions tagged `#[invariant(M)]` / `#[liveness(M)]` / `#[recurrence(M)]` (or a recursive definition, for `recur`) / `#[refines(Spec)]` (or clauses inside `machine`) | Collapses 3 temporal block keywords down to 1; predicates get normal typechecking & LSP hover |
+| `contract <kind> ... for <def>` (`Decl::Contract`) & `refines C A` (`Decl::Refines`) | `#[recurrence(f)]` on an ordinary predicate for `recur`; tests with `effect/test/explore` for the rest | Deletes 2 block keywords; predicates get normal typechecking & LSP hover |
 | `import data "f.ext" as x` (`Decl::ImportData`) | Unified compile-time leaf-data `snapshot` feeding `meta table`s (§5.1) | One concept for external compile-time files & database schemas |
 | `data family` / `data instance` (`Decl::DataFamily` / `DataInstance`) | `open data` + `extend` (plus associated `type` members inside `signature`) | Open extensible sums with exhaustiveness & zero injectivity headaches |
 

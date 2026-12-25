@@ -104,7 +104,7 @@ A module update is itself a concurrent protocol. Its activation point defines wh
 
 Draining tasks includes children, foreign operations and callbacks, not just exported function frames. Version coexistence requires a cross-version state protocol. A shared state invariant cannot be changed while old code continues assuming the previous invariant without a relation that supports both.
 
-Liveness proofs cover the updater and scheduler together. Repeated updates must not indefinitely restart work or lose progress. The runtime's cancellation, fairness and migration policies are therefore dependencies of temporal contracts.
+Liveness proofs cover the updater and scheduler together. Repeated updates must not indefinitely restart work or lose progress. The runtime's cancellation, fairness and migration policies are therefore assumptions of such a proof.
 
 # 11 Initial scope
 
@@ -182,14 +182,13 @@ D-numbers) that amend or interpret this chapter's normative text.
   thread per task behind the same runtime entries, and the Wasm
   cooperative backend is unchanged. The scheduler's model, protocol
   and measurements are in `design/green-threads.md`.
-- **Temporal obligations (D198-D205), 2026-10-28.** This chapter's
-  section 10 is the assumption source for temporal contracts: bounded
-  `eventually` claims verify only the finite scope obligations
-  (`joined`/`cleanup`) established here, and a liveness contract states
-  its scheduler/crash/fairness assumptions before it may rely on them.
 - **Cinch naming (D278-D281), 2026-10-28.** The language is Cinch:
   sources `.cinch`, interfaces `.cinchif`, runtime externs `cinch_*`;
   artifact names in this chapter read with those names.
+- **Fairness of library primitives.** `effect/concurrent/mvar` and
+  `effect/channel` serve waiting tasks in the order they arrived, and
+  a nonblocking operation never takes a value reserved for a waiting
+  task. `effect/stm` makes no such promise (see the next entry).
 - **Software transactional memory (D424-D427), 2026-11-11.** This
   amends section 7 from a proposal to the shipped contract. The
   library is `Effect.Stm` with `TVar`, `STM`, `atomically`, `retry`,

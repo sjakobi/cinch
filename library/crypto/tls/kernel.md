@@ -11,8 +11,7 @@ Single-source-of-truth executable TLS 1.3 (RFC 8446) protocol state-transition k
 Single-source-of-truth executable TLS 1.3 (RFC 8446) protocol state-transition
 kernel shared by:
   1. `Crypto.Tls` (sans-I/O client & server handshake engines),
-  2. `Net.Tls.Fast` (zero-copy `#[no-alloc]` DMA record layer & `TlsTypedChannel`),
-  3. `Net.Tls.Fast.Spec` (compile-time TLA+ model checking & stuttering refinement).
+  2. `Net.Tls.Fast` (zero-copy `#[no-alloc]` DMA record layer & `TlsTypedChannel`).
 
 Every safety invariant below is proved directly against the live executable
 transition functions via `by bv_decide` (SAT + independently checked LRAT
@@ -30,7 +29,7 @@ a concrete SAT counterexample.
 # Types
 
 <article class="doc-entry" id="t-RecordState">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">RecordState</strong></code><span class="doc-sig-links"><a href="#t-RecordState" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L181" title="View source at line 181">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">RecordState</strong></code><span class="doc-sig-links"><a href="#t-RecordState" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L180" title="View source at line 180">Source</a></span></div>
 <div class="doc-body">
 
 32-byte `#[repr(C, value)]` POD record tracking live TLS 1.3 record-layer
@@ -44,7 +43,7 @@ phase, key epochs, and 64-bit TX/RX sequence numbers.
 # Values
 
 <article class="doc-entry" id="v-check-downgrade-canary">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">check-downgrade-canary</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-check-downgrade-canary" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L583" title="View source at line 583">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">check-downgrade-canary</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-check-downgrade-canary" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L581" title="View source at line 581">Source</a></span></div>
 <div class="doc-body">
 
 Pure RFC 8446 §4.1.3 downgrade canary detector over the big-endian last 8 bytes
@@ -54,43 +53,43 @@ of `ServerHello.random`. Returns `True` iff `tail64` equals `"DOWNGRD\x01"` or `
 </article>
 
 <article class="doc-entry" id="v-cli-alert">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cli-alert</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-cli-alert" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L79" title="View source at line 79">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cli-alert</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-cli-alert" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L78" title="View source at line 78">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-cli-closed">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cli-closed</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-cli-closed" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L74" title="View source at line 74">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cli-closed</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-cli-closed" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L73" title="View source at line 73">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-cli-established">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cli-established</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-cli-established" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L69" title="View source at line 69">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cli-established</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-cli-established" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L68" title="View source at line 68">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-cli-wait-cert">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cli-wait-cert</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-cli-wait-cert" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L54" title="View source at line 54">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cli-wait-cert</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-cli-wait-cert" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L53" title="View source at line 53">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-cli-wait-cert-or-req">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cli-wait-cert-or-req</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-cli-wait-cert-or-req" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L49" title="View source at line 49">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cli-wait-cert-or-req</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-cli-wait-cert-or-req" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L48" title="View source at line 48">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-cli-wait-cv">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cli-wait-cv</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-cli-wait-cv" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L59" title="View source at line 59">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cli-wait-cv</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-cli-wait-cv" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L58" title="View source at line 58">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-cli-wait-ee">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cli-wait-ee</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-cli-wait-ee" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L44" title="View source at line 44">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cli-wait-ee</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-cli-wait-ee" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L43" title="View source at line 43">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-cli-wait-fin">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cli-wait-fin</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-cli-wait-fin" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L64" title="View source at line 64">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cli-wait-fin</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-cli-wait-fin" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L63" title="View source at line 63">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-cli-wait-sh">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cli-wait-sh</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-cli-wait-sh" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L39" title="View source at line 39">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cli-wait-sh</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-cli-wait-sh" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L38" title="View source at line 38">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-downgrade-canary-tls11">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">downgrade-canary-tls11</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-downgrade-canary-tls11" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L576" title="View source at line 576">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">downgrade-canary-tls11</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-downgrade-canary-tls11" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L574" title="View source at line 574">Source</a></span></div>
 <div class="doc-body">
 
 RFC 8446 §4.1.3 TLS 1.1/1.0 downgrade canary (`"DOWNGRD\x00"` = `0x444F574E47524400`).
@@ -99,7 +98,7 @@ RFC 8446 §4.1.3 TLS 1.1/1.0 downgrade canary (`"DOWNGRD\x00"` = `0x444F574E4752
 </article>
 
 <article class="doc-entry" id="v-downgrade-canary-tls12">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">downgrade-canary-tls12</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-downgrade-canary-tls12" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L570" title="View source at line 570">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">downgrade-canary-tls12</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-downgrade-canary-tls12" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L568" title="View source at line 568">Source</a></span></div>
 <div class="doc-body">
 
 RFC 8446 §4.1.3 TLS 1.2 downgrade canary (`"DOWNGRD\x01"` = `0x444F574E47524401`).
@@ -108,31 +107,31 @@ RFC 8446 §4.1.3 TLS 1.2 downgrade canary (`"DOWNGRD\x01"` = `0x444F574E47524401
 </article>
 
 <article class="doc-entry" id="v-evt-close">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">evt-close</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-evt-close" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L154" title="View source at line 154">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">evt-close</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-evt-close" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L153" title="View source at line 153">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-evt-fatal-alert">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">evt-fatal-alert</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-evt-fatal-alert" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L159" title="View source at line 159">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">evt-fatal-alert</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-evt-fatal-alert" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L158" title="View source at line 158">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-evt-open">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">evt-open</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-evt-open" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L139" title="View source at line 139">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">evt-open</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-evt-open" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L138" title="View source at line 138">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-evt-rx-key-update">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">evt-rx-key-update</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-evt-rx-key-update" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L149" title="View source at line 149">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">evt-rx-key-update</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-evt-rx-key-update" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L148" title="View source at line 148">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-evt-seal">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">evt-seal</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-evt-seal" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L134" title="View source at line 134">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">evt-seal</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-evt-seal" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L133" title="View source at line 133">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-evt-tx-key-update">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">evt-tx-key-update</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-evt-tx-key-update" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L144" title="View source at line 144">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">evt-tx-key-update</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-evt-tx-key-update" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L143" title="View source at line 143">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-kernel-max-epoch">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">kernel-max-epoch</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-kernel-max-epoch" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L171" title="View source at line 171">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">kernel-max-epoch</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-kernel-max-epoch" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L170" title="View source at line 170">Source</a></span></div>
 <div class="doc-body">
 
 Maximum 32-bit key-rotation epoch (`2^32 - 1`).
@@ -141,7 +140,7 @@ Maximum 32-bit key-rotation epoch (`2^32 - 1`).
 </article>
 
 <article class="doc-entry" id="v-kernel-max-seq">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">kernel-max-seq</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-kernel-max-seq" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L165" title="View source at line 165">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">kernel-max-seq</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-kernel-max-seq" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L164" title="View source at line 164">Source</a></span></div>
 <div class="doc-body">
 
 Maximum 64-bit RFC 8446 record sequence number (`2^64 - 1`).
@@ -150,37 +149,37 @@ Maximum 64-bit RFC 8446 record sequence number (`2^64 - 1`).
 </article>
 
 <article class="doc-entry" id="v-kernel-record-next-ok">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">kernel-record-next-ok</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-kernel-record-next-ok" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L328" title="View source at line 328">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">kernel-record-next-ok</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-kernel-record-next-ok" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L326" title="View source at line 326">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-kernel-record-next-phase">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">kernel-record-next-phase</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-kernel-record-next-phase" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L308" title="View source at line 308">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">kernel-record-next-phase</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-kernel-record-next-phase" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L306" title="View source at line 306">Source</a></span></div>
 <div class="doc-body">
 
-Pure scalar record-layer transition rules shared directly by `tls-kernel-step-record`,
-`Net.Tls.Fast`, and the compile-time TLA+ model checker in `Net.Tls.Fast.Spec`.
+Pure scalar record-layer transition rules shared directly by `tls-kernel-step-record`
+and `Net.Tls.Fast`.
 
 </div>
 </article>
 
 <article class="doc-entry" id="v-kernel-record-next-rx-epoch">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">kernel-record-next-rx-epoch</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-kernel-record-next-rx-epoch" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L358" title="View source at line 358">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">kernel-record-next-rx-epoch</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-kernel-record-next-rx-epoch" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L356" title="View source at line 356">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-kernel-record-next-rx-seq">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">kernel-record-next-rx-seq</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-kernel-record-next-rx-seq" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L380" title="View source at line 380">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">kernel-record-next-rx-seq</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-kernel-record-next-rx-seq" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L378" title="View source at line 378">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-kernel-record-next-tx-epoch">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">kernel-record-next-tx-epoch</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-kernel-record-next-tx-epoch" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L348" title="View source at line 348">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">kernel-record-next-tx-epoch</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-kernel-record-next-tx-epoch" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L346" title="View source at line 346">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-kernel-record-next-tx-seq">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">kernel-record-next-tx-seq</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-kernel-record-next-tx-seq" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L368" title="View source at line 368">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">kernel-record-next-tx-seq</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-kernel-record-next-tx-seq" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L366" title="View source at line 366">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-kernel-step-client-hrr">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">kernel-step-client-hrr</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-kernel-step-client-hrr" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L278" title="View source at line 278">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">kernel-step-client-hrr</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-kernel-step-client-hrr" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L276" title="View source at line 276">Source</a></span></div>
 <div class="doc-body">
 
 RFC 8446 §4.1.4 client HelloRetryRequest authorization kernel:
@@ -190,7 +189,7 @@ at most one HRR is ever permitted, and only while waiting for ServerHello.
 </article>
 
 <article class="doc-entry" id="v-kernel-step-client-hs">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">kernel-step-client-hs</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-kernel-step-client-hs" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L250" title="View source at line 250">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">kernel-step-client-hs</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-kernel-step-client-hs" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L248" title="View source at line 248">Source</a></span></div>
 <div class="doc-body">
 
 RFC 8446 §4 client handshake message authorization kernel.
@@ -201,7 +200,7 @@ message type or out-of-order transition.
 </article>
 
 <article class="doc-entry" id="v-kernel-step-record">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">kernel-step-record</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/kernel/#t-RecordState" title="crypto/tls/kernel.RecordState">RecordState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/kernel/#t-RecordState" title="crypto/tls/kernel.RecordState">RecordState</a></code><span class="doc-sig-links"><a href="#v-kernel-step-record" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L398" title="View source at line 398">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">kernel-step-record</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/kernel/#t-RecordState" title="crypto/tls/kernel.RecordState">RecordState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/kernel/#t-RecordState" title="crypto/tls/kernel.RecordState">RecordState</a></code><span class="doc-sig-links"><a href="#v-kernel-step-record" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L396" title="View source at line 396">Source</a></span></div>
 <div class="doc-body">
 
 Executable TLS 1.3 record-layer state transition kernel.
@@ -215,7 +214,7 @@ Enforces:
 </article>
 
 <article class="doc-entry" id="v-kernel-step-server-hs">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">kernel-step-server-hs</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-kernel-step-server-hs" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L288" title="View source at line 288">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">kernel-step-server-hs</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-kernel-step-server-hs" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L286" title="View source at line 286">Source</a></span></div>
 <div class="doc-body">
 
 RFC 8446 §4 server handshake message authorization kernel.
@@ -225,7 +224,7 @@ RFC 8446 §4 server handshake message authorization kernel.
 </article>
 
 <article class="doc-entry" id="v-nonce-lex-gt">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">nonce-lex-gt</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-nonce-lex-gt" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L413" title="View source at line 413">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">nonce-lex-gt</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-nonce-lex-gt" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L411" title="View source at line 411">Source</a></span></div>
 <div class="doc-body">
 
 Lexicographic strict ordering on `(key-epoch, record-seq)` nonce coordinates.
@@ -234,23 +233,23 @@ Lexicographic strict ordering on `(key-epoch, record-seq)` nonce coordinates.
 </article>
 
 <article class="doc-entry" id="v-rec-phase-alert">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rec-phase-alert</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-rec-phase-alert" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L129" title="View source at line 129">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rec-phase-alert</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-rec-phase-alert" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L128" title="View source at line 128">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-rec-phase-closed">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rec-phase-closed</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-rec-phase-closed" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L124" title="View source at line 124">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rec-phase-closed</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-rec-phase-closed" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L123" title="View source at line 123">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-rec-phase-established">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rec-phase-established</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-rec-phase-established" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L119" title="View source at line 119">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rec-phase-established</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-rec-phase-established" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L118" title="View source at line 118">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-rec-phase-handshake">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rec-phase-handshake</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-rec-phase-handshake" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L114" title="View source at line 114">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rec-phase-handshake</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-rec-phase-handshake" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L113" title="View source at line 113">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-record-header-decode-inner-len">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">record-header-decode-inner-len</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-record-header-decode-inner-len" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L440" title="View source at line 440">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">record-header-decode-inner-len</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-record-header-decode-inner-len" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L438" title="View source at line 438">Source</a></span></div>
 <div class="doc-body">
 
 Validate a 5-byte TLS 1.3 outer record header packed in the low 40 bits of `hdr40`
@@ -260,7 +259,7 @@ against `wire-len`. Returns `inner-len` (`plaintext-len + 1`) on valid headers, 
 </article>
 
 <article class="doc-entry" id="v-record-header-pack-u64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">record-header-pack-u64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-record-header-pack-u64" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L427" title="View source at line 427">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">record-header-pack-u64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-record-header-pack-u64" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L425" title="View source at line 425">Source</a></span></div>
 <div class="doc-body">
 
 Pack the 5-byte RFC 8446 outer record header (`0x17 0x03 0x03 len_hi len_lo`)
@@ -270,57 +269,57 @@ for a `plaintext-len` payload (`ct-len = plaintext-len + 17`) into the low 40 bi
 </article>
 
 <article class="doc-entry" id="v-record-state-established">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">record-state-established</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/kernel/#t-RecordState" title="crypto/tls/kernel.RecordState">RecordState</a></code><span class="doc-sig-links"><a href="#v-record-state-established" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L211" title="View source at line 211">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">record-state-established</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/kernel/#t-RecordState" title="crypto/tls/kernel.RecordState">RecordState</a></code><span class="doc-sig-links"><a href="#v-record-state-established" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L209" title="View source at line 209">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-record-state-init">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">record-state-init</strong>: <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/kernel/#t-RecordState" title="crypto/tls/kernel.RecordState">RecordState</a></code><span class="doc-sig-links"><a href="#v-record-state-init" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L206" title="View source at line 206">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">record-state-init</strong>: <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/kernel/#t-RecordState" title="crypto/tls/kernel.RecordState">RecordState</a></code><span class="doc-sig-links"><a href="#v-record-state-init" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L204" title="View source at line 204">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-rs-last-ok">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rs-last-ok</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/kernel/#t-RecordState" title="crypto/tls/kernel.RecordState">RecordState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-rs-last-ok" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L222" title="View source at line 222">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rs-last-ok</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/kernel/#t-RecordState" title="crypto/tls/kernel.RecordState">RecordState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-rs-last-ok" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L220" title="View source at line 220">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-rs-phase">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rs-phase</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/kernel/#t-RecordState" title="crypto/tls/kernel.RecordState">RecordState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-rs-phase" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L217" title="View source at line 217">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rs-phase</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/kernel/#t-RecordState" title="crypto/tls/kernel.RecordState">RecordState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-rs-phase" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L215" title="View source at line 215">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-rs-rx-epoch">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rs-rx-epoch</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/kernel/#t-RecordState" title="crypto/tls/kernel.RecordState">RecordState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-rs-rx-epoch" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L232" title="View source at line 232">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rs-rx-epoch</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/kernel/#t-RecordState" title="crypto/tls/kernel.RecordState">RecordState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-rs-rx-epoch" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L230" title="View source at line 230">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-rs-rx-seq">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rs-rx-seq</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/kernel/#t-RecordState" title="crypto/tls/kernel.RecordState">RecordState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-rs-rx-seq" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L242" title="View source at line 242">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rs-rx-seq</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/kernel/#t-RecordState" title="crypto/tls/kernel.RecordState">RecordState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-rs-rx-seq" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L240" title="View source at line 240">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-rs-tx-epoch">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rs-tx-epoch</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/kernel/#t-RecordState" title="crypto/tls/kernel.RecordState">RecordState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-rs-tx-epoch" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L227" title="View source at line 227">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rs-tx-epoch</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/kernel/#t-RecordState" title="crypto/tls/kernel.RecordState">RecordState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-rs-tx-epoch" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L225" title="View source at line 225">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-rs-tx-seq">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rs-tx-seq</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/kernel/#t-RecordState" title="crypto/tls/kernel.RecordState">RecordState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-rs-tx-seq" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L237" title="View source at line 237">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rs-tx-seq</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/kernel/#t-RecordState" title="crypto/tls/kernel.RecordState">RecordState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-rs-tx-seq" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L235" title="View source at line 235">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-srv-alert">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">srv-alert</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-srv-alert" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L109" title="View source at line 109">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">srv-alert</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-srv-alert" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L108" title="View source at line 108">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-srv-closed">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">srv-closed</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-srv-closed" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L104" title="View source at line 104">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">srv-closed</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-srv-closed" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L103" title="View source at line 103">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-srv-established">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">srv-established</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-srv-established" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L99" title="View source at line 99">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">srv-established</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-srv-established" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L98" title="View source at line 98">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-srv-wait-ch-one">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">srv-wait-ch-one</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-srv-wait-ch-one" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L84" title="View source at line 84">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">srv-wait-ch-one</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-srv-wait-ch-one" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L83" title="View source at line 83">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-srv-wait-ch-two">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">srv-wait-ch-two</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-srv-wait-ch-two" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L89" title="View source at line 89">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">srv-wait-ch-two</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-srv-wait-ch-two" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L88" title="View source at line 88">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-srv-wait-fin">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">srv-wait-fin</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-srv-wait-fin" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L94" title="View source at line 94">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">srv-wait-fin</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-srv-wait-fin" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/kernel/source/#L93" title="View source at line 93">Source</a></span></div>
 </article>

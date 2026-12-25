@@ -25,7 +25,7 @@ Daily commands:
 Toolchains & introspection:
   pkg         Manage dependencies, lockfiles, and base artifacts (add, install, base-artifact)
   doc         Build, serve, search, and query documentation (build, search, lookup, render)
-  verify      Formal verification & TLA+ models (prims, codegen, model, proof-state, mutate)
+  verify      Formal verification (prims, codegen, proof-state, mutate)
   meta        Inspect compile-time relational tables & rules (schema, query, inspect, explain, graph, stats, diff)
   emit        Emit or diff intermediate artifacts (core, ir, object, interfaces, bodies, cxx)
   hotpatch    Inspect, verify, bundle, and roll back live-patchable modules
@@ -63,6 +63,6 @@ Toolchains & introspection:
 | Namespace | Options |
 | --- | --- |
 | **`-C <k>[=<v>]` (Codegen)** | `opt-level=0..3`, `inline=on\|off\|threshold\|benefit`, `simplifier-iters=<n>`, `stack-alloc=on\|off`, `stack-frame-limit=<bytes>`, `reclaim=perceus\|none`, `unfoldings=emit\|consume=<pkg>\|omit`, `link-obj=<path>`, `runtime-archive=<path>`, `allow-raw-link=<pkg>`, `shared` |
-| **`-V <k>[=<v>]` (Verify)** | `profile=dev\|strict\|jpl`, `prims=default\|strict\|lax\|off`, `deny-todo`, `uncapped-models`, `proof-cache=<dir>`, `replay-only` |
+| **`-V <k>[=<v>]` (Verify)** | `profile=dev\|strict\|jpl`, `prims=default\|strict\|lax\|off`, `deny-todo`, `proof-cache=<dir>`, `replay-only` |
 | **`-W / -D / -A` (Lints)** | `-W <pack\|code>` (warn), `-D <pack\|code>` (deny as error; `-D warnings`), `-A <pack\|code>` (allow/ignore) |
 | **`-Z <k>[=<v>]` (Internal)** | `dict-calls=direct\|indirect`, `saturate-partial=on\|off`, `late-known-ctor=on\|off`, `contify=on\|off`, `specialise-args=on\|off`, `escape-report`, `rc-debug`, `print-link-plan`, `dump-core=<stage>`, `dep-check=interface\|source`, `iface-private=<mod>`, `check-platform=<spec>`, `worker=ir\|stream\|object` |

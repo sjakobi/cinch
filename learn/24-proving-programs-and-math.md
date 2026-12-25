@@ -1,4 +1,4 @@
-# 25. Proving programs and mathematics
+# 24. Proving programs and mathematics
 
 > **No prior proof-assistant background needed.** Everything in this chapter uses plain ASCII, with no special Unicode keyboard shortcuts or prior Lean, Coq, or Verus experience required.
 

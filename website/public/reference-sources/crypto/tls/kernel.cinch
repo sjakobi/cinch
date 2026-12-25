@@ -1,8 +1,7 @@
 -- | Single-source-of-truth executable TLS 1.3 (RFC 8446) protocol state-transition
 -- kernel shared by:
 --   1. `Crypto.Tls` (sans-I/O client & server handshake engines),
---   2. `Net.Tls.Fast` (zero-copy `#[no-alloc]` DMA record layer & `TlsTypedChannel`),
---   3. `Net.Tls.Fast.Spec` (compile-time TLA+ model checking & stuttering refinement).
+--   2. `Net.Tls.Fast` (zero-copy `#[no-alloc]` DMA record layer & `TlsTypedChannel`).
 --
 -- Every safety invariant below is proved directly against the live executable
 -- transition functions via `by bv_decide` (SAT + independently checked LRAT
@@ -187,7 +186,6 @@ data RecordState = {
   rs-pad-two: U32,
   rs-tx-seq: U64,
   rs-rx-seq: U64,
-
 }
 -- | Native compile-time ABI verification of `TlsRecordState`.
 proof tls-record-state-abi:
@@ -301,8 +299,8 @@ kernel-step-server-hs phase mtype send-hrr =
     if eq-u8 mtype 24 then srv-established else srv-alert
   else srv-alert
 
--- | Pure scalar record-layer transition rules shared directly by `tls-kernel-step-record`,
--- `Net.Tls.Fast`, and the compile-time TLA+ model checker in `Net.Tls.Fast.Spec`.
+-- | Pure scalar record-layer transition rules shared directly by `tls-kernel-step-record`
+-- and `Net.Tls.Fast`.
 #[inline(always)]
 #[no-alloc]
 kernel-record-next-phase: U8 -> U32 -> U32 -> U64 -> U64 -> U8 -> U8

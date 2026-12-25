@@ -1,6 +1,6 @@
 # Standard library (`cinch/stdlib`)
 
-Standard library API reference extracted from checked compiler interfaces across **537 modules** and **21,179 indexed declarations**. Published under [`/packages/stdlib/`](/packages/stdlib/) alongside the [package catalogue](/packages/).
+Standard library API reference extracted from checked compiler interfaces across **523 modules** and **20,556 indexed declarations**. Published under [`/packages/stdlib/`](/packages/stdlib/) alongside the [package catalogue](/packages/).
 
 <form class="doc-hoogle-box" action="/packages/search/" method="get" role="search">
 <label for="lib-index-search">Search by symbol name or type signature</label>
@@ -74,7 +74,6 @@ Standard library API reference extracted from checked compiler interfaces across
 | --- | --- | --- |
 | [consensus/vsr/protocol](consensus/vsr/protocol.md) | 49 | Zero-allocation (`#[no-alloc]`) fixed-size binary wire framing, quorum arithmetic, and LRAT-verified Castagnoli CRC32C message validation for Viewstamped Replication Revisited (Liskov & Cowling 2012) (`consensus/vsr/protocol`). |
 | [consensus/vsr/replica](consensus/vsr/replica.md) | 45 | Zero-allocation (`#[no-alloc]` hot-path) Deterministic Viewstamped Replication Revisited (Liskov & Cowling 2012) Replica State Machine (`consensus/vsr/replica`). |
-| [consensus/vsr/spec](consensus/vsr/spec.md) | 23 | Formal Model M12 (`VsrMachine`) and abstract reference specification (`AbstractReplicatedLog`) for Viewstamped Replication Revisited (Liskov & Cowling 2012) (`consensus/vsr/spec`). |
 
 ## crypto
 
@@ -156,7 +155,7 @@ Standard library API reference extracted from checked compiler interfaces across
 | [data/device](data/device.md) | 36 | Host/device boundary for resident buffers, Metal GPU and multicore CPU execution, synchronization, and failure reporting. |
 | [data/elf](data/elf.md) | 131 | Bounds-checked ELF32 and ELF64 (little/big-endian) parser for headers, segments, sections, symbols, relocations, dynamic tables and zlib-compressed sections. |
 | [data/enum](data/enum.md) | 6 | Finite enumeration and the class behind inclusive range literals, including an explicit next element for a step. |
-| [data/finite](data/finite.md) | 7 | Exact finite domain enumeration for algebraic data, records, and compile-time state-machine action parameters. |
+| [data/finite](data/finite.md) | 2 | Exact finite domain enumeration for algebraic data and records, with `deriving (Finite)`. |
 | [data/float](data/float.md) | 91 | Binary64 mathematics: roundings, roots, exponentials, logarithms, powers, trigonometric, hyperbolic and special functions (erf, Gamma, Bessel) and FMA as branch-free kernels, bit-identical on every target. |
 | [data/from-list](data/from-list.md) | 1 | The opt-in collection-literal vocabulary used to interpret [elements] at the expected container type. |
 | [data/from-map](data/from-map.md) | 1 | The opt-in map-literal vocabulary used to interpret {key => value} at the expected container type. |
@@ -218,7 +217,7 @@ Standard library API reference extracted from checked compiler interfaces across
 | [data/sorted](data/sorted.md) | 3 | Lists refined by sortedness, with construction and combination that preserve ordering. |
 | [data/sql](data/sql.md) | 77 | Pure typed SQL values, NULLs, named parameters, isolation levels, column metadata, errors and checked row scanners. |
 | [data/sql/dialect](data/sql/dialect.md) | 82 | Dialect-parameterized SQL capabilities, 3-valued `Nullity` type algebra, lossless dynamic value representation (supporting unsigned MySQL integers, exact `BigDecimal`, `Uuid`, arrays, and extension/domain wire payloads), type identifiers for relocatable extensions and domains, and a 1-line function/operator/aggregate/window/table-function registration DSL. |
-| [data/sql/kernel](data/sql/kernel.md) | 41 | Single-source-of-truth executable SQL transaction, savepoint, XA, and connection-pool checkin hygiene kernels shared by `effect/sql/backend`, `packages/postgres`, future dialect drivers (such as MySQL), and the compile-time TLA+ model checker (`SqlTxMachine`, `SqlPoolHygieneMachine`). |
+| [data/sql/kernel](data/sql/kernel.md) | 20 | Single-source-of-truth executable SQL transaction, savepoint, XA, and connection-pool checkin hygiene kernels shared by `effect/sql/backend`, `packages/postgres` and future dialect drivers (such as MySQL). |
 | [data/string](data/string.md) | 93 | Immutable UTF-8 text with bounded-stack construction and joining, scalar/span decoding, SIMD scalar counting, slicing and comparison. Byte conversions preserve immutability. |
 | [data/string-io](data/string-io.md) | 14 | In-memory string-oriented I/O utilities with explicit state and error results. |
 | [data/suffix-array](data/suffix-array.md) | 13 | Immutable O(n log n) suffix arrays over raw bytes with binary-search lookup, regex search and checked versioned binary serialization. |
@@ -466,6 +465,7 @@ Standard library API reference extracted from checked compiler interfaces across
 | [effect/syslog](effect/syslog.md) | 38 | RFC 3164 and RFC 5424 syslog message formatting, facility/severity priorities, effect/log sink bridge, and UDP/TCP network writers. |
 | [effect/tar](effect/tar.md) | 14 | Incremental streaming tar reader and writer over `effect/stream` (`ByteReader r` and `ByteWriter r`), providing streaming reader and `NewWriter` so archives larger than memory stream entry by entry. |
 | [effect/test](effect/test.md) | 24 | A subprocess-based test runner and named test-result/report vocabulary. |
+| [effect/test/explore](effect/test/explore.md) | 11 | Check a state machine by trying every event in every state it can reach. |
 | [effect/test/fs](effect/test/fs.md) | 33 | Immutable in-memory MapFs with synthesized directories, path validation, globbing, subtrees and filesystem conformance checks. |
 | [effect/test/io](effect/test/io.md) | 13 | Stream fault-injection, logging and conformance-testing adapters over effect/stream. |
 | [effect/test/mutate](effect/test/mutate.md) | 32 | Pure native plugins over checked Core, with defining identities and carrier-specific evidence. |
@@ -490,14 +490,11 @@ Standard library API reference extracted from checked compiler interfaces across
 | [engine/mem/arena](engine/mem/arena.md) | 12 | Pre-allocated DMA-backed per-operation bump arena (`BumpArena`). |
 | [engine/mem/dma-pool](engine/mem/dma-pool.md) | 22 | 4 KiB page-aligned DMA buffer pool with `%1` linear buffer ownership, zero-copy headroom/body/tailroom slice splitting, and `io_uring` `IORING_REGISTER_PBUF_RING` descriptor table export. |
 | [engine/mem/slab](engine/mem/slab.md) | 25 | Zero-allocation generational slab allocators for the Cinch engine. |
-| [engine/mem/slab/spec](engine/mem/slab/spec.md) | 17 | Compile-time formal TLA+-style model M1 (`SlabMachine`) for the generational slab allocator (`engine/mem/slab`). |
 | [engine/reactor](engine/reactor.md) | 56 | Target-selected reactor facade (`engine/reactor`). |
 | [engine/reactor/darwin](engine/reactor/darwin.md) | 61 | Live macOS `kqueue`, `writev`, `sendfile`, and `F_NOCACHE` reactor backend for the Cinch high-performance engine. |
 | [engine/reactor/linux](engine/reactor/linux.md) | 63 | High-throughput Linux `io_uring` reactor backend (`engine/reactor/linux`). |
-| [engine/reactor/spec](engine/reactor/spec.md) | 23 | Compile-time TLA+-style explicit-state verification of DMA buffer ownership across the Linux `io_uring` submission, async cancellation, completion, and reap lifecycle. |
 | [engine/ring/disruptor](engine/ring/disruptor.md) | 32 | Lock-free LMAX Disruptor ring buffer supporting both Single-Producer and Multi-Producer modes, linear `%1` `ClaimToken` publish obligations, `SequenceBarrier` gating cursors, and pluggable `WaitStrategy` (including SeqCst Dekker `AdaptivePark`). |
 | [engine/ring/shm](engine/ring/shm.md) | 15 | Shared-memory (`mmap`) zero-copy IPC SPSC ring buffer with a versioned, magic-tagged, cache-line-isolated header (`SHM_MAGIC = 0x43494E434852494E` `"CINCHRIN"`, `version = 1`). |
-| [engine/ring/spec](engine/ring/spec.md) | 14 | Compile-time TLA+-style explicit-state model of the bounded (`cap = 4`) SPSC + LMAX Disruptor ring protocol with: |
 | [engine/ring/spsc](engine/ring/spsc.md) | 41 | Lock-free, cache-line-isolated SPSC ring buffer and `C x (C - 1)` CoreMesh over 64-byte `MsgEnvelope` slots in page/DMA-aligned memory. |
 | [engine/runtime](engine/runtime.md) | 78 | Share-nothing pinned worker runtime loop (`engine/runtime`) for the Cinch high-throughput engine. |
 | [engine/security/dos](engine/security/dos.md) | 101 | Comprehensive, tunable, `#[no-alloc]` DoS Defense & Resource-Governance Shield (`engine/security/dos`) protecting L4/L7 servers against: |
@@ -507,7 +504,6 @@ Standard library API reference extracted from checked compiler interfaces across
 | [engine/simd/mask](engine/simd/mask.md) | 5 | Zero-allocation (`#[no-alloc]`) 128-bit SIMD WebSocket (RFC 6455) in-place payload masking kernels over both `Bytes` buffers and raw DMA slabs. |
 | [engine/simd/scan](engine/simd/scan.md) | 15 | Zero-allocation (`#[no-alloc]`) 128-bit SIMD byte, CRLF, RFC 9110 HTTP token / field-value, and ASCII case-insensitive scanning kernels. |
 | [engine/timer](engine/timer.md) | 21 | O(1) 4-level hierarchical hashed timer wheel (`Wheel`) and cached 1-second RFC 9110 HTTP `Date:` formatter (`CoarseClockCache`). |
-| [engine/timer/spec](engine/timer/spec.md) | 16 | Formal Model M4 (`TimerWheelMachine`) for `engine/timer`. |
 | [engine/types](engine/types.md) | 118 | Frozen, unboxed core contract types for the Cinch high-performance engine. |
 
 ## foreign
@@ -541,6 +537,7 @@ Standard library API reference extracted from checked compiler interfaces across
 | [meta/compiler](meta/compiler.md) | 9 | Row builders for the writable `compiler/*` sinks, so a rule writes `diag/warning` instead of spelling the eight columns of a diagnostic row. |
 | [meta/derive](meta/derive.md) | 4 | Queries a deriver asks about the fields and constructors of a type. |
 | [meta/derive/eq](meta/derive/eq.md) | 0 | The deriver behind `deriving (Eq)`. |
+| [meta/derive/finite](meta/derive/finite.md) | 0 | The deriver behind `deriving (Finite)`. |
 | [meta/derive/from-json](meta/derive/from-json.md) | 0 | The deriver behind `deriving (FromJSON)`. |
 | [meta/derive/generic](meta/derive/generic.md) | 0 | The deriver behind `deriving (Generic)`. |
 | [meta/derive/json-layout](meta/derive/json-layout.md) | 3 | How the ToJSON and FromJSON derivers lay out constructors under the `#[json(...)]` options. |
@@ -553,12 +550,10 @@ Standard library API reference extracted from checked compiler interfaces across
 | Module | Exports | Purpose |
 | --- | --- | --- |
 | [net/aeron/protocol](net/aeron/protocol.md) | 63 | Zero-allocation (`#[no-alloc]`) Aeron-inspired binary wire framing over raw DMA buffers (`net/aeron/protocol`). |
-| [net/aeron/spec](net/aeron/spec.md) | 19 | Compile-time TLA+-style explicit-state model of Aeron's 3-partition rotating term buffer, Status-Message receiver flow control, NAK gap retransmission, and abstract reliable-log refinement (`net/aeron/spec`). |
 | [net/aeron/transport](net/aeron/transport.md) | 78 | Zero-allocation (`#[no-alloc]`) reliable NAK-based UDP term-buffer transport and lock-free local-host Disruptor IPC bridge (`net/aeron/transport`). |
 | [net/http/client](net/http/client.md) | 146 | Unified Multi-Protocol High-Throughput HTTP Client (`net/http/client`) mirroring `net/http/server`, combining HTTP/1.1 keep-alive pooling, HTTP/2 client multiplexing, HTTP/3 (QUIC + RFC 9297 H3 Datagrams), RFC 6455 WebSocket client handshake & SIMD masked frames, bounded DMA `Alt-Svc` H3 discovery caching, and defense-in-depth policy enforcement (`net/http/client/policy`: SSRF CIDR guard, RFC 9110 redirects with cross-origin credential stripping & downgrade rejection, idempotent-only retries, phase timeout budgets, and decompression bounds). |
 | [net/http/client/compat](net/http/client/compat.md) | 4 | Tier-2 Client Compatibility Adapter (`net/http/client/compat`) bridging ergonomic `effect/http` (`Request` / `Response`) and `text/http` (`WireResponse`) values onto the zero-copy `net/http/v1/conn` and `net/http/v1/parser` DMA pipelines. |
 | [net/http/client/policy](net/http/client/policy.md) | 77 | Defense-in-depth, zero-allocation-capable HTTP client security & resilience policy module (`net/http/client/policy`) with machine-checked `by bv_decide` LRAT `KernelCert` proofs. |
-| [net/http/client/spec](net/http/client/spec.md) | 29 | Compile-time TLA+-style explicit-state model of the end-to-end HTTP client lifecycle across protocol selection (`H1` / `H2` / `H3`), bounded connection-pool slot ownership, wire transmission, HTTP/1.1 anti-smuggling response parsing, redirects (cross-origin credential stripping & HTTPS->HTTP downgrade rejection), safe retries (idempotent or pre-write only), phase deadlines / timeouts, absorbing terminal states, request termination liveness, and stuttering refinement onto `AbstractHttpExchange` (`net/http/client/spec`). |
 | [net/http/compat](net/http/compat.md) | 7 | Tier-2 Compatibility Adapter (`net/http/compat`) bridging ergonomic `effect/http/server` / `text/http` (`WireRequest` -> `WireResponse`) handler functions onto the zero-copy `net/http/server` engine. |
 | [net/http/grpc](net/http/grpc.md) | 114 | Zero-Copy, Zero-Allocation (`#[no-alloc]`) gRPC over HTTP/2 Wire Protocol (`PROTOCOL-HTTP2.md`) layered cleanly on net/http/v2. |
 | [net/http/hpack/codec](net/http/hpack/codec.md) | 72 | RFC 7541 Zero-Allocation HPACK Header Compression Codec. |
@@ -568,7 +563,6 @@ Standard library API reference extracted from checked compiler interfaces across
 | [net/http/proxy/forward](net/http/proxy/forward.md) | 43 | Zero-allocation (`#[no-alloc]`) L7 HTTP/1.1 Streaming Reverse Proxy Forwarder & L4 Zero-Copy Passthrough (`io_uring` `SPLICE` pair builder + portable/macOS DMA bidirectional relay with `SHUT_WR` half-close propagation and high/low watermark backpressure). |
 | [net/http/proxy/maglev](net/http/proxy/maglev.md) | 39 | Zero-allocation (`#[no-alloc]`) Google Maglev Consistent Hashing engine with weighted backend support, bitmap health masking / deterministic skip-unhealthy fallback probing, and lock-free epoch-swapped double-buffered table publication (`EpochRouter`). |
 | [net/http/proxy/pool](net/http/proxy/pool.md) | 50 | Zero-allocation (`#[no-alloc]`) per-core upstream connection pool, EWMA latency tracker, sliding-window circuit breaker (`Closed` / `Open` / `HalfOpen`), and Power-of-Two-Choices (P2C) + Maglev hybrid selector. |
-| [net/http/proxy/spec](net/http/proxy/spec.md) | 21 | Compile-time TLA+-style explicit-state model of `net/http/proxy/pool`'s bounded keep-alive connection pool and 3-state circuit breaker (`CbClosed` / `CbOpen` / `CbHalfOpen`) (`net/http/proxy/spec`). |
 | [net/http/qpack/codec](net/http/qpack/codec.md) | 78 | * Prefixed integers * Self-contained RFC 7541/9204 Huffman encoder + 256-state 4-bit nibble DFA decoder with strict EOS and trailing-padding validation * Field Section Prefix: Required Insert Count wraparound + Sign/Delta Base * Zero-HOL fast path (`max_table_cap == 0`, `0x00 0x00` prefix, `blocked_streams == 0`, never-indexed `N=1` protection for sensitive headers) * Bounded DMA-backed ring-buffer `DynamicTable` with full RFC 9204 §3.2, §4.3, §4.4, §4.5 encoder/decoder stream instructions and relative + post-base indexing. |
 | [net/http/qpack/static-table](net/http/qpack/static-table.md) | 21 | Complete RFC 9204 Appendix A QPACK 99-entry static table (0-indexed: 0..98) with O(1) `#[no-alloc]` bidirectional `net/http/types/known-header` mapping, zero-copy DMA name/value writers, and exact `(name + value)` fast matchers. |
 | [net/http/router](net/http/router.md) | 35 | Startup-frozen flat static-hash + cache-line-packed SIMD radix HTTP router. |
@@ -578,17 +572,13 @@ Standard library API reference extracted from checked compiler interfaces across
 | [net/http/uring](net/http/uring.md) | 12 | A share-nothing HTTP/1.1 server worker over Linux io_uring. |
 | [net/http/v1/conn](net/http/v1/conn.md) | 128 | Zero-allocation (`#[no-alloc]`) HTTP/1.1 connection state machine, pipelined keep-alive / `Expect: 100-continue` / `Upgrade` handler, and coalesced DMA + `iovec` scatter-gather response serializer. |
 | [net/http/v1/parser](net/http/v1/parser.md) | 85 | Zero-allocation (`#[no-alloc]`) incremental SIMD HTTP/1.1 request-line, header-block, chunked transfer-coding, and trailer parser compliant with RFC 9112 with strict anti-request-smuggling enforcement. |
-| [net/http/v1/spec](net/http/v1/spec.md) | 20 | Compile-time TLA+-style explicit-state model of the RFC 9112 HTTP/1.1 connection state machine, request-smuggling impossibility, FIFO pipelining, body framing consistency, absorbing error / closed states, response liveness, and abstract request-response pipe stuttering refinement (`net/http/v1/spec`). |
 | [net/http/v2/conn](net/http/v2/conn.md) | 60 | RFC 9113 Zero-Allocation HTTP/2 Server & Client Multiplexing Connection Engine. |
 | [net/http/v2/frame](net/http/v2/frame.md) | 77 | RFC 9113 HTTP/2 Binary Framing Layer (`#[no-alloc]`). |
-| [net/http/v2/spec](net/http/v2/spec.md) | 30 | Compile-time TLA+-style explicit-state model of RFC 9113 HTTP/2 multiplexing, strict `CONTINUATION` locking, flow-control window safety, monotonic stream-IDs (no closed-stream reopen), CVE-2023-44487 Rapid-Reset flood defense, absorbing `GOAWAY`/`Closed` states, stream completion liveness, and abstract multiplexed HTTP refinement (`net/http/v2/spec`). |
 | [net/http/v2/stream](net/http/v2/stream.md) | 65 | RFC 9113 §5.1 Flat DMA-Backed HTTP/2 Stream Table & Flow-Control Engine. |
 | [net/http/v3/conn](net/http/v3/conn.md) | 86 | Zero-allocation (`#[no-alloc]` steady-state) RFC 9114 HTTP/3 connection engine (`H3Conn`) layered cleanly over `net/quic/conn` + `net/http/qpack/codec` + `net/http/priority` + `net/http/v3/frame` (`net/http/v3/conn`). |
 | [net/http/v3/frame](net/http/v3/frame.md) | 72 | Zero-allocation (`#[no-alloc]`) RFC 9114 HTTP/3 frame & unidirectional stream header codecs, RFC 9218 `PRIORITY_UPDATE`, RFC 9297 HTTP/3 Datagram quarter-stream-id varint prefix codec, and `Alt-Svc` formatter over `net/quic/varint` and raw DMA buffers (`net/http/v3/frame`). |
-| [net/http/v3/spec](net/http/v3/spec.md) | 27 | Compile-time TLA+-style explicit-state model of RFC 9114 HTTP/3 critical unidirectional streams, `SETTINGS`-first control-stream discipline, QPACK zero-HOL invariant, critical-stream closure error handling, monotonic request-stream acceptance with `GOAWAY` drain, absorbing `H3Error`/`Closed` states, request completion liveness, and stuttering refinement onto `AbstractMultiplexedHttp` (`net/http/v3/spec`). |
 | [net/http/web-socket/frame](net/http/web-socket/frame.md) | 64 | Zero-allocation (`#[no-alloc]`) RFC 6455 / RFC 8441 WebSocket handshake, incremental frame parser, in-place 128-bit SIMD unmasking, strict streaming UTF-8 validator, and zero-copy headroom frame encoder. |
 | [net/http/web-socket/hub](net/http/web-socket/hub.md) | 32 | Zero-allocation (`#[no-alloc]`) share-nothing per-core WebSocket Topic Pub/Sub Hub (`Hub`) with intrusive O(1) subscribe/unsubscribe, O(K) local fanout, lock-free cross-core `engine/ring/spsc` (`CoreMesh`) broadcast, and automatic `Ping`/`Pong` and `Close` control-frame echo helpers. |
-| [net/http/web-socket/spec](net/http/web-socket/spec.md) | 23 | Compile-time TLA+-style explicit-state model of RFC 6455 / RFC 8441 WebSocket connection lifecycle, fragmented message ordering, interleaved control-frame admissibility, masking/UTF-8 protocol-error rejection, close-handshake absorption, and abstract channel refinement (`net/http/web-socket/spec`). |
 | [net/quic/ack-map](net/quic/ack-map.md) | 18 | Zero-allocation 256-bit sliding-window QUIC receive packet-number tracker (`AckMap`) and RFC 9000 Section 19.3 ACK range extractor. |
 | [net/quic/bbr](net/quic/bbr.md) | 57 | Zero-allocation **BBRv2** (`State`) and **CUBIC** (RFC 9438 + HyStart++, `CubicState`) QUIC congestion controllers. |
 | [net/quic/conn](net/quic/conn.md) | 75 | Zero-allocation (`#[no-alloc]` steady-state) RFC 9000 / RFC 9001 / RFC 9002 / RFC 9221 QUIC v1 connection state machine (`net/quic/conn`). |
@@ -597,12 +587,10 @@ Standard library API reference extracted from checked compiler interfaces across
 | [net/quic/pacer](net/quic/pacer.md) | 15 | Zero-allocation token-bucket & `SO_TXTIME` (EDT) QUIC packet pacer (`State`) with `UDP_GSO` burst coalescing. |
 | [net/quic/packet](net/quic/packet.md) | 33 | Zero-allocation RFC 9000 / RFC 9001 QUIC Packet Header Codec, Packet Number Encoding/Reconstruction, In-Place Header & Packet Protection, and Retry Integrity Tag (`net/quic/packet`). |
 | [net/quic/recovery](net/quic/recovery.md) | 65 | RFC 9002 QUIC Loss Detection, RTT Estimation, and power-of-two DMA-backed `SentPacketRing` (fixed 48-byte stride `SentPacketEntry`). |
-| [net/quic/spec](net/quic/spec.md) | 32 | Compile-time TLA+-style explicit-state model of the RFC 9000 / RFC 9001 / RFC 9002 QUIC connection state machine, strict 3x anti-amplification enforcement, NAT connection migration (`PATH_CHALLENGE` / `PATH_RESPONSE`), out-of-order stream reassembly with packet loss & retransmission, draining/closed absorption, and abstract ordered byte-stream refinement (`net/quic/spec`). |
 | [net/quic/stream](net/quic/stream.md) | 83 | Zero-allocation (`#[no-alloc]`) DMA-backed QUIC RFC 9000 §2-§4 bidirectional & unidirectional stream manager (`net/quic/stream`). |
 | [net/quic/types](net/quic/types.md) | 97 | Frozen, unboxed QUIC RFC 9000 / RFC 9001 / RFC 9369 core types (`net/quic/types`). |
 | [net/quic/varint](net/quic/varint.md) | 10 | Zero-allocation RFC 9000 section 16 variable-length integer codec (`net/quic/varint`). |
 | [net/tls/fast](net/tls/fast.md) | 82 | Zero-copy, in-place TLS 1.3 AEAD record layer over DMA buffers (`net/tls/fast`). |
-| [net/tls/fast/spec](net/tls/fast/spec.md) | 46 | Compile-time TLA+-style explicit-state model of the TLS 1.3 server handshake, key-level monotonicity, 0-RTT anti-replay guard, fatal alert absorption, and abstract secure-channel refinement (`net/tls/fast/spec`). |
 | [net/tls/ktls](net/tls/ktls.md) | 24 | Linux kernel TLS (`kTLS`) socket offload helper (`net/tls/ktls`). |
 | [net/tls/quic-bridge](net/tls/quic-bridge.md) | 22 | RFC 9001 QUIC-TLS cryptographic bridge, RFC 9000/9221 transport parameter codec, and zero-allocation 0-RTT anti-replay rotating Bloom filter (`net/tls/quic-bridge`). |
 
@@ -613,7 +601,6 @@ Standard library API reference extracted from checked compiler interfaces across
 | [store/kv/engine](store/kv/engine.md) | 63 | Zero-allocation (`#[no-alloc]` hot-path) Core-Sharded SwissTable + Slab Key-Value Engine (`store/kv/engine`) with integrated hierarchical `engine/timer/timer-wheel` TTL expiration and optional `store/wal/engine` binary AOF durability & crash recovery. |
 | [store/kv/resp](store/kv/resp.md) | 110 | Zero-allocation (`#[no-alloc]`) SIMD pipelined RESP2 & RESP3 protocol parser and coalesced DMA response encoder for the Cinch High-Throughput KV Engine (`store/kv/resp`). |
 | [store/kv/server](store/kv/server.md) | 33 | Share-nothing multi-core RESP2/RESP3 KV Server (`store/kv/server`) combining `store/kv/engine` (`Shard`), `store/kv/resp` (SIMD zero-alloc pipelined RESP parser/encoder), `engine/ring/spsc` (`CoreMesh`), and `engine/reactor/darwin` (live macOS loopback TCP). |
-| [store/kv/spec](store/kv/spec.md) | 21 | Formal Model M11 (`KvMeshMachine`) and abstract reference specification (`AbstractAtomicKv`) proving cross-core **linearizability** of share-nothing SPSC key-partitioned KV routing (`store/kv/spec`). |
 | [store/lsm/bloom](store/lsm/bloom.md) | 27 | Zero-allocation (`#[no-alloc]`) 512-bit (64-byte) cache-line-aligned Blocked Bloom Filter (`store/lsm/bloom`) for the Cinch LSM storage engine. |
 | [store/lsm/buffer-pool](store/lsm/buffer-pool.md) | 66 | Zero-allocation (`#[no-alloc]`) S3-FIFO `O_DIRECT` 4 KiB Page Buffer Pool and Prefix-Compressed SSTable 4 KiB Block Codec (`store/lsm/buffer-pool`). |
 | [store/lsm/compaction](store/lsm/compaction.md) | 99 | SSTable 4 KiB-aligned on-disk format, durable double-buffered `VersionManifest`, MemTable-to-L0 flush (`from-lsm-flush-memtable`), and leveled K-way merge compaction (`Planner`, `Runner`, `compact-tables`) for the Cinch NVMe-native LSM storage engine (`store/lsm/compaction`). |
@@ -621,7 +608,6 @@ Standard library API reference extracted from checked compiler interfaces across
 | [store/lsm/mem-table](store/lsm/mem-table.md) | 43 | Zero-allocation (`#[no-alloc]` hot-path) 4 KiB-aligned DMA-backed ordered MemTable (`store/lsm/mem-table`) for the Cinch NVMe-native LSM storage engine. |
 | [store/wal/engine](store/wal/engine.md) | 31 | Zero-allocation (`#[no-alloc]` hot-path) 4 KiB-aligned `O_DIRECT` / `F_NOCACHE` Group-Commit Write-Ahead Log engine (`store/wal/engine`). |
 | [store/wal/format](store/wal/format.md) | 42 | Zero-allocation (`#[no-alloc]`) 4 KiB-aligned on-disk Write-Ahead Log (WAL) format with hash-chained, hardware-accelerated LRAT-verified Castagnoli CRC32C integrity protection (`store/wal/format`). |
-| [store/wal/spec](store/wal/spec.md) | 22 | Compile-time formal TLA+-style model M10 (`WalMachine`) and abstract specification (`AbstractDurableLog`) for the 4 KiB-aligned group-commit WAL (`store/wal/engine`). |
 
 ## stream
 

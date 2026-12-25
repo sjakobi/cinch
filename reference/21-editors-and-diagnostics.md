@@ -246,7 +246,7 @@ Errors from custom `meta` rules and `compiler/WrapFn` instrumentation carry stab
 | Wrapper code | Cause |
 | --- | --- |
 | `E-META-WRAP-FORBIDDEN` | `compiler/WrapFn` targets a forbidden symbol (such as a `#[no-instrument]` function or primitive). |
-| `E-META-WRAP-VERIFIED` | `Around` wrapper targets a verified `machine` or `#[rewrite]` function without `#[allow-wrap]`. |
+| `E-META-WRAP-VERIFIED` | `Around` wrapper targets a function named by a checked `proof` or `#[rewrite]` lemma, without `#[allow-wrap]`. |
 | `E-META-WRAP-TYPE` | Wrapper function signature, effect row, or `%1` multiplicity mismatches the wrapped target, or its first parameter cannot hold the row's `static_meta` (`MetaDyn`, or `Symbol` for a `reflect/Symbol`). |
 | `E-META-WRAP-UNORDERED` | Two `Around` middleware wrappers target the same function without a relative `outer_of` / `inner_of` / `compiler/WrapOrder` ordering edge. |
 | `E-META-WRAP-CYCLE` | Relative wrapper ordering edges (`outer_of`, `inner_of`, `compiler/WrapOrder`) form a cycle. |
@@ -280,7 +280,7 @@ The shared language server (`cinch/lsp`) surfaces compiler checks, optic explora
 | **Optic recovery and hover** | Trailing `.` in paths like `.user.` recovers without breaking the parse tree, offers bidirectional field and constructor completion, and shows segment-by-segment optic kinds and focus types on hover. |
 | **Readable signature hover** | Hover displays polymorphic type variables in canonical left-to-right order and omits leading `forall` unless custom binder ordering or `{inferred}` parameters require it. |
 | **Inline badges (`#[lsp-badge]`)** | Lattices tagged with `#[lsp-badge("...")]` render converged facts inline (alongside effect, allocation, and proof badges) with clickable `DerivationTrace` source spans on hover. |
-| **Dynamic CodeLenses** | Live action links above declarations let you expand derived definitions, jump to `open data` constructors across modules, inspect `machine` state counts, browse `meta rule` tables, or trace wrapper chains (`[inspect]`/`[why?]`). |
+| **Dynamic CodeLenses** | Live action links above declarations let you expand derived definitions, jump to `open data` constructors across modules, browse `meta rule` tables, or trace wrapper chains (`[inspect]`/`[why?]`). |
 | **Interactive Infoview and rule rows** | Placing the cursor inside a `by ...` proof tactic displays hypotheses and goals before and after that step, while hovering a `meta rule` binding shows live intermediate row counts and sample rows (backed by `meta/elab-info`). |
 | **Custom attribute help and scope hiding** | User-defined `meta attr` declarations populate `#[...]` completions with typo suggestions, and `compiler/HideSymbol` removes hidden items from completion lists. |
 | **Verified fixes and call hierarchies** | Compiler-checked `suggest_edit` patches appear as verified code actions, `code_flow` maps to related diagnostic locations, and `prepareCallHierarchy` answers in $O(1)$ time. |

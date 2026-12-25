@@ -8,7 +8,7 @@ Operational commands and module maps live in [`compiler/README.md`](../compiler/
 
 ## 1. Two compiler trees, distinct roles
 
-- **`compiler/cinch/`** is the full Cinch compiler written in Cinch: lexer, layout, parser, macro expansion, module/interface loader, type/effect/refinement/proof/ownership/temporal checker, Core validator, and typed LLVM IR + object emitter.
+- **`compiler/cinch/`** is the full Cinch compiler written in Cinch: lexer, layout, parser, macro expansion, module/interface loader, type/effect/refinement/proof/ownership checker, Core validator, and typed LLVM IR + object emitter.
 - **`compiler/selfhost/`** is the fast direct-native SoA self-hosting compiler written in pure Cinch (`rt`, `lex`, `ast`, `arm64`, `regalloc`, `codegen`, `macho`, `main`): it uses flat SoA arenas, LLVM `RAGreedy`-style register allocation with stack-slot coloring, direct AArch64 codegen, and an in-process Mach-O linker + hardware `CC_SHA256` signer to reach a verified bit-for-bit `S2 == S3` fixed point in **~12–14 ms cold** with zero LLVM/Clang/`ld64`/`codesign` subprocesses. See [`compilation-modes.md`](compilation-modes.md) for its current feature scope and tradeoffs relative to the full LLVM compiler.
 - **`seed/`** is the Rust bootstrap compiler: it builds Stage 1 from scratch on hosts without an existing Cinch binary, owns the `cinchruntime` library (`seed/runtime/`), embeds the `cinch-base` prelude sources (`packages/stdlib/`), and hosts interactive tooling (`repl`, `lsp`, `doc`, `pkg`, `jit`, `cxx`).
 

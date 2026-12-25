@@ -132,6 +132,62 @@ main = 0
 
 `PStream` stores `[] (PStream a)` as its `tail` field, which Cinch automatically suspends at the record literal and forces whenever a caller accesses `.tail`. Unlike `corec`, `#[diverges]` tells the compiler that `filter` may search indefinitely; callers can still invoke it without polluting their effect rows, though `#[diverges]` functions stay opaque to totality proofs and are disallowed under `#![profile("jpl")]`.
 
+# Compositional infinite streams with clocked `Later k`
+
+`corec` requires recursive calls to appear inside `delay` in one function. `Later k a`, where `k: Region` acts as a logical clock for one step, lets you build infinite streams from reusable combinators instead:
+
+| Combinator | Type | What it does |
+| --- | --- | --- |
+| `laterPure` | `a -> Later k a` | Lifts a ready value into the next step of clock `k`. |
+| `laterAp` | `Later k (a -> b) -> Later k a -> Later k b` | Combines two values on the same clock `k`. |
+| `laterFix` | `(Later k a -> a) -> a` | Builds a productive recursive value from a delayed handle to itself. |
+| `forceClock` | `(forall (k: Region). Later k a) -> a` | Extracts a value once polymorphic over any clock `k`. |
+
+<!-- cinch:run exit=0 -->
+```cinch
+codata CStream (k: Region) a = {
+  head: a,
+  tail: Later k (CStream k a),
+}
+
+ones: Unit -> CStream k Nat
+ones _ = laterFix (\self -> CStream { head = 1, tail = self })
+
+add-later: Later k Nat -> Later k Nat -> Later k Nat
+add-later x y = laterAp (laterAp (laterPure (\a b -> a + b)) x) y
+
+run-closed: (forall (k: Region). Later k Nat) -> Nat
+run-closed lx = forceClock lx
+
+main: Int
+main =
+  let s = ones ()
+      v = run-closed (laterPure (40 + s.head))
+  in if v == 41 then 0 else 1
+```
+
+Mixing values from different clocks `k1` and `k2` in `laterAp` or calling `forceClock` on a fixed clock `k` fails typechecking:
+
+<!-- cinch:reject contains="regions do not match" -->
+```cinch
+bad-mix: Later k1 (Nat -> Nat) -> Later k2 Nat -> Later k1 Nat
+bad-mix lf lx = laterAp lf lx
+
+main: Int
+main = 0
+```
+
+<!-- cinch:reject contains="forceClock requires a clock-polymorphic" -->
+```cinch
+bad-force: Later k Nat -> Nat
+bad-force lx = forceClock lx
+
+main: Int
+main = 0
+```
+
+See [explicit laziness, memoization, and codata](../reference/11-laziness-and-codata.md#clocked-later-k-and-compositional-guarded-recursion) for the full clocked `Later` rules.
+
 # Converting production into consumption
 
 For finite or bounded pipelines where steps may skip elements without promising a fixed cadence, `data/producer` offers a step-machine representation with three constructors:
@@ -217,7 +273,7 @@ main = 0
 - `Later` and `Thunk [e]` are distinct types and never unify.
 - `Later` is affine (`%aff` or `%1`): `%many` annotations and double forces are rejected.
 - Codata values are projected with `.field` (pattern matching is rejected) and are never `Copy`, so `~` memo cells cannot cache them.
-- Productivity comes either from syntactic `corec` or clocked `Later k` combinators (`laterPure`, `laterAp`, `laterFix`, `forceClock`, covered in [chapter 23](23-state-machines-and-model-checking.md#compositional-infinite-streams-with-clocked-later-k) and [the codata reference](../reference/11-laziness-and-codata.md#clocked-later-k-and-compositional-guarded-recursion)). Unproductive stream functions must be annotated `#[diverges]` and return a `[] (PStream a)` type rather than `Later`.
+- Productivity comes either from syntactic `corec` or clocked `Later k` combinators (`laterPure`, `laterAp`, `laterFix`, `forceClock`, covered in [the section above](#compositional-infinite-streams-with-clocked-later-k) and [the codata reference](../reference/11-laziness-and-codata.md#clocked-later-k-and-compositional-guarded-recursion)). Unproductive stream functions must be annotated `#[diverges]` and return a `[] (PStream a)` type rather than `Later`.
 - `Bisim` applies only to `codata` types, erases at runtime, and requires guarded `corec proof` recursion without mixed cycles with ordinary `proof` declarations.
 
 # Diagnostics you will meet
@@ -230,6 +286,8 @@ main = 0
 | `Thunk [e] Int` used at `Later Int` | `Later and Thunk are distinct types; a Later is a guarded observation, not a deferred computation` |
 | `dup t = force t + force t` | `multiplicity %aff: t must be used at most once, but is used 2 time(s)` |
 | `corec proof bogus` without `Bisim { ... }` | ``unguarded recursive call to `bogus` in `corec proof`...`` |
+| Mixing `Later k1` and `Later k2` | `regions do not match` |
+| `forceClock` on a fixed clock `k` | `forceClock requires a clock-polymorphic` |
 | `proof bad xs = refl` at `Bisim xs xs` | ``kernel `refl` proves `Eq`, not `Bisim`; use `bisim-refl` or a `Bisim { ... }` proof`` |
 
 `unguarded recursive call` flags a recursive call outside `delay`, while `must build its codata type` flags a body that omits the `codata` record layer altogether.

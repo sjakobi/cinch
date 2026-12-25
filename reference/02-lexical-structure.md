@@ -379,7 +379,7 @@ Cinch derives module blocks and expression blocks from indentation (the offside 
 | Block kind | Syntax opening the block |
 | --- | --- |
 | Top level | Omit `module` for column-1 declarations, or wrap the file in `{ decl ; decl }` after `#![...]`. |
-| Header-triggered declarations | `module name [(params)]`, `signature`, `instance`, `named instance`, `effect`, `machine`, `handler`, and `quote-*` open an indented layout block immediately without `where` (or take `{ ... ; ... }`); `prim` captures raw target IR after `:` upon entering its body. |
+| Header-triggered declarations | `module name [(params)]`, `signature`, `instance`, `named instance`, `effect`, `handler`, and `quote-*` open an indented layout block immediately without `where` (or take `{ ... ; ... }`); `prim` captures raw target IR after `:` upon entering its body. |
 | Expression blocks | `of`, `do`, `let`, `letrec`, and function-local `where` open an implicit layout block unless followed immediately by `{`. |
 
 Inside any implicit layout block, the first token sets the block's reference column:

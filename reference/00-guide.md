@@ -44,8 +44,7 @@ For a complete program, see [Reading a signature in the editor](27-language-serv
 - [10 · Ownership, regions, and reclamation](10-ownership-and-memory.md): preventing memory leaks and use-after-free with type-level multiplicities, region-elided borrows, path-sensitive loans, and planned external reclamation
 - [11 · Laziness, memoization, and codata](11-laziness-and-codata.md): deferring evaluation, caching work on demand, and defining productive infinite streams
 - [13 · Structured concurrency and runtime](13-concurrency-and-runtime.md): running scoped tasks with cancellation, transactions, fair handoffs, and safe blocking calls
-- [17 · Runtime upgrades and temporal contracts](17-upgrades-and-temporal-contracts.md): migrating live state safely and model-checking state machines for safety and liveness
-- [30 · Guide for TLA+ users and checkable value domains](30-tla-plus-guide-and-value-domains.md): translating TLA+ specs to Cinch and bounding state domains for model checking
+- [17 · Runtime upgrades](17-runtime-upgrades.md): migrating live state safely and wrapping functions
 - [22 · Safety assertions, must-use, and LLVM contracts](22-safety-assertions-and-llvm.md): enforcing strict safety profiles, checked boundaries, and LLVM contracts
 
 ## Systems programming and optimization

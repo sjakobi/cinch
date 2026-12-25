@@ -370,7 +370,7 @@ Each mode enforces a strict soundness tier:
 | Mode | Capabilities & limits | Preservation & safety |
 | --- | --- | --- |
 | `Observe` | Read-only borrowed views of arguments and results; must be total and non-blocking; typed effects or write-only `[Telemetry]`. | Borrows `%1` arguments without consuming them; `[Telemetry]` is rejected inside `#[constant-time]` functions. |
-| `Around` | Behavioral middleware delegating to the wrapped function. | Must preserve exact signature, `[E]` row, `%1` linearity, totality, and refinements (`E-META-WRAP-VERIFIED` on `machine` / `#[rewrite]` targets without `#[allow-wrap]`). |
+| `Around` | Behavioral middleware delegating to the wrapped function. | Must preserve exact signature, `[E]` row, `%1` linearity, totality, and refinements (`E-META-WRAP-VERIFIED` on targets named by a `proof` or `#[rewrite]`, without `#[allow-wrap]`). |
 | `MockReplace` | Test-only replacement (`exclusive = True` automatically). | Rejected in production builds (`E-META-MOCK-IN-PROD`); two mocks on one target fail `E-META-CONFLICT`. |
 
 Wrapper composition preserves four runtime guarantees:
@@ -492,7 +492,7 @@ The engine interns symbols deterministically and sorts emitted rows canonically,
 | `E-META-NONCONVERGENT` | Fixed point exceeded `#[meta-limit]` iterations or row bounds without widening. |
 | `W-META-CARTESIAN` | Query joins two tables with no shared variable (silence with `#[allow(meta-cartesian)]`). |
 | `E-META-WRAP-FORBIDDEN` | Wrapper targets a forbidden compiler intrinsic or `#[no-instrument]` function. |
-| `E-META-WRAP-VERIFIED` | `Around` wrapper targets a `machine` or `#[rewrite]` lemma without `#[allow-wrap]`. |
+| `E-META-WRAP-VERIFIED` | `Around` wrapper targets a function named by a checked `proof` or `#[rewrite]` lemma, without `#[allow-wrap]`. |
 | `E-META-WRAP-TYPE` | `Around` wrapper changes the target's type, `[E]` row, `%1` linearity, or totality, or a wrapper's first parameter cannot hold the row's `static_meta` (it must be `MetaDyn`, or `Symbol` for a `reflect/Symbol`). |
 | `E-META-MOCK-IN-PROD` | `MockReplace` wrapper remains active during a non-test `cinch build`. |
 | `W-META-WRAP-INLINED` | Cross-module inlining bypassed a `world` linker hook (rebuild dependency with `--preserve-wrap-hooks`). |

@@ -3,7 +3,7 @@
   "package": "cinch/stdlib",
   "version": "0.1.0",
   "stdlib_manifest_sha256": "f68b5aa8581519871af7912c656d4415ec62bc993c7feaf004c1f39b852c2545",
-  "search_entry_count": 21179,
+  "search_entry_count": 20556,
   "modules": [
     {
       "module": "algebra/arithmetic",
@@ -266,24 +266,6 @@
       "types": 3,
       "signatures": 0,
       "values": 42,
-      "public_methods": 0,
-      "instances": 0
-    },
-    {
-      "module": "consensus/vsr/spec",
-      "family": "consensus",
-      "description": "Formal Model M12 (`VsrMachine`) and abstract reference specification (`AbstractReplicatedLog`) for Viewstamped Replication Revisited (Liskov & Cowling 2012) (`consensus/vsr/spec`).",
-      "path": "packages/stdlib/consensus/vsr/spec.cinch",
-      "sha256": "181c1f7b45af24329e7c2dac54af4f2762693088ad30c475fc502557e0be68e5",
-      "imports": [
-        "data/bool",
-        "data/core",
-        "data/nat",
-        "data/option"
-      ],
-      "types": 4,
-      "signatures": 0,
-      "values": 19,
       "public_methods": 0,
       "instances": 0
     },
@@ -951,7 +933,7 @@
       "family": "crypto",
       "description": "Single-source-of-truth executable TLS 1.3 (RFC 8446) protocol state-transition kernel shared by: 1.",
       "path": "packages/stdlib/crypto/tls/kernel.cinch",
-      "sha256": "44375058f3f98edd6d8287c05a471d82c246dd27293642b110f7427191c36598",
+      "sha256": "78e593c94588e8bd1b1a22b36d17f30e2352933d67c1bad1851f32399f1f55c9",
       "imports": [
         "data/bool",
         "data/machine"
@@ -1929,19 +1911,18 @@
     {
       "module": "data/finite",
       "family": "data",
-      "description": "Exact finite domain enumeration for algebraic data, records, and compile-time state-machine action parameters.",
+      "description": "Exact finite domain enumeration for algebraic data and records, with `deriving (Finite)`.",
       "path": "packages/stdlib/data/finite.cinch",
-      "sha256": "7fb6ea11d228664fc70488e83fceceae76723e39f7795bd400d458d1a98d561d",
+      "sha256": "e1af974752afd4186239c8176df03a364f6b4c5ae32a9ddb535fd244523cdd58",
       "imports": [
         "data/bool",
         "data/list",
-        "data/nat",
         "data/option",
         "data/result"
       ],
       "types": 0,
       "signatures": 1,
-      "values": 6,
+      "values": 1,
       "public_methods": 1,
       "instances": 6
     },
@@ -3170,24 +3151,23 @@
     {
       "module": "data/sql/kernel",
       "family": "data",
-      "description": "Single-source-of-truth executable SQL transaction, savepoint, XA, and connection-pool checkin hygiene kernels shared by `effect/sql/backend`, `packages/postgres`, future dialect drivers (such as MySQL), and the compile-time TLA+ model checker (`SqlTxMachine`, `SqlPoolHygieneMachine`).",
+      "description": "Single-source-of-truth executable SQL transaction, savepoint, XA, and connection-pool checkin hygiene kernels shared by `effect/sql/backend`, `packages/postgres` and future dialect drivers (such as MySQL).",
       "path": "packages/stdlib/data/sql/kernel.cinch",
-      "sha256": "9735490bf3a11a766fce7b86fc8695c96ca882fcb417cb87a3f25ba6a12e6ac0",
+      "sha256": "1c5e122908abefbbd0267489d8eaf15134d08ba5040cf46b431ea13c31d40eed",
       "imports": [
         "algebra/semigroup",
         "data/bool",
+        "data/finite",
         "data/machine",
-        "data/nat",
         "data/option",
         "relation/eq",
-        "relation/ord",
         "text/show"
       ],
-      "types": 10,
+      "types": 6,
       "signatures": 0,
-      "values": 31,
+      "values": 14,
       "public_methods": 0,
-      "instances": 6
+      "instances": 9
     },
     {
       "module": "data/string",
@@ -5856,6 +5836,31 @@
       "instances": 0
     },
     {
+      "module": "effect/test/explore",
+      "family": "effect",
+      "description": "Check a state machine by trying every event in every state it can reach.",
+      "path": "packages/stdlib/effect/test/explore.cinch",
+      "sha256": "1a4b463abb8638596ba49c316b90c839e6fa4aac10c7f886103e1aa23d66877d",
+      "imports": [
+        "algebra/semigroup",
+        "data/bool",
+        "data/hash",
+        "data/hash-map",
+        "data/list",
+        "data/option",
+        "data/string",
+        "effect/test",
+        "relation/eq",
+        "relation/ord",
+        "text/show"
+      ],
+      "types": 2,
+      "signatures": 0,
+      "values": 9,
+      "public_methods": 0,
+      "instances": 2
+    },
+    {
       "module": "effect/test/fs",
       "family": "effect",
       "description": "Immutable in-memory MapFs with synthesized directories, path validation, globbing, subtrees and filesystem conformance checks.",
@@ -5930,7 +5935,7 @@
       "family": "effect",
       "description": "Choice-stream property testing, type-directed value perturbation, algebraic law checking, and native-speed state-machine simulation with automatic integrated shrinking.",
       "path": "packages/stdlib/effect/test/property.cinch",
-      "sha256": "b34af0b61cd3725ddd586f8f8f39abe8cbf2322fd20bbb4a4934915fdf1fa432",
+      "sha256": "4c1f4b26ce079be5191bb6af440308ff91243fc3b45d5d8adc603795c759aa90",
       "imports": [
         "data/bool",
         "data/finite",
@@ -6282,7 +6287,7 @@
       "family": "engine",
       "description": "Zero-allocation generational slab allocators for the Cinch engine.",
       "path": "packages/stdlib/engine/mem/slab.cinch",
-      "sha256": "758f4f9dd066b81e5a456bf841c8e6ff5ae2a748e2c72e5eeeaa4622611795eb",
+      "sha256": "ee9f76bf9137e330d475077127fb049b4846f71b426d7f7aebf8e0a3fcacaf92",
       "imports": [
         "data/bool",
         "data/core",
@@ -6297,24 +6302,6 @@
       "types": 2,
       "signatures": 0,
       "values": 23,
-      "public_methods": 0,
-      "instances": 0
-    },
-    {
-      "module": "engine/mem/slab/spec",
-      "family": "engine",
-      "description": "Compile-time formal TLA+-style model M1 (`SlabMachine`) for the generational slab allocator (`engine/mem/slab`).",
-      "path": "packages/stdlib/engine/mem/slab/spec.cinch",
-      "sha256": "a0f1e5b0a9e1387b72946a959c3cf8f2b78991b47a10a3c37f100b8efd344d0f",
-      "imports": [
-        "data/bool",
-        "data/core",
-        "data/nat",
-        "data/option"
-      ],
-      "types": 4,
-      "signatures": 0,
-      "values": 13,
       "public_methods": 0,
       "instances": 0
     },
@@ -6385,24 +6372,6 @@
       "instances": 0
     },
     {
-      "module": "engine/reactor/spec",
-      "family": "engine",
-      "description": "Compile-time TLA+-style explicit-state verification of DMA buffer ownership across the Linux `io_uring` submission, async cancellation, completion, and reap lifecycle.",
-      "path": "packages/stdlib/engine/reactor/spec.cinch",
-      "sha256": "ef9249c62d091a8b054ab6f7f7a88bccded3369c83754529c31def1e0a20bec3",
-      "imports": [
-        "data/bool",
-        "data/core",
-        "data/nat",
-        "data/option"
-      ],
-      "types": 4,
-      "signatures": 0,
-      "values": 19,
-      "public_methods": 0,
-      "instances": 0
-    },
-    {
       "module": "engine/ring/disruptor",
       "family": "engine",
       "description": "Lock-free LMAX Disruptor ring buffer supporting both Single-Producer and Multi-Producer modes, linear `%1` `ClaimToken` publish obligations, `SequenceBarrier` gating cursors, and pluggable `WaitStrategy` (including SeqCst Dekker `AdaptivePark`).",
@@ -6443,24 +6412,6 @@
       "types": 1,
       "signatures": 0,
       "values": 14,
-      "public_methods": 0,
-      "instances": 0
-    },
-    {
-      "module": "engine/ring/spec",
-      "family": "engine",
-      "description": "Compile-time TLA+-style explicit-state model of the bounded (`cap = 4`) SPSC + LMAX Disruptor ring protocol with:",
-      "path": "packages/stdlib/engine/ring/spec.cinch",
-      "sha256": "7f14631b1319d111fcdfd6133e54d3a46ead06c64e2de393e3c007bc0bc467af",
-      "imports": [
-        "algebra/arithmetic",
-        "data/bool",
-        "data/nat",
-        "data/option"
-      ],
-      "types": 2,
-      "signatures": 0,
-      "values": 12,
       "public_methods": 0,
       "instances": 0
     },
@@ -6665,23 +6616,6 @@
       "types": 2,
       "signatures": 0,
       "values": 19,
-      "public_methods": 0,
-      "instances": 0
-    },
-    {
-      "module": "engine/timer/spec",
-      "family": "engine",
-      "description": "Formal Model M4 (`TimerWheelMachine`) for `engine/timer`.",
-      "path": "packages/stdlib/engine/timer/spec.cinch",
-      "sha256": "bbfba2649aca5f9e2535718276b486d0398bb54eb99c064d379762ca338b7f4a",
-      "imports": [
-        "data/bool",
-        "data/nat",
-        "data/option"
-      ],
-      "types": 6,
-      "signatures": 0,
-      "values": 10,
       "public_methods": 0,
       "instances": 0
     },
@@ -6956,7 +6890,7 @@
       "family": "meta",
       "description": "Builders for the syntax a deriver assembles.",
       "path": "packages/stdlib/meta/ast.cinch",
-      "sha256": "fbe056cc385695f3aaefc7e2021a1aa4c054b75f267992d86841ad7d72eb1c3f",
+      "sha256": "2e9556284b6806b391d5bd5f87f66ec079db83f77bb1bc4673444c2e6f99995d",
       "imports": [
         "data/core",
         "data/list",
@@ -7064,6 +6998,29 @@
       "sha256": "6de11ea77d38e1e122d3c4e8b10691589025f2633910494826563510b8b2cff4",
       "imports": [
         "data/core",
+        "data/list",
+        "data/reflect",
+        "data/symbol",
+        "meta/ast",
+        "meta/compiler",
+        "meta/derive",
+        "relation/eq"
+      ],
+      "types": 0,
+      "signatures": 0,
+      "values": 0,
+      "public_methods": 0,
+      "instances": 0
+    },
+    {
+      "module": "meta/derive/finite",
+      "family": "meta",
+      "description": "The deriver behind `deriving (Finite)`.",
+      "path": "packages/stdlib/meta/derive/finite.cinch",
+      "sha256": "56dd7154cf8a770e9bd589d489b413e15568e0991d02f9ecc4786185e24080a5",
+      "imports": [
+        "data/core",
+        "data/finite",
         "data/list",
         "data/reflect",
         "data/symbol",
@@ -7247,23 +7204,6 @@
       "instances": 0
     },
     {
-      "module": "net/aeron/spec",
-      "family": "net",
-      "description": "Compile-time TLA+-style explicit-state model of Aeron's 3-partition rotating term buffer, Status-Message receiver flow control, NAK gap retransmission, and abstract reliable-log refinement (`net/aeron/spec`).",
-      "path": "packages/stdlib/net/aeron/spec.cinch",
-      "sha256": "35254324610e4a80ec0848afaf513f044d308800e298d40efa33bc6a310bf641",
-      "imports": [
-        "data/bool",
-        "data/nat",
-        "data/option"
-      ],
-      "types": 4,
-      "signatures": 0,
-      "values": 15,
-      "public_methods": 0,
-      "instances": 0
-    },
-    {
       "module": "net/aeron/transport",
       "family": "net",
       "description": "Zero-allocation (`#[no-alloc]`) reliable NAK-based UDP term-buffer transport and lock-free local-host Disruptor IPC bridge (`net/aeron/transport`).",
@@ -7291,7 +7231,7 @@
       "family": "net",
       "description": "Unified Multi-Protocol High-Throughput HTTP Client (`net/http/client`) mirroring `net/http/server`, combining HTTP/1.1 keep-alive pooling, HTTP/2 client multiplexing, HTTP/3 (QUIC + RFC 9297 H3 Datagrams), RFC 6455 WebSocket client handshake & SIMD masked frames, bounded DMA `Alt-Svc` H3 discovery caching, and defense-in-depth policy enforcement (`net/http/client/policy`: SSRF CIDR guard, RFC 9110 redirects with cross-origin credential stripping & downgrade rejection, idempotent-only retries, phase timeout budgets, and decompression bounds).",
       "path": "packages/stdlib/net/http/client.cinch",
-      "sha256": "b2a2b5a8b44b46e1b414e33807624f63af85e1813e4260d2c9b6e4ba6e7d6115",
+      "sha256": "e41fa6d9d5103ad2d8f6e150933e4a9129d32e4003f9673b1c7074eca673bf74",
       "imports": [
         "crypto/tls",
         "data/bool",
@@ -7382,23 +7322,6 @@
       "types": 10,
       "signatures": 0,
       "values": 67,
-      "public_methods": 0,
-      "instances": 0
-    },
-    {
-      "module": "net/http/client/spec",
-      "family": "net",
-      "description": "Compile-time TLA+-style explicit-state model of the end-to-end HTTP client lifecycle across protocol selection (`H1` / `H2` / `H3`), bounded connection-pool slot ownership, wire transmission, HTTP/1.1 anti-smuggling response parsing, redirects (cross-origin credential stripping & HTTPS->HTTP downgrade rejection), safe retries (idempotent or pre-write only), phase deadlines / timeouts, absorbing terminal states, request termination liveness, and stuttering refinement onto `AbstractHttpExchange` (`net/http/client/spec`).",
-      "path": "packages/stdlib/net/http/client/spec.cinch",
-      "sha256": "23352d16815be2b25ea9433f0c2da16e3fd64dc24f4e61f0b76eb9eedad74c78",
-      "imports": [
-        "data/bool",
-        "data/nat",
-        "data/option"
-      ],
-      "types": 6,
-      "signatures": 0,
-      "values": 23,
       "public_methods": 0,
       "instances": 0
     },
@@ -7605,23 +7528,6 @@
       "types": 5,
       "signatures": 0,
       "values": 45,
-      "public_methods": 0,
-      "instances": 0
-    },
-    {
-      "module": "net/http/proxy/spec",
-      "family": "net",
-      "description": "Compile-time TLA+-style explicit-state model of `net/http/proxy/pool`'s bounded keep-alive connection pool and 3-state circuit breaker (`CbClosed` / `CbOpen` / `CbHalfOpen`) (`net/http/proxy/spec`).",
-      "path": "packages/stdlib/net/http/proxy/spec.cinch",
-      "sha256": "99b201ad1e17ada8fe15e0ae83e45436e20598a80f9e5ca3916973c0bafc139d",
-      "imports": [
-        "data/bool",
-        "data/nat",
-        "data/option"
-      ],
-      "types": 3,
-      "signatures": 0,
-      "values": 18,
       "public_methods": 0,
       "instances": 0
     },
@@ -7887,23 +7793,6 @@
       "instances": 0
     },
     {
-      "module": "net/http/v1/spec",
-      "family": "net",
-      "description": "Compile-time TLA+-style explicit-state model of the RFC 9112 HTTP/1.1 connection state machine, request-smuggling impossibility, FIFO pipelining, body framing consistency, absorbing error / closed states, response liveness, and abstract request-response pipe stuttering refinement (`net/http/v1/spec`).",
-      "path": "packages/stdlib/net/http/v1/spec.cinch",
-      "sha256": "3e4b558a7aa90f2db7a3256943b64268a360f2f0dee5c19b7ac688558d6b5c8b",
-      "imports": [
-        "data/bool",
-        "data/nat",
-        "data/option"
-      ],
-      "types": 5,
-      "signatures": 0,
-      "values": 15,
-      "public_methods": 0,
-      "instances": 0
-    },
-    {
       "module": "net/http/v2/conn",
       "family": "net",
       "description": "RFC 9113 Zero-Allocation HTTP/2 Server & Client Multiplexing Connection Engine.",
@@ -7949,23 +7838,6 @@
       "types": 2,
       "signatures": 0,
       "values": 75,
-      "public_methods": 0,
-      "instances": 0
-    },
-    {
-      "module": "net/http/v2/spec",
-      "family": "net",
-      "description": "Compile-time TLA+-style explicit-state model of RFC 9113 HTTP/2 multiplexing, strict `CONTINUATION` locking, flow-control window safety, monotonic stream-IDs (no closed-stream reopen), CVE-2023-44487 Rapid-Reset flood defense, absorbing `GOAWAY`/`Closed` states, stream completion liveness, and abstract multiplexed HTTP refinement (`net/http/v2/spec`).",
-      "path": "packages/stdlib/net/http/v2/spec.cinch",
-      "sha256": "a74f18e8fd999ec42a0be1017c131583fe8b3bda257af1e0f684c6a4a3434ce4",
-      "imports": [
-        "data/bool",
-        "data/nat",
-        "data/option"
-      ],
-      "types": 8,
-      "signatures": 0,
-      "values": 22,
       "public_methods": 0,
       "instances": 0
     },
@@ -8039,23 +7911,6 @@
       "instances": 0
     },
     {
-      "module": "net/http/v3/spec",
-      "family": "net",
-      "description": "Compile-time TLA+-style explicit-state model of RFC 9114 HTTP/3 critical unidirectional streams, `SETTINGS`-first control-stream discipline, QPACK zero-HOL invariant, critical-stream closure error handling, monotonic request-stream acceptance with `GOAWAY` drain, absorbing `H3Error`/`Closed` states, request completion liveness, and stuttering refinement onto `AbstractMultiplexedHttp` (`net/http/v3/spec`).",
-      "path": "packages/stdlib/net/http/v3/spec.cinch",
-      "sha256": "5dd28e1ee31aaa33431f676a5b4fc4297f880321d234e4d94bf00a8ef434d1f5",
-      "imports": [
-        "data/bool",
-        "data/nat",
-        "data/option"
-      ],
-      "types": 7,
-      "signatures": 0,
-      "values": 20,
-      "public_methods": 0,
-      "instances": 0
-    },
-    {
       "module": "net/http/web-socket/frame",
       "family": "net",
       "description": "Zero-allocation (`#[no-alloc]`) RFC 6455 / RFC 8441 WebSocket handshake, incremental frame parser, in-place 128-bit SIMD unmasking, strict streaming UTF-8 validator, and zero-copy headroom frame encoder.",
@@ -8103,23 +7958,6 @@
       "types": 5,
       "signatures": 0,
       "values": 27,
-      "public_methods": 0,
-      "instances": 0
-    },
-    {
-      "module": "net/http/web-socket/spec",
-      "family": "net",
-      "description": "Compile-time TLA+-style explicit-state model of RFC 6455 / RFC 8441 WebSocket connection lifecycle, fragmented message ordering, interleaved control-frame admissibility, masking/UTF-8 protocol-error rejection, close-handshake absorption, and abstract channel refinement (`net/http/web-socket/spec`).",
-      "path": "packages/stdlib/net/http/web-socket/spec.cinch",
-      "sha256": "a56c71cb80d5935b1d9eb23e4232180629b036cac3c8bbc6cc1ea39e1e975930",
-      "imports": [
-        "data/bool",
-        "data/nat",
-        "data/option"
-      ],
-      "types": 4,
-      "signatures": 0,
-      "values": 19,
       "public_methods": 0,
       "instances": 0
     },
@@ -8317,24 +8155,6 @@
       "instances": 0
     },
     {
-      "module": "net/quic/spec",
-      "family": "net",
-      "description": "Compile-time TLA+-style explicit-state model of the RFC 9000 / RFC 9001 / RFC 9002 QUIC connection state machine, strict 3x anti-amplification enforcement, NAT connection migration (`PATH_CHALLENGE` / `PATH_RESPONSE`), out-of-order stream reassembly with packet loss & retransmission, draining/closed absorption, and abstract ordered byte-stream refinement (`net/quic/spec`).",
-      "path": "packages/stdlib/net/quic/spec.cinch",
-      "sha256": "b5439b033b2c38c091b6a8c199f44eb61f5ddecb0b9816368223d7975d5c0ed7",
-      "imports": [
-        "algebra/arithmetic",
-        "data/bool",
-        "data/nat",
-        "data/option"
-      ],
-      "types": 5,
-      "signatures": 0,
-      "values": 27,
-      "public_methods": 0,
-      "instances": 0
-    },
-    {
       "module": "net/quic/stream",
       "family": "net",
       "description": "Zero-allocation (`#[no-alloc]`) DMA-backed QUIC RFC 9000 \u00a72-\u00a74 bidirectional & unidirectional stream manager (`net/quic/stream`).",
@@ -8421,25 +8241,6 @@
       "types": 6,
       "signatures": 0,
       "values": 76,
-      "public_methods": 0,
-      "instances": 0
-    },
-    {
-      "module": "net/tls/fast/spec",
-      "family": "net",
-      "description": "Compile-time TLA+-style explicit-state model of the TLS 1.3 server handshake, key-level monotonicity, 0-RTT anti-replay guard, fatal alert absorption, and abstract secure-channel refinement (`net/tls/fast/spec`).",
-      "path": "packages/stdlib/net/tls/fast/spec.cinch",
-      "sha256": "2bde207fb9df13a2e810ca94d96f91bab1a2942ff715daee8837940589527d97",
-      "imports": [
-        "crypto/tls/kernel",
-        "data/bool",
-        "data/machine",
-        "data/nat",
-        "data/option"
-      ],
-      "types": 10,
-      "signatures": 0,
-      "values": 36,
       "public_methods": 0,
       "instances": 0
     },
@@ -8936,24 +8737,6 @@
       "instances": 0
     },
     {
-      "module": "store/kv/spec",
-      "family": "store",
-      "description": "Formal Model M11 (`KvMeshMachine`) and abstract reference specification (`AbstractAtomicKv`) proving cross-core **linearizability** of share-nothing SPSC key-partitioned KV routing (`store/kv/spec`).",
-      "path": "packages/stdlib/store/kv/spec.cinch",
-      "sha256": "0d57cbb7211f46bfbac4edc0524dfefc285b09c734930e89a284354923bc1108",
-      "imports": [
-        "data/bool",
-        "data/core",
-        "data/nat",
-        "data/option"
-      ],
-      "types": 8,
-      "signatures": 0,
-      "values": 13,
-      "public_methods": 0,
-      "instances": 0
-    },
-    {
       "module": "store/lsm/bloom",
       "family": "store",
       "description": "Zero-allocation (`#[no-alloc]`) 512-bit (64-byte) cache-line-aligned Blocked Bloom Filter (`store/lsm/bloom`) for the Cinch LSM storage engine.",
@@ -9116,24 +8899,6 @@
       "types": 3,
       "signatures": 0,
       "values": 39,
-      "public_methods": 0,
-      "instances": 0
-    },
-    {
-      "module": "store/wal/spec",
-      "family": "store",
-      "description": "Compile-time formal TLA+-style model M10 (`WalMachine`) and abstract specification (`AbstractDurableLog`) for the 4 KiB-aligned group-commit WAL (`store/wal/engine`).",
-      "path": "packages/stdlib/store/wal/spec.cinch",
-      "sha256": "502bf6adc555e77f46f10bc668985ef7b040ce38fb9eabe686105d26207a98a4",
-      "imports": [
-        "data/bool",
-        "data/core",
-        "data/nat",
-        "data/option"
-      ],
-      "types": 3,
-      "signatures": 0,
-      "values": 19,
       "public_methods": 0,
       "instances": 0
     },
@@ -10285,7 +10050,7 @@
       "family": "text",
       "description": "The deterministic layout pass.",
       "path": "packages/stdlib/text/lex/layout.cinch",
-      "sha256": "baf20b51441258c99aa60acae535a16dc936b3ec20942e8ee5292aebb52e300d",
+      "sha256": "5329b4003821bcbfc0e939dbde24b096ea5b55c5f50c61eca3a5d8617d7bf090",
       "imports": [
         "data/bool",
         "data/list",

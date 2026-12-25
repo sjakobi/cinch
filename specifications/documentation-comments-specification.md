@@ -83,7 +83,7 @@ Association is scope-aware:
 | Before a value's type signature or first equation | The value |
 | Before `instance` | The instance |
 | Before `infix`, `infixl`, `infixr` | Every operator named on that line |
-| Before `law`, `contract`, `stage`, `macro`, `rewrite`, `upgrade`, `prim` | That declaration |
+| Before `law`, `stage`, `macro`, `rewrite`, `upgrade`, `prim` | That declaration |
 
 A leading block inside a data or signature block attaches to the next member, not
 to the enclosing type or signature. A module's documentation block is the nearest

@@ -6,16 +6,16 @@ This document specifies Cinch's unified architecture for **compile-time negative
 
 ## 1. Design principle: one unified stack
 
-Rather than bolting on disconnected tools for unit tests, property tests, algebraic laws, model checking, and mutation testing, Cinch composes a single small set of type-checked abstractions:
+Rather than bolting on disconnected tools for unit tests, property tests, algebraic laws, and mutation testing, Cinch composes a single small set of type-checked abstractions:
 
 | Layer | Mechanism | Shared with |
 | --- | --- | --- |
 | **Compile-time negative tests** | `#[compile_fail(category, "msg")]` | Mirrors runtime `#[should_fail("msg")]` in `Cinch.TestRunner` |
-| **Automatic vacuity checks** | Built into `by bv_decide` and `machine` | Zero user boilerplate |
+| **Automatic vacuity checks** | Built into `by bv_decide` | Zero user boilerplate |
 | **Generation, shrinking & laws** | `Data.Finite`, `Effect.Test.Property` (`Gen`, `Sample`, `MutateValue`), `signature ... law` | Drives property tests, `prop-check-machine`, algebraic law checks, and ADT value mutation |
 | **Code mutation & plugins** | `cinch mutate`, `#[check_mutations]`, `#[skip_mutations]`, pure-Cinch `#[mutator]` plugins | Generates checked typed-Core candidates, validates their source projections, and filters only genuinely proved equivalents |
 
-Writing a `Finite` / `Sample` / `MutateValue` instance or an algebraic `law` for a user-defined ADT once simultaneously powers randomized property testing with integrated shrinking, exhaustive `machine` exploration, law verification, and domain-specific mutation testing.
+Writing a `Finite` / `Sample` / `MutateValue` instance or an algebraic `law` for a user-defined ADT once simultaneously powers randomized property testing with integrated shrinking, exhaustive exploration with `effect/test/explore`, law verification, and domain-specific mutation testing.
 
 ---
 
@@ -31,9 +31,6 @@ proof stale-epoch-allowed p = by bv_decide
 #[compile_fail(refinement)]
 bad-backoff :: Nat -> refined (r > 0) Nat
 bad-backoff _ = 0
-
-#[compile_fail(model, "noProduceWithoutPartition")]
-contract broken-contract :: ...
 
 #[compile_fail(type)]
 bad-add :: Int -> String -> Int
@@ -56,13 +53,12 @@ Categories are validated language-level identifiers (never internal compiler pha
 | `ownership` | Linearity (`%1`), affine (`%aff`), borrow/region escape, use-after-move |
 | `refinement` | Unsatisfied refinement predicate, bounds/index proof failure |
 | `proof` | Failed or disproved `proof` / `by bv_decide` / tactic / vacuous proof hypothesis |
-| `model` | Violated `machine` `contract`, failed `refines` simulation, dead/vacuous model check, state cap violation |
 | `law` | Violated `signature` `law` obligation |
 | `no_alloc` | Violation of `#[no-alloc]` / `#[alloc ...]` budgets |
 | `jpl` | Violation of `#[profile "jpl"]` / safety assertions (`#[recursion ...]`, `#[max-lines ...]`, `#[max-complexity ...]`, `#[no-raw-ptr]`, etc.) |
 
 ### Checking semantics
-1. **Placement:** Allowed on top-level `fn` bindings (with or without signature), `proof`, `contract`, `machine`, and `refines` declarations.
+1. **Placement:** Allowed on top-level functions (with or without signature), `proof` and `instance` declarations.
 2. **Isolated checking:** Each `#[compile_fail]` declaration is checked in isolation against the module's valid declarations.
 3. **Pass condition:** Checking produces at least one error matching the requested category (if given) and message substring (if given). When satisfied, the expected diagnostic is suppressed and the declaration is erased from exported interfaces and code generation.
 4. **Fail condition:** If the declaration compiles cleanly, or fails only in a different category or without the expected substring, compilation fails with a clear diagnostic explaining the mismatch. Matching on category prevents false-positive negative tests that only failed because of an unrelated syntax or name typo.
@@ -71,17 +67,11 @@ Categories are validated language-level identifiers (never internal compiler pha
 
 ## 3. Automatic vacuity checking
 
-A formal property that holds only because its preconditions are impossible is worse than no proof at all. Both `by bv_decide` and `machine` check for vacuity automatically:
+A formal property that holds only because its preconditions are impossible is worse than no proof at all. `by bv_decide` checks for vacuity automatically:
 
-### 3.1 `by bv_decide` hypothesis satisfiability
 Whenever a `by bv_decide` goal has hypotheses (`P -> Q`) and its conclusion `Q` is not literally `False` (i.e. it is not an intentional refutation/absurdity proof):
 - After proving `P -> Q`, the solver verifies that `P` is satisfiable (equivalently, that `Not P` is **disproved** with a witness).
 - If `P` is unsatisfiable (`Not P` is valid), the proof is rejected with a `proof`-category diagnostic (`vacuous proof hypothesis: preconditions are unsatisfiable`).
-
-### 3.2 `machine` and `contract` vacuity
-During explicit-state exploration of a `machine`:
-- Every `contract` with an `assume = ...` filter or `leads_to` antecedent is checked to ensure at least one reachable state satisfies the antecedent. If zero reachable states satisfy it, the checker reports a `model`-category vacuity error (`vacuous contract: antecedent/assumption is unreachable`).
-- Declared actions with zero outgoing transitions across the explored graph are tracked in inspection output (`cinch model inspect`) so dead transitions are immediately visible.
 
 ---
 
@@ -209,7 +199,7 @@ cinch mutate --tests  <file.cinch> [--fn <name>] [--mutators <M.f,...>] [--json]
 cinch mutate          <file.cinch> [--fn <name>] [--mutators <M.f,...>] [--json]
 ```
 
-- **`--verify` (static formal mutation):** Re-elaborates each generated candidate and re-runs proofs, refinement checks, and `machine` contracts. Unsupported checker paths and ill-typed candidates are errors, never evidence of a killed mutant.
+- **`--verify` (static formal mutation):** Re-elaborates each generated candidate and re-runs proofs and refinement checks. Unsupported checker paths and ill-typed candidates are errors, never evidence of a killed mutant.
 - **`--tests` (runtime mutant schemata):** Compiles one binary containing the mutation sites gated behind `CINCH_MUTANT_ID`, then executes its baseline and mutants. Each process is bounded by a five-second deadline (`CINCH_MUTANT_TIMEOUT_SECONDS` overrides it with a positive second count). A timeout is reported separately and makes the gate fail; a process-launch error is not a killed mutant.
 - **Default (`cinch mutate`):** Runs static verification first, then executes the remaining non-equivalent mutants.
 

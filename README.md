@@ -39,7 +39,7 @@ ratio n d = case non-zero/nat d of
   Some divisor -> Some (nat/div n divisor)
 ```
 
-`nat/div` accepts only a `NonZero Nat` divisor, so `ratio` validates `d` once and passes the evidence along. Proofs and indices are erased before code generation, and the same type system covers dependent types (`Fin n`, `Vec n a`), proof tactics, and built-in `machine` model checking.
+`nat/div` accepts only a `NonZero Nat` divisor, so `ratio` validates `d` once and passes the evidence along. Proofs and indices are erased before code generation, and the same type system covers dependent types (`Fin n`, `Vec n a`) and proof tactics.
 
 - **Memory without a garbage collector.** Linear and affine multiplicities (`%1`, `%aff`), region-scoped borrows, and Perceus reference counting manage memory, with stack allocation and typed arenas for predictable allocation.
 - **Effects in every signature.** A row such as `[IO r]` states what a function may do; pure code cannot perform I/O. Handlers and lexical capabilities keep errors, state, and environment access explicit and composable.
@@ -101,7 +101,7 @@ See [Using the compiler](reference/01-using-the-compiler.md) for the full comman
 | Resource | Use it for |
 | --- | --- |
 | [Documentation hub](documentation.md) | Entry point for all guides and task-based links (published at [cinch.systems/documentation](https://cinch.systems/documentation/)) |
-| [Language tutorial](learn/00-tutorial.md) | Guided 25-chapter introduction from your first native binary through proofs, concurrency, and model checking |
+| [Language tutorial](learn/00-tutorial.md) | Guided 24-chapter introduction from your first native binary through concurrency and proofs |
 | [Compiler user's guide](reference/00-guide.md) | Exact syntax, types, effects, memory model, CLI, FFI, packages, and diagnostics |
 | [Standard library reference](library/00-index.md) | Generated API reference for `cinch/stdlib`, also searchable at [cinch.systems/packages/search](https://cinch.systems/packages/search/) |
 | [Support matrix](reference/16-support-and-roadmap.md) | What each compiler stage implements today |

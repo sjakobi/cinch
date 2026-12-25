@@ -1,7 +1,7 @@
 {
   "verified_on": "2026-11-10",
   "implementation": "Rust compiler built from the working tree at compiler/target/debug/cinch",
-  "scope": "All 414 marked complete examples in the guide and the tutorial, each run against the built Rust compiler with clang: every `run` example is checked, built, and executed with its recorded exit status and stdout, every `check` example must pass the checker without linking, and every `reject` example must fail checking with the recorded message fragment. This is not the full compiler regression suite.",
+  "scope": "412 marked complete examples in the guide and the tutorial, each run against the built Rust compiler with clang: every `run` example is checked, built, and executed with its recorded exit status and stdout, every `check` example must pass the checker without linking, and every `reject` example must fail checking with the recorded message fragment. This is not the full compiler regression suite.",
   "examples": [
     {
       "case": "01-first-program-1",
@@ -690,46 +690,39 @@
       "compiler_sha256": "47305cc3f668df4789c116c35646bd1c679ce564379252214cc28e60d556e908"
     },
     {
-      "case": "21-upgrades-and-contracts-1",
+      "case": "21-upgrading-running-programs-1",
       "mode": "run",
       "passed": true,
-      "source_sha256": "2fc7bc4ebc387b97a658719b0fca735b09037bb79355394948971173b66866cd",
-      "compiler_sha256": "47305cc3f668df4789c116c35646bd1c679ce564379252214cc28e60d556e908"
+      "source_sha256": "ae652a53306d51879f69f7f84dbb22b1597022f76ed1dc1ae29ec667619d283a",
+      "compiler_sha256": "db5bd97db2d38697b9763cedf25b7836c030b70b7a802fa86e03331273e042b8"
     },
     {
-      "case": "21-upgrades-and-contracts-2",
+      "case": "21-upgrading-running-programs-2",
       "mode": "reject",
       "passed": true,
-      "source_sha256": "23ea1a9159b10e53989e74e30c7af1d548f86d036a5e2dec7fd872ac4872b6e6",
-      "compiler_sha256": "47305cc3f668df4789c116c35646bd1c679ce564379252214cc28e60d556e908"
+      "source_sha256": "a11ee7d60cd6d20642fd105c80889562ec45a371cf38c3d59181cc4ba6c854df",
+      "compiler_sha256": "db5bd97db2d38697b9763cedf25b7836c030b70b7a802fa86e03331273e042b8"
     },
     {
-      "case": "21-upgrades-and-contracts-3",
-      "mode": "run",
-      "passed": true,
-      "source_sha256": "b2a3192c5bb6c79d4dc618b4b009c4cd8b00aa6c54ec1d0ea8ceaa211ee2cda3",
-      "compiler_sha256": "47305cc3f668df4789c116c35646bd1c679ce564379252214cc28e60d556e908"
-    },
-    {
-      "case": "21-upgrades-and-contracts-4",
-      "mode": "run",
-      "passed": true,
-      "source_sha256": "02388ac8f8f2a4153f4c916aae7465ee3110c8d743fecb346e9c754ea1c88a9c",
-      "compiler_sha256": "47305cc3f668df4789c116c35646bd1c679ce564379252214cc28e60d556e908"
-    },
-    {
-      "case": "21-upgrades-and-contracts-5",
+      "case": "21-upgrading-running-programs-3",
       "mode": "reject",
       "passed": true,
-      "source_sha256": "0847ca572fcc97ce85440f4eea5a84fb7b4e5c481a56f2b5d1ae606031175a80",
-      "compiler_sha256": "47305cc3f668df4789c116c35646bd1c679ce564379252214cc28e60d556e908"
+      "source_sha256": "f5277a17b7209334ab94623696ca5cd0bf3d4528dcc0209068233dbf68f48c0f",
+      "compiler_sha256": "db5bd97db2d38697b9763cedf25b7836c030b70b7a802fa86e03331273e042b8"
     },
     {
-      "case": "21-upgrades-and-contracts-6",
+      "case": "21-upgrading-running-programs-4",
+      "mode": "check",
+      "passed": true,
+      "source_sha256": "aa11cc968030eb46c96b5289a583a177f6dcc77923b2e1e386cf3477d204c179",
+      "compiler_sha256": "db5bd97db2d38697b9763cedf25b7836c030b70b7a802fa86e03331273e042b8"
+    },
+    {
+      "case": "23-testing-every-event-1",
       "mode": "run",
       "passed": true,
-      "source_sha256": "ebed5df7eed352e8c3f8a63c312eb86974f1b336f68429ea35f34884f6039655",
-      "compiler_sha256": "47305cc3f668df4789c116c35646bd1c679ce564379252214cc28e60d556e908"
+      "source_sha256": "053c295901e3ecc57b4540bb5557d85727dd44020568f983d3ce8804fa8931a7",
+      "compiler_sha256": "db5bd97db2d38697b9763cedf25b7836c030b70b7a802fa86e03331273e042b8"
     },
     {
       "case": "01-using-the-compiler-1",
@@ -2251,46 +2244,39 @@
       "compiler_sha256": "47305cc3f668df4789c116c35646bd1c679ce564379252214cc28e60d556e908"
     },
     {
-      "case": "17-upgrades-and-temporal-contracts-1",
+      "case": "17-runtime-upgrades-1",
       "mode": "run",
       "passed": true,
-      "source_sha256": "2fc7bc4ebc387b97a658719b0fca735b09037bb79355394948971173b66866cd",
-      "compiler_sha256": "47305cc3f668df4789c116c35646bd1c679ce564379252214cc28e60d556e908"
+      "source_sha256": "178598e6840db41272803c6058bd86b68852b98eb05af326bb439a7c4b419f3c",
+      "compiler_sha256": "db5bd97db2d38697b9763cedf25b7836c030b70b7a802fa86e03331273e042b8"
     },
     {
-      "case": "17-upgrades-and-temporal-contracts-2",
+      "case": "17-runtime-upgrades-2",
       "mode": "reject",
       "passed": true,
-      "source_sha256": "580299d46c286353f2605b742325cef08baaa72839a821020e72bab5d6ca5fa5",
-      "compiler_sha256": "47305cc3f668df4789c116c35646bd1c679ce564379252214cc28e60d556e908"
+      "source_sha256": "9b54286bef5b8b0afe5d81c2ea70466a6663e3e45f6798bdd998a2ebdc718fdb",
+      "compiler_sha256": "db5bd97db2d38697b9763cedf25b7836c030b70b7a802fa86e03331273e042b8"
     },
     {
-      "case": "17-upgrades-and-temporal-contracts-3",
+      "case": "17-runtime-upgrades-3",
       "mode": "reject",
       "passed": true,
-      "source_sha256": "c55b5957e3ce100b5d927c0f5acb4d65bf8d689c5b9c07b3351d263daed45d21",
-      "compiler_sha256": "47305cc3f668df4789c116c35646bd1c679ce564379252214cc28e60d556e908"
+      "source_sha256": "61def00a67fd99f0d3a7b239155e749dbdf7b2d2c8af49e70925d0b0351de5a5",
+      "compiler_sha256": "db5bd97db2d38697b9763cedf25b7836c030b70b7a802fa86e03331273e042b8"
     },
     {
-      "case": "17-upgrades-and-temporal-contracts-4",
+      "case": "17-runtime-upgrades-4",
+      "mode": "check",
+      "passed": true,
+      "source_sha256": "073b76a5234e1bb44d0ceccc98af328afcd9ea04ddb9fc02b43a72a75c5fdf0c",
+      "compiler_sha256": "db5bd97db2d38697b9763cedf25b7836c030b70b7a802fa86e03331273e042b8"
+    },
+    {
+      "case": "17-runtime-upgrades-5",
       "mode": "run",
       "passed": true,
-      "source_sha256": "1a8e7794b6f8a7840cf5515d0cbc8429cc120e0450e90dd9e9c08b3050466fa2",
-      "compiler_sha256": "47305cc3f668df4789c116c35646bd1c679ce564379252214cc28e60d556e908"
-    },
-    {
-      "case": "17-upgrades-and-temporal-contracts-5",
-      "mode": "run",
-      "passed": true,
-      "source_sha256": "02388ac8f8f2a4153f4c916aae7465ee3110c8d743fecb346e9c754ea1c88a9c",
-      "compiler_sha256": "47305cc3f668df4789c116c35646bd1c679ce564379252214cc28e60d556e908"
-    },
-    {
-      "case": "17-upgrades-and-temporal-contracts-6",
-      "mode": "reject",
-      "passed": true,
-      "source_sha256": "7591754535eb34caf54599ac0ab3d6f86d9b1afabf81717a38349bebe56179df",
-      "compiler_sha256": "47305cc3f668df4789c116c35646bd1c679ce564379252214cc28e60d556e908"
+      "source_sha256": "7489acd1a5dab61565f47aa13ffab021fc50b1897606bd048f90cbbdaa9399de",
+      "compiler_sha256": "db5bd97db2d38697b9763cedf25b7836c030b70b7a802fa86e03331273e042b8"
     },
     {
       "case": "19-targets-and-components-1",
@@ -2942,6 +2928,10 @@
     {
       "sha256": "47305cc3f668df4789c116c35646bd1c679ce564379252214cc28e60d556e908",
       "implementation": "Built Rust compiler used to verify the documented examples"
+    },
+    {
+      "sha256": "db5bd97db2d38697b9763cedf25b7836c030b70b7a802fa86e03331273e042b8",
+      "implementation": "Built Rust compiler used on 2026-12-24 to verify the examples about upgrades and testing state machines"
     }
   ],
   "layout_table_checks": [

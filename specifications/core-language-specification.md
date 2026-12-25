@@ -171,15 +171,15 @@ Stream bisimilarity is a relation whose evidence establishes equal current obser
 
 Unrestricted filtering of an infinite productive stream MUST NOT promise a productive output stream. An infinite sequence of rejected values is possible. A stronger filter requires computational progress evidence sufficient to implement a total next-match search. A machine with terminating `Skip` steps can still skip forever.
 
-# 10 Processes and temporal contracts
+# 10 Processes
 
-Process specifications may describe infinite traces, state transitions, and environmental assumptions. The language MUST distinguish safety, liveness, recurrence, and stability. Proposed notation includes `always(P)`, `eventually(P)`, and leads-to properties over correlated request identities.
+A process is described by a pure step function from a state and an event to the next state. The outside decides which events arrive, so a claim about the step function MUST NOT promise that something eventually happens.
 
-An invariant proof can use induction over transitions and cover an infinite execution. Coinduction can establish behavioral equivalence. Liveness often requires well-founded progress arguments and fairness. No single proof technique subsumes all three uses.
+Facts that hold for all values are proved about the step function itself. An invariant proof can use induction over transitions and cover an infinite execution. Coinduction can establish behavioral equivalence.
 
-Temporal contracts MUST state scheduler, dependency, crash, network, and fairness assumptions when relied upon. Liveness evidence MUST be connected to the implementation by a refinement argument. A finite model-checking run establishes only its modeled scope unless accompanied by a proof justifying generalization.
+`effect/test/explore` tries a list of events in every state that they lead to, within a limit that the test can set, and checks the claims that the test makes. Such a search establishes only what it visited, unless a proof justifies the generalization.
 
-Safety refinement alone MUST NOT certify liveness preservation. Internal stuttering or an infinite sequence of upgrades may prevent progress while preserving all finite safety observations. Temporal obligations therefore extend to runtime scheduling and update policy.
+`#[recurrence(f)]` attaches a predicate to a structurally recursive definition `f` over a `Mut` cell. The checker MUST find, on every recursive cycle, a step that makes the predicate true again, and MUST refuse a recursion without a structural bound.
 
 # 11 Desired metatheory and trust
 
@@ -254,23 +254,11 @@ D-numbers) that amend or interpret this chapter's normative text.
   Ownership moves and mutations therefore never leave live types or
   executable witnesses on invalid state. Evidence:
   `tests/evidence_invalidation.rs`.
-- **Temporal contracts (D198-D205), 2026-10-28.** This amends section
-  10: `contract` declarations are top-level, naming a definition of
-  their own module, with formulas over the definition's pattern
-  parameters. `always (P)` is an inductive invariant over the
-  definition's per-step transitions (the D192 write log), with stated
-  establishment (`assume = (P)`, checked equal); falsifying writes are
-  rejected naming the step and undecidable steps are refused. `stable
-  (P)` is the dual of evidence invalidation (no write trigger touches
-  the footprint). `eventually (Q)` verifies only the finite structured-
-  concurrency obligations (`joined`/`cleanup`) and refuses open-ended
-  claims, with liveness contracts stating their scheduler/crash/
-  fairness assumptions. `recur (P)` is bounded by the structural-depth
-  proof and witnessed by a re-establishing step on every recursive
-  cycle. Contract facts are `.cinchif` `contracts` rows hashed into
-  `iface_hash`, stated assumptions join `assumptions.declared`, and the
+- **Recurrence (D198-D205), 2026-10-28.** This amends section 10:
+  `#[recurrence(f)]` is bounded by the structural-depth proof and
+  witnessed by a re-establishing step on every recursive cycle. The
   manifest `temporal` section records each verification result.
-  Evidence: `tests/temporal.rs`.
+  Evidence: `tests/cinch/definition_recurrence/`.
 - **Refinement types (D151, D248-D261, D271-D277, D282-D287),
   2026-10-28.** This amends section 5's refinement surface. Sub-kind
   types (`NonEmpty`, `Sorted`, `NonZero`, `Ascii`) are refinements:

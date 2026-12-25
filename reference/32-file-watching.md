@@ -46,7 +46,7 @@ cinch watch query . --suffix cinch --sync-ms 1000 --json
 cinch watch query . --suffix cinch --wait --json
 ```
 
-For live-evolving services, `cinch watch build --shared` pairs with `effect/evolution` and `compiler/WrapFn` instrumentation (see [Chapter 17](17-upgrades-and-temporal-contracts.md)) to rebuild versioned shared libraries (`.so` or `.dylib`) whenever source files change on disk.
+For live-evolving services, `cinch watch build --shared` pairs with `effect/evolution` and `compiler/WrapFn` instrumentation (see [Chapter 17](17-runtime-upgrades.md)) to rebuild versioned shared libraries (`.so` or `.dylib`) whenever source files change on disk.
 
 # Self-hosted resident protocol (`--serve-stream`)
 

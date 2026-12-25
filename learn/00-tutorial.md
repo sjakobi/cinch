@@ -1,6 +1,6 @@
 # Learn Cinch
 
-This 25-chapter tutorial teaches you how to build native executables in Cinch, from modeling data with exhaustive checks to catching bugs like invalid inputs or leaked resources before your code runs. You need no prior Haskell or proof-assistant background.
+This 24-chapter tutorial teaches you how to build native executables in Cinch, from modeling data with exhaustive checks to catching bugs like invalid inputs or leaked resources before your code runs. You need no prior Haskell or proof-assistant background.
 
 [Start chapter 1: build and run a program](01-first-program.md)
 
@@ -12,7 +12,7 @@ You need a terminal, a text editor, and `clang` on `PATH` to link native executa
 
 Work through the first ten chapters in order. Save each complete example as `main.cinch` in a fresh directory unless the chapter specifies a multi-file project (the filename supplies the module name, so no `module` header is needed). Commands assume `cinch` is on `PATH`. Runnable examples state their expected output or exit status, deliberately rejected programs quote the compiler diagnostic, and unmarked fragments cannot run on their own.
 
-Chapters 1 to 21 and 23 to 25 each end with exercises and answers. Chapters 11 to 21 and 23 to 25 extend the foundations into effects, verification, and systems programming, while Chapter 22 builds a complete order calculator.
+Chapters 1 to 21, 23 and 24 each end with exercises and answers. Chapters 11 to 21, 23 and 24 extend the foundations into effects, verification, and systems programming, while Chapter 22 builds a complete order calculator.
 
 <span class="support-tag support-tag--planned">Coming soon</span> marks specified behavior that the compiler does not enforce yet, alongside the current boundary. The [support matrix](../reference/16-support-and-roadmap.md) summarizes these boundaries, and no runnable example depends on planned features.
 
@@ -53,7 +53,7 @@ Start at [chapter 2](02-values-and-layout.md) for literal, layout, and operator 
 | [12. Ownership, borrowing, and regions](12-ownership-and-regions.md) | Read a multiplicity annotation, put `%1` on a resource type, borrow without consuming, follow loan liveness, and see why mutation invalidates evidence. |
 | [13. Refine values and make unsafe cases explicit](13-refinements-and-safe-operations.md) | Express `{ x: T \| P }` refinements, divide by a `NonZero` divisor, and discharge proof obligations. |
 | [14. Dependent types, finite indices, and proofs](14-dependent-types-and-proofs.md) | Check an index before constructing it, track a vector's length, and compute with proofs. |
-| [15. Productive streams and partial producers](15-streams-and-producers.md) | Build `codata` one layer at a time, see what mapping and filtering preserve, and bisimulate two streams. |
+| [15. Productive streams and partial producers](15-streams-and-producers.md) | Build `codata` one layer at a time, combine streams with `Later k`, see what mapping and filtering preserve, and bisimulate two streams. |
 | [16. Delay work and memoize deliberately](16-explicit-laziness.md) | Delay work with `[] T`, share a result with a `~` memo binding, and match the tool to the lifetime. |
 | [17. Structured tasks and cancellation](17-structured-concurrency.md) | Spawn and join tasks, handle cancellation checkpoints, and read capture modes on handles. |
 
@@ -64,11 +64,10 @@ Start at [chapter 2](02-values-and-layout.md) for literal, layout, and operator 
 | [18. Compile-time rules, queries, and macros](18-staging-and-macros.md) | Query compiler facts with `meta` rules and custom lints, pin inputs with `snapshot`, and generate typed code with `quote-*`. |
 | [19. Laws, rewrites, and performance](19-rewrites-and-performance.md) | Register rewrite laws with `#[rewrite]`, verify purity and linear barriers, apply attribute hints, and inspect optimizer reports. |
 | [20. Foreign code, layouts, and target profiles](20-foreign-code-and-targets.md) | Declare a foreign boundary, handle imports, exports, and blocking, and read target evidence. |
-| [21. State evolution and temporal contracts](21-upgrades-and-contracts.md) | Version live state with `Upgrade` instances, guard transitions with temporal invariants, and compose instrumentation safely. |
+| [21. Upgrading running programs](21-upgrading-running-programs.md) | Version live state with `Upgrade` instances, check migrations and rollbacks, and compose instrumentation safely. |
 | [22. Build a small order calculator](22-putting-it-together.md) | Requirements, a complete implementation, boundary tests, and extensions in stages. |
-| [23. State machines, fairness, and model checking](23-state-machines-and-model-checking.md) | Model protocols with `machine`, check safety and liveness under fairness, and verify `#[refines]` between models. |
-| [24. Composing state machines and debugging models](24-composing-state-machines.md) | Compose multi-actor machines, verify assume-guarantee contracts, and inspect counterexamples with `cinch verify model`. |
-| [25. Proving programs and mathematics](25-proving-programs-and-math.md) | Write pure-ASCII proofs from scratch with algebraic tactics, `calc` chains, `assert ... by`, and `data ... : Prop` predicates. |
+| [23. Testing every event in every state](23-testing-every-event.md) | Give `effect/test/explore` a step function, make claims about its states and steps, and read the list of events when a claim fails. |
+| [24. Proving programs and mathematics](24-proving-programs-and-math.md) | Write pure-ASCII proofs from scratch with algebraic tactics, `calc` chains, `assert ... by`, and `data ... : Prop` predicates. |
 
 # Keep a reference nearby
 

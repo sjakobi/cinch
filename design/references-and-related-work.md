@@ -35,7 +35,6 @@ Primary literature, languages, and standards that informed Cinch's design.
 
 | Source | Relevant topic |
 | --- | --- |
-| [Lamport — Safety, liveness, and fairness](https://lamport.org/tla/safety-liveness.pdf) | Temporal contracts and explicit fairness/scheduler assumptions |
 | [TL2 — Transactional Locking II](https://doi.org/10.1007/11864219_14) | Version-clocked software transactional memory |
 | [The Rustonomicon (FFI)](https://doc.rust-lang.org/nomicon/ffi.html) | Native ABI, callbacks, ownership, and unwinding boundaries |
 | [WASI 0.3](https://wasi.dev/releases/wasi-p3) & [WIT reference](https://component-model.bytecodealliance.org/design/wit.html) | WebAssembly Component Model interfaces, async, and resources |

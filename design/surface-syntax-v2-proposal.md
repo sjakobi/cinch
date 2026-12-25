@@ -235,7 +235,6 @@ All other block-bearing constructs drop `where` and share one uniform **indented
 | Signature | `signature Functor f\n  map: ...` | `signature Functor f { map: ... }` |
 | Instance | `instance Eq Nat\n  (==) a b = ...` | `instance Eq Nat { (==) a b = ... }` |
 | Effect | `effect State s\n  get: [State s] s` | `effect State s { get: [State s] s ; put: s -> [State s] Unit }` |
-| Machine / Refines / Contract | `machine Txn\n  state ...` | `machine Txn { state ... ; ... }` |
 | Rewrite / Upgrade | `rewrite r ...\n  match ...\n  replace ...` | `rewrite r ... { match ... ; replace ... }` |
 | Prim | `prim add: I64 -> I64 -> I64\n  llvm { ... }` | `prim add: I64 -> I64 -> I64 { llvm { ... } }` |
 | Handler expression | `handle e with State s\n  return x -> ...` | `handle e with State s { return x -> ... ; ... }` |
@@ -264,7 +263,7 @@ In Draft 0.2, nearly every instance repeated `implicit instance Class_Type :: Cl
 
 In `layout.rs` (and `compiler/Cinch.Layout.cinch`):
 
-1. **Header-pending state:** Keywords that open a `where`-less block (`module <name>`, `signature`, `instance`, `effect`, `machine`, `prim`, `handler`, `quote-decls`/`quote-type`/`quote-instance`/`quote-value`) enter a `HeaderPending { col }` state while scanning their header on the header line (with `(...)` and `[...]` shielded as usual). *(Legacy Draft 0.2 block forms `refines`, `contract`, `rewrite`, `upgrade`, and `quoteDecls` are retired in favor of relational `meta` attributes/tables; see [`relational-metaprogramming-proposal.md`](relational-metaprogramming-proposal.md) §14.)*
+1. **Header-pending state:** Keywords that open a `where`-less block (`module <name>`, `signature`, `instance`, `effect`, `prim`, `handler`, `quote-decls`/`quote-type`/`quote-instance`/`quote-value`) enter a `HeaderPending { col }` state while scanning their header on the header line (with `(...)` and `[...]` shielded as usual). *(Legacy Draft 0.2 block forms `refines`, `contract`, `rewrite`, `upgrade`, and `quoteDecls` are retired in favor of relational `meta` attributes/tables; see [`relational-metaprogramming-proposal.md`](relational-metaprogramming-proposal.md) §14.)*
 2. **Triggering the block:**
    - Because effect rows now use `[...]` rather than `{...}`, an explicit `{` outside `(...)`/`[...]` that is not an implicit type binder (`{ [erased] var: ... }` inside a signature/type header) unambiguously opens an explicit SPJ brace block directly.
    - Otherwise, at the first logical line start outside delimiters after the header: if `col > header_col`, push `Frame::Implicit { col }` and emit virtual `{`; if `col <= header_col`, emit an empty virtual `{ }` block (or let the parser report missing body where required).

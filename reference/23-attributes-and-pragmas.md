@@ -67,10 +67,7 @@ Every compiler-owned attribute accepted today is grouped below by role. Variant 
 | --- | --- | --- | --- |
 | `#[when(...)]` | Any top-level declaration | Includes the declaration conditionally against Step-1 `meta/target` | Yes |
 | `#[rewrite]`, `#[rewrite(target = ...)]` | Law/equation declaration | Registers a Core rewrite rule in `compiler/RewriteRule` | Yes |
-| `#[invariant]`, `#[invariant(target, ...)]` | `machine` property, or top-level function declaration | Registers a safety invariant across reachable `machine` or `Mut` states | Yes |
-| `#[liveness]`, `#[liveness(target, ...)]` | `machine` property, or top-level function declaration | Registers a temporal liveness property checked under fairness | Yes |
-| `#[recurrence]`, `#[recurrence(target, ...)]` | `machine` property, a top-level function declaration naming a machine, or a predicate naming a recursive definition | Registers a `[]<> P` recurrence property (`P` holds infinitely often on every fair run) | Yes |
-| `#[refines]`, `#[refines(Concrete, Abstract, ...)]` | `machine` property, or top-level projection function | Asserts stuttering refinement against an abstract `machine` | Yes |
+| `#[recurrence(f)]` | Predicate over the arguments of `f` | Checks that every cycle of the structurally recursive `f` makes the predicate true again | Yes |
 
 ## Instrumentation, capabilities, deriving, and lints
 
@@ -78,7 +75,7 @@ Every compiler-owned attribute accepted today is grouped below by role. Variant 
 | --- | --- | --- | --- |
 | `#[capability]` | `data` declarations | Marks the type as a lexical capability usable with `=>`, `with`, and `@{...}` | Yes |
 | `#[wrappable]` | Exported function declaration | Preserves linker/thunk hookability across modules for `compiler/WrapFn` | Yes |
-| `#[allow-wrap]` | Verified `machine` or `#[rewrite]` function | Permits `Around` AOP wrappers to target a verified function | Yes |
+| `#[allow-wrap]` | Function named by a checked `proof` or `#[rewrite]` lemma | Permits `Around` AOP wrappers to target a verified function | Yes |
 | `#[no-instrument]` | Function declaration | Forbids `compiler/WrapFn` wrappers on critical or re-entrant functions | Yes |
 | `#[constant-time]` | Function declaration | Implies `#[no-instrument]` and rejects `[Telemetry]` sinks in the body | Yes |
 | `#[lsp-badge("...")]` | `meta lattice` declaration | Renders converged non-bottom lattice values as inline editor badges | No |
@@ -147,8 +144,7 @@ Attributes may sit on the line immediately above their target; layout separators
 | --- | --- | --- |
 | Module (inner) | At top of file (implicit root module) or start of nested `module` block | `meta`, `profile`, `deny-warnings`, `global-allocator`, `no-alloc`, `allow`, `deny`, `module-scc` |
 | Nested module (outer) | Before `module name` | `meta`, `when` |
-| Declaration | Before signature or declaration | `meta` (any); `when` (top-level); `fmt-skip`, `allow`, `deny` (any); `repr`, `capability`, `delegate` (`data`); `inline`, `noinline`, `unroll`, `cold`, safety assertions, `diverges`, `decreases`, `wrappable`, `allow-wrap`, `no-instrument`, `constant-time` (functions); `invariant`, `liveness`, `recurrence`, `refines` (top-level contract or projection functions naming their target); `byval`, `sret` (`foreign`); `trust-contract` (`foreign import`); `rewrite` (rewrite rules) |
-| Machine property | Inside `machine` block before property | `invariant`, `liveness`, `refines`, `meta` |
+| Declaration | Before signature or declaration | `meta` (any); `when` (top-level); `fmt-skip`, `allow`, `deny` (any); `repr`, `capability`, `delegate` (`data`); `inline`, `noinline`, `unroll`, `cold`, safety assertions, `diverges`, `decreases`, `wrappable`, `allow-wrap`, `no-instrument`, `constant-time` (functions); `recurrence` (predicate functions); `byval`, `sret` (`foreign`); `trust-contract` (`foreign import`); `rewrite` (rewrite rules) |
 | Meta declaration | Before `meta table`, `meta lattice`, or `meta rule` | `key`, `check`, `foreign-key`, `private`, `check-conflicts`, `widen-after`, `meta-limit`, `materialize`, `unchecked-lattice`, `lsp-badge`, `allow(meta-cartesian)` |
 | Constructor | Before a `data` constructor | `meta` |
 | Record field | Before the field name or before its type | `meta`, `unpack`, `nounpack`; `repr(align(N))`, `repr(packed)`, `repr(packed(N))` (on `repr(C)` `data` records only) |
@@ -553,12 +549,12 @@ main = if double 2 == 4 && sum-to 0 3 == 6 && validated 0 == 1 then 0 else 1
 
 ## Totality, conditional compilation, rewrites, and verification
 
-Several additional compiler-owned attributes govern termination, target selection, optimization rules, and state machines:
+Several additional compiler-owned attributes govern termination, target selection, and optimization rules:
 
 - **Totality and termination (`#[diverges]`, `#[decreases(expr)]`):** Functions are total by default. Attach `#[diverges]` when a function may loop forever (requiring a `Nonempty` return type; callers stay total unless checked under `#![profile("jpl")]`), or `#[decreases(expr)]` to supply an explicit termination measure when recursion is not structurally decreasing.
 - **Conditional compilation (`#[when(...)]`):** Gates any top-level declaration against Step-1 `meta/target` facts (`arch`, `os`, `triple`, `features`) without introducing a separate conditional syntax block.
 - **Rewrite rules (`#[rewrite]`, `#[rewrite(target = ...)]`):** Marks an equation or lemma as a verified Core rewrite rule recorded in `compiler/RewriteRule` (optionally gated on a target or capability).
-- **Temporal contracts and state machines (`#[invariant]`, `#[liveness]`, `#[recurrence]`, `#[refines]`):** Attach checked safety invariants, temporal liveness properties, and stuttering refinements either to property clauses inside a `machine` block or to top-level functions naming their target (such as `#[invariant(countdown, assume = ...)]` or `#[refines(ConcImpl, AbsSpec, measure = ...)]`; see [Chapter 17](17-upgrades-and-temporal-contracts.md#temporal-contract-declarations)).
+- **Recurring state (`#[recurrence(f)]`):** Attaches a predicate to a structurally recursive function `f` that works on a `Mut` cell. The compiler checks that every cycle of the recursion makes the predicate true again.
 - **Automatic deriving (`#[delegate(Sig)]`):** Delegates a signature's methods through a single-field `data` wrapper type cleanly via `meta/delegate`.
 
 # Module policy: `profile` and module `deny-warnings`
@@ -660,10 +656,10 @@ main = with (TokenCap 42) in reveal
 <a id="live-hotpatching-hotpatch"></a>
 ## Live upgrades and instrumentation (`#[wrappable]`, `#[allow-wrap]`, `#[no-instrument]`)
 
-Live schema migrations and function instrumentation compose through typed `Upgrade` instances and `compiler/WrapFn` hooks rather than magic attribute payloads (see [Chapter 17](17-upgrades-and-temporal-contracts.md)):
+Live schema migrations and function instrumentation compose through typed `Upgrade` instances and `compiler/WrapFn` hooks rather than magic attribute payloads (see [Chapter 17](17-runtime-upgrades.md)):
 
 - **`#[wrappable]`:** Placed on an exported function so precompiled libraries retain hookability (`--preserve-wrap-hooks`) instead of letting cross-module inlining bypass `world` `WrapFn` wrappers (`W-META-WRAP-INLINED`).
-- **`#[allow-wrap]`:** Opts a verified `machine` or `#[rewrite]` function into `Around` instrumentation (which otherwise fails with `E-META-WRAP-VERIFIED`).
+- **`#[allow-wrap]`:** Opts a function named by a checked `proof` or `#[rewrite]` lemma into `Around` instrumentation (which otherwise fails with `E-META-WRAP-VERIFIED`).
 - **`#[no-instrument]`** and **`#[constant-time]`:** Block `compiler/WrapFn` wrappers on allocation-critical, anti-reentrant, or secret-handling functions.
 
 ## Contract identity

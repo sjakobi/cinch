@@ -133,7 +133,7 @@ Designed for **retries, circuit breakers, timeouts, auth/RBAC checks, caching/me
   ```
 - **Strict safety invariants:**
   1. **Signature & effect preservation:** An `Around` wrapper **cannot** add `[IO r]` to a pure function, cannot add `#[diverges]` to a total function, and cannot weaken a return refinement type (`{ x: Int | x > 0 }`) without discharging the refinement itself!
-  2. **Verification protection:** `Around` is **rejected (`E-META-WRAP-VERIFIED`)** on any function referenced by a `machine` kernel (`meta/machine-actions`) or a `compiler/RewriteRule` lemma unless explicitly marked `#[allow-wrap]`—preventing middleware from silently invalidating verified invariants or algebraic rewrites!
+  2. **Verification protection:** `Around` is **rejected (`E-META-WRAP-VERIFIED`)** on any function referenced by a checked `proof` or a `compiler/RewriteRule` lemma unless explicitly marked `#[allow-wrap]`—preventing middleware from silently invalidating verified invariants or algebraic rewrites!
 
 ### Tier 3: `MockReplace` — Scoped monkey-patching for tests (`cinch test`)
 
@@ -404,7 +404,7 @@ meta rule inject-rpc-chaos = do
 ### 9.1 Dedicated diagnostics
 
 1. **`E-META-WRAP-FORBIDDEN`:** Attempted to wrap a `prim`, `meta` function, `Prop` proof, or `#[constant-time]` function with `[Telemetry]`.
-2. **`E-META-WRAP-VERIFIED`:** Attempted to apply behavioral `Around` wrapping to a `machine` kernel action or `compiler/RewriteRule` lemma without explicit `#[allow-wrap]`.
+2. **`E-META-WRAP-VERIFIED`:** Attempted to apply behavioral `Around` wrapping to a function named by a checked `proof` or `compiler/RewriteRule` lemma without explicit `#[allow-wrap]`.
 3. **`E-META-WRAP-TYPE`:** An `Around` or `MockReplace` wrapper does not preserve `target`'s exact type, effect row `[E]`, `%1` linearity, totality, or refinement postcondition.
 4. **`E-META-MOCK-IN-PROD`:** A `MockReplace` row was active in a non-test build target.
 5. **`E-META-WRAP-CYCLE` / `E-META-WRAP-UNORDERED`:** A cycle exists in `target`'s relative wrapper graph (`outer_of`/`inner_of`/`compiler/WrapOrder`), or two non-commuting `Around` wrappers target the same function with no directed path ordering them.

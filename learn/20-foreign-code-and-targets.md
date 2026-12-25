@@ -183,4 +183,4 @@ In a packed layout, `b` sits at offset 1, which is not 4-byte aligned, so `borro
 
 </details>
 
-Next: [state evolution and temporal contracts](21-upgrades-and-contracts.md).
+Next: [upgrade a running program](21-upgrading-running-programs.md).

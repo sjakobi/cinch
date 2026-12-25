@@ -110,12 +110,25 @@ function collect_interfaces(compiler, output, work) {
   const unpacked = run('bash', [path.join(ROOT, 'tooling/bootstrap.sh'), 'inspect-package', path.join(work, 'build/main.cpk'), 'editable', output], { stdio: ['ignore', 'ignore', 'pipe'] });
   if (unpacked.status) throw new Error(`Cannot unpack the checked interfaces:\n${unpacked.stderr}`);
 }
+const generated = (name) => /[\w']\$/.test(name);
+/** Leave out what the compiler declares for a record argument, such as `View$from$to`.
+ * A value whose type mentions it gets the type from its source. */
+function hide_generated(exports, text) {
+  for (const kind of ['types', 'signatures']) exports[kind] = exports[kind].filter((item) => !generated(item.name));
+  exports.instances = exports.instances.filter((item) => !generated(item.id));
+  for (const value of exports.values.filter((item) => generated(item.scheme))) {
+    const [first, ...rest] = text.split('\n').slice(readDocs(text).declarations.get(`value:${value.name}`).line - 1);
+    const written = [first.slice(first.indexOf(':') + 1), ...rest.slice(0, rest.findIndex((line) => !/^\s+\S/.test(line)))];
+    value.scheme = written.map((line) => line.trim()).join(' ').trim();
+  }
+  return exports;
+}
 function load_interfaces(directory) {
   return Object.fromEntries(Object.entries(sources()).map(([name, file]) => {
     assert(existsSync(interfaceFile(directory, name)), `${name}: no checked interface in ${directory}`);
     const iface = readJson(interfaceFile(directory, name));
     assert.equal(iface.source_hash, sourceHash(file), `${name}: the checked interface is for a different source`);
-    return [name, iface.exports];
+    return [name, hide_generated(iface.exports, readText(file))];
   }));
 }
 /** The types a page documents. Aliases are listed apart from other types, and an

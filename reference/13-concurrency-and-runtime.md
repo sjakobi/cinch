@@ -377,7 +377,7 @@ main: Int
 main = 0
 ```
 
-# Fair `MVar` and temporal handoff guarantees
+# Fair `MVar`
 
 When concurrent tasks need starvation-free synchronization, use `effect/concurrent/mvar` rather than optimistic `effect/stm`. An `MVar a` is a single-slot cell backed by a strict-FIFO ticketed mutex and FIFO waiter queues. Nonblocking calls (such as `mvar/try-take`) never steal a slot reserved for a queued waiter, and cancellable variants preserve committed handoffs.
 
@@ -388,7 +388,7 @@ When concurrent tasks need starvation-free synchronization, use `effect/concurre
 | `mvar/try-take`, `mvar/try-put`, `mvar/try-read`, `mvar/is-empty` | `[MVar]` | Nonblocking immediate operations; never jump ahead of queued waiters. |
 | `mvar/take-or-cancel`, `mvar/put-or-cancel`, `mvar/read-or-cancel`, `mvar/swap-or-cancel` | `[MVar, Cancel r]` | Cancellable blocking operations; unregister cleanly if cancelled before commit. |
 
-Because `MVar` guarantees FIFO handoff fairness at runtime, a `#[liveness(fair_handoff)]` specification on a `machine` over `MVar` discharges automatically without an unverified assumption:
+This puts a value into an empty slot and takes it back:
 
 <!-- cinch:run exit=0 -->
 ```cinch
@@ -399,42 +399,20 @@ exchange slot x = do
   _ <- mvar/put slot x
   mvar/take slot
 
-#[liveness(fair_handoff)]
-machine MvarFair
-  state = Nat
-  init = 0
-  actions = [exchange]
-
-main: Int
-main = 0
+main: [MVar] Int
+main = do
+  slot <- mvar/new-empty
+  got <- exchange slot 7
+  if got == 7 then 0 else 1
 ```
 
-By contrast, `effect/stm` is optimistic and does not promise fairness under contention, so claiming `#[liveness(fair_handoff)]` on an `STM` machine fails checking unless an explicit `assume` documents the assumption:
-
-<!-- cinch:reject contains="does not guarantee fairness" -->
-```cinch
-import effect/stm
-
-bump: TVar Nat -> [STM] Nat
-bump v = atomically (tvar-read v)
-
-#[liveness(fair_handoff)]
-machine StmFair
-  state = Nat
-  init = 0
-  actions = [bump]
-
-main: Int
-main = 0
-```
-
-See [Chapter 17](17-upgrades-and-temporal-contracts.md#concurrency-fairness-contracts-fair_handoff) and [state machines, fairness, and model checking](../learn/23-state-machines-and-model-checking.md#connecting-fairness-to-real-concurrent-code-mvar-vs-stm) for how runtime fairness connects to state-machine verification.
+`effect/stm` doesn't serve tasks in order. A transaction starts over when another one commits first, so under contention it can retry any number of times.
 
 # Bounded channels, `select`, and `race`
 
 `effect/channel` provides typed bounded MPMC channels (`Channel a`) with split sender and receiver endpoints, atomic multi-channel `select`, and structured `race` combinators:
 
-- **Explicit capacity and FIFO fairness.** `channel/new n` allocates a bounded FIFO buffer (`0` creates a synchronous rendezvous channel). Strict-FIFO `FairMutex` queues discharge `#[liveness(fair_handoff)]` automatically.
+- **Explicit capacity and FIFO fairness.** `channel/new n` allocates a bounded FIFO buffer (`0` creates a synchronous rendezvous channel). Waiting senders and receivers are served in the order they arrived.
 - **Ownership transfer at commit.** `channel/send` and its variants take `a %1` and return `Result (SendError a) Unit`, returning unsent payloads intact on failure (`SendClosed`, full, or cancelled) while committed sends win cancellation races.
 - **Closure draining.** `channel/close` is idempotent: buffered items drain in FIFO order while blocked senders wake with `SendClosed` and blocked receivers wake with `RecvClosed`.
 - **Deadlock-free multi-channel selection.** `select-recv2`, `select-send-recv`, and `select-recv-any` lock channels in canonical address order, poll in rotating fairness order, and return uncommitted send payloads intact.
@@ -471,29 +449,6 @@ main = do
       if list/sum 0 returned == 19 && list/sum 0 sent == 7 then 0 else 2
     _ -> 1
 ```
-
-`#[liveness(fair_handoff)]` discharges automatically over `effect/channel` machines as well:
-
-<!-- cinch:run exit=0 -->
-```cinch
-import effect/channel
-
-relay: Channel Nat -> Channel Nat -> [Channel] Result (SendError Nat) Unit
-relay src dst = case channel/recv src of
-  Ok v -> channel/send dst v
-  Err _ -> Ok ()
-
-#[liveness(fair_handoff)]
-machine ChannelFair
-  state = Nat
-  init = 0
-  actions = [relay]
-
-main: Int
-main = 0
-```
-
-Cinch verifies channel capacity bounds, linear payload conservation under cancellation and closure, and deadlock-free multi-channel selection with its built-in state-machine model checker alongside runtime concurrency tests.
 
 # Planned extensions
 

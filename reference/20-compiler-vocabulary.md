@@ -202,9 +202,8 @@ The compiler populates `meta/*` tables automatically across the four compilation
 | Step 3 | `meta/calls`, `meta/method-calls`, `meta/effect-ops`, `meta/handler-bindings` | Call graph, typeclass dispatch, algebraic effect operations, and handlers. |
 | Step 3 | `meta/param-calls`, `meta/arg-fns`, `meta/fn-effects`, `meta/fn-allocs` | Higher-order flow, inferred effect rows, and allocation counts. |
 | Step 3 | `meta/lemmas`, `meta/proofs`, `meta/assumptions` | Checked lemmas, proof status, and transitive assumption records. |
-| Step 3 | `meta/machines`, `meta/machine-actions`, `meta/machine-contracts`, `meta/refinements` | Verified state machines, action kernels, temporal contracts, and refinements. |
 | Step 3 | `meta/deps`, `meta/compile-stats`, `meta/rule-stats` | Dependency edges, IR/proof telemetry, and rule execution timings. |
-| Demand | `meta/core-*`, `meta/machine-states`, `meta/machine-transitions`, `meta/elab-info` | Lazy Core SSA/CFG/dominator/guard IR, state-machine graphs, and LSP `InfoTree` goals. |
+| Demand | `meta/core-*`, `meta/elab-info` | Lazy Core SSA/CFG/dominator/guard IR and LSP `InfoTree` goals. |
 
 ### Writable `compiler/*` tables
 

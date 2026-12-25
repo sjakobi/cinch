@@ -14,7 +14,7 @@ The seed (`seed/`) writes and reads **interface schema 12**; the self-hosted com
 A `.cinchif` file records a module's complete checked public contract in canonical JSON:
 - Module identity, imports, parameter signatures, and instantiation units (`unit_id`).
 - Exported types, constructors, schemes (including Rank-N polytypes, refinements, and dependent indices), fixity tables, classes/signatures, and instances (with cross-module coherence metadata).
-- Verified contracts: safety assertions (`#[no-alloc]`, JPL profile), temporal contracts, class laws, assumptions (`assumptions.declared`), foreign ABI contracts, and data-parallel kernel eligibility (`cpu_parallel`/`gpu_metal`).
+- Verified contracts: safety assertions (`#[no-alloc]`, JPL profile), class laws, assumptions (`assumptions.declared`), foreign ABI contracts, and data-parallel kernel eligibility (`cpu_parallel`/`gpu_metal`).
 - `iface_hash`: a 64-bit FNV-1a digest over the canonical contract projection with `source_hash`, `compiler`, and `units` cleared. Body-only edits that preserve the contract keep the same `iface_hash`, enabling early-cutoff incremental builds.
 
 ### Packed interface closures (`.cpk`)

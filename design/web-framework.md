@@ -23,12 +23,6 @@ The first live render produces a tree with static strings and dynamic slots. An 
 
 ## Scope of verification
 
-The [formal test harness](../seed/tests/web_formal_proofs.rs) rejects capped exploration. It checks the named results recorded in the manifest and mutates both authorization guards to ensure the proofs detect regressions.
+The [resource](../packages/web/src/web/resource/kernel.cinch) and [channel](../packages/web/src/web/channel/kernel.cinch) kernels carry `by bv_decide` proofs about the functions that the runtime calls. The [proof tests](../seed/tests/web_formal_proofs.rs) check them, and weaken a guard in each kernel to see the check fail.
 
-| Model | Reachable states in the test | Properties |
-| --- | ---: | --- |
-| [HTTP resource](../packages/web/src/web/resource/spec.cinch) | 95 | Mutation authorization, safe methods, terminal coherence, stability, deadlock freedom, completion and refinement |
-| [Channel connection](../packages/web/src/web/channel/spec.cinch) | 15 | Joining, pushing, close behavior, deadlock freedom, eventual close and refinement |
-| [Backpressure](../packages/web/src/web/channel/spec.cinch) | 8 | Disconnect behavior, stability, deadlock freedom and eventual recovery from over-capacity states |
-
-The results apply to the stated finite domains and fairness assumptions. They do not establish end-to-end network behavior, browser compatibility, safe deployment configuration or sustained throughput. The [runtime tests](../seed/tests/web_framework.rs) separately exercise native examples with reference-count diagnostics and leak checks enabled.
+The proofs do not establish end-to-end network behavior, browser compatibility, safe deployment configuration or sustained throughput. The [runtime tests](../seed/tests/web_framework.rs) separately exercise native examples with reference-count diagnostics and leak checks enabled.

@@ -16,7 +16,6 @@ The hero console and the average-order-value section are followed by `LanguageTo
 | Four-lane SIMD with ten elements | `tutorials/10-platform-specific-simd.md` | Two full loads plus two scalar elements; avoid out-of-bounds loads; distinguish wrapping arithmetic from floating point |
 | Ownership/effects | `tutorials/03-ownership-and-effects.md` | Borrow lifetimes also constrain state-dependent facts; higher-order effects are explicit |
 | Structured concurrency | `tutorials/13-structured-concurrency.md`, `examples/source/11-structured-tasks.cinch` | Scoped tasks, bounded channels, cancellation/join/cleanup remain distinct |
-| Temporal contracts | `tutorials/06-processes-and-temporal-contracts.md` | Keep scheduler/environment assumptions and distinguish safety from progress |
 | Hot upgrades | `tutorials/09-compatible-hot-upgrades.md` | State relation, migration, resource transfer, specialized dependencies, old-code lifetime |
 | Incremental rebuild graph | `design/incremental-recompilation.md`, `specifications/runtime-evolution-specification.md` section 8 | Body and contract hashes have different invalidation roles; specialized imports keep implementation dependencies; no invented latency measurements |
 | Live activation sequence | `specifications/runtime-evolution-specification.md` sections 4–8, `tutorials/09-compatible-hot-upgrades.md` | Prepare the complete update set; reach a valid boundary; transfer ownership/publish; retain old code for live references. A changed contract still requires compatibility/adapters |

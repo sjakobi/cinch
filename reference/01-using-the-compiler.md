@@ -84,12 +84,11 @@ Measure process startup separately. A mapped package can incur page faults durin
 | `cinch emit core\|core-check\|core-diff ...` | Dump, verify, or diff Core IR artifacts. | `build/<entry>.core` (or `-o`) |
 | `cinch emit interfaces\|bodies <file.cinch> [-o out]` | Emit compiled module interfaces or lowered bodies. | `.cpk` / `.bodies` artifacts |
 | `cinch emit cxx [build] <bindings.json> --out-dir <dir>` | Generate C++17 bindings or build native C++ exports / GDExtensions. | Generated files and binaries |
-| `cinch verify model inspect\|trace\|dot ...` | Inspect `machine` state spaces, trace deadlocks, or export Graphviz DOT. | Stdout or `-o out.dot` |
 | `cinch verify prims\|codegen\|proof-state\|mutate ...` | Check primitive proofs, inspect proof goals, or run mutation verification. | Verification report |
 | `cinch meta schema\|query\|inspect\|explain\|graph\|stats\|diff` | Inspect and query compile-time relational tables and rules. | Table/JSON/CSV/DOT output |
 | `cinch doc build\|search\|lookup\|render ...` | Extract docs, render Markdown/HTML, search by type, or run doctests (`cinch test --doc`). | See [Chapter 28](28-documentation.md) |
 | `cinch pkg add\|install\|info\|publish\|verify` | Manage project dependencies, lockfiles, and registry releases. | See [Chapter 29](29-package-management.md) |
-| `cinch hotpatch ...` | Inspect, verify, bundle, and roll back live-patchable modules. | See [Chapter 17](17-upgrades-and-temporal-contracts.md) |
+| `cinch hotpatch ...` | Inspect, verify, bundle, and roll back live-patchable modules. | See [Chapter 17](17-runtime-upgrades.md) |
 | `cinch daemon start\|status\|ping\|stop [--socket <path>]` | Manage the background incremental compiler server. | Daemon status |
 | `cinch lsp` | Run the Language Server Protocol server over stdio. | See [Chapter 27](27-language-server.md) |
 | `cinch iface dump <file.cpk> --json` | Inspect a packed `.cpk` module interface as JSON. | JSON on stdout |
@@ -171,7 +170,7 @@ Cinch chooses different code-generation and linking paths depending on whether y
 | **Modular incremental (`local` / `module`)** | Multi-module projects and compiler development | Per-module `.o` compilation cached by `iface_hash` + `.cpk` interfaces + prebuilt `base.o` | Unchanged modules skip recompilation and linking, at the cost of restricting cross-module inlining and unboxing across module boundaries. |
 | **Release optimizing (`--opt-level 2\|3`)** | Production binaries, benchmarks, static C/C++ linking, Wasm/cross targets | Full Core simplifier (inlining, contification, CPR, stack alloc, Perceus reuse) → sharded LLVM IR → `clang -O2/-O3` + optional PGO + system `ld64`/`lld` | Peak runtime performance (SIMD/vectorization, LTO, PGO), full static C/C++ archive support, and all 38 target triples including `wasm32`, at the cost of significantly higher compile and link latency. |
 
-Soundness checks (types, ownership/multiplicities, exhaustiveness, effects, coherence, and `#[fip]`/`#[alloc]`) are never silently dropped in fast modes; expensive SMT/`bv_decide` and uncapped `machine` proofs are cached via sealed receipts or recorded explicitly in the build manifest's trust boundary. For full architectural details, see [`design/compilation-modes.md`](../design/compilation-modes.md).
+Soundness checks (types, ownership/multiplicities, exhaustiveness, effects, coherence, and `#[fip]`/`#[alloc]`) are never silently dropped in fast modes; expensive SMT/`bv_decide` proofs are cached via sealed receipts or recorded explicitly in the build manifest's trust boundary. For full architectural details, see [`design/compilation-modes.md`](../design/compilation-modes.md).
 
 ## Querying compile-time tables (`cinch meta`)
 
@@ -196,7 +195,7 @@ Tuning, verification, and lint options are grouped under short prefixes (both `-
 | Prefix | Purpose | Common keys |
 | --- | --- | --- |
 | `-C <k>[=<v>]` | Code generation and optimization | `opt-level=0\|1\|2\|3` (shorthand `-O0`..`-O3`, `--release` = `-O2`), `inline=on\|off\|threshold\|benefit`, `reclaim=perceus\|none`, `stack-alloc=on\|off`, `stack-frame-limit=<bytes>`, `target-cpu=native\|generic`, `shared` |
-| `-V <k>[=<v>]` | Verification strictness and proofs | `profile=dev\|strict\|jpl`, `prims=default\|strict\|lax\|off`, `deny-todo` (reject unfinished proof holes), `uncapped-models` (fail if a `machine` hits its state limit), `proof-cache=<dir>`, `replay-only` |
+| `-V <k>[=<v>]` | Verification strictness and proofs | `profile=dev\|strict\|jpl`, `prims=default\|strict\|lax\|off`, `deny-todo` (reject unfinished proof holes), `proof-cache=<dir>`, `replay-only` |
 | `-W` / `-D` / `-A <rule>` | Lint severity overrides | `-W` (warn), `-D` (treat as error), `-A` (allow/suppress) for a rule code or pack |
 
 Other common global options: `-j` / `--jobs <N>` (worker thread limit), `-w` / `--watch` (re-run on file changes for `check`, `build`, `run`, `test`), `--backend llvm|fast|jit`, `-h` / `--help`, and `-V` / `--version` (when passed without a subcommand). Internal compiler debugging flags live under `-Z` (run `cinch help -Z` if you are working on the compiler itself).
@@ -291,22 +290,6 @@ end
 
 - **`cinch emit core-check <file.core>`** re-parses a Core dump and validates its structure, scoping, dictionary slots, and ownership operations. It exits `0` when valid or `1` with `unit:path: message` on error.
 - **`cinch emit core-diff <a.core> <b.core>`** compares two dumps unit by unit in canonical order, ignoring header target lines, and prints the first structural path where they diverge (exit `0` if equal, `1` if different).
-
-# Model inspection (`cinch verify model`)
-
-For modules declaring explicit-state `machine`s, `cinch verify model` inspects explored state graphs, finds shortest counterexample traces, and exports Graphviz DOT diagrams even when a `#[invariant]`, `#[liveness]`, or `#[refines]` property fails:
-
-```sh
-cinch verify model inspect protocol.cinch [MachineName] [--json] [--model-fail-on-capped]
-cinch verify model trace protocol.cinch MachineName --state 4
-cinch verify model trace protocol.cinch MachineName --deadlock
-cinch verify model trace protocol.cinch MachineName --where '\s -> s.phase == 2'
-cinch verify model dot protocol.cinch MachineName -o graph.dot
-```
-
-`cinch verify model inspect` reports state and transition counts, deadlocks, action parameter domains, symmetry/POR reductions, and verdicts for every invariant and refinement, exiting `0` if all pass and `1` if any fail. See [Learn Chapter 24](../learn/24-composing-state-machines.md) and [Chapter 30](30-tla-plus-guide-and-value-domains.md) for worked examples.
-
-Pass `-V uncapped-models` (or set `CINCH_MODEL_FAIL_ON_CAPPED=1`) to treat bounded exploration as a failure. Malformed arguments exit `2`, while source, machine lookup, and output-file errors exit `1`.
 
 # Cross compilation
 
@@ -414,7 +397,7 @@ Compiled executables read runtime tuning variables (such as `CINCH_HEAP_LIMIT`, 
 
 # Hotpatching and live migrations (`cinch hotpatch`)
 
-`cinch hotpatch` (alias `cinch upgrade`) inspects, verifies, bundles, watches, and rolls back modules registered with `#[hotpatch]`, `Upgrade` instances, and `meta rule` migrations (see [Chapter 17](17-upgrades-and-temporal-contracts.md)):
+`cinch hotpatch` (alias `cinch upgrade`) inspects, verifies, bundles, watches, and rolls back modules registered with `#[hotpatch]`, `Upgrade` instances, and `meta rule` migrations (see [Chapter 17](17-runtime-upgrades.md)):
 
 - `cinch hotpatch inspect <file.cinch> [--json]`: report `#[hotpatch]` slots, state schemas, migration/rollback evidence, foreign C exports, and ABI layouts.
 - `cinch hotpatch verify <old.cinch> <new.cinch> [--json]`: verify slot compatibility, required linear migrations, rollback authorization, and dependent staleness.

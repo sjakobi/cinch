@@ -1,0 +1,50 @@
+-- Meta.Derive.Finite: the deriver behind `deriving (Finite)`.
+--
+-- The values of a type are those of each constructor in turn, with every
+-- combination of field values. `data Event | Close | Send Bool` gets:
+--
+--   instance Finite_Event: Finite Event
+--     enumerate _ = concat [[Close], cross [Send] (enumerate ())]
+
+import data/core
+import data/finite (Finite, cross, enumerate)
+import data/list
+import data/reflect hiding (List, module-path-name)
+import data/symbol
+import meta/ast as ast
+import meta/compiler (decl, package)
+import meta/derive (
+  DerivedConstraint, ctors-of, derived-constraints, derived-instance-name, erased-field-error,
+  erased-fields, source-instance
+)
+import relation/eq ((==))
+
+export finite-instance
+
+scoped meta rule derive-finite = do
+  req <- compiler/DeriveRequest
+  guard (req.signature == 'data/finite/Finite)
+  guard (none? (source-instance req.signature req.target))
+  guard (none? (erased-fields req.target))
+  ty <- meta/types { symbol = req.target }
+  ctors <- sort-by (.index) (ctors-of package ty.symbol)
+  ctx <- derived-constraints req.signature ty.symbol
+  insert compiler/InstanceDecl (decl/in req.target_module req.span (finite-instance ty ctors ctx))
+
+scoped meta rule refuse-erased-finite = do
+  req <- compiler/DeriveRequest
+  guard (req.signature == 'data/finite/Finite)
+  f <- erased-fields req.target
+  insert compiler/Diagnostic (erased-field-error req f)
+
+meta finite-instance: MetaTypes -> List MetaCtors -> List DerivedConstraint -> InstanceDeclAst
+meta finite-instance ty ctors ctx = quote-instance
+  instance $(derived-instance-name "Finite" ty.name): $(#constraints ctx) => Finite $(ty.applied_type)
+    enumerate _ = concat $(ast/list (map values ctors))
+
+-- `cross (cross [C] (enumerate ())) (enumerate ())` for a constructor with two fields.
+meta values: MetaCtors -> ExprAst
+meta values c = foldl field (ast/list [ast/con (intern c.name)]) c.arg_types
+
+meta field: ExprAst -> TypeExpr -> ExprAst
+meta field made _ = quote-value { cross $(made) (enumerate ()) }

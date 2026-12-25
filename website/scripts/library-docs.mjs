@@ -10,7 +10,7 @@
  * constructors, fields, operators and primitives, and gives the comment of a
  * skipped declaration to the next one it recognises.
  */
-const TYPE_HEAD = /^(?:(?:opaque|open)\s+)*(?:data|codata|record|signature|class|type family|type|effects?|shape|machine)\s+(?:%\w+\s+)?([A-Z][\w']*)/;
+const TYPE_HEAD = /^(?:(?:opaque|open)\s+)*(?:data|codata|record|signature|class|type family|type|effects?|shape)\s+(?:%\w+\s+)?([A-Z][\w']*)/;
 const INSTANCE_HEAD = /^(?:named\s+)?instance\s+(?:([\w'-]+)(?:\s[^:]*)?:)?/;
 const FOREIGN_HEAD = /^foreign\s+import\s+\w+\s+"[^"]*"\s+([\w'-]+[!?]?)\s*:/;
 const NAME = String.raw`([A-Za-z_][\w'-]*[!?]?|\([^\w\s()]+\))`;
@@ -44,15 +44,18 @@ function attributeLines(lines) {
   return marked;
 }
 
-/** Split runs of `--` lines into blocks; a marker starts a new block. */
+/** Split runs of `--` lines into blocks; a marker outside a code fence starts a new block. */
 function commentBlocks(lines) {
   const blocks = [];
-  let block;
+  let block, fenced = false;
   lines.forEach((line, index) => {
     const comment = /^\s*--(?:\s*([|^])\s?|\s?)(.*)$/.exec(line);
-    if (!comment) { block = undefined; return; }
-    if (!block || comment[1]) blocks.push(block = { kind: comment[1] ?? 'plain', start: index, end: index, text: [] });
-    block.text.push(comment[1] ? comment[2] : line.replace(/^\s*--\s?/, ''));
+    if (!comment) { block = undefined; fenced = false; return; }
+    const marker = fenced ? undefined : comment[1];
+    if (!block || marker) blocks.push(block = { kind: marker ?? 'plain', start: index, end: index, text: [] });
+    const text = marker ? comment[2] : line.replace(/^\s*--\s?/, '');
+    if (/^\s*```/.test(text)) fenced = !fenced;
+    block.text.push(text);
     block.end = index;
   });
   return blocks;

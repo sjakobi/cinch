@@ -59,7 +59,7 @@ An optimistic TL2 (Transactional Locking II) implementation with snapshot extens
 
 ### Bounded channels, `select`, and `race` (`Effect.Channel`)
 Native bounded MPMC channels (`ChannelCell a` / `KIND_CHANNEL`) and an atomic multi-channel select builder (`SelectCell` / `KIND_SELECT`) backed by `seed/runtime/src/channel.rs`:
-- **Bounded FIFO & rendezvous:** capacity `0` performs synchronous direct handoff; capacity `n > 0` maintains a bounded FIFO ring buffer guarded by `FairMutex` with FIFO sender/receiver queues (discharging `fair_handoff` temporal liveness contracts).
+- **Bounded FIFO & rendezvous:** capacity `0` performs synchronous direct handoff; capacity `n > 0` maintains a bounded FIFO ring buffer guarded by `FairMutex` with FIFO sender/receiver queues.
 - **Ownership-preserving sends:** `channel/send`, `channel/try-send`, `channel/send-or-cancel`, `channel/send-timeout`, and send arms in `select-send-recv` / `select-send2` take messages at `%1` and return unsent payloads intact on closure, full, cancellation, timeout, or losing `select` branches; committed sends win cancellation races.
 - **Atomic multi-channel `select`:** locks deduplicated participating channels in ascending pointer-address order (deadlock-free, including self-select), polls in rotating start order for fairness, arms all channels behind one CAS commitment token (`UNDECIDED -> CLAIMING -> READY`), and unregisters all losing registrations before returning.
 - **Structured task `race`:** `race`, `race3`, `race-ok`, `race-ok3`, `race-first`, `race-timeout`, and `concurrently-or-cancel` compose over `withScope`/`spawn`/`joinAllOrCancel` to cancel losing siblings and await cleanup acknowledgment before returning.

@@ -4,11 +4,11 @@
 // The keyword sets mirror the tree-sitter grammar's reserved and contextual
 // words (tooling/tree-sitter-cinch/grammar.js): retired forms (`record`,
 // `refine`, `using`, `stage`, `macro`, `generate`, `rewrite`, `when`,
-// `upgrade`, `contract`, `refines`, `implicit`) are gone.
+// `upgrade`, `machine`, `contract`, `refines`, `implicit`) are gone.
 const keywords = [
   'module', 'import', 'export', 'as', 'use',
   'data', 'codata', 'type', 'opaque', 'effect', 'signature', 'instance',
-  'named', 'foreign', 'ccall', 'component', 'prim', 'law', 'machine', 'open',
+  'named', 'foreign', 'ccall', 'component', 'prim', 'law', 'open',
   'extend', 'infix', 'infixl', 'infixr', 'proof', 'spec', 'corec', 'meta',
   'fact', 'scoped', 'snapshot', 'table', 'lattice', 'attr', 'rule', 'lint',
   'test', 'quote-decls', 'quote-type', 'quote-instance', 'quote-value',

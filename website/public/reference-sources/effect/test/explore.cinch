@@ -1,0 +1,296 @@
+-- | Tests that try every event in every state.
+--
+-- Many programs decide what happens next with a pure function from a state and an event to the
+-- next state. `explore` starts in one state, tries every event there and in every state that
+-- follows, and checks claims about all of it. If a state or a step breaks a claim, the report shows
+-- the shortest list of events that leads there.
+--
+-- Give it the function that the program itself runs, and every event that can arrive from
+-- outside, including the unwelcome ones. If there are too many states to visit, `effect/test/property`
+-- has random runs.
+
+import algebra/semigroup ((<>))
+import data/bool
+import data/hash (Hash, hash)
+import data/hash-map (HashMap)
+import data/hash-map as hash-map
+import data/list
+import data/option (None, Option, Some)
+import data/option as option
+import data/string (join, repeat)
+import data/string as string
+import effect/test (Case, Check, Fail, Pass)
+import relation/eq (Eq, (/=), (==))
+import relation/ord ((<), (<=), (>))
+import text/show (Show, show)
+
+export StateMachine (..), anywhere, any-step, explore
+export Claim, every-state, some-state, every-step, must-accept, must-refuse, can-reach
+
+-- | A step function, with the state to start in and the events to try.
+data StateMachine state event = {
+  start: state,
+  -- | The function that the program runs. `None` refuses the event.
+  step: state -> event -> Option state,
+  -- | Each of these is tried in every state. If the event type derives `Finite`, `enumerate ()`
+  -- lists all its values.
+  events: List event,
+  -- | Where the search goes. A step to a state where this is `False` is checked by claims about
+  -- steps, but the state isn't visited. `anywhere` sets no limit.
+  within: state -> Bool,
+}
+
+-- | True in every state.
+anywhere: forall state. state -> Bool
+anywhere _ = True
+
+-- | True for every step.
+any-step: forall state event. state -> event -> state -> Bool
+any-step _ _ _ = True
+
+-- | Something that `explore` checks. The string names the test case. If the condition of a claim
+-- (`when` or `from`) is never true, the claim fails.
+data Claim state event
+  | Claim String (Found state event -> Option (Problem state event))
+
+data Found state event = {
+  machine: StateMachine state event,
+  -- | In the order they were found, so the ones closest to the start come first.
+  places: List (Place state event),
+  steps: Int,
+  steps-beyond: Int,
+  complete: Bool,
+  -- | `leads-to to state`: whether some events lead from `state` to one where `to` holds,
+  -- without leaving `within`.
+  leads-to: (state -> Bool) -> state -> Bool,
+}
+
+-- | A state, and the events that led there, each with the state after it, the last one first.
+data Place state event = { state: state, path: List (event, state) }
+
+data Problem state event
+  | Problem String String
+  | ProblemAt String (Place state event)
+  | ProblemAfter String (Place state event) event (Option state)
+
+max-states: Int
+max-states = 100000
+
+-- | In every state where `when` is true, `holds` is true.
+every-state: forall state event. String -> { when: state -> Bool, holds: state -> Bool } -> Claim state event
+every-state label claim = Claim label $ \found ->
+  let places = filter (\place -> claim.when place.state) found.places
+  in if is-empty places then Some (never-tested found)
+    else option/map (ProblemAt "false in the last state") (find (\place -> not (claim.holds place.state)) places)
+
+-- | True in at least one state.
+some-state: forall state event. String -> (state -> Bool) -> Claim state event
+some-state label holds = Claim label $ \found ->
+  if any (\place -> holds place.state) found.places then None
+  else Some (Problem "no such state" ("in " <> visited found))
+
+-- | For every accepted event where `when` is true, `holds` is true. Both get the state before, the
+-- event and the state after.
+every-step: forall state event. String -> { when: state -> event -> state -> Bool, holds: state -> event -> state -> Bool } -> Claim state event
+every-step label claim = Claim label $ \found ->
+  let
+    events = found.machine.events
+    steps = \bad -> find-step found events "false for the last step"
+      (\before event result -> case result of { Some after -> bad before event after; None -> False })
+  in if option/is-none (steps claim.when) then Some (never-tested found)
+    else steps (\before event after -> claim.when before event after && not (claim.holds before event after))
+
+-- | In every state where `when` is true, each of `events` is accepted.
+must-accept: forall state event. String -> { when: state -> Bool, events: List event } -> Claim state event
+must-accept label claim = Claim label $ \found ->
+  answers found claim.when claim.events "the last event is refused" option/is-some
+
+-- | In every state where `when` is true, each of `events` is refused.
+must-refuse: forall state event. String -> { when: state -> Bool, events: List event } -> Claim state event
+must-refuse label claim = Claim label $ \found ->
+  answers found claim.when claim.events "the last event is accepted" option/is-none
+
+-- | From every state where `from` holds, some events lead to a state where `to` holds, without
+-- leaving `within`. That says nothing about whether they will happen.
+can-reach: forall state event. String -> { from: state -> Bool, to: state -> Bool } -> Claim state event
+can-reach label ends = Claim label $ \found ->
+  let
+    begin = filter (\place -> ends.from place.state) found.places
+    leads = found.leads-to ends.to
+    limit = if found.steps-beyond == 0 then "" else " without leaving `within`"
+  in if is-empty begin then Some (never-tested found)
+    else option/map (ProblemAt ("no way from the last state" <> limit)) (find (\place -> not (leads place.state)) begin)
+
+visited: forall state event. Found state event -> String
+visited found = "the " <> show (length found.places) <> " states that were visited"
+
+never-tested: forall state event. Found state event -> Problem state event
+never-tested found = Problem "never tested" ("there is nothing to test in " <> visited found)
+
+answers: forall state event. Found state event -> (state -> Bool) -> List event -> String -> (Option state -> Bool) -> Option (Problem state event)
+answers found when events message good =
+  if is-empty events || not (any (\place -> when place.state) found.places) then Some (never-tested found)
+  else find-step found events message (\before _ result -> when before && not (good result))
+
+find-step: forall state event. Found state event -> List event -> String -> (state -> event -> Option state -> Bool) -> Option (Problem state event)
+find-step found events message bad =
+  let at = \place event ->
+        let result = found.machine.step place.state event
+        in if bad place.state event result then Some (ProblemAfter message place event result) else None
+  in find-map (\place -> find-map (at place) events) found.places
+
+-- | The test cases for `run-suite`: one for the search, and one for each claim.
+--
+-- The name of the first one tells how much was searched: how many states and steps there are, how
+-- many states are dead ends (no event changes them), how many steps were not followed because of
+-- `within`, and which events are never accepted. If there are more than 100000 states, it fails
+-- and no claim is checked.
+--
+-- States are looked up by the text that `show` gives, so equal states must print the same.
+explore: forall state event. (Eq state, Show state, Show event) => String -> StateMachine state event -> List (Claim state event) -> List Case
+explore name machine claims =
+  let
+    found = search machine
+    case-of = \label problem -> Case (name <> ": " <> label) (\_ -> [check machine label problem])
+    of-claim = \(Claim label refute) -> case-of label (refute found)
+  in
+    if not (machine.within machine.start) then
+      [case-of "search" (Some (Problem "can't search" "`start` is not `within`"))]
+    else if not found.complete then
+      [case-of "search" (Some (Problem "too many states" ("more than " <> show max-states <> ", narrow `within`")))]
+    else case-of (summary found) None : map of-claim claims
+
+summary: forall state event. (Eq state, Show event) => Found state event -> String
+summary found =
+  let
+    step = found.machine.step
+    changes = \state event -> option/maybe False (\after -> after /= state) (step state event)
+    dead-ends = filter (\place -> not (any (changes place.state) found.machine.events)) found.places
+    refused = \event -> not (any (\place -> option/is-some (step place.state event)) found.places)
+    never = map show (filter refused found.machine.events)
+    names = join (take 5 never) ", " <> (if length never > 5 then " and " <> show (length never - 5) <> " more" else "")
+    number = \what n -> if n == 0 then "" else ", " <> what <> ": " <> show n
+  in show (length found.places) <> " states, " <> show found.steps <> " steps"
+    <> number "dead ends" (length dead-ends)
+    <> number "steps not followed" found.steps-beyond
+    <> (if is-empty never then "" else ", never accepted: " <> names)
+
+-- States are looked up by the text that they print, and then compared.
+data Key state
+  | Key String state
+
+instance Hash_Key state: Hash (Key state)
+  hash (Key text _) = hash text
+
+instance Eq_Key state: (Eq state) => Eq (Key state)
+  (==) (Key _ a) (Key _ b) = a == b
+  (/=) a b = not (a == b)
+
+key: forall state. (Show state) => state -> Key state
+key state = Key (show state) state
+
+data Progress state event = {
+  seen: HashMap (Key state) Unit,
+  count: Int,
+  -- The places found in this round, the last one first.
+  new: List (Place state event),
+  steps: Int,
+  steps-beyond: Int,
+}
+
+search: forall state event. (Eq state, Show state) => StateMachine state event -> Found state event
+search machine =
+  let
+    start = Place { state = machine.start, path = Nil }
+    seen = hash-map/insert (key machine.start) () hash-map/empty
+  in rounds machine Nil (Progress { seen, count = 1, new = [start], steps = 0, steps-beyond = 0 })
+
+-- One round tries every event in the states that the round before has found.
+#[diverges]
+rounds: forall state event. (Eq state, Show state) => StateMachine state event -> List (Place state event) -> Progress state event -> Found state event
+rounds machine done progress =
+  let
+    next = foldl (visit machine) (Progress { ..progress, new = Nil }) (reverse progress.new)
+    complete = progress.count <= max-states
+  in
+    if complete && not (is-empty progress.new) then rounds machine (progress.new <> done) next
+    else finish machine complete (reverse done) progress
+
+finish: forall state event. (Eq state, Show state) => StateMachine state event -> Bool -> List (Place state event) -> Progress state event -> Found state event
+finish machine complete places progress = Found {
+  machine,
+  complete,
+  places,
+  steps = progress.steps,
+  steps-beyond = progress.steps-beyond,
+  leads-to = leads-to machine places,
+}
+
+visit: forall state event. (Eq state, Show state) => StateMachine state event -> Progress state event -> Place state event -> Progress state event
+visit machine progress place = foldl offer progress machine.events
+  where
+    offer p event = if p.count > max-states then p else case machine.step place.state event of
+      None -> p
+      Some after | not (machine.within after) -> Progress { ..p, steps-beyond = p.steps-beyond + 1 }
+      Some after | known (key after) p.seen -> Progress { ..p, steps = p.steps + 1 }
+      Some after -> Progress {
+        seen = hash-map/insert (key after) () p.seen,
+        count = p.count + 1,
+        new = Place { state = after, path = (event, after) : place.path } : p.new,
+        steps = p.steps + 1,
+        steps-beyond = p.steps-beyond,
+      }
+
+known: forall state. (Eq state) => Key state -> HashMap (Key state) Unit -> Bool
+known k set = option/is-some (hash-map/lookup k set)
+
+leads-to: forall state event. (Eq state, Show state) => StateMachine state event -> List (Place state event) -> (state -> Bool) -> state -> Bool
+leads-to machine places to =
+  let
+    sources = foldl (add-sources machine) hash-map/empty places
+    goals = map (\place -> place.state) (filter (\place -> to place.state) places)
+    leading = spread sources goals (foldl (\set s -> hash-map/insert (key s) () set) hash-map/empty goals)
+  in \state -> known (key state) leading
+
+add-sources: forall state event. (Eq state, Show state) => StateMachine state event -> HashMap (Key state) (List state) -> Place state event -> HashMap (Key state) (List state)
+add-sources machine sources place = foldl add sources machine.events
+  where
+    add found event = case machine.step place.state event of
+      Some after | machine.within after ->
+        let k = key after
+        in hash-map/insert k (place.state : option/from Nil (hash-map/lookup k found)) found
+      _ -> found
+
+-- Every state from which `sources` lead to one in `todo` or `set`.
+#[diverges]
+spread: forall state. (Eq state, Show state) => HashMap (Key state) (List state) -> List state -> HashMap (Key state) Unit -> HashMap (Key state) Unit
+spread sources todo set = case todo of
+  Nil -> set
+  Cons state rest ->
+    let
+      before = option/from Nil (hash-map/lookup (key state) sources)
+      add = \(more, seen) s ->
+        let k = key s
+        in if known k seen then (more, seen) else (s : more, hash-map/insert k () seen)
+      (todo, set) = foldl add (rest, set) before
+    in spread sources todo set
+
+check: forall state event. (Show state, Show event) => StateMachine state event -> String -> Option (Problem state event) -> Check
+check machine label problem = case problem of
+  None -> Pass label
+  Some (Problem message detail) -> Fail message detail
+  Some (ProblemAt message place) -> Fail message (run machine place [])
+  Some (ProblemAfter message place event result) ->
+    Fail message (run machine place [(show event, maybe "refused" show result)])
+
+-- One line for the start, and one for each event with the state after it.
+run: forall state event. (Show state, Show event) => StateMachine state event -> Place state event -> List (String, String) -> String
+run machine place last =
+  let
+    events = map (\(event, after) -> (show event, show after)) (reverse place.path)
+    lines = ("start", show machine.start) : append events last
+    width = foldl (\w (event, _) -> if string/length event > w then string/length event else w) 0 lines
+    line = \(event, after) ->
+      let n = string/length event
+      in event <> (if n < width then repeat (width - n) " " else "") <> "  " <> after
+  in join (map line lines) "\n  "

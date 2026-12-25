@@ -43,11 +43,11 @@ Any request outside the table below returns JSON-RPC error `-32601` (`method not
 | `textDocument/didOpen` | notification | Registers the buffer and publishes diagnostics for open documents. |
 | `textDocument/didChange` | notification | Replaces the buffer with the final entry of `contentChanges` (full sync) and republishes diagnostics. |
 | `textDocument/didClose` | notification | Drops the buffer from analysis and clears its diagnostics. |
-| `textDocument/hover` | request | Shows proof goal state inside tactics/holes, segment types on optics, `machine` summaries, derivation traces on badges, or canonical `name: scheme` signatures. |
-| `textDocument/definition` | request | Jumps to the signature line of a declaration, `machine` action, or `extend` variant. |
+| `textDocument/hover` | request | Shows proof goal state inside tactics/holes, segment types on optics, derivation traces on badges, or canonical `name: scheme` signatures. |
+| `textDocument/definition` | request | Jumps to the signature line of a declaration or `extend` variant. |
 | `textDocument/completion` | request | Suggests in-scope symbols, optic segments after `.`, and attribute fields inside `#[...]`, excluding hidden symbols. |
 | `textDocument/inlayHint` | request | Renders inline effect, allocation, proof, and custom `#[lsp-badge]` annotations. |
-| `textDocument/codeLens` | request | Renders interactive lenses on derived types, `open data`, `machine`, metadata tables/rules, and wrapped functions. |
+| `textDocument/codeLens` | request | Renders interactive lenses on derived types, `open data`, metadata tables/rules, and wrapped functions. |
 | `textDocument/codeAction` | request | Offers `✓ verified` quick-fixes that passed an in-memory incremental typecheck. |
 | `textDocument/formatting` | request | Formats the document using `cinch fmt`. |
 | `textDocument/prepareCallHierarchy` | request | Opens caller and callee hierarchies in $O(1)$ from indexed call tables. |
@@ -121,8 +121,6 @@ Positions without a recorded symbol or expression site (such as integer literals
 --> {"jsonrpc": "2.0", "id": 6, "method": "textDocument/hover", "params": {"textDocument": {"uri": "file:///path/to/project/main.cinch"}, "position": {"line": 3, "character": 12}}}
 <-- {"id": 6, "jsonrpc": "2.0", "result": null}
 ```
-
-Hovering over a `machine` name (or a `#[refines]` target) returns a summary with explored state and edge counts, deadlocks, symmetry/POR statistics, action domains, and `PASS`/`FAIL` verdicts for every `#[invariant]` and `#[liveness]` property, even while a check is failing so you can inspect the model as you fix it.
 
 ## Reading a signature in the editor
 
@@ -220,13 +218,12 @@ Built-in badges cover effects, allocation counts (from `meta/fn-allocs`), and pr
 
 ## Dynamic CodeLenses (`textDocument/codeLens`)
 
-Code lenses surface live compiler outputs (generated implementations, cross-module extensions, model-checker verdicts, and call wrappers) directly above the declaration that owns them:
+Code lenses surface live compiler outputs (generated implementations, cross-module extensions, and call wrappers) directly above the declaration that owns them:
 
 | Declaration | CodeLens summary and actions |
 | --- | --- |
 | Derived types | `derived: Eq, ToJson (flat: 5 fields) · 1 generated test: [expand] [run]` (`[expand]` opens the stamped AST in a read-only buffer). |
 | `open data` | `14 variants across 6 modules: [peek all]` (jumps to every `extend` site across the package or program). |
-| `machine` | `✓ 1,428 states (uncapped) · 4 invariants · 2 liveness · refines TlsSpec [inspect]` |
 | `meta table` / `meta rule` | `14 rows · 0.3ms: [inspect spreadsheet]` |
 | Wrapped functions (`compiler/WrapFn`) | `-- ⚡ wrapped: otel/span [Observe] -> resilience/retry [Around]: [inspect] [why?]` (`[inspect]` shows the folded wrapper; `[why?]` prints its derivation trace). |
 
@@ -249,7 +246,7 @@ LSP `CompletionItemKind` mapping: value, law, instance, or effect operation = `3
 
 ## `textDocument/definition` and `prepareCallHierarchy`
 
-Jumping to a declaration or tracing callers across a package stays instant even as a codebase grows. Go-to-definition resolves declarations within a file and across open modules, pointing to the start of the signature line (as well as `machine` actions and `extend` variants):
+Jumping to a declaration or tracing callers across a package stays instant even as a codebase grows. Go-to-definition resolves declarations within a file and across open modules, pointing to the start of the signature line (as well as `extend` variants):
 
 ```text
 --> {"jsonrpc": "2.0", "id": 4, "method": "textDocument/definition", "params": {"textDocument": {"uri": "file:///path/to/project/util.cinch"}, "position": {"line": 4, "character": 9}}}

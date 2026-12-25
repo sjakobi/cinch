@@ -54,7 +54,7 @@ Generated import and export bindings MUST implement the selected Canonical ABI v
 
 Strings, variants, lists and integers need checked conversion. Zero-copy requires a specifically supported sharing arrangement and proof; it is not a default consequence of matching element types. Memory growth and asynchronous suspension can affect host views and retained buffers, so adapters must preserve the required lifetimes.
 
-The [WIT reference](https://component-model.bytecodealliance.org/design/wit.html) defines the interface constructs, including resources and ownership transfer. These constructs do not replace the language's semantic and temporal contracts.
+The [WIT reference](https://component-model.bytecodealliance.org/design/wit.html) defines the interface constructs, including resources and ownership transfer. These constructs do not replace the language's semantic contracts.
 
 # 5 Capabilities and isolation
 

@@ -6,7 +6,7 @@ Cinch is a strict functional language with dependent and refinement types, row-t
 
 [**Language tutorial →**](learn/00-tutorial.md)
 
-Twenty-five chapters taking you from a first native binary through functions, algebraic data, explicit errors, modules, effects, ownership, refinements, dependent proofs, streams, structured concurrency, macros, FFI, hot upgrades, built-in state-machine model checking, multi-component protocol composition, and proving mathematical theorems. Chapters 1–21 and 23–25 end with exercises and solutions; complete examples carry executable compiler verification markers.
+Twenty-four chapters taking you from a first native binary through functions, algebraic data, explicit errors, modules, effects, ownership, refinements, dependent proofs, streams, structured concurrency, macros, FFI, hot upgrades, testing every event in every state, and proving mathematical theorems. Chapters 1–21, 23 and 24 end with exercises and solutions; complete examples carry executable compiler verification markers.
 
 | Topic | Chapters |
 | --- | --- |
@@ -14,14 +14,14 @@ Twenty-five chapters taking you from a first native binary through functions, al
 | Functions and algebraic data | [Functions](learn/03-functions.md), [Data and matching](learn/04-data-and-matching.md) |
 | Effects and capabilities | [Effects and I/O](learn/10-effects-and-io.md) |
 | Refinements and proofs | [Refinements](learn/13-refinements-and-safe-operations.md), [Dependent types and proofs](learn/14-dependent-types-and-proofs.md) |
-| State machines & model checking | [State machines and model checking](learn/23-state-machines-and-model-checking.md), [Composing and debugging models](learn/24-composing-state-machines.md) |
+| Testing state machines | [Testing every event in every state](learn/23-testing-every-event.md) |
 | End-to-end project | [Putting it together](learn/22-putting-it-together.md) |
 
 # Compiler user's guide
 
 [**Compiler user's guide →**](reference/00-guide.md)
 
-The complete reference manual in 32 chapters: CLI commands, formatting and linting, lexical and expression syntax, types and kinds, primitives, refinements, modules, dependent proofs, effects, ownership, laziness, optimization, concurrency, staging, FFI, attributes, C/FFI type layout, native memory layout and niche optimization, allocators, REPL, LSP, documentation tools, package management, file watching, and a TLA+ guide with checkable value domains.
+The complete reference manual in 32 chapters: CLI commands, formatting and linting, lexical and expression syntax, types and kinds, primitives, refinements, modules, dependent proofs, effects, ownership, laziness, optimization, concurrency, staging, FFI, attributes, C/FFI type layout, native memory layout and niche optimization, allocators, REPL, LSP, documentation tools, package management, file watching, and syntax islands.
 
 | If you need to… | Open |
 | --- | --- |
@@ -56,7 +56,7 @@ Every standard library module is published under [`/packages/stdlib/`](/packages
 | Make resource ownership part of the type or borrow without consuming | [Ownership, borrowing, and regions](learn/12-ownership-and-regions.md) | [Ownership and memory](reference/10-ownership-and-memory.md) |
 | Clean up resources reliably or model typed errors with traces | [Handlers and sequencing](learn/11-handlers-and-sequencing.md), [Ownership and regions](learn/12-ownership-and-regions.md) | [Effects and capabilities](reference/09-effects-and-capabilities.md#cleanup-on-exit-using-dispose-and-bracket), [Paired try catch](reference/09-effects-and-capabilities.md#paired-try-catch-traces-and-streaming-serde) |
 | Refine a runtime value | [Refinements](learn/13-refinements-and-safe-operations.md) | [Refinements reference](reference/06-refinements.md) |
-| Model-check a protocol or state machine | [State machines and model checking](learn/23-state-machines-and-model-checking.md), [Composing and debugging models](learn/24-composing-state-machines.md) | [Upgrades and temporal contracts](reference/17-upgrades-and-temporal-contracts.md), [TLA+ guide & value domains](reference/30-tla-plus-guide-and-value-domains.md) |
+| Test a protocol or state machine | [Testing every event in every state](learn/23-testing-every-event.md) | [effect/test/explore](library/effect/test/explore.md), [effect/test/property](library/effect/test/property.md) |
 | Split a project into modules | [Modules](learn/08-modules.md) | [Modules and packages](reference/07-modules-and-packages.md) |
 | Author or import a syntax island (`html!{...}`, custom DSLs) | [Syntax islands](reference/33-syntax-islands.md) | [Staging and macros](reference/14-staging-and-macros.md) |
 | Publish or verify a package | [Package management](reference/29-package-management.md) | [Artifacts and incremental builds](reference/18-artifacts-and-incremental.md) |
