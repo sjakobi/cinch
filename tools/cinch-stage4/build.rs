@@ -122,12 +122,10 @@ fn emit_token_tags(out: &std::path::Path) -> PathBuf {
 
 fn main() {
     println!("cargo:rerun-if-changed=shaders/stage4_frontend.metal");
-    println!("cargo:rerun-if-changed=shaders/machine_bfs.metal");
     println!("cargo:rerun-if-changed=shaders/dict_resolve.metal");
     let out_dir = PathBuf::from(env::var("OUT_DIR").expect("OUT_DIR"));
     let _frontend = emit_token_tags(&out_dir);
     let metallib_path = out_dir.join("stage4_frontend.metallib");
-    let bfs_metallib_path = out_dir.join("machine_bfs.metallib");
     let dict_metallib_path = out_dir.join("dict_resolve.metallib");
 
     #[cfg(target_os = "macos")]
@@ -137,11 +135,6 @@ fn main() {
                 _frontend.to_str().expect("Metal source path"),
                 "stage4_frontend.air",
                 &metallib_path,
-            ),
-            (
-                "shaders/machine_bfs.metal",
-                "machine_bfs.air",
-                &bfs_metallib_path,
             ),
             (
                 "shaders/dict_resolve.metal",
@@ -175,7 +168,6 @@ fn main() {
     #[cfg(not(target_os = "macos"))]
     {
         std::fs::write(&metallib_path, &[]).expect("write stub metallib");
-        std::fs::write(&bfs_metallib_path, &[]).expect("write stub bfs metallib");
         std::fs::write(&dict_metallib_path, &[]).expect("write stub dict metallib");
     }
 }

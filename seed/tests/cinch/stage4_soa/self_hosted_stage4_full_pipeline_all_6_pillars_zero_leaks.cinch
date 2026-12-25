@@ -29,8 +29,7 @@ import cinch/stage4/match_spec (
 )
 import cinch/stage4/verify (
   BvVar, BvConst, BvNot, BvAnd, BvProved, BvCounterexample, prove-bv-eq-zero,
-  NoAlloc, FipReuse, VerifyOk, VerifyFailed, verify-alloc-budget, verify-totality-flags,
-  check-machine-bfs-i64, check-machine-bfs-poly
+  NoAlloc, FipReuse, VerifyOk, VerifyFailed, verify-alloc-budget, verify-totality-flags
 )
 import cinch/stage4/bv_dag (
   bv-dag-empty, bv-dag-var, bv-dag-bin, bv-dag-not, bv-dag-shift,
@@ -55,44 +54,6 @@ u32-at bs i = if i + 4 <= len bs then load-le32 bs i else 0
 
 u64-at: Bytes -> Nat -> U64
 u64-at bs i = if i + 8 <= len bs then load-le64 bs i else 0
-
-ctr-step-ok: Int -> Int
-ctr-step-ok s = if s < 5 then s + 1 else s
-
-ctr-step-bad: Int -> Int
-ctr-step-bad s = if s < 7 then s + 1 else s
-
-ctr-inv: Int -> Bool
-ctr-inv s = s <= 5
-
-ctr-measure: Int -> Int
-ctr-measure s = 5 - s
-
-data WalState = {
-  wal-appended: Int,
-  wal-durable: Int,
-}
-
-instance Eq_WalState: Eq WalState
-  (==) a b = a.wal-appended == b.wal-appended && a.wal-durable == b.wal-durable
-  (/=) a b = not (a == b)
-
-wal-inv: WalState -> Bool
-wal-inv s = s.wal-durable <= s.wal-appended && s.wal-appended <= 3
-
-wal-steps-ok: WalState -> List WalState
-wal-steps-ok s =
-  let
-    s-app = if s.wal-appended < 3 then WalState (s.wal-appended + 1) s.wal-durable else s
-    s-fsync = if s.wal-durable < s.wal-appended then WalState s.wal-appended (s.wal-durable + 1) else s
-  in [s-app, s-fsync]
-
-wal-steps-bad: WalState -> List WalState
-wal-steps-bad s =
-  let
-    s-app = if s.wal-appended < 3 then WalState (s.wal-appended + 1) s.wal-durable else s
-    s-fsync = WalState s.wal-appended (s.wal-durable + 1) -- broken guard: durable exceeds appended!
-  in [s-app, s-fsync]
 
 main: Int
 main =
@@ -133,21 +94,12 @@ main =
     ms2 = match-slab-request-spec (match-slab-request-spec (match-slab-request-spec ms1 42 1) 42 1) 42 4
     ok-spec = eq-u64 (match-slab-spec-count ms2) 2
 
-    -- 4. Formal verification: bv_decide (Poly1305 clamp + broken mutation), totality, FIP, live BFS machine!
+    -- 4. Formal verification: bv_decide (Poly1305 clamp + broken mutation), totality, FIP
     bv-good = BvAnd (BvAnd (BvVar 0) (BvConst 0x0ffffffc0ffffffc)) (BvConst 0xf0000003f0000003)
     bv-bad = BvAnd (BvAnd (BvVar 0) (BvConst 0x0fffffff)) (BvConst 0x3)
     ok-bv-bad = case prove-bv-eq-zero bv-bad of BvCounterexample w -> eq-u64 w 3; _ -> False
     ok-tot-ok = case verify-totality-flags True True True of VerifyOk -> True; _ -> False
     ok-tot-bad = case verify-totality-flags True False False of VerifyFailed _ -> True; _ -> False
-    rep-good = check-machine-bfs-i64 0 ctr-step-ok ctr-inv ctr-measure 32
-    ok-mach-good = eq-u64 rep-good.explored-states 6 && not rep-good.capped && rep-good.invariant-ok && rep-good.refinement-ok
-    rep-bad = check-machine-bfs-i64 0 ctr-step-bad ctr-inv ctr-measure 32
-    ok-mach-bad = not rep-bad.invariant-ok && rep-bad.counterexample == 6
-    -- Polymorphic multi-field record `WalState` BFS (exact 10 reachable states, broken fsync caught!)
-    wal-good = check-machine-bfs-poly (WalState 0 0) wal-steps-ok wal-inv 64
-    ok-wal-good = eq-u64 wal-good.poly-explored-states 10 && not wal-good.poly-capped && wal-good.poly-invariant-ok
-    wal-bad = check-machine-bfs-poly (WalState 0 0) wal-steps-bad wal-inv 64
-    ok-wal-bad = not wal-bad.poly-invariant-ok
 
     -- 4A. Self-hosted flat SoA `BvDagSlab` + 64-bit bit-parallel COI truth-table prover
     --     (proves `(a ^ b) ^ b == a`, `select-word m x x == x`, catches broken mutation,
@@ -218,8 +170,7 @@ main =
     if ok-tf && ok-rep && ok-res && ok-bad-fd && ok-bad-ov && ok-bad-tf &&
        ok-eff-abort && ok-eff-open && ok-eff-bad &&
        ok-miss && ok-red && ok-spec &&
-       ok-bv-bad && ok-tot-ok && ok-tot-bad && ok-mach-good && ok-mach-bad &&
-       ok-wal-good && ok-wal-bad &&
+       ok-bv-bad && ok-tot-ok && ok-tot-bad &&
        ok-dag-xor && ok-dag-sel && ok-dag-bad && ok-dag-jit && ok-dag-jit-bad &&
        ok-rw-idx && ok-rw-ir &&
        ok-dyn && ok-pipe

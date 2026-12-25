@@ -13,14 +13,11 @@ pub mod effects;
 pub mod elf_link;
 pub mod fast_test;
 pub mod ffi;
-pub mod gpu_bfs;
 pub mod ir_slab;
 pub mod macho_link;
 pub mod match_spec;
-pub mod metal_bfs;
 pub mod metal_dict;
 pub mod metal_gpu;
-pub mod model_eval;
 pub mod parser;
 pub mod regalloc;
 pub mod rewrite;
@@ -30,7 +27,6 @@ pub mod runtime_abi;
 pub mod slab;
 pub mod type_slab;
 pub mod verify;
-pub mod vulkan_bfs;
 pub mod vulkan_gpu;
 pub mod x86_64;
 
@@ -532,7 +528,7 @@ caller n = id-poly n
     }
 
     #[test]
-    fn stage4_verification_bv_decide_totality_fip_and_machine_bfs_with_negative_mutations() {
+    fn stage4_verification_bv_decide_totality_and_no_alloc_with_negative_mutations() {
         // 1. Bit-blasted CDCL `bv_decide`:
         //    (a) Poly1305 RFC 8439 clamp mask identity over all 2^64 keys
         let clamped = verify::BvExpr::And(
@@ -566,7 +562,7 @@ caller n = id-poly n
         let cex = verify::prove_bv_decide(32, 1, &broken_clamp).expect_err("broken mask must fail bv_decide");
         assert_ne!((cex[0] & 0x0fff_ffff) & 0x3, 0, "counterexample must actually violate predicate!");
 
-        // 2. Live `machine` + `refines` uncapped BFS + `#[total]` + `#[no-alloc]` positive & negative!
+        // 2. Live `#[total]` + `#[no-alloc]` positive & negative!
         let good_src = "\
 #[total]
 good-fact : Int -> Int
@@ -575,25 +571,6 @@ good-fact n = if n <= 1 then 1 else n * good-fact (n - 1)
 #[no-alloc]
 good-add : Int -> Int
 good-add x = x + 1
-
-ctr-init : Int
-ctr-init = 0
-
-ctr-inc : Int -> Int
-ctr-inc s = if s < 5 then s + 1 else s
-
-ctr-inv : Int -> Int
-ctr-inv s = if s <= 5 then 1 else 0
-
-ctr-measure : Int -> Int
-ctr-measure s = 5 - s
-
-machine BoundedCounter
-  init = ctr-init
-  actions = [ctr-inc]
-  invariants = [ctr-inv]
-  measure = ctr-measure
-  max_states = 32
 ";
         let s = slab::ingest_memory_modules(&[("ver_ok", good_src)]).unwrap();
         let t = cpu_lex::lex_and_split_cpu(&s);
@@ -602,31 +579,12 @@ machine BoundedCounter
         let ir = ir_slab::lower_and_analyze_ir(&c);
         let vs = verify::verify_program_parallel(&s, &t, &a, &h, &c, &ir);
         assert_eq!(vs.errors.len(), 0, "valid program should have 0 verification errors: {:?}", vs.errors);
-        assert_eq!(vs.machine_results.len(), 1);
-        assert_eq!(vs.machine_results[0].explored_states, 6); // states 0, 1, 2, 3, 4, 5!
-        assert!(!vs.machine_results[0].capped);
-        assert!(vs.machine_results[0].refinement_ok);
 
-        // Negative mutation: break guard `s < 5` -> `s < 7` AND unguarded non-terminating `#[total]`!
+        // Negative mutation: unguarded non-terminating `#[total]`!
         let bad_src = "\
 #[total]
 bad-loop : Int -> Int
 bad-loop n = bad-loop n
-
-ctr-init : Int
-ctr-init = 0
-
-ctr-inc : Int -> Int
-ctr-inc s = if s < 7 then s + 1 else s
-
-ctr-inv : Int -> Int
-ctr-inv s = if s <= 5 then 1 else 0
-
-machine BrokenCounter
-  init = ctr-init
-  actions = [ctr-inc]
-  invariants = [ctr-inv]
-  max_states = 32
 ";
         let bs = slab::ingest_memory_modules(&[("ver_bad", bad_src)]).unwrap();
         let bt = cpu_lex::lex_and_split_cpu(&bs);
@@ -635,7 +593,6 @@ machine BrokenCounter
         let bir = ir_slab::lower_and_analyze_ir(&bc);
         let bvs = verify::verify_program_parallel(&bs, &bt, &ba, &bh, &bc, &bir);
         assert!(bvs.errors.iter().any(|e| e.kind == verify::VerifyErrorKind::NonTerminatingTotal));
-        assert!(bvs.errors.iter().any(|e| e.kind == verify::VerifyErrorKind::MachineInvariantViolation && e.detail == 6));
     }
 
     #[test]
@@ -893,63 +850,6 @@ align32-aligned n = by bv_decide
         assert!(
             bvs.errors.iter().any(|e| e.kind == verify::VerifyErrorKind::BvDecideCounterexample),
             "mutated Cinch align32 mask MUST fail live bv_decide with counterexample!"
-        );
-    }
-
-    #[test]
-    fn stage4_multifield_record_machine_and_external_invariant_bfs_with_mutation() {
-        let good = "\
-data WalState = {
-  appended: Int,
-  durable: Int,
-}
-
-wal-init : WalState
-wal-init = WalState { appended = 0, durable = 0 }
-
-wal-append : WalState -> WalState
-wal-append s =
-  if s.appended < 3 then WalState { appended = s.appended + 1, durable = s.durable }
-  else s
-
-wal-fsync : WalState -> WalState
-wal-fsync s =
-  if s.durable < s.appended then WalState { appended = s.appended, durable = s.durable + 1 }
-  else s
-
-machine MiniWal
-  state = WalState
-  init = wal-init
-  actions = [wal-append, wal-fsync]
-  max_states = 64
-
-#[invariant(MiniWal)]
-wal-safe : WalState -> Int
-wal-safe s = if s.durable <= s.appended then 1 else 0
-";
-        let s = slab::ingest_memory_modules(&[("wal_ok", good)]).unwrap();
-        let t = cpu_lex::lex_and_split_cpu(&s);
-        let a = parser::parse_all_decls_parallel(&t);
-        let (h, c) = check::check_and_lower_all(&s, &t, &a);
-        let ir = ir_slab::lower_and_analyze_ir(&c);
-        let vs = verify::verify_program_parallel(&s, &t, &a, &h, &c, &ir);
-        assert_eq!(vs.errors.len(), 0, "valid multi-field MiniWal failed: {:?}", vs.errors);
-        assert_eq!(vs.machine_results.len(), 1);
-        // Reachable (appended, durable) pairs with 0 <= durable <= appended <= 3: 1+2+3+4 = 10 states!
-        assert_eq!(vs.machine_results[0].explored_states, 10, "expected exact 10 reachable (appended, durable) states!");
-        assert!(!vs.machine_results[0].capped);
-
-        // Negative mutation: break `wal-fsync` to allow `durable = s.appended + 1` -> MUST violate `#[invariant(MiniWal)]`!
-        let bad = good.replace("durable = s.durable + 1", "durable = s.appended + 1").replace("if s.durable < s.appended", "if s.durable <= s.appended");
-        let bs = slab::ingest_memory_modules(&[("wal_bad", &bad)]).unwrap();
-        let bt = cpu_lex::lex_and_split_cpu(&bs);
-        let ba = parser::parse_all_decls_parallel(&bt);
-        let (bh, bc) = check::check_and_lower_all(&bs, &bt, &ba);
-        let bir = ir_slab::lower_and_analyze_ir(&bc);
-        let bvs = verify::verify_program_parallel(&bs, &bt, &ba, &bh, &bc, &bir);
-        assert!(
-            bvs.errors.iter().any(|e| e.kind == verify::VerifyErrorKind::MachineInvariantViolation),
-            "broken multi-field WalState fsync guard MUST fail BFS invariant!"
         );
     }
 
@@ -1333,16 +1233,6 @@ count-down n = if n <= 0 then 0 else count-down (n - 1)
 double-u4 : Int -> Int
 double-u4 x = x + x
 proof double-even : (x: U4) -> (double-u4 x) % 2 == 0 by bv_decide
-m-init : Int
-m-init = 0
-m-inc : Int -> Int
-m-inc s = if s < 5 then s + 1 else s
-m-inv : Int -> Bool
-m-inv s = s >= 0 && s <= 5
-machine Counter where
-  init = m-init
-  action = m-inc
-  invariant = m-inv
 color-code : Color -> Int
 color-code c = case c of
   Red -> 1
@@ -1630,10 +1520,6 @@ main =
                 "neg_bv_decide",
                 "proof false-bv : (x: U4) -> x + 1 == x by bv_decide\nmain : Int\nmain = 0\n",
             ),
-            (
-                "neg_machine",
-                "m-init : Int\nm-init = 0\nm-bad-step : Int -> Int\nm-bad-step s = if s < 10 then s + 1 else s\nm-inv : Int -> Bool\nm-inv s = s <= 5\nmachine Broken where\n  init = m-init\n  action = m-bad-step\n  invariant = m-inv\nmain : Int\nmain = 0\n",
-            ),
         ];
         for (name, src) in neg_cases {
             let np = tmp_dir.join(format!("{name}.cinch"));
@@ -1803,237 +1689,6 @@ combine a b = fib a * 10 + b
 ";
         assert_eq!(fast_test::eval_meta_fn_jit(meta_src, "fib", &[12]).unwrap(), 144);
         assert_eq!(fast_test::eval_meta_fn_jit(meta_src, "combine", &[10, 7]).unwrap(), 557);
-    }
-
-    #[test]
-    fn stage4_gpu_metal_and_vulkan_machine_bfs_parity_and_counterexample() {
-        // Real 4-field flow-control protocol kernel (credit window + inflight + acked + epoch):
-        // 16 x 11 x 11 x 3 -> ~2,500+ reachable states across 4 actions + 2 invariants!
-        let proto_src = "\
-module ProtoGpuBfs
-
-record ConnState where
-  phase: Int
-  inflight: Int
-  credits: Int
-  epoch: Int
-
-init-state : ConnState
-init-state = ConnState { phase = 0, inflight = 0, credits = 12, epoch = 0 }
-
-act-open : ConnState -> ConnState
-act-open s =
-  if s.phase == 0 then
-    ConnState { phase = 1, inflight = s.inflight, credits = s.credits, epoch = s.epoch }
-  else s
-
-act-send : ConnState -> ConnState
-act-send s =
-  if s.phase == 1 && s.credits > 0 && s.inflight < 12 then
-    ConnState { phase = 1, inflight = s.inflight + 1, credits = s.credits - 1, epoch = s.epoch }
-  else s
-
-act-ack : ConnState -> ConnState
-act-ack s =
-  if s.phase == 1 && s.inflight > 0 then
-    ConnState { phase = 1, inflight = s.inflight - 1, credits = s.credits + 1, epoch = s.epoch }
-  else s
-
-act-rekey : ConnState -> ConnState
-act-rekey s =
-  if s.phase == 1 && s.epoch < 8 then
-    ConnState { phase = 1, inflight = s.inflight, credits = s.credits, epoch = s.epoch + 1 }
-  else s
-
-act-close : ConnState -> ConnState
-act-close s =
-  if s.phase == 1 && s.inflight == 0 then
-    ConnState { phase = 2, inflight = 0, credits = s.credits, epoch = s.epoch }
-  else s
-
-inv-conservation : ConnState -> Bool
-inv-conservation s = s.inflight + s.credits == 12 && s.inflight >= 0 && s.credits >= 0
-
-inv-epoch-bound : ConnState -> Bool
-inv-epoch-bound s = s.epoch >= 0 && s.epoch <= 8
-
-inv-broken : ConnState -> Bool
-inv-broken s = s.epoch < 5 || s.inflight < 6
-";
-        let slab = slab::ingest_memory_modules(&[("proto", proto_src)]).unwrap();
-        let tok = cpu_lex::lex_and_split_cpu(&slab);
-        let ast = parser::parse_all_decls_parallel(&tok);
-        assert_eq!(ast.error_count, 0);
-        let (hdr, core) = check::check_and_lower_all(&slab, &tok, &ast);
-        let field_map = model_eval::build_record_field_index_map(&tok, &ast);
-        let mut def_to_fn = vec![u32::MAX; hdr.defs.len()];
-        for (fi, f) in core.fns.iter().enumerate() {
-            if (f.def_id as usize) < def_to_fn.len() {
-                def_to_fn[f.def_id as usize] = fi as u32;
-            }
-        }
-        let lookup = |name: &str| -> u32 {
-            hdr.global_syms
-                .get(parser::fnv1a(name.as_bytes()))
-                .unwrap_or_else(|| panic!("missing def `{name}`"))
-        };
-        let init_d = lookup("init-state");
-        let acts = vec![
-            lookup("act-open"),
-            lookup("act-send"),
-            lookup("act-ack"),
-            lookup("act-rekey"),
-            lookup("act-close"),
-        ];
-        let invs_ok = vec![lookup("inv-conservation"), lookup("inv-epoch-bound")];
-        let invs_bad = vec![lookup("inv-conservation"), lookup("inv-broken")];
-
-        // 1. Safe protocol: CPU BFS vs Rayon Bytecode vs Apple Silicon Metal / Linux Vulkan GPU BFS!
-        let t_cpu = std::time::Instant::now();
-        let cpu_res = model_eval::check_machine_bfs_records(
-            &core,
-            &def_to_fn,
-            &field_map,
-            parser::fnv1a(b"ProtoGpuBfs"),
-            init_d,
-            &acts,
-            &invs_ok,
-            None,
-            50_000,
-        );
-        let cpu_ms = t_cpu.elapsed().as_secs_f64() * 1000.0;
-        assert!(cpu_res.explored_states >= 100, "expected nontrivial state graph, got {}", cpu_res.explored_states);
-        assert_eq!(cpu_res.invariant_violations, 0);
-        assert!(!cpu_res.capped);
-
-        let prog_ok = gpu_bfs::try_compile_machine_gpu(
-            &core,
-            &def_to_fn,
-            &field_map,
-            parser::fnv1a(b"ProtoGpuBfs"),
-            init_d,
-            &acts,
-            &invs_ok,
-        )
-        .expect("compile ProtoGpuBfs to flat GPU bytecode");
-        let gpu_stats = gpu_bfs::run_machine_bfs_gpu(&prog_ok, 50_000).expect("GPU BFS run");
-        assert_eq!(
-            gpu_stats.result.explored_states, cpu_res.explored_states,
-            "GPU vs CPU explored_states mismatch!"
-        );
-        assert_eq!(
-            gpu_stats.result.transitions, cpu_res.transitions,
-            "GPU vs CPU transitions mismatch!"
-        );
-        assert_eq!(gpu_stats.result.invariant_violations, 0);
-        assert!(!gpu_stats.result.capped);
-        eprintln!(
-            "GPU BFS [{}]: states={} transitions={} depth={} gpu={:.2}ms vs cpu={:.2}ms",
-            gpu_stats.backend,
-            gpu_stats.result.explored_states,
-            gpu_stats.result.transitions,
-            gpu_stats.depth,
-            gpu_stats.elapsed_ms,
-            cpu_ms
-        );
-
-        // 2. Broken invariant: BOTH CPU and GPU MUST detect exact same violation count + counterexample!
-        let cpu_bad = model_eval::check_machine_bfs_records(
-            &core,
-            &def_to_fn,
-            &field_map,
-            parser::fnv1a(b"ProtoGpuBfsBad"),
-            init_d,
-            &acts,
-            &invs_bad,
-            None,
-            50_000,
-        );
-        let prog_bad = gpu_bfs::try_compile_machine_gpu(
-            &core,
-            &def_to_fn,
-            &field_map,
-            parser::fnv1a(b"ProtoGpuBfsBad"),
-            init_d,
-            &acts,
-            &invs_bad,
-        )
-        .expect("compile broken ProtoGpuBfs to GPU bytecode");
-        let gpu_bad = gpu_bfs::run_machine_bfs_gpu(&prog_bad, 50_000).expect("GPU BFS broken run");
-        assert!(cpu_bad.invariant_violations > 0, "CPU must catch broken invariant");
-        assert_eq!(
-            gpu_bad.result.invariant_violations, cpu_bad.invariant_violations,
-            "GPU vs CPU invariant violation count mismatch!"
-        );
-        let cex = gpu_bad.cex_fields.expect("GPU must record counterexample state");
-        assert!(cex[3] >= 5 && cex[1] >= 6, "unexpected GPU counterexample fields: {cex:?}");
-
-        // 3. Large state space (10,000+ reachable states, 40,000+ transitions) showing Metal GPU scale!
-        let large_src = "\
-module LargeProtoGpu
-
-record GridState where
-  x: Int
-  y: Int
-  z: Int
-  epoch: Int
-
-init-g : GridState
-init-g = GridState { x = 0, y = 0, z = 0, epoch = 0 }
-
-step-x : GridState -> GridState
-step-x s = if s.x < 19 then GridState { x = s.x + 1, y = s.y, z = s.z, epoch = s.epoch } else s
-
-step-y : GridState -> GridState
-step-y s = if s.y < 19 then GridState { x = s.x, y = s.y + 1, z = s.z, epoch = s.epoch } else s
-
-step-z : GridState -> GridState
-step-z s = if s.z < 9 then GridState { x = s.x, y = s.y, z = s.z + 1, epoch = s.epoch } else s
-
-step-e : GridState -> GridState
-step-e s = if s.epoch < 2 then GridState { x = s.x, y = s.y, z = s.z, epoch = s.epoch + 1 } else s
-
-inv-grid : GridState -> Bool
-inv-grid s = s.x >= 0 && s.x <= 19 && s.y >= 0 && s.y <= 19 && s.z >= 0 && s.z <= 9 && s.epoch <= 2
-";
-        let ls = slab::ingest_memory_modules(&[("large", large_src)]).unwrap();
-        let lt = cpu_lex::lex_and_split_cpu(&ls);
-        let la = parser::parse_all_decls_parallel(&lt);
-        let (lh, lc) = check::check_and_lower_all(&ls, &lt, &la);
-        let lfm = model_eval::build_record_field_index_map(&lt, &la);
-        let mut ldef = vec![u32::MAX; lh.defs.len()];
-        for (fi, f) in lc.fns.iter().enumerate() {
-            if (f.def_id as usize) < ldef.len() {
-                ldef[f.def_id as usize] = fi as u32;
-            }
-        }
-        let ll = |n: &str| lh.global_syms.get(parser::fnv1a(n.as_bytes())).unwrap();
-        let lacts = vec![ll("step-x"), ll("step-y"), ll("step-z"), ll("step-e")];
-        let linvs = vec![ll("inv-grid")];
-        let t_lcpu = std::time::Instant::now();
-        let lcpu = model_eval::check_machine_bfs_records(
-            &lc, &ldef, &lfm, parser::fnv1a(b"LargeProtoGpu"), ll("init-g"), &lacts, &linvs, None, 20_000,
-        );
-        let lcpu_ms = t_lcpu.elapsed().as_secs_f64() * 1000.0;
-        let lprog = gpu_bfs::try_compile_machine_gpu(
-            &lc, &ldef, &lfm, parser::fnv1a(b"LargeProtoGpu"), ll("init-g"), &lacts, &linvs,
-        )
-        .expect("compile LargeProtoGpu to GPU bytecode");
-        let lgpu = gpu_bfs::run_machine_bfs_gpu(&lprog, 20_000).expect("GPU large BFS");
-        assert_eq!(lcpu.explored_states, 12_000);
-        assert_eq!(lgpu.result.explored_states, lcpu.explored_states);
-        assert_eq!(lgpu.result.transitions, lcpu.transitions);
-        assert_eq!(lgpu.result.invariant_violations, 0);
-        eprintln!(
-            "GPU BFS LARGE [{}]: states={} transitions={} depth={} gpu={:.2}ms vs cpu={:.2}ms ({:.2}x speedup!)",
-            lgpu.backend,
-            lgpu.result.explored_states,
-            lgpu.result.transitions,
-            lgpu.depth,
-            lgpu.elapsed_ms,
-            lcpu_ms,
-            lcpu_ms / lgpu.elapsed_ms.max(0.001)
-        );
     }
 
     fn stage4_fixture(name: &str) -> String {

@@ -87,7 +87,7 @@ pub unsafe extern "C" fn cinch_stage4_compile_dir(
         None
     };
 
-    // Overlap ALL Core verification (122/122 bv_decide proofs + 36 machines + totality)
+    // Overlap ALL Core verification (122/122 bv_decide proofs + totality)
     // with IrSlab lowering + native codegen + in-process linking!
     let ((ir, fns_count, code_bytes, binary_bytes), mut vslab) = rayon::join(
         || {

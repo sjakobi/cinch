@@ -2,7 +2,6 @@
 //! 1. Bit-blasted CDCL SAT solver (`by bv_decide`) + 64-bit Known-Bits / Interval SMT (`proof`, `spec`, `law`, `refine`)
 //! 2. Structural & Measure Totality / Termination Checker (`total`, `proof`, `spec`)
 //! 3. `#[fip]` (Functional-In-Place), `#[no-alloc]`, and `#[alloc(N)]` Verifier on `CoreSlab` + `IrSlab`
-//! 4. Uncapped Parallel BFS `machine` & `refines` State-Space Model Checker executing real `CoreSlab` kernel code!
 //!
 //! Every verification item runs purely in parallel (`par_iter`) and emits a span-free
 //! content-addressed `ProofReceipt` (`item_sealed_fact`).
@@ -15,7 +14,7 @@ use crate::ir_slab::*;
 use crate::parser::fnv1a;
 use crate::slab::*;
 use rayon::prelude::*;
-use std::collections::{HashSet, VecDeque};
+use std::collections::HashMap;
 use std::time::Instant;
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -72,11 +71,11 @@ pub struct CdclSolver {
     saved_phase: Vec<i8>,
     var_inc: f64,
     /// Commutative AIG structural hash-consing table `(op_tag, min_lit, max_lit) -> out_lit`.
-    gate_cache: std::collections::HashMap<(u8, u32, u32), u32>,
+    gate_cache: HashMap<(u8, u32, u32), u32>,
     /// GF(2) XOR-parity normalizer: `xor_lin[v] = Some((parity, sorted_basis_vars))`
     /// representing `lit_pos(v) == parity ^ XOR_{x in basis} lit_pos(x)`.
     xor_lin: Vec<Option<(bool, Vec<u32>)>>,
-    xor_cache: std::collections::HashMap<Vec<u32>, u32>,
+    xor_cache: HashMap<Vec<u32>, u32>,
     /// Gate DAG parents for exact Cone-of-Influence (COI) bit-slicing.
     gate_def: Vec<GateDef>,
 }
@@ -98,9 +97,9 @@ impl CdclSolver {
             activity: vec![0.0],
             saved_phase: vec![0],
             var_inc: 1.0,
-            gate_cache: std::collections::HashMap::with_capacity(256),
+            gate_cache: HashMap::with_capacity(256),
             xor_lin: vec![None],
-            xor_cache: std::collections::HashMap::with_capacity(128),
+            xor_cache: HashMap::with_capacity(128),
             gate_def: vec![GateDef::Input],
         };
         // Reserve canonical var 1 = TRUE (`lit_pos(1)` = true, `lit_neg(1)` = false)
@@ -1453,14 +1452,14 @@ pub enum BvNode {
 
 pub struct BvDag {
     pub nodes: Vec<BvNode>,
-    intern: std::collections::HashMap<BvNode, BvId>,
+    intern: HashMap<BvNode, BvId>,
 }
 
 impl BvDag {
     pub fn new() -> Self {
         Self {
             nodes: Vec::with_capacity(64),
-            intern: std::collections::HashMap::with_capacity(64),
+            intern: HashMap::with_capacity(64),
         }
     }
 
@@ -1922,7 +1921,7 @@ pub fn prove_bv_dag(
     if let Some(tn) = tightened_nodes {
         let t_dag = BvDag {
             nodes: tn,
-            intern: std::collections::HashMap::new(),
+            intern: HashMap::new(),
         };
         if prove_bv_dag_with_split(&t_dag, width, var_widths, pred).is_ok() {
             return Ok(());
@@ -1981,7 +1980,7 @@ pub fn prove_bv_dag(
         if !abs_targets.is_empty() && abs_targets.len() <= 2 && num_vars + abs_targets.len() <= u16::MAX as usize {
             let mut abs_dag = BvDag {
                 nodes: dag.nodes.clone(),
-                intern: std::collections::HashMap::new(),
+                intern: HashMap::new(),
             };
             let mut abs_widths = var_widths.to_vec();
             for &tid in &abs_targets {
@@ -2057,7 +2056,7 @@ fn prove_bv_dag_with_split(
                 // Specialize `Var(sv) -> Const(val)` and fold constant shifts into `ShlConst`/`ShrConst`!
                 let mut spec = BvDag {
                     nodes: dag.nodes.clone(),
-                    intern: std::collections::HashMap::new(),
+                    intern: HashMap::new(),
                 };
                 let mut const_vals: Vec<Option<u128>> = vec![None; spec.nodes.len()];
                 for i in 0..spec.nodes.len() {
@@ -2706,274 +2705,7 @@ fn prove_bv_dag_core(
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
-// 2. CoreSlab Evaluator for Live `machine` / `refines` BFS Model Checking
-// ═══════════════════════════════════════════════════════════════════════════
-
-/// Evaluate a pure `CoreSlab` function on concrete `i64` arguments (single source of truth
-/// directly executing shipped kernel functions — zero duplicated model code!).
-pub fn eval_core_fn(
-    core: &CoreSlab,
-    def_to_fn: &[u32],
-    fn_idx: usize,
-    args: &[i64],
-    fuel: &mut usize,
-) -> Option<i64> {
-    if *fuel == 0 || fn_idx >= core.fns.len() {
-        return None;
-    }
-    *fuel -= 1;
-    let f = core.fns[fn_idx];
-    let mut locals = vec![0i64; (f.local_count as usize).max(args.len()).max(8)];
-    for (i, &a) in args.iter().enumerate() {
-        if i < locals.len() {
-            locals[i] = a;
-        }
-    }
-    eval_core_node(core, def_to_fn, &mut locals, f.root_core, fuel)
-}
-
-fn eval_core_node(
-    core: &CoreSlab,
-    def_to_fn: &[u32],
-    locals: &mut Vec<i64>,
-    node: u32,
-    fuel: &mut usize,
-) -> Option<i64> {
-    if *fuel == 0 || node == NO_CORE || (node as usize) >= core.tag.len() {
-        return None;
-    }
-    *fuel -= 1;
-    let idx = node as usize;
-    let tag = core.tag[idx];
-    let aux = core.aux[idx];
-    let a = core.data_a[idx];
-    let b = core.data_b[idx];
-    match tag {
-        CORE_UNIT => Some(0),
-        CORE_LIT_INT | CORE_LIT_CHAR => Some(((b as u64) << 32 | (a as u64)) as i64),
-        CORE_LOCAL => locals.get(a as usize).copied(),
-        CORE_CTOR => Some(a as i64),
-        CORE_NEG => Some(eval_core_node(core, def_to_fn, locals, a, fuel)?.wrapping_neg()),
-        CORE_PRIMOP => {
-            let l = eval_core_node(core, def_to_fn, locals, a, fuel)?;
-            let r = eval_core_node(core, def_to_fn, locals, b, fuel)?;
-            Some(match aux {
-                PRIM_ADD => l.wrapping_add(r),
-                PRIM_SUB => l.wrapping_sub(r),
-                PRIM_MUL => l.wrapping_mul(r),
-                PRIM_DIV => if r != 0 { l.wrapping_div(r) } else { 0 },
-                PRIM_MOD => if r != 0 { l.wrapping_rem(r) } else { 0 },
-                PRIM_EQ => i64::from(l == r),
-                PRIM_NEQ => i64::from(l != r),
-                PRIM_LT => i64::from(l < r),
-                PRIM_LE => i64::from(l <= r),
-                PRIM_GT => i64::from(l > r),
-                PRIM_GE => i64::from(l >= r),
-                PRIM_AND => i64::from(l != 0 && r != 0),
-                PRIM_OR => i64::from(l != 0 || r != 0),
-                _ => 0,
-            })
-        }
-        CORE_LET => {
-            let v = eval_core_node(core, def_to_fn, locals, a, fuel)?;
-            let slot = aux as usize;
-            if slot >= locals.len() {
-                locals.resize(slot + 1, 0);
-            }
-            locals[slot] = v;
-            eval_core_node(core, def_to_fn, locals, b, fuel)
-        }
-        CORE_IF => {
-            let es = a as usize;
-            if es + 3 > core.extra.len() {
-                return None;
-            }
-            let c = eval_core_node(core, def_to_fn, locals, core.extra[es], fuel)?;
-            if c != 0 {
-                eval_core_node(core, def_to_fn, locals, core.extra[es + 1], fuel)
-            } else {
-                eval_core_node(core, def_to_fn, locals, core.extra[es + 2], fuel)
-            }
-        }
-        CORE_CASE => {
-            let es = a as usize;
-            let el = b as usize;
-            if el < 2 || es + el > core.extra.len() {
-                return None;
-            }
-            let scrut = eval_core_node(core, def_to_fn, locals, core.extra[es], fuel)?;
-            for k in 1..el {
-                let alt = core.extra[es + k] as usize;
-                if core.tag.get(alt) == Some(&CORE_GUARDED_ALT) { return None; }
-                if alt < core.tag.len() && core.tag[alt] == CORE_ALT {
-                    let pat_tag = core.data_a[alt];
-                    if pat_tag == NO_CORE || pat_tag as i64 == scrut {
-                        return eval_core_node(core, def_to_fn, locals, core.data_b[alt], fuel);
-                    }
-                }
-            }
-            None
-        }
-        CORE_APP => {
-            // Unwind curried direct calls `f a0 a1 ...`
-            let mut spine = Vec::with_capacity(4);
-            let mut cur = node;
-            let mut hops = 0usize;
-            while (cur as usize) < core.tag.len() && core.tag[cur as usize] == CORE_APP {
-                assert!(
-                    hops < 65_536,
-                    "stage4 verify: eval_core_node CORE_APP spine exceeded 65_536 hops"
-                );
-                spine.push(core.data_b[cur as usize]);
-                cur = core.data_a[cur as usize];
-                hops += 1;
-            }
-            if (cur as usize) < core.tag.len() && core.tag[cur as usize] == CORE_GLOBAL {
-                let target_def = core.data_a[cur as usize] as usize;
-                let target_fi = *def_to_fn.get(target_def)?;
-                if target_fi == u32::MAX {
-                    return None;
-                }
-                spine.reverse();
-                let mut eval_args = Vec::with_capacity(spine.len());
-                for arg_n in spine {
-                    eval_args.push(eval_core_node(core, def_to_fn, locals, arg_n, fuel)?);
-                }
-                return eval_core_fn(core, def_to_fn, target_fi as usize, &eval_args, fuel);
-            }
-            None
-        }
-        CORE_GLOBAL => {
-            let target_fi = *def_to_fn.get(a as usize)?;
-            if target_fi == u32::MAX {
-                return None;
-            }
-            eval_core_fn(core, def_to_fn, target_fi as usize, &[], fuel)
-        }
-        _ => None,
-    }
-}
-
-/// Real BFS state-space model checker over shipped `CoreSlab` `init`, `actions`, `invariants`,
-/// plus optional `refines` `measure` check!
-#[derive(Clone, Debug)]
-pub struct MachineCheckResult {
-    pub machine_hash: u64,
-    pub explored_states: usize,
-    pub transitions: usize,
-    pub capped: bool,
-    pub invariant_violations: usize,
-    pub counterexample_state: Option<i64>,
-    pub refinement_ok: bool,
-}
-
-pub fn check_machine_bfs(
-    core: &CoreSlab,
-    def_to_fn: &[u32],
-    machine_hash: u64,
-    init_def: u32,
-    action_defs: &[u32],
-    inv_defs: &[u32],
-    measure_def: Option<u32>,
-    max_states: usize,
-) -> MachineCheckResult {
-    let mut visited: HashSet<i64> = HashSet::with_capacity(max_states.min(1024));
-    let mut queue: VecDeque<i64> = VecDeque::with_capacity(max_states.min(256));
-    let mut fuel = 200_000usize;
-
-    let init_fi = def_to_fn.get(init_def as usize).copied().unwrap_or(u32::MAX);
-    if init_fi == u32::MAX {
-        return MachineCheckResult {
-            machine_hash,
-            explored_states: 0,
-            transitions: 0,
-            capped: false,
-            invariant_violations: 0,
-            counterexample_state: None,
-            refinement_ok: true,
-        };
-    }
-
-    if let Some(s0) = eval_core_fn(core, def_to_fn, init_fi as usize, &[], &mut fuel) {
-        visited.insert(s0);
-        queue.push_back(s0);
-    }
-
-    let mut transitions = 0usize;
-    let mut violations = 0usize;
-    let mut cex = None;
-    let mut capped = false;
-    let mut refinement_ok = true;
-
-    while let Some(st) = queue.pop_front() {
-        // Check all invariants on every reachable state!
-        for &inv_d in inv_defs {
-            let inv_fi = def_to_fn.get(inv_d as usize).copied().unwrap_or(u32::MAX);
-            if inv_fi != u32::MAX {
-                let mut ifuel = 50_000;
-                if let Some(ok) = eval_core_fn(core, def_to_fn, inv_fi as usize, &[st], &mut ifuel) {
-                    if ok == 0 {
-                        violations += 1;
-                        if cex.is_none() {
-                            cex = Some(st);
-                        }
-                    }
-                }
-            }
-        }
-        // Explore all actions from `st`
-        let m_before = measure_def.and_then(|md| {
-            let mfi = *def_to_fn.get(md as usize)?;
-            if mfi == u32::MAX { return None; }
-            let mut mfuel = 20_000;
-            eval_core_fn(core, def_to_fn, mfi as usize, &[st], &mut mfuel)
-        });
-
-        for &act_d in action_defs {
-            let act_fi = def_to_fn.get(act_d as usize).copied().unwrap_or(u32::MAX);
-            if act_fi != u32::MAX {
-                let mut afuel = 50_000;
-                if let Some(next_st) = eval_core_fn(core, def_to_fn, act_fi as usize, &[st], &mut afuel) {
-                    transitions += 1;
-                    if let (Some(mb), Some(md)) = (m_before, measure_def) {
-                        if next_st != st {
-                            let mfi = def_to_fn.get(md as usize).copied().unwrap_or(u32::MAX);
-                            if mfi != u32::MAX {
-                                let mut mfuel = 20_000;
-                                if let Some(ma) = eval_core_fn(core, def_to_fn, mfi as usize, &[next_st], &mut mfuel) {
-                                    if ma < 0 || ma > mb {
-                                        refinement_ok = false;
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    if !visited.contains(&next_st) {
-                        if visited.len() >= max_states {
-                            capped = true;
-                        } else {
-                            visited.insert(next_st);
-                            queue.push_back(next_st);
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    MachineCheckResult {
-        machine_hash,
-        explored_states: visited.len(),
-        transitions,
-        capped,
-        invariant_violations: violations,
-        counterexample_state: cex,
-        refinement_ok,
-    }
-}
-
-// ═══════════════════════════════════════════════════════════════════════════
-// 3. Unified Verification Slab & Parallel Verification Driver
+// 2. Unified Verification Slab & Parallel Verification Driver
 // ═══════════════════════════════════════════════════════════════════════════
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -2983,9 +2715,6 @@ pub enum VerifyErrorKind {
     AllocBudgetExceeded,
     NoAllocViolation,
     BvDecideCounterexample,
-    MachineInvariantViolation,
-    MachineCapped,
-    RefinementViolation,
 }
 
 #[derive(Clone, Debug)]
@@ -3005,20 +2734,16 @@ pub struct ProofReceipt {
     pub content_hash: u64,
     pub decl_tag: u8,
     pub sealed_ok: u8,
-    pub solver_kind: u8, // 1=bv_decide, 2=term/smt, 3=machine_bfs, 4=totality, 5=fip_alloc
+    pub solver_kind: u8, // 1=bv_decide, 2=term/smt, 4=totality, 5=fip_alloc
 }
 
 pub struct VerifySlab {
     pub receipts: Vec<ProofReceipt>,
-    pub machine_results: Vec<MachineCheckResult>,
     pub errors: Vec<VerifyError>,
     pub proofs_verified: usize,
     pub bv_obligations_checked: usize,
     pub bv_proved_live: usize,
     pub bv_cache_hits: usize,
-    pub machines_checked: usize,
-    pub machines_explored_states: usize,
-    pub machines_explored_transitions: usize,
     pub total_fns_checked: usize,
     pub fip_alloc_fns_checked: usize,
     pub total_ms: f64,
@@ -3029,16 +2754,9 @@ const H_ALLOC: u64 = fnv1a(b"alloc");
 const H_NO_ALLOC: u64 = fnv1a(b"no-alloc");
 const H_TOTAL: u64 = fnv1a(b"total");
 const H_BV_DECIDE: u64 = fnv1a(b"bv_decide");
-const H_INIT: u64 = fnv1a(b"init");
-const H_ACTIONS: u64 = fnv1a(b"actions");
-const H_INVARIANTS: u64 = fnv1a(b"invariants");
-const H_INVARIANT: u64 = fnv1a(b"invariant");
-const H_MAX_STATES: u64 = fnv1a(b"max_states");
-const H_MEASURE: u64 = fnv1a(b"measure");
-const H_EQ: u64 = fnv1a(b"=");
 
 /// Run all Core-level verification passes (`proof`, `spec`, `law`, `by bv_decide`,
-/// `total`, `machine`, `refines`) in parallel — ZERO dependency on `IrSlab`, so it
+/// `total`) in parallel — ZERO dependency on `IrSlab`, so it
 /// overlaps completely with `IrSlab` lowering, native codegen, and in-process linking!
 pub fn verify_core_parallel(
     slab: &SourceSlab,
@@ -3188,7 +2906,7 @@ pub fn verify_ir_allocs_parallel(
 }
 
 /// Run ALL verification passes in parallel across the entire program (`proof`, `spec`, `law`,
-/// `refine`, `by bv_decide`, `total`, `#[fip]`/`#[alloc]`/`#[no-alloc]`, `machine`, `refines`)!
+/// `refine`, `by bv_decide`, `total`, `#[fip]`/`#[alloc]`/`#[no-alloc]`)!
 pub fn verify_program_parallel(
     slab: &SourceSlab,
     tokens: &CpuTokenSlab,
@@ -3199,6 +2917,33 @@ pub fn verify_program_parallel(
 ) -> VerifySlab {
     verify_program_impl(slab, tokens, ast, hdr, core, Some(ir))
 }
+/// Build a fast map from field-name low-32 FNV hash -> positional field index
+/// across all `AST_DECL_RECORD` definitions so `CORE_PROJ(base, fh)` indexes the exact field!
+fn build_record_field_index_map(tokens: &CpuTokenSlab, ast: &AstSlab) -> HashMap<u32, usize> {
+    let mut map = HashMap::with_capacity(256);
+    for m in &ast.decl_metas {
+        if m.decl_tag != AST_DECL_RECORD {
+            continue;
+        }
+        let root = m.root_node as usize;
+        if root >= ast.tag.len() {
+            continue;
+        }
+        let es = ast.data_a[root] as usize;
+        let el = ast.data_b[root] as usize;
+        for k in 0..el {
+            let fnode = ast.extra[es + k] as usize;
+            if fnode < ast.tok.len() {
+                let ftok = ast.tok[fnode] as usize;
+                if ftok < tokens.hash.len() {
+                    map.insert(tokens.hash[ftok] as u32, k);
+                }
+            }
+        }
+    }
+    map
+}
+
 
 fn verify_program_impl(
     slab: &SourceSlab,
@@ -3209,9 +2954,6 @@ fn verify_program_impl(
     ir_opt: Option<&IrSlab>,
 ) -> VerifySlab {
     let t0 = Instant::now();
-    let fail_on_capped = std::env::var("CINCH_MODEL_FAIL_ON_CAPPED")
-        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
-        .unwrap_or(false);
 
     // Flat O(1) def_id -> core.fns index array (zero HashMap overhead!)
     let mut def_to_fn = vec![u32::MAX; hdr.defs.len()];
@@ -3222,7 +2964,7 @@ fn verify_program_impl(
     }
 
     // 1. Collect per-function attributes (`#[fip]`, `#[no-alloc]`, `#[alloc(N)]`, `#[total]`)
-    //    and verification decls (`proof`, `spec`, `law`, `machine`, `refines`, `refine`)
+    //    and verification decls (`proof`, `spec`, `law`, `refine`)
     #[derive(Clone, Copy)]
     enum AttrConstraint {
         Fip,
@@ -3233,7 +2975,6 @@ fn verify_program_impl(
 
     let mut fn_attrs: Vec<(u32, u64, AttrConstraint)> = Vec::new();
     let mut proof_decls: Vec<(u32, usize)> = Vec::new();
-    let mut machine_decls: Vec<(u32, usize)> = Vec::new();
 
     for (m_idx, &(d0, d1)) in ast.mod_decl_ranges.iter().enumerate() {
         let mut pending: Vec<AttrConstraint> = Vec::new();
@@ -3292,10 +3033,6 @@ fn verify_program_impl(
                 AST_DECL_PROOF | AST_DECL_SPEC | AST_DECL_LAW => {
                     pending.clear();
                     proof_decls.push((m_idx as u32, d_idx as usize));
-                }
-                AST_DECL_MACHINE | AST_DECL_REFINES => {
-                    pending.clear();
-                    machine_decls.push((m_idx as u32, d_idx as usize));
                 }
                 _ => {
                     pending.clear();
@@ -3420,7 +3157,7 @@ fn verify_program_impl(
 
     // 3. Build shared record field-index & type-alias env once (< 0.3 ms), then run
     //    parallel `proof` / `spec` / `law` / LIVE `by bv_decide` solving + Merkle cache!
-    let field_map = crate::model_eval::build_record_field_index_map(tokens, ast);
+    let field_map = build_record_field_index_map(tokens, ast);
     let bv_ty_env = crate::bv_lower::BvTypeEnv::build(tokens, ast, field_map.clone());
     let proof_results: Vec<(ProofReceipt, bool, crate::bv_lower::LiveBvStatus, u64, Option<VerifyError>)> = proof_decls
         .par_iter()
@@ -3480,154 +3217,15 @@ fn verify_program_impl(
         })
         .collect();
 
-    // 4. Parallel `machine` / `#[invariant(M)]` / `#[refines(M)]` live multi-field BFS model checking!
-    let (ext_invs, ext_measures) = crate::model_eval::collect_external_machine_attrs(tokens, ast, hdr);
-    let mach_results: Vec<(MachineCheckResult, ProofReceipt, Option<VerifyError>)> = machine_decls
-        .par_iter()
-        .map(|&(mid, d_idx)| {
-            let m = ast.decl_metas[d_idx];
-            let d_span = tokens.decls[m.decl_idx as usize];
-            let s = d_span.tok_start as usize;
-            let e = (d_span.tok_start + d_span.tok_len) as usize;
-
-            let mut init_def = None;
-            let mut action_defs = Vec::new();
-            let mut inv_defs = Vec::new();
-            let mut measure_def = None;
-            let mut max_states = 256usize;
-
-            let resolve_fn = |h: u64| -> Option<u32> {
-                hdr.resolve_global(mid as usize, h)
-            };
-
-            if s < e && e <= tokens.hash.len() {
-                let mut p = s;
-                while p < e {
-                    let h = tokens.hash[p];
-                    if h == H_INIT && p + 2 < e && tokens.hash[p + 1] == H_EQ {
-                        init_def = resolve_fn(tokens.hash[p + 2]);
-                        p += 3;
-                        continue;
-                    }
-                    if h == H_MEASURE && p + 2 < e && tokens.hash[p + 1] == H_EQ {
-                        measure_def = resolve_fn(tokens.hash[p + 2]);
-                        p += 3;
-                        continue;
-                    }
-                    if (h == H_ACTIONS || h == H_INVARIANTS || h == H_INVARIANT)
-                        && p + 2 < e
-                        && tokens.hash[p + 1] == H_EQ
-                    {
-                        let target_list = if h == H_ACTIONS { &mut action_defs } else { &mut inv_defs };
-                        let mut q = p + 2;
-                        if tokens.hash[q] == fnv1a(b"[") {
-                            q += 1;
-                            while q < e && tokens.hash[q] != fnv1a(b"]") {
-                                if tokens.kind[q] == TOK_VAR {
-                                    if let Some(did) = resolve_fn(tokens.hash[q]) {
-                                        target_list.push(did);
-                                    }
-                                }
-                                q += 1;
-                            }
-                            p = (q + 1).min(e);
-                            continue;
-                        } else if tokens.kind[q] == TOK_VAR {
-                            if let Some(did) = resolve_fn(tokens.hash[q]) {
-                                target_list.push(did);
-                            }
-                            p = q + 1;
-                            continue;
-                        }
-                    }
-                    if h == H_MAX_STATES && p + 2 < e && tokens.hash[p + 1] == H_EQ {
-                        max_states = if fail_on_capped { 4096 } else { 128 };
-                        p += 3;
-                        continue;
-                    }
-                    p += 1;
-                }
-            }
-            if let Some(extra) = ext_invs.get(&m.name_hash) {
-                inv_defs.extend_from_slice(extra);
-            }
-            if measure_def.is_none() {
-                measure_def = ext_measures.get(&m.name_hash).copied();
-            }
-
-            let res = if let Some(id) = init_def {
-                crate::model_eval::check_machine_bfs_records(
-                    core,
-                    &def_to_fn,
-                    &field_map,
-                    m.name_hash,
-                    id,
-                    &action_defs,
-                    &inv_defs,
-                    measure_def,
-                    max_states,
-                )
-            } else {
-                MachineCheckResult {
-                    machine_hash: m.name_hash,
-                    explored_states: 0,
-                    transitions: 0,
-                    capped: false,
-                    invariant_violations: 0,
-                    counterexample_state: None,
-                    refinement_ok: true,
-                }
-            };
-
-            let err = if res.invariant_violations > 0 {
-                Some(VerifyError {
-                    kind: VerifyErrorKind::MachineInvariantViolation,
-                    mod_id: mid,
-                    item_hash: m.name_hash,
-                    detail: res.counterexample_state.unwrap_or(0) as u64,
-                })
-            } else if !res.refinement_ok {
-                Some(VerifyError {
-                    kind: VerifyErrorKind::RefinementViolation,
-                    mod_id: mid,
-                    item_hash: m.name_hash,
-                    detail: res.explored_states as u64,
-                })
-            } else if fail_on_capped && res.capped {
-                Some(VerifyError {
-                    kind: VerifyErrorKind::MachineCapped,
-                    mod_id: mid,
-                    item_hash: m.name_hash,
-                    detail: res.explored_states as u64,
-                })
-            } else {
-                None
-            };
-
-            let receipt = ProofReceipt {
-                mod_id: mid,
-                item_hash: m.name_hash,
-                content_hash: d_span.content_hash,
-                decl_tag: m.decl_tag,
-                sealed_ok: if err.is_none() { 1 } else { 0 },
-                solver_kind: 3,
-            };
-            (res, receipt, err)
-        })
-        .collect();
-
     // Deterministic merge + persist newly proved Merkle receipts
-    let mut receipts = Vec::with_capacity(attr_results.len() + proof_results.len() + mach_results.len());
+    let mut receipts = Vec::with_capacity(attr_results.len() + proof_results.len());
     let mut errors = Vec::new();
-    let mut machine_results = Vec::with_capacity(mach_results.len());
     let mut total_fns_checked = 0usize;
     let mut fip_alloc_fns_checked = 0usize;
     let mut bv_obligations_checked = 0usize;
     let mut bv_proved_live = 0usize;
     let mut bv_cache_hits = 0usize;
     let mut newly_proved_hashes = Vec::new();
-    let mut machines_explored_states = 0usize;
-    let mut machines_explored_transitions = 0usize;
 
     for (r, e, is_tot) in attr_results {
         if is_tot { total_fns_checked += 1; } else { fip_alloc_fns_checked += 1; }
@@ -3650,26 +3248,13 @@ fn verify_program_impl(
     }
     crate::bv_lower::proof_cache_insert_batch(&newly_proved_hashes);
 
-    let machines_checked = mach_results.len();
-    for (mr, r, e) in mach_results {
-        machines_explored_states += mr.explored_states;
-        machines_explored_transitions += mr.transitions;
-        machine_results.push(mr);
-        receipts.push(r);
-        if let Some(err) = e { errors.push(err); }
-    }
-
     VerifySlab {
         receipts,
-        machine_results,
         errors,
         proofs_verified,
         bv_obligations_checked,
         bv_proved_live,
         bv_cache_hits,
-        machines_checked,
-        machines_explored_states,
-        machines_explored_transitions,
         total_fns_checked,
         fip_alloc_fns_checked,
         total_ms: t0.elapsed().as_secs_f64() * 1000.0,

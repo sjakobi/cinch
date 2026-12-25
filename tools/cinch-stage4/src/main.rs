@@ -683,9 +683,7 @@ fn main() {
             AST_DECL_PROOF
             | AST_DECL_SPEC
             | AST_DECL_LAW
-            | AST_DECL_REWRITE
-            | AST_DECL_MACHINE
-            | AST_DECL_REFINES => n_proof += 1,
+            | AST_DECL_REWRITE => n_proof += 1,
             _ => {}
         }
     }
@@ -701,7 +699,7 @@ fn main() {
         ast.extra.len()
     );
     println!(
-        "Parsed breakdown:    val_def={n_vals} val_sig={n_sigs} data/rec={n_data} imports={n_imp} proof/spec/machine={n_proof} errors={}",
+        "Parsed breakdown:    val_def={n_vals} val_sig={n_sigs} data/rec={n_data} imports={n_imp} proof/spec={n_proof} errors={}",
         ast.error_count
     );
     println!("Discover manifest:   {:6.2} ms", disc_ms);
@@ -778,7 +776,7 @@ fn main() {
         rwslab.extract_ms,
         rwslab.apply_ms
     );
-    // 4+5. Overlap ALL Core verification (122/122 bv_decide proofs + 36 machines + totality)
+    // 4+5. Overlap ALL Core verification (122/122 bv_decide proofs + totality)
     //      with IrSlab lowering + native codegen + in-process linking!
     let print_verify = |ir: &cinch_stage4::ir_slab::IrSlab,
                         ir_ms: f64,
@@ -796,15 +794,12 @@ fn main() {
             ir.total_dce_removed
         );
         println!(
-            "Parallel Verify:     {:6.2} ms  ({} proofs, {} bv_decide: {} proved_live + {} cache_hits; {} machines: {} states / {} trans; {} fip/alloc)",
+            "Parallel Verify:     {:6.2} ms  ({} proofs, {} bv_decide: {} proved_live + {} cache_hits; {} fip/alloc)",
             vslab.total_ms,
             vslab.proofs_verified,
             vslab.bv_obligations_checked,
             vslab.bv_proved_live,
             vslab.bv_cache_hits,
-            vslab.machines_checked,
-            vslab.machines_explored_states,
-            vslab.machines_explored_transitions,
             vslab.fip_alloc_fns_checked
         );
     };

@@ -45,9 +45,6 @@ pub const H_LAW: u64 = fnv1a(b"law");
 pub const H_REWRITE: u64 = fnv1a(b"rewrite");
 pub const H_PRIM: u64 = fnv1a(b"prim");
 pub const H_PROP: u64 = fnv1a(b"prop");
-pub const H_MACHINE: u64 = fnv1a(b"machine");
-pub const H_REFINES: u64 = fnv1a(b"refines");
-pub const H_CONTRACT: u64 = fnv1a(b"contract");
 pub const H_META: u64 = fnv1a(b"meta");
 pub const H_STAGE: u64 = fnv1a(b"stage");
 pub const H_MACRO: u64 = fnv1a(b"macro");
@@ -128,9 +125,6 @@ pub const NODE_LAYOUT: [u8; 128] = {
     t[AST_DECL_LAW as usize] = LAY_NODE_AB;
     t[AST_DECL_REWRITE as usize] = LAY_NODE_AB;
     t[AST_DECL_PRIM as usize] = LAY_NODE_AB;
-    t[AST_DECL_MACHINE as usize] = LAY_EXTRA;
-    t[AST_DECL_REFINES as usize] = LAY_EXTRA;
-    t[AST_DECL_CONTRACT as usize] = LAY_EXTRA;
     t[AST_DECL_META as usize] = LAY_NODE_AB;
     t[AST_DECL_COREC as usize] = LAY_NODE_AB;
 
@@ -460,9 +454,6 @@ impl<'a> DeclParser<'a> {
                 H_PRIM => return self.parse_named_body_decl(mod_id, decl_idx, AST_DECL_PRIM),
                 H_PROP => return self.parse_named_body_decl(mod_id, decl_idx, AST_DECL_SPEC),
                 H_COREC => return self.parse_named_body_decl(mod_id, decl_idx, AST_DECL_COREC),
-                H_MACHINE => return self.parse_block_decl(mod_id, decl_idx, AST_DECL_MACHINE),
-                H_REFINES => return self.parse_block_decl(mod_id, decl_idx, AST_DECL_REFINES),
-                H_CONTRACT => return self.parse_block_decl(mod_id, decl_idx, AST_DECL_CONTRACT),
                 H_META | H_STAGE | H_MACRO | H_RULE | H_GENERATE | H_STATIC | H_EMIT => {
                     return self.parse_named_body_decl(mod_id, decl_idx, AST_DECL_META);
                 }
@@ -869,7 +860,7 @@ impl<'a> DeclParser<'a> {
         }
     }
 
-    /// Parse block declarations (`signature`, `instance`, `effect`, `machine`, `refines`, `contract`)
+    /// Parse block declarations (`signature`, `instance`, `effect`)
     /// preserving all nested method signatures & definitions in flat SoA form!
     fn parse_block_decl(&mut self, mod_id: u32, decl_idx: u32, tag: u8) -> ParsedDeclMeta {
         let kw = self.bump();
