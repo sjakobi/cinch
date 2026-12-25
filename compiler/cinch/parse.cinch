@@ -32,8 +32,8 @@ import cinch/parse/type (parse-path)
 import cinch/parse/type (sp-of)
 import cinch/parse/witness (witness-source)
 import cinch/report
-import cinch/source-label (path-basename, source-section-module-name)
 import cinch/soa/index (nat-to-u64-clamped, u64-to-nat-clamped)
+import cinch/source-label (path-basename, source-section-module-name)
 import data/array as array
 import data/bool
 import data/bytes
@@ -58,8 +58,7 @@ import text/lex as lex
 import text/lex/token (Span)
 import text/parse (Bundle, EFail, ErrorBundle, Failed, Outcome, Parsed)
 import text/scan (
-  string-drop, string-index-of, string-split-on, string-starts-with, string-strip,
-  string-take
+  string-drop, string-index-of, string-split-on, string-starts-with, string-strip, string-take
 )
 import text/show (char-string, nat-to-string)
 
@@ -467,8 +466,8 @@ parse-module-block name toks src headers fix =
 -- second pass reads, so it is parsed here like any other declaration.
 is-meta-head: String -> Bool
 is-meta-head name = name == "open" || name == "extend" || name == "use"
-  || name == "snapshot" || name == "scoped" || name == "machine" || name == "refines"
-  || name == "static" || name == "prop" || name == "unsafe" || name == "axiom"
+  || name == "snapshot" || name == "scoped" || name == "static" || name == "prop"
+  || name == "unsafe" || name == "axiom"
 
 -- Keep contiguous runs of header syntax. The cursor jumps over balanced
 -- expressions in the flag column, so neither the skip nor the handoff to

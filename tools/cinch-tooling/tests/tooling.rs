@@ -70,9 +70,7 @@ fn real_stage_tooling_gates_follow_fixed_point_and_share_only_tooling_cache(){
   assert_eq!(gate.command[at+1],"/evidence/cargo/tooling");
   assert!(gate.command.iter().any(|a|a=="--locked"));
  }
- for name in ["run-stage3-lsp","run-stage3-model-cli"]{
-  assert!(gates.iter().position(|g|g.name==name).unwrap()>fixed);
- }
+ assert!(gates.iter().position(|g|g.name=="run-stage3-lsp").unwrap()>fixed);
 }
 
 #[test]

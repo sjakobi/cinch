@@ -45,7 +45,7 @@ cli-root-help =
   <> "Toolchains & introspection:\n"
   <> "  pkg         Manage dependencies, lockfiles, and base artifacts (add, install, base-artifact)\n"
   <> "  doc         Build, search, lookup, and render documentation (build, search, lookup, render)\n"
-  <> "  verify      Formal verification & TLA+ models (prims, codegen, model, proof-state, mutate)\n"
+  <> "  verify      Formal verification (prims, codegen, proof-state, mutate)\n"
   <> "  meta        Inspect compile-time relational tables & rules (schema, query, inspect, explain)\n"
   <> "  emit        Emit or diff intermediate artifacts (core, ir, object, interfaces, bodies, cxx)\n"
   <> "  hotpatch    Inspect, verify, bundle, and roll back live-patchable modules\n"
@@ -79,11 +79,10 @@ cli-topic-help topic = case topic of
   "build" -> native-help "build"
   "run" -> native-help "run"
   "verify" ->
-    "cinch verify — formal verification, SMT/BV proofs, and TLA+ model checking\n\n"
+    "cinch verify — formal verification and SMT/BV proofs\n\n"
     <> "Usage:\n"
     <> "  cinch verify prims [OPTIONS...]\n"
     <> "  cinch verify codegen [<file.cinch>] [--module=<M>] [--llvm=<out.ll>]\n"
-    <> "  cinch verify model <file.cinch> [--json]\n"
     <> "  cinch verify proof-state <file.cinch>\n"
     <> "  cinch verify mutate <file.cinch> [--fn <name>] [--mutators <a,b>]\n"
   "emit" ->
@@ -160,7 +159,6 @@ verify-ns-help-text =
   <> "  profile=dev|strict|jpl        Select verification profile preset\n"
   <> "  prims=default|strict|lax|off  Primitive verification strictness\n"
   <> "  deny-todo                     Reject unfinished 'by todo' proof holes\n"
-  <> "  uncapped-models               Fail if any 'machine' hits its state cap\n"
   <> "  proof-cache=<dir>             Content-addressed LRAT proof cache directory\n"
   <> "  replay-only                   Verify cached proofs without invoking solvers\n"
 
@@ -233,7 +231,6 @@ expand-c-flag kv =
 expand-v-flag: String -> Result String (List String)
 expand-v-flag kv = case kv of
   "deny-todo" -> Ok ["--deny-todo"]
-  "uncapped-models" -> Ok []
   "replay-only" -> Ok ["--replay-only"]
   _ -> case split-eq kv of
     None -> Err ("cinch: unknown -V option `" <> kv <> "` (run 'cinch help -V')\n")
@@ -447,7 +444,6 @@ normalize-subcommand leading sub rest = case sub of
     else case rest of
       "prims" : more -> CliReady (leading <> ("verify-prims" : more))
       "codegen" : more -> CliReady (leading <> ("verify-codegen" : more))
-      "model" : more -> CliReady (leading <> ("model" : more))
       "proof-state" : more -> CliReady (leading <> ("proof-state" : more))
       "mutate" : more -> CliReady (leading <> ("mutate" : "--verify" : more))
       other : _ -> CliBadArgs ("cinch verify: unknown subcommand `" <> other <> "` (run 'cinch help verify')\n")

@@ -700,10 +700,7 @@ register-declaration vcfg all rows classes kinds d env st =
   DBenchAttr s name bspec -> (env, case bspec of Ok value -> st; Err message -> add-error s message st)
   DCompileFailAttr s name cfspec -> (env, case cfspec of Ok value -> st; Err message -> add-error s message st)
   DMutateAttr s name mspec -> (env, case mspec of Ok value -> st; Err message -> add-error s message st)
-  -- Temporal contracts, machines, refinements, upgrades, and hotpatch markers bind no value and run after bodies check.
-  DContract s keyword name subject clauses -> (env, st)
-  DMachine s name syntax -> (env, st)
-  DRefines s concrete syntax -> (env, st)
+  -- Upgrades and hotpatch markers bind no value and run after bodies check.
   DUpgrade s syntax -> (env, st)
   DHotpatch s hspec -> (env, case hspec of Ok value -> st; Err message -> add-error s message st)
   DMeta s decl -> (env, st)

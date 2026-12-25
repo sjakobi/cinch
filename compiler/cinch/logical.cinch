@@ -860,7 +860,7 @@ spec-def-names defs = case defs of
   (CoreDefinition _ name _ _ _ _ _) : rest -> name : spec-def-names rest
 
 -- Size-change termination check for a single (possibly effectful) runtime
--- definition, used by temporal recurrence and safety checks.
+-- definition, used by recurrence checks.
 check-runtime-sct-reason: Store -> CoreDefinition -> Option String
 check-runtime-sct-reason st definition = case definition of
   CoreDefinition sp name sc openings givens private clauses ->

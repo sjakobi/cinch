@@ -70,7 +70,7 @@ is-forced-continuation-word w =
 is-forced-continuation-var: String -> Bool
 is-forced-continuation-var s =
   s == "named" || s == "open" || s == "extend" || s == "handler"
-  || s == "machine" || s == "deriving"
+  || s == "deriving"
 
 is-forced-continuation-tok: Token -> Bool
 is-forced-continuation-tok t = case t of
@@ -198,8 +198,7 @@ is-header-open-word: Token -> Bool
 is-header-open-word t = case t of
   TWord w ->
     w == "module" || w == "signature" || w == "instance"
-    || w == "effect" || w == "prim" || w == "machine" || w == "handler"
-  TVar "machine" -> True
+    || w == "effect" || w == "prim" || w == "handler"
   TVar "handler" -> True
   _ -> False
 

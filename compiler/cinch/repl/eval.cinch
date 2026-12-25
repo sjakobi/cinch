@@ -6,8 +6,7 @@
 --   * expression evaluation via `cinch/eval` with native runtime IO fallback
 --   * multi-line continuation via `cinch/repl/continuation`
 --   * `:type`, `:kind`, `:browse`, `:load`, `:reload`, `:history`, `:help`,
---     `:quit`, and temporal machine commands (`:machines`, `:machine`,
---     `:explore`, `:trace`, `:dot`)
+--     `:quit`
 --   * completion over `:commands`, session bindings, loaded modules, and
 --     prelude names
 
@@ -23,15 +22,11 @@ import cinch/repl/check (
 )
 import cinch/repl/continuation (has-unclosed-delims, is-incomplete, should-flush-before)
 import cinch/repl/env (
-  LoadedFile, LoadedProject, ReplEnv, empty-project, empty-repl-env, init-repl-env,
-  inspect-repl-machines, load-project-tx, reload-project-tx
-)
-import cinch/repl/machines (
-  repl-cmd-dot, repl-cmd-explore, repl-cmd-machine, repl-cmd-machines, repl-cmd-trace
+  LoadedFile, LoadedProject, ReplEnv, empty-project, empty-repl-env, init-repl-env, load-project-tx,
+  reload-project-tx
 )
 import cinch/repl/runtime (RuntimePrint, classify-runtime-print, run-runtime-probe)
 import cinch/soa/index (nat-to-u64-clamped, u64-to-nat-clamped)
-import cinch/temporal-mc/types (McMachineReport)
 import data/bool (not)
 import data/hash-map as hash-map
 import data/list (List, append, elem, filter, map, nub, reverse)
@@ -51,7 +46,7 @@ export ReplState (..)
 export init-repl-state, empty-repl-state, repl-has-pending, repl-should-flush-before
 export repl-eval-pure, repl-eval-line, repl-flush-pending, repl-apply-loaded-text
 export repl-complete, repl-history
-export repl-session-source, repl-loaded-file, repl-bindings-list, repl-machines-list, repl-help-text
+export repl-session-source, repl-loaded-file, repl-bindings-list, repl-help-text
 
 data ReplStatus
   | StatusReady: ReplStatus
@@ -81,19 +76,18 @@ data ReplState = {
   rs-pending-outputs: List String,
   rs-history: List String,
   rs-bindings: List (String, String),
-  rs-machines: List McMachineReport,
   rs-status: ReplStatus,
   rs-probe-seq: Nat,
 }
 
 empty-repl-state: String -> String -> String -> ReplState
 empty-repl-state root compiler store =
-  ReplState empty-repl-env root compiler store (empty-project root) [] [] [] [] [] [] [] [] StatusReady 0
+  ReplState empty-repl-env root compiler store (empty-project root) [] [] [] [] [] [] [] StatusReady 0
 
 init-repl-state: String -> String -> String -> [IO] ReplState
 init-repl-state root compiler store = do
   env <- init-repl-env
-  ReplState env root compiler store (empty-project root) [] [] [] [] [] [] [] [] StatusReady 0
+  ReplState env root compiler store (empty-project root) [] [] [] [] [] [] [] StatusReady 0
 
 repl-has-pending: ReplState -> Bool
 repl-has-pending st = case st.rs-pending of
@@ -112,13 +106,9 @@ repl-loaded-file st = st.rs-project.lp-entry-rel
 repl-bindings-list: ReplState -> List (String, String)
 repl-bindings-list st = st.rs-bindings
 
-repl-machines-list: ReplState -> List McMachineReport
-repl-machines-list st = st.rs-machines
-
 repl-help-text: String
 repl-help-text =
-  ":type <expr>, :kind <type>, :browse [module], :machines, :machine <Name>, "
-  <> ":explore <Name> [id], :trace <Name> <id|deadlock>, :dot <Name>, "
+  ":type <expr>, :kind <type>, :browse [module], "
   <> ":load <file>, :reload, :history, :quit"
 
 repl-commands: List String
@@ -126,11 +116,6 @@ repl-commands =
   [":type"
   , ":kind"
   , ":browse"
-  , ":machines"
-  , ":machine"
-  , ":explore"
-  , ":trace"
-  , ":dot"
   , ":load"
   , ":reload"
   , ":history"
@@ -219,7 +204,7 @@ set-status: ReplStatus -> ReplState -> ReplState
 set-status s st = ReplState
   st.rs-env st.rs-root st.rs-compiler st.rs-runtime-store st.rs-project
   st.rs-entries st.rs-entry-skips st.rs-pending-sigs st.rs-pending
-  st.rs-pending-outputs st.rs-history st.rs-bindings st.rs-machines s st.rs-probe-seq
+  st.rs-pending-outputs st.rs-history st.rs-bindings s st.rs-probe-seq
 
 with-pending-outputs: ReplState -> ReplOutcome -> (ReplState, ReplOutcome)
 with-pending-outputs st out = case (reverse st.rs-pending-outputs, out) of
@@ -228,7 +213,7 @@ with-pending-outputs st out = case (reverse st.rs-pending-outputs, out) of
     let st1 = ReplState
           st.rs-env st.rs-root st.rs-compiler st.rs-runtime-store st.rs-project
           st.rs-entries st.rs-entry-skips st.rs-pending-sigs st.rs-pending
-          [] st.rs-history st.rs-bindings st.rs-machines st.rs-status st.rs-probe-seq
+          [] st.rs-history st.rs-bindings st.rs-status st.rs-probe-seq
         joined = if txt == "" then join parts "\n"
                  else join (parts <> [txt]) "\n"
     in (st1, OutText joined)
@@ -465,7 +450,7 @@ eval-decls-block st block decls =
            let st1 = ReplState
                  st.rs-env st.rs-root st.rs-compiler st.rs-runtime-store st.rs-project
                  st.rs-entries st.rs-entry-skips next-pending-sigs st.rs-pending
-                 st.rs-pending-outputs st.rs-history st.rs-bindings st.rs-machines StatusReady st.rs-probe-seq
+                 st.rs-pending-outputs st.rs-history st.rs-bindings StatusReady st.rs-probe-seq
                noted = join (map (\p -> case p of (n, _) -> "noted " <> n <> " (add its definition)") held) "\n"
            in (st1, OutText noted)
          else
@@ -474,7 +459,7 @@ eval-decls-block st block decls =
                cand = ReplState
                  st.rs-env st.rs-root st.rs-compiler st.rs-runtime-store st.rs-project
                  next-entries next-skips next-pending-sigs st.rs-pending
-                 st.rs-pending-outputs st.rs-history st.rs-bindings st.rs-machines StatusReady st.rs-probe-seq
+                 st.rs-pending-outputs st.rs-history st.rs-bindings StatusReady st.rs-probe-seq
            in case build-session-program cand of
              Err e -> (set-status StatusError st, OutText (render-block-error e block 1 1))
              Ok prog ->
@@ -487,7 +472,7 @@ eval-decls-block st block decls =
                    let st-ok = ReplState
                          st.rs-env st.rs-root st.rs-compiler st.rs-runtime-store st.rs-project
                          next-entries next-skips next-pending-sigs st.rs-pending
-                         st.rs-pending-outputs st.rs-history chk.sc-bindings chk.sc-machines StatusReady st.rs-probe-seq
+                         st.rs-pending-outputs st.rs-history chk.sc-bindings StatusReady st.rs-probe-seq
                        noted-lines = map (\p -> case p of (n, _) -> "noted " <> n <> " (add its definition)") held
                        def-lines = format-defined-names chk.sc-bindings (append other-names eq-names)
                        all-out = append noted-lines def-lines
@@ -528,7 +513,7 @@ eval-expr-pure st block =
                     st-seq = ReplState
                       st.rs-env st.rs-root st.rs-compiler st.rs-runtime-store st.rs-project
                       st.rs-entries st.rs-entry-skips st.rs-pending-sigs st.rs-pending
-                      st.rs-pending-outputs st.rs-history st.rs-bindings st.rs-machines StatusReady (seq + 1)
+                      st.rs-pending-outputs st.rs-history st.rs-bindings StatusReady (seq + 1)
                 in ActRuntimeProbe st-seq block pr.pr-scheme mode pr.pr-eval-error
 
 eval-block-pure: ReplState -> String -> ReplAction
@@ -563,7 +548,7 @@ repl-apply-loaded-text st file content =
           cand = ReplState
             st.rs-env st.rs-root st.rs-compiler st.rs-runtime-store proj
             next-entries st.rs-entry-skips st.rs-pending-sigs st.rs-pending
-            st.rs-pending-outputs st.rs-history st.rs-bindings st.rs-machines StatusReady st.rs-probe-seq
+            st.rs-pending-outputs st.rs-history st.rs-bindings StatusReady st.rs-probe-seq
       in case build-session-program cand of
         Err e -> (set-status StatusError st, OutText ("error: load failed; kept the previous checked session\n" <> e))
         Ok prog ->
@@ -575,7 +560,7 @@ repl-apply-loaded-text st file content =
               let ok-st = ReplState
                     st.rs-env st.rs-root st.rs-compiler st.rs-runtime-store proj
                     next-entries st.rs-entry-skips st.rs-pending-sigs st.rs-pending
-                    st.rs-pending-outputs st.rs-history chk.sc-bindings chk.sc-machines StatusReady st.rs-probe-seq
+                    st.rs-pending-outputs st.rs-history chk.sc-bindings StatusReady st.rs-probe-seq
                   lines = ("loaded " <> file) : map (\m -> "rechecked " <> m) names
               in (ok-st, OutText (join lines "\n"))
 
@@ -623,12 +608,12 @@ handle-load st arg =
     case res of
       Err e ->
         (set-status StatusError st, OutText ("error: " <> e <> "; kept the previous checked session"))
-      Ok (proj, names, machines) ->
+      Ok (proj, names) ->
         let next-entries = add-project-imports st.rs-entries names
             next-st = ReplState
               st.rs-env proj.lp-root st.rs-compiler st.rs-runtime-store proj
               next-entries st.rs-entry-skips st.rs-pending-sigs st.rs-pending
-              st.rs-pending-outputs st.rs-history st.rs-bindings machines StatusReady st.rs-probe-seq
+              st.rs-pending-outputs st.rs-history st.rs-bindings StatusReady st.rs-probe-seq
             rel = case proj.lp-entry-rel of Some r -> r; None -> arg
             header = "loaded " <> rel
             lines = header : map (\m -> "rechecked " <> m) names
@@ -643,7 +628,7 @@ handle-load st arg =
                 let ok-st = ReplState
                       st.rs-env proj.lp-root st.rs-compiler st.rs-runtime-store proj
                       next-entries st.rs-entry-skips st.rs-pending-sigs st.rs-pending
-                      st.rs-pending-outputs st.rs-history chk.sc-bindings machines StatusReady st.rs-probe-seq
+                      st.rs-pending-outputs st.rs-history chk.sc-bindings StatusReady st.rs-probe-seq
                 in (ok-st, OutText (join lines "\n"))
 
 handle-reload: ReplState -> [IO] (ReplState, ReplOutcome)
@@ -652,11 +637,11 @@ handle-reload st = do
   case res of
     Err e ->
       (set-status StatusError st, OutText ("error: reload failed; kept the previous checked session\n" <> e))
-    Ok (proj, names, machines) ->
+    Ok (proj, names) ->
       let next-st = ReplState
             st.rs-env proj.lp-root st.rs-compiler st.rs-runtime-store proj
             st.rs-entries st.rs-entry-skips st.rs-pending-sigs st.rs-pending
-            st.rs-pending-outputs st.rs-history st.rs-bindings machines StatusReady st.rs-probe-seq
+            st.rs-pending-outputs st.rs-history st.rs-bindings StatusReady st.rs-probe-seq
       in case build-session-program next-st of
         Err e -> (set-status StatusError st, OutText ("error: reload failed; kept the previous checked session\n" <> e))
         Ok prog ->
@@ -668,7 +653,7 @@ handle-reload st = do
               let ok-st = ReplState
                     st.rs-env proj.lp-root st.rs-compiler st.rs-runtime-store proj
                     st.rs-entries st.rs-entry-skips st.rs-pending-sigs st.rs-pending
-                    st.rs-pending-outputs st.rs-history chk.sc-bindings machines StatusReady st.rs-probe-seq
+                    st.rs-pending-outputs st.rs-history chk.sc-bindings StatusReady st.rs-probe-seq
                   lines = map (\m -> "rechecked " <> m) names
               in (ok-st, OutText (case lines of [] -> "ok"; xs -> join xs "\n"))
 
@@ -708,11 +693,6 @@ handle-command-pure st cmd =
   if name == ":type" || name == ":t" then case handle-type st arg of (s, o) -> ActDone s o
   else if name == ":kind" || name == ":k" then case handle-kind st arg of (s, o) -> ActDone s o
   else if name == ":browse" || name == ":b" then case handle-browse st arg of (s, o) -> ActDone s o
-  else if name == ":machines" || name == ":m" then ActDone st (OutText (repl-cmd-machines st.rs-machines))
-  else if name == ":machine" then ActDone st (OutText (repl-cmd-machine st.rs-machines arg))
-  else if name == ":explore" then ActDone st (OutText (repl-cmd-explore st.rs-machines arg))
-  else if name == ":trace" then ActDone st (OutText (repl-cmd-trace st.rs-machines arg))
-  else if name == ":dot" then ActDone st (OutText (repl-cmd-dot st.rs-machines arg))
   else if name == ":load" || name == ":l" then
     if arg == "" then ActDone st (OutText "usage: :load <file>") else ActLoad st arg
   else if name == ":reload" || name == ":r" then ActReload st
@@ -742,7 +722,7 @@ eval-line-step2-pure st1 input = case st1.rs-pending of
         st2 = ReplState
           st1.rs-env st1.rs-root st1.rs-compiler st1.rs-runtime-store st1.rs-project
           st1.rs-entries st1.rs-entry-skips st1.rs-pending-sigs []
-          st1.rs-pending-outputs st1.rs-history st1.rs-bindings st1.rs-machines st1.rs-status st1.rs-probe-seq
+          st1.rs-pending-outputs st1.rs-history st1.rs-bindings st1.rs-status st1.rs-probe-seq
     in wrap-action (eval-block-pure st2 block)
   [] | string-strip input == "" ->
     wrap-action (ActDone st1 (OutText ""))
@@ -756,13 +736,13 @@ eval-line-step2-pure st1 input = case st1.rs-pending of
          let st2 = ReplState
                st1.rs-env st1.rs-root st1.rs-compiler st1.rs-runtime-store st1.rs-project
                st1.rs-entries st1.rs-entry-skips st1.rs-pending-sigs next-pending
-               st1.rs-pending-outputs st1.rs-history st1.rs-bindings st1.rs-machines st1.rs-status st1.rs-probe-seq
+               st1.rs-pending-outputs st1.rs-history st1.rs-bindings st1.rs-status st1.rs-probe-seq
          in ActDone st2 OutIncomplete
        else
          let st2 = ReplState
                st1.rs-env st1.rs-root st1.rs-compiler st1.rs-runtime-store st1.rs-project
                st1.rs-entries st1.rs-entry-skips st1.rs-pending-sigs []
-               st1.rs-pending-outputs st1.rs-history st1.rs-bindings st1.rs-machines st1.rs-status st1.rs-probe-seq
+               st1.rs-pending-outputs st1.rs-history st1.rs-bindings st1.rs-status st1.rs-probe-seq
          in wrap-action (eval-block-pure st2 block)
 
 -- | Pure REPL line evaluation for `cinch/terminal-ui`'s pure `update` function.
@@ -771,7 +751,7 @@ repl-eval-pure st input =
   let st-hist = ReplState
         st.rs-env st.rs-root st.rs-compiler st.rs-runtime-store st.rs-project
         st.rs-entries st.rs-entry-skips st.rs-pending-sigs st.rs-pending
-        st.rs-pending-outputs (input : st.rs-history) st.rs-bindings st.rs-machines st.rs-status st.rs-probe-seq
+        st.rs-pending-outputs (input : st.rs-history) st.rs-bindings st.rs-status st.rs-probe-seq
   in case st-hist.rs-pending of
     [] -> eval-line-step2-pure st-hist input
     p ->
@@ -782,7 +762,7 @@ repl-eval-pure st input =
         let st-clr = ReplState
               st-hist.rs-env st-hist.rs-root st-hist.rs-compiler st-hist.rs-runtime-store st-hist.rs-project
               st-hist.rs-entries st-hist.rs-entry-skips st-hist.rs-pending-sigs []
-              st-hist.rs-pending-outputs st-hist.rs-history st-hist.rs-bindings st-hist.rs-machines st-hist.rs-status st-hist.rs-probe-seq
+              st-hist.rs-pending-outputs st-hist.rs-history st-hist.rs-bindings st-hist.rs-status st-hist.rs-probe-seq
         in case eval-block-pure st-clr block of
           ActDone st-f prev ->
             let t = string-strip input in
@@ -794,7 +774,7 @@ repl-eval-pure st input =
                   st-p = ReplState
                     st-f.rs-env st-f.rs-root st-f.rs-compiler st-f.rs-runtime-store st-f.rs-project
                     st-f.rs-entries st-f.rs-entry-skips st-f.rs-pending-sigs []
-                    next-po st-f.rs-history st-f.rs-bindings st-f.rs-machines st-f.rs-status st-f.rs-probe-seq
+                    next-po st-f.rs-history st-f.rs-bindings st-f.rs-status st-f.rs-probe-seq
               in eval-line-step2-pure st-p input
           other -> other
       else eval-line-step2-pure st-hist input
@@ -807,7 +787,7 @@ repl-flush-pending st = case st.rs-pending of
         st1 = ReplState
           st.rs-env st.rs-root st.rs-compiler st.rs-runtime-store st.rs-project
           st.rs-entries st.rs-entry-skips st.rs-pending-sigs []
-          st.rs-pending-outputs st.rs-history st.rs-bindings st.rs-machines st.rs-status st.rs-probe-seq
+          st.rs-pending-outputs st.rs-history st.rs-bindings st.rs-status st.rs-probe-seq
     (st2, out) <- eval-block st1 block
     let (st3, final-out) = with-pending-outputs st2 out
     (st3, Some final-out)

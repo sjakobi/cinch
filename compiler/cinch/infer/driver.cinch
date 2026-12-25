@@ -7,6 +7,7 @@ import cinch/contracts (
   ImportedClasses, declaration-references, expr-references, imported-class-row,
   materialize-native-extension, reference-index, referenced
 )
+import cinch/core/eval/types (MkMcContext)
 import cinch/core/obligations (make-proof-scope, with-checked-body-bindings)
 import cinch/core/ops (CoreClause, CoreDefinition, normalize-term-types, rewrite-term-equal)
 import cinch/core/syntax (
@@ -42,7 +43,6 @@ import cinch/prim-verify/types (
 import cinch/promote
 import cinch/represent (ReprSpec, prepare-represent-decls, repr-spec-implicit-pairs)
 import cinch/soa/index (nat-to-u64-clamped)
-import cinch/temporal-mc/types (MkMcContext)
 import cinch/total
 import cinch/type (
   Requirement, add-diagnostics, finish-numbers, instantiate, later-parts, map-requirements, mono,
@@ -578,7 +578,7 @@ report-law-observations classes kinds sp owner name families env sampler diction
         Err reason -> (unchecked-law reason, st)
         Ok generators ->
           let scope = with-checked-body-bindings (env-body-context env) (make-proof-scope [] [])
-              context = MkMcContext owner definitions datas instances scope hash-map/empty
+              context = MkMcContext definitions instances scope
           in case run-sampled-law context dictionary givens patterns generators left right of
             Err message -> (unchecked-law ("native generated law evaluation failed: " <> message), st)
             Ok (True, detail) -> (detail, st)
@@ -863,7 +863,6 @@ source-native-proof-declarations kinds prop-signatures declarations = case decla
   [] -> []
   DProof sp body : rest -> declaration-references [body] <> source-native-proof-declarations kinds prop-signatures rest
   DRewrite sp name syntax : rest -> declaration-references [DRewrite sp name syntax] <> source-native-proof-declarations kinds prop-signatures rest
-  DContract sp kind name subject clauses : rest -> declaration-references [DContract sp kind name subject clauses] <> source-native-proof-declarations kinds prop-signatures rest
   DRefine sp name params binder predicate : rest -> declaration-references [DRefine sp name params binder predicate] <> source-native-proof-declarations kinds prop-signatures rest
   DPrim sp name syntax (Some specification) bodies : rest -> declaration-references [DPrim sp name syntax (Some specification) bodies] <> source-native-proof-declarations kinds prop-signatures rest
   DSig sp name syntax : rest ->
@@ -965,7 +964,6 @@ has-native-proof-trigger kinds declarations = case declarations of
   [] -> False
   DProof sp body : rest -> True
   DRewrite sp name syntax : rest -> True
-  DContract sp kind name subject clauses : rest -> True
   DRefine sp name params binder predicate : rest -> True
   DPrim sp name syntax (Some specification) bodies : rest -> True
   DSig sp name syntax : rest ->

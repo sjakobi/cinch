@@ -301,13 +301,6 @@ decl-unmodeled-count d = case d of
   DStageEmitValue s value -> expr-unmodeled-count value
   DStageEmit s template -> decl-unmodeled-count template
   DStageBranch s condition yes no -> expr-unmodeled-count condition + decl-unmodeled-count yes + decl-unmodeled-count no
-  DContract s kind name subject clauses -> contract-clauses-unmodeled clauses
-  DMachine s name (MkMachineSyntax state-ty init-expr actions fair sf sym max-st obs) ->
-    type-unmodeled-count state-ty + expr-unmodeled-count init-expr
-      + (case obs of Some e -> expr-unmodeled-count e; None -> 0)
-  DRefines s concrete (MkRefinesSyntax abs-name view-expr measure-expr) ->
-    expr-unmodeled-count view-expr
-      + (case measure-expr of Some e -> expr-unmodeled-count e; None -> 0)
   DUpgrade s (MkUpgradeSyntax old-n new-n mig-opt rb-opt rel-opt strat-opt) ->
     (case mig-opt of Some e -> expr-unmodeled-count e; None -> 0)
       + (case rb-opt of Some e -> expr-unmodeled-count e; None -> 0)
@@ -317,18 +310,6 @@ decl-unmodeled-count d = case d of
 type-family-eqs-unmodeled: list/List TypeFamilyEq -> Nat
 type-family-eqs-unmodeled eqs = sum 0 (list/map (\eq -> case eq of
   TypeFamilyEq s head args rhs -> type-unmodeled-count args + type-unmodeled-count rhs) eqs)
-
-contract-clauses-unmodeled: list/List ContractClause -> Nat
-contract-clauses-unmodeled clauses = sum 0 (list/map contract-clause-unmodeled clauses)
-
-contract-clause-unmodeled: ContractClause -> Nat
-contract-clause-unmodeled c = case c of
-  ContractFormula s op body -> expr-unmodeled-count body
-  ContractLeadsTo s op lhs rhs -> expr-unmodeled-count lhs + expr-unmodeled-count rhs
-  ContractDeadlockFree s op -> 0
-  ContractAssume s body -> expr-unmodeled-count body
-  ContractAssumed s text -> 0
-  ContractAssumeFair s strong actions -> 0
 
 prim-bodies-unmodeled: list/List PrimBody -> Nat
 prim-bodies-unmodeled bodies = sum 0 (list/map (\pb -> case pb of

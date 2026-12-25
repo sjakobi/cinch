@@ -4,8 +4,8 @@
 -- `cinch/ast/codec`'s span-free canonical AST encoders:
 --   1. `ItemTree`: module header + per-item span-free signature/contract hashes
 --      (`VisTransparent` items like `spec`, `proof`, `corec`, `stage`, `refine`,
---      `data`, `record`, `type family`, `machine`, `refines`, `contract`, `law`,
---      `rewrite`, `prim` fold their full span-free body into `ItemTree` so
+--      `data`, `record`, `type family`, `law`, `rewrite`, `prim` fold their
+--      full span-free body into `ItemTree` so
 --      dependent types, refinements, and proofs are NEVER weakened across cache).
 --   2. `BodyMap`: per-item span-free body hashes for `VisOpaque` `DFun` bodies.
 --   3. `SourceMap`: per-item byte `Span` locations (diagnostics / LSP only,
@@ -113,17 +113,6 @@ encode-opt-str os = case os of
   Some s -> JStr s
   None -> JNull
 
-encode-contract-clauses: list/List ContractClause -> Json
-encode-contract-clauses cs = foldr (\c acc ->
-  let j = case c of
-        ContractFormula _ op body -> JObj "op" (JStr op) (JObj "body" (source-identity-expr body) JObjEnd)
-        ContractLeadsTo _ op lhs rhs -> JObj "op" (JStr op) (JObj "lhs" (source-identity-expr lhs) (JObj "rhs" (source-identity-expr rhs) JObjEnd))
-        ContractDeadlockFree _ op -> JObj "op" (JStr op) JObjEnd
-        ContractAssume _ body -> JObj "assume" (source-identity-expr body) JObjEnd
-        ContractAssumed _ text -> JObj "assumed" (JStr text) JObjEnd
-        ContractAssumeFair _ strong actions -> JObj "fair" (JBool strong) (JObj "actions" (encode-string-list actions) JObjEnd) in
-  JArr j acc) JArrEnd cs
-
 encode-expr-list: list/List Expr -> Json
 encode-expr-list = foldr (\e acc -> JArr (source-identity-expr e) acc) JArrEnd
 
@@ -197,12 +186,6 @@ decl-content-json d = case d of
     JObj "kind" (JStr "law") (JObj "name" (JStr name) (JObj "law" (source-law-document syn) JObjEnd))
   DRewrite _ name rw ->
     JObj "kind" (JStr "rewrite") (JObj "name" (JStr name) (JObj "safe" (JBool (rw.field0)) (JObj "type" (source-identity-type (rw.field2)) (JObj "lhs" (source-identity-expr (rw.field3)) (JObj "rhs" (source-identity-expr (rw.field4)) (JObj "guard" (encode-opt-expr (rw.field5)) JObjEnd))))))
-  DContract _ kind name tgt clauses ->
-    JObj "kind" (JStr "contract") (JObj "ckind" (JStr kind) (JObj "name" (JStr name) (JObj "target" (JStr tgt) (JObj "clauses" (encode-contract-clauses clauses) JObjEnd))))
-  DMachine _ name (MkMachineSyntax st-ty init-e acts invs live obs _ bound-e) ->
-    JObj "kind" (JStr "machine") (JObj "name" (JStr name) (JObj "state" (source-identity-type st-ty) (JObj "init" (source-identity-expr init-e) (JObj "acts" (encode-string-list acts) (JObj "invs" (encode-string-list invs) (JObj "live" (encode-string-list live) (JObj "obs" (encode-string-list obs) (JObj "bound" (encode-opt-expr bound-e) JObjEnd))))))))
-  DRefines _ name (MkRefinesSyntax abs-name view-e meas-e) ->
-    JObj "kind" (JStr "refines") (JObj "name" (JStr name) (JObj "abs" (JStr abs-name) (JObj "view" (source-identity-expr view-e) (JObj "measure" (encode-opt-expr meas-e) JObjEnd))))
   DUpgrade _ (MkUpgradeSyntax old-n new-n mig-e roll-e rel-e strat) ->
     JObj "kind" (JStr "upgrade") (JObj "old" (JStr old-n) (JObj "new" (JStr new-n) (JObj "mig" (encode-opt-expr mig-e) (JObj "roll" (encode-opt-expr roll-e) (JObj "rel" (encode-opt-expr rel-e) (JObj "strat" (encode-opt-str strat) JObjEnd))))))
   DPrim _ name ty opt-spec _ ->
@@ -255,9 +238,6 @@ decl-meta d = case d of
   DStage sp inner -> let (n, _, _, _) = decl-meta inner in (n, "stage", VisTransparent, sp)
   DLaw sp name _ -> (name, "law", VisTransparent, sp)
   DRewrite sp name _ -> (name, "rewrite", VisTransparent, sp)
-  DContract sp _ name _ _ -> (name, "contract", VisTransparent, sp)
-  DMachine sp name _ -> (name, "machine", VisTransparent, sp)
-  DRefines sp name _ -> (name, "refines", VisTransparent, sp)
   DPrim sp name _ _ _ -> (name, "prim", VisTransparent, sp)
   DTypeFamily sp name _ _ _ _ -> (name, "type-family", VisTransparent, sp)
   DDataFamily sp name _ -> (name, "data-family", VisTransparent, sp)

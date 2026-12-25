@@ -63,9 +63,7 @@ pub fn gates(snapshot:&Path,evidence:&Path)->Vec<Gate>{
   path(&snapshot.join("tooling/verify-stage3.sh")),"--evidence".into(),path(&evidence.join("stage3")),
   "--cargo-target".into(),path(&compiler),
  ]});
- for script in ["run_stage3_lsp.sh","run_stage3_model_cli.sh"]{
-  gates.push(Gate{name:script.trim_end_matches(".sh").replace('_',"-"),cwd:snapshot.into(),command:vec!["sh".into(),path(&snapshot.join("tooling/tests").join(script))]});
- }
+ gates.push(Gate{name:"run-stage3-lsp".into(),cwd:snapshot.into(),command:vec!["sh".into(),path(&snapshot.join("tooling/tests/run_stage3_lsp.sh"))]});
  gates
 }
 

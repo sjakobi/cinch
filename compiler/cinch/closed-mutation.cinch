@@ -4,10 +4,10 @@ import cinch/ast/codec (
   portable-default-clauses, source-clauses-document, source-expression-children,
   source-identity-expr
 )
+import cinch/core/eval/value (McValue)
 import cinch/core/scheme (contract-scheme-closed)
 import cinch/core/syntax (CoreTerm)
 import cinch/document
-import cinch/temporal-mc/value (McValue)
 import cinch/type (mono)
 import cinch/type/subst (kind-equal, type-kind, valid-type)
 import cinch/type/syntax (

@@ -29,7 +29,7 @@ pub const SUITES: &[SuiteSpec] = &[
         index: 1,
         domain: "HTTP/1.1 Smuggling & Fuzzing",
         target: "net_http_v1",
-        rfc_scope: "RFC 9112, M5 Http1Machine",
+        rfc_scope: "RFC 9112",
         vectors_and_chaos: "35 attack vectors, 1,000-trial Property fuzz, loopback pipelining, 50k zero-alloc",
     },
     SuiteSpec {
@@ -50,7 +50,7 @@ pub const SUITES: &[SuiteSpec] = &[
         index: 4,
         domain: "HTTP/2 & Rapid-Reset Defense",
         target: "net_http_v2",
-        rfc_scope: "RFC 9113, RFC 9218, CVE-2023-44487, M7",
+        rfc_scope: "RFC 9113, RFC 9218, CVE-2023-44487",
         vectors_and_chaos: "Preface, CONTINUATION lock, ENHANCE_YOUR_CALM, 1,000-trial Property torture, 25k zero-alloc",
     },
     SuiteSpec {
@@ -71,14 +71,14 @@ pub const SUITES: &[SuiteSpec] = &[
         index: 7,
         domain: "QUIC Connection & Migration Chaos",
         target: "net_quic_conn",
-        rfc_scope: "RFC 9000 §9, RFC 9221, M8 QuicMachine",
+        rfc_scope: "RFC 9000 §9, RFC 9221",
         vectors_and_chaos: "Retry/0-RTT/KeyUpdate/DATAGRAM/GSO, 1,000-seed 5%-loss + NAT migration chaos, 20k zero-alloc",
     },
     SuiteSpec {
         index: 8,
         domain: "HTTP/3 & RFC 9297 Datagrams",
         target: "net_http_v3",
-        rfc_scope: "RFC 9114, RFC 9218, RFC 9297, M9",
+        rfc_scope: "RFC 9114, RFC 9218, RFC 9297",
         vectors_and_chaos: "Critical streams, SETTINGS-first, forbidden H2 rejection, GREASE, e2e QUIC H3, 25k zero-alloc",
     },
     SuiteSpec {
@@ -113,7 +113,7 @@ pub const SUITES: &[SuiteSpec] = &[
         index: 13,
         domain: "Storage WAL Chaos",
         target: "store_wal",
-        rfc_scope: "M10 WalMachine, F_NOCACHE",
+        rfc_scope: "F_NOCACHE",
         vectors_and_chaos: "10,000-seed power-loss & 512B torn-sector chaos, live recovery, 50k zero-alloc",
     },
     SuiteSpec {
@@ -127,7 +127,7 @@ pub const SUITES: &[SuiteSpec] = &[
         index: 15,
         domain: "KV Multi-Core Linearizability",
         target: "store_kv_engine",
-        rfc_scope: "M11 KvMeshMachine",
+        rfc_scope: "SwissTable, TTL, WAL",
         vectors_and_chaos: "SwissTable + TTL + WAL, pinned-core linearizability, loopback RESP, 100k zero-alloc",
     },
     SuiteSpec {
@@ -155,7 +155,7 @@ pub const SUITES: &[SuiteSpec] = &[
         index: 19,
         domain: "Consensus VSR 10M-Tick Chaos",
         target: "consensus_vsr",
-        rfc_scope: "M12 VsrMachine, JPL Profile",
+        rfc_scope: "JPL Profile",
         vectors_and_chaos: "View-change torture, tamper/WAL recovery, 10,000,000-tick VSR chaos, 50k zero-alloc",
     },
 ];

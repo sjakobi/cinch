@@ -7,13 +7,13 @@ import data/hash-map as hash-map
 import data/list (reverse)
 import data/nat (saturating-sub)
 import data/nat as nat
-import data/option (Option, Some, None)
-import data/result (Result, Ok, Err)
+import data/option (None, Option, Some)
+import data/result (Err, Ok, Result)
 import data/string (pack)
 import data/string as w-string
 import prim/machine (lt-i64)
 import text/html as html
-import text/lex (LToken, lt-virtual, lt-token, lt-span, TPunct, span-start, bytes-slice)
+import text/lex (LToken, TPunct, bytes-slice, lt-span, lt-token, lt-virtual, span-start)
 import text/lex as lex
 import text/show (nat-to-string)
 
@@ -1071,8 +1071,7 @@ is-decl-keyword w =
     || str-eq w "infixr" || str-eq w "rewrite" || str-eq w "target"
     || str-eq w "stage" || str-eq w "macro" || str-eq w "proof"
     || str-eq w "spec" || str-eq w "corec" || str-eq w "generate"
-    || str-eq w "contract" || str-eq w "upgrade" || str-eq w "machine"
-    || str-eq w "refines" || str-eq w "when"
+    || str-eq w "contract" || str-eq w "upgrade" || str-eq w "when"
 
 #[decreases(len - pos)]
 has-top-level-semicolon: Bytes -> Nat -> Nat -> Nat -> Bool

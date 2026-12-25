@@ -24,25 +24,24 @@ import cinch/parse/pragma (
   derive-marker-owner, hiding-items, import-alias, import-hiding-tail, import-items, import-mods
 )
 import cinch/parse/pragma (
-  is-represent-type-head, json-marker-owner, parse-contract, parse-csv-nonempty,
-  parse-data-or-family
+  is-represent-type-head, json-marker-owner, parse-csv-nonempty, parse-data-or-family
 )
 import cinch/parse/pragma (
-  liveness-attribute, parse-when-atoms, split-specialize-clause, when-attribute, wrap-derive-decl
+  parse-effect, parse-emitted-value, parse-field-declaration, parse-fields, parse-foreign
 )
 import cinch/parse/pragma (
-  parse-effect, parse-emitted-value, parse-field-declaration, parse-fields, parse-foreign,
-  parse-machine
-)
-import cinch/parse/pragma (
-  parse-marked-decl, parse-named-sig-or-eq, parse-opaque, parse-prop-decl, parse-record,
-  parse-refines
+  parse-marked-decl, parse-named-sig-or-eq, parse-opaque, parse-prop-decl, parse-record
 )
 import cinch/parse/pragma (
   parse-repr-justify, parse-rewrite, parse-sig-or-eq, parse-static, parse-type-or-family,
   parse-upgrade
 )
-import cinch/parse/retired (refuse-retired, retired-message, retired-span)
+import cinch/parse/pragma (
+  parse-when-atoms, split-specialize-clause, when-attribute, wrap-derive-decl
+)
+import cinch/parse/retired (
+  drop-retired-attributes, refuse-retired, retired-message, retired-span
+)
 import cinch/parse/token (
   Fix, PTBench, PTBenchOnly, PTErr, PTOGroup, PTOIgnore, PTOMeasurement, PTORetries, PTOSamples
 )
@@ -119,41 +118,44 @@ decls-loop-f fuel toks src fix acc =
     t : rest -> case lt-token t of
       TPunct p ->
         if p == ";" then decls-loop-f (fuel - 1) rest src fix acc
-        else if p == "}" then POk (finish-declarations fix acc) rest
+        else if p == "}" then POk (finish-declarations acc) rest
         else decl-step (fuel - 1) toks src fix acc
-      TAttr text -> (if string-strip text == "capability" then capability-decl (fuel - 1) (sp-of t) rest src fix acc
-        else case derive-attribute text of
-          Some res -> derive-attr-decl (fuel - 1) (sp-of t) res [] None False rest src fix acc
-          None -> case json-attribute text of
-            Some jres -> derive-attr-decl (fuel - 1) (sp-of t) (Ok []) [(sp-of t, jres)] None False rest src fix acc
-            None -> case hotpatch-attribute text of
-              Some hp -> hotpatch-decl (fuel - 1) (sp-of t) hp rest src fix acc
-              None -> case repr-arguments text of
-                Some args | (args == "unboxed") || args == "transparent" || args == "niche" -> wrapper-decl (fuel - 1) (sp-of t) args rest src fix acc
-                Some args | has-repr-item "unboxed" (string-split-on "," args) -> wrapper-decl (fuel - 1) (sp-of t) "unboxed" rest src fix
-                  ((DUnmodeled (sp-of t) "repr(unboxed) must appear on its own") : acc)
-                Some args | has-repr-item "niche" (string-split-on "," args) -> wrapper-decl (fuel - 1) (sp-of t) "niche" rest src fix
-                  ((DUnmodeled (sp-of t) "repr(niche) must appear on its own") : acc)
-                Some args | has-repr-item "transparent" (string-split-on "," args) -> wrapper-decl (fuel - 1) (sp-of t) "transparent" rest src fix
-                  ((DUnmodeled (sp-of t) "repr(transparent) combines with no other representation") : acc)
-                Some args | has-repr-item "value" (string-split-on "," args) -> wrapper-decl (fuel - 1) (sp-of t) args rest src fix acc
-                Some args | is-c-layout-repr (string-split-on "," args) -> wrapper-decl (fuel - 1) (sp-of t) args rest src fix acc
-                other -> (case static-attribute text of
-                  Some parsed -> static-attr-decl (fuel - 1) (sp-of t) None None None parsed rest src fix acc
-                  None -> (case inline-attribute text of
-                    Some (family, hint) -> function-hint-decl (fuel - 1) [(sp-of t, family, hint)] [] [] [] rest src fix acc
-                    None -> (case test-attribute text of
-                      Some item -> function-hint-decl (fuel - 1) [] [(sp-of t, item)] [] [] rest src fix acc
-                      None -> (case compile-fail-attribute text of
-                        Some cf -> function-hint-decl (fuel - 1) [] [] [(sp-of t, cf)] [] rest src fix acc
-                        None -> (case mutate-attribute text of
-                          Some ma -> function-hint-decl (fuel - 1) [] [] [] [(sp-of t, ma)] rest src fix acc
-                          None -> case when-attribute (sp-of t) text of
-                            Some wres -> when-attr-decl (fuel - 1) (sp-of t) wres rest src fix acc
-                            None -> meta-attr-decl (fuel - 1) (sp-of t) [text] rest src fix acc))))))
-      TEOF -> POk (finish-declarations fix acc) toks
+      TAttr text -> (case drop-retired-attributes toks of
+        Some (refusals, live) ->
+          decls-loop-f (fuel - 1) live src fix (map (\r -> DUnmodeled (retired-span r) (retired-message r)) refusals <> acc)
+        None -> if string-strip text == "capability" then capability-decl (fuel - 1) (sp-of t) rest src fix acc
+          else case derive-attribute text of
+            Some res -> derive-attr-decl (fuel - 1) (sp-of t) res [] None False rest src fix acc
+            None -> case json-attribute text of
+              Some jres -> derive-attr-decl (fuel - 1) (sp-of t) (Ok []) [(sp-of t, jres)] None False rest src fix acc
+              None -> case hotpatch-attribute text of
+                Some hp -> hotpatch-decl (fuel - 1) (sp-of t) hp rest src fix acc
+                None -> case repr-arguments text of
+                  Some args | (args == "unboxed") || args == "transparent" || args == "niche" -> wrapper-decl (fuel - 1) (sp-of t) args rest src fix acc
+                  Some args | has-repr-item "unboxed" (string-split-on "," args) -> wrapper-decl (fuel - 1) (sp-of t) "unboxed" rest src fix
+                    ((DUnmodeled (sp-of t) "repr(unboxed) must appear on its own") : acc)
+                  Some args | has-repr-item "niche" (string-split-on "," args) -> wrapper-decl (fuel - 1) (sp-of t) "niche" rest src fix
+                    ((DUnmodeled (sp-of t) "repr(niche) must appear on its own") : acc)
+                  Some args | has-repr-item "transparent" (string-split-on "," args) -> wrapper-decl (fuel - 1) (sp-of t) "transparent" rest src fix
+                    ((DUnmodeled (sp-of t) "repr(transparent) combines with no other representation") : acc)
+                  Some args | has-repr-item "value" (string-split-on "," args) -> wrapper-decl (fuel - 1) (sp-of t) args rest src fix acc
+                  Some args | is-c-layout-repr (string-split-on "," args) -> wrapper-decl (fuel - 1) (sp-of t) args rest src fix acc
+                  other -> (case static-attribute text of
+                    Some parsed -> static-attr-decl (fuel - 1) (sp-of t) None None None parsed rest src fix acc
+                    None -> (case inline-attribute text of
+                      Some (family, hint) -> function-hint-decl (fuel - 1) [(sp-of t, family, hint)] [] [] [] rest src fix acc
+                      None -> (case test-attribute text of
+                        Some item -> function-hint-decl (fuel - 1) [] [(sp-of t, item)] [] [] rest src fix acc
+                        None -> (case compile-fail-attribute text of
+                          Some cf -> function-hint-decl (fuel - 1) [] [] [(sp-of t, cf)] [] rest src fix acc
+                          None -> (case mutate-attribute text of
+                            Some ma -> function-hint-decl (fuel - 1) [] [] [] [(sp-of t, ma)] rest src fix acc
+                            None -> case when-attribute (sp-of t) text of
+                              Some wres -> when-attr-decl (fuel - 1) (sp-of t) wres rest src fix acc
+                              None -> meta-attr-decl (fuel - 1) (sp-of t) [text] rest src fix acc))))))
+      TEOF -> POk (finish-declarations acc) toks
       _ -> decl-step (fuel - 1) toks src fix acc
-    [] -> POk (finish-declarations fix acc) []
+    [] -> POk (finish-declarations acc) []
 
 finalize-hotpatch-decl: Span -> Result String HotpatchSpec -> Decl -> List Decl -> List Decl
 finalize-hotpatch-decl site hp d acc = case hp of
@@ -213,82 +215,9 @@ meta-attr-marker-owner = "__cinch_meta_attr__"
 submodule-marker-owner: String
 submodule-marker-owner = "__cinch_submodule__"
 
--- Keep the named predicate in the program. The model checker evaluates the
--- same function as callers do, through the ordinary contract elaborator.
-machine-property: List (String, Fix) -> Span -> String -> List String -> Decl -> List Decl -> Option Decl
-machine-property fix site attr modifiers d declarations =
-  let property = attribute-argument "invariant" attr
-      live = attribute-argument "liveness" attr
-      deadlock = attribute-argument "deadlock-free" attr
-      refinement = attribute-argument "refines" attr
-      bad = DUnmodeled site "expected a machine property signature"
-  in case (property, live, deadlock, refinement) of
-    (None, None, None, None) -> case (attribute-argument "stable" attr, modifiers, d) of
-      (Some machine, [], DSig _ name (TFun _ _ _)) -> Some (DContract site "stability" name machine [ContractFormula site "stable" (EVar site name)])
-      (Some _, _, _) -> Some bad
-      _ -> None
-    other -> Some (case d of
-      DSig _ name (TFun _ domain _) -> case (other, modifiers) of
-        ((Some machine, _, _, _), []) -> DContract site "safety" name machine [ContractFormula site "always" (EVar site name)]
-        ((_, Some argument, _, _), []) -> case liveness-attribute site name argument fix of
-          Some (machine, clauses) -> DContract site "liveness" name machine clauses
-          None -> DUnmodeled site "`#[liveness(...)]` names its machine, then the clauses `to`, `assume`, `fair`, `strong_fair`, `fair_each` and `strong_fair_each`"
-        ((_, _, Some machine, _), []) -> DContract site "safety" name machine [ContractDeadlockFree site "deadlock_free"]
-        ((_, _, _, Some target), rest) -> case (domain, rest) of
-          (TName _ state, []) -> machine-view site declarations state target name None
-          (TName _ state, [measure]) -> case attribute-argument "measure" measure of
-            Some rank -> machine-view site declarations state target name (Some (EVar site rank))
-            None -> bad
-          _ -> bad
-        _ -> bad
-      _ -> bad)
-
--- `#[recurrence(M, fair = [...])]` on a machine of this block states
--- `recur (P)`. The same attribute naming a definition is the depth-bound
--- form and is left to that reading. The hint carries the target, then the
--- whole argument on a second line when clauses follow the target.
-recurrence-hint: List (String, Fix) -> Span -> String -> String -> List Decl -> Decl
-recurrence-hint fix site name value declarations =
-  let written = string-drop 11 value
-      (target, argument) = case string-index-of "\n" written of
-        Some cut -> (string-take cut written, string-drop (nat-to-u64-clamped (u64-to-nat-clamped cut + 1)) written)
-        None -> (written, written)
-      names-machine = any (\item -> case item of DMachine _ declared _ -> declared == target; _ -> False) declarations
-      leads = any (\clause -> case clause of ContractLeadsTo _ _ _ _ -> True; _ -> False)
-      recur = map (\clause -> case clause of
-        ContractFormula at "eventually" body -> ContractFormula at "recur" body
-        other -> other)
-  in if not names-machine then DInlineHint site name (Ok ("recurrence:" <> target))
-  else case liveness-attribute site name argument fix of
-    Some (machine, clauses) | not (leads clauses) -> DContract site "recurrence" name machine (recur clauses)
-    Some _ -> DUnmodeled site "`#[recurrence(...)]` takes no `to` clause: its formula is `[]<> P` (P recurs on every fair run), not `P ~> Q` (use `#[liveness(M, to = Q)]` for leads-to)"
-    None -> DUnmodeled site "`#[recurrence(...)]` names its machine, then the clauses `assume`, `fair`, `strong_fair`, `fair_each` and `strong_fair_each`"
-
-machine-view: Span -> List Decl -> String -> String -> String -> Option Expr -> Decl
-machine-view site declarations state target name rank =
-  let matches = filter-map (\item -> case item of
-        DMachine _ machine (MkMachineSyntax (TName _ ty) _ _ _ _ _ _ _) | ty == state -> Some machine
-        _ -> None) declarations
-  in case matches of
-    [machine] -> DRefines site machine (MkRefinesSyntax target (EVar site name) rank)
-    _ -> DUnmodeled site "a refinement view needs exactly one concrete machine with its domain type"
-
--- Resolve a view against all machines in the block, including later ones.
-finish-declarations: List (String, Fix) -> List Decl -> List Decl
-finish-declarations fix declarations =
+finish-declarations: List Decl -> List Decl
+finish-declarations declarations =
   let add = \acc item -> case item of
-        DGeneratedGroup site owner attr body | owner == meta-attr-marker-owner ->
-          let attach = \mods d -> case machine-property fix site attr mods d declarations of
-                Some property -> d : property : acc
-                None -> item : acc
-          in case decls-of body of
-            [DGeneratedGroup _ nested modifier inner] | nested == meta-attr-marker-owner -> case decls-of inner of
-              [d] -> attach [modifier] d
-              _ -> item : acc
-            [d] -> attach [] d
-            _ -> item : acc
-        DInlineHint site name (Ok value) | string-starts-with "recurrence:" value ->
-          recurrence-hint fix site name value declarations : acc
         DForeign site "import" abi symbol name written -> case written of
           TApp _ (TName _ "Thunk") (TArg _ row (TArg _ result (TArgsEnd _))) ->
             nullary-foreign-import site abi symbol name row result written <> acc
@@ -695,19 +624,19 @@ function-hint-decl fuel hints tests cfs muts toks src fix acc =
     t : rest -> if lt-virtual t && is-punct-t (lt-token t) ";" then function-hint-decl (fuel - 1) hints tests cfs muts rest src fix acc else
       (case lt-token t of
         TAttr text -> (case inline-attribute text of
-          Some (family, value) -> function-hint-decl (fuel - 1) ((sp-of t, family, value) : hints) tests cfs muts rest src fix acc
-          None -> (case test-attribute text of
-            Some item -> function-hint-decl (fuel - 1) hints ((sp-of t, item) : tests) cfs muts rest src fix acc
-            None -> (case compile-fail-attribute text of
-              Some cf -> function-hint-decl (fuel - 1) hints tests ((sp-of t, cf) : cfs) muts rest src fix acc
-              None -> (case mutate-attribute text of
-                Some ma -> function-hint-decl (fuel - 1) hints tests cfs ((sp-of t, ma) : muts) rest src fix acc
-                None ->
-                  let lint-only = case (tests, cfs, muts) of
-                        ([], [], []) -> all (\item -> case item of (_, fam, _) -> fam == "allow" || fam == "deny") hints
-                        other -> False in
-                  if lint-only then decls-loop-f (fuel - 1) toks src fix (attach-bad-target-hints hints acc)
-                  else decls-loop-f (fuel - 1) toks src fix ((DInlineHint (sp-of t) "" (Err "expected a function declaration after a function hint")) : acc)))))
+            Some (family, value) -> function-hint-decl (fuel - 1) ((sp-of t, family, value) : hints) tests cfs muts rest src fix acc
+            None -> (case test-attribute text of
+              Some item -> function-hint-decl (fuel - 1) hints ((sp-of t, item) : tests) cfs muts rest src fix acc
+              None -> (case compile-fail-attribute text of
+                Some cf -> function-hint-decl (fuel - 1) hints tests ((sp-of t, cf) : cfs) muts rest src fix acc
+                None -> (case mutate-attribute text of
+                  Some ma -> function-hint-decl (fuel - 1) hints tests cfs ((sp-of t, ma) : muts) rest src fix acc
+                  None ->
+                    let lint-only = case (tests, cfs, muts) of
+                          ([], [], []) -> all (\item -> case item of (_, fam, _) -> fam == "allow" || fam == "deny") hints
+                          other -> False in
+                    if lint-only then decls-loop-f (fuel - 1) toks src fix (attach-bad-target-hints hints acc)
+                    else decls-loop-f (fuel - 1) toks src fix ((DInlineHint (sp-of t) "" (Err "expected a function declaration after a function hint")) : acc)))))
         other -> (case parse-decl-recover-f (fuel - 1) toks src fix of
           POk d tail ->
             let with-hints = (case hints of
@@ -875,14 +804,6 @@ parse-decl fuel toks src fix =
         (case parse-conditional-decl (fuel - 1) toks src fix of
           POk decl tail -> POk decl tail
           PBad -> parse-sig-or-eq toks src fix)
-        else if s == "machine" then
-        (case parse-machine toks src fix of
-          POk decl tail -> POk decl tail
-          PBad -> parse-sig-or-eq toks src fix)
-        else if s == "refines" then
-        (case parse-refines toks src fix of
-          POk decl tail -> POk decl tail
-          PBad -> parse-sig-or-eq toks src fix)
         else if s == "static" then
         (case parse-static (sp-of t) rest src fix of
           POk decl tail -> POk decl tail
@@ -981,7 +902,6 @@ decl-by-word fuel w toks src fix =
       PBad -> PBad)
     other -> parse-marked-decl DCorec toks src fix)
   else if w == "generate" then parse-generate-decl (fuel - 1) toks src fix
-  else if w == "contract" then parse-contract toks src fix
   else if w == "upgrade" then parse-upgrade toks src fix
   else if w == "infix" then parse-fixity toks
   else if w == "infixl" then parse-fixity toks

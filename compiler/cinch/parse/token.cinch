@@ -1067,7 +1067,6 @@ is-compile-fail-category w = case w of
   "ownership" -> True
   "refinement" -> True
   "proof" -> True
-  "model" -> True
   "law" -> True
   "no_alloc" -> True
   "jpl" -> True

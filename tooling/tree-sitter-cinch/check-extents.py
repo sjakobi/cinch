@@ -21,7 +21,7 @@ from pathlib import Path
 # `tree-sitter parse` prints `(kind [l1, c1] - [l2, c2])` with 0-based rows and
 # columns. Layout tokens are scanner-inserted and zero-width by design.
 ZERO_WIDTH_OK = {"declaration_block", "signature_block", "instance_block",
-                 "field_block", "operation_block", "machine_block",
+                 "field_block", "operation_block",
                  "handler_block", "alternative_block", "do_block",
                  "local_block", "prim_body_block", "type_family_equation_block"}
 

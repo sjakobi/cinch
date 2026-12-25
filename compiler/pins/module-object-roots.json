@@ -68,6 +68,12 @@
         "symbol": "cinch/bytes-content.bytes-view-json"
       }
     ],
+    "cinch/core/eval/types": [
+      {
+        "classes": "O",
+        "symbol": "cinch/core/eval/types.split-at-nat"
+      }
+    ],
     "cinch/core/ops": [
       {
         "classes": "O",
@@ -552,12 +558,6 @@
       {
         "classes": "O",
         "symbol": "cinch/structural-document.structural-document"
-      }
-    ],
-    "cinch/temporal-mc/types": [
-      {
-        "classes": "O",
-        "symbol": "cinch/temporal-mc/types.split-at-nat"
       }
     ],
     "cinch/tv/llvm": [

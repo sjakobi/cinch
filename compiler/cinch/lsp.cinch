@@ -18,12 +18,12 @@
 
 import algebra/semigroup
 import cinch/ast (
-  DClass, DCodata, DContract, DCorec, DData, DDataFamily, DDataInstance, DEffect, DForeign, DFun,
-  DInstance, DLaw, DMachine, DMethod, DOpaque, DPrim, DProof, DProp, DRecord, DRefine, DSig, DSpec,
-  DTypeFamily, Decl, Module, Program, TApp, TExists, TForall, TFun, TFunEff, TIndex, TIndexLambda,
-  TInfix, TList, TName, TNegate, TNoKind, TProj, TQuantifier, TQuantifiersEnd, TRefined, TRow,
-  TSigma, TStrLit, TTuple, TUnmodeled, TUsageArrow, TUsing, TypeExpr, TypeParam, decls-of,
-  module-decls, module-name-index, type-args-of, type-bounds-of
+  DClass, DCodata, DCorec, DData, DDataFamily, DDataInstance, DEffect, DForeign, DFun, DInstance,
+  DLaw, DMethod, DOpaque, DPrim, DProof, DProp, DRecord, DRefine, DSig, DSpec, DTypeFamily, Decl,
+  Module, Program, TApp, TExists, TForall, TFun, TFunEff, TIndex, TIndexLambda, TInfix, TList,
+  TName, TNegate, TNoKind, TProj, TQuantifier, TQuantifiersEnd, TRefined, TRow, TSigma, TStrLit,
+  TTuple, TUnmodeled, TUsageArrow, TUsing, TypeExpr, TypeParam, decls-of, module-decls,
+  module-name-index, type-args-of, type-bounds-of
 )
 import cinch/check (check-and-retain)
 import cinch/contracts (interface-fixity-headers, interface-headers)
@@ -49,7 +49,6 @@ import cinch/lsp/meta (
   meta-hover-json, meta-incoming-calls-json, meta-inlay-hints-json, meta-lsp-diagnostics-json,
   meta-outgoing-calls-json, meta-prepare-call-hierarchy-json
 )
-import cinch/lsp/model (inspect-lsp-machines, model-hover-md)
 import cinch/lsp/surface (Surface, generated-name, named-type, slot-labels, surface-items)
 import cinch/parallel (parse-nat-word)
 import cinch/parse (parse-program, parse-program-with-index)
@@ -66,7 +65,6 @@ import cinch/report (Diagnostic)
 import cinch/resolve (resolve-program-with)
 import cinch/soa/index (nat-to-u64-clamped, u64-to-nat-clamped)
 import cinch/stage (expand-stages-with-report, explain-expansion-errors)
-import cinch/temporal-mc/types (McMachineReport)
 import cinch/type (Requirement, Scheme, scheme-body, scheme-params, scheme-requirements)
 import cinch/type/pretty (display-type-text)
 import cinch/type/syntax (Quant)
@@ -158,12 +156,11 @@ data LspState = {
   lsp-defs: list/List SymDef,
   lsp-schemes: HashMap String String,
   lsp-fingerprints: HashMap String (String, String),
-  lsp-machines: list/List McMachineReport,
   lsp-shutdown: Bool,
 }
 empty-lsp-state: list/List LoadedInterface -> Bool -> LspState
 empty-lsp-state ifaces explicit =
-  LspState "" "" ifaces explicit [] [] [] [] hash-map/empty hash-map/empty [] False
+  LspState "" "" ifaces explicit [] [] [] [] hash-map/empty hash-map/empty False
 
 -- ------------------------------------------------------------- JSON helpers
 
@@ -792,8 +789,6 @@ index-decl-defs mod-name bands d acc = case d of
   DProof _ inner -> index-decl-defs mod-name bands inner acc
   DSpec _ inner -> index-decl-defs mod-name bands inner acc
   DCorec _ inner -> index-decl-defs mod-name bands inner acc
-  DMachine sp name _ -> push-def sp mod-name name 7 "class" "machine" bands acc
-  DContract sp kind name subject _ -> push-def sp mod-name name 3 "function" (concat-all [kind, " contract for ", subject]) bands acc
   other -> acc
 
 push-def: Span -> String -> String -> Nat -> String -> String -> list/List FileBand -> list/List SymDef -> list/List SymDef
@@ -955,7 +950,7 @@ reanalyze st =
       ifaces = st.lsp-interfaces
       base-schemes = index-interface-schemes ifaces hash-map/empty
   in case docs of
-    [] -> LspState (st.lsp-root-uri) (st.lsp-root-path) ifaces (st.lsp-explicit-ifaces) [] [] [] [] base-schemes (st.lsp-fingerprints) [] (st.lsp-shutdown)
+    [] -> LspState (st.lsp-root-uri) (st.lsp-root-path) ifaces (st.lsp-explicit-ifaces) [] [] [] [] base-schemes (st.lsp-fingerprints) (st.lsp-shutdown)
     _ : _ ->
       let (bundle-text, bands) = build-bundle docs in
       let bundle-bytes = to-bytes bundle-text
@@ -963,18 +958,17 @@ reanalyze st =
       in case parse-program-with-index "<workspace>" bundle-bytes fix-headers of
         Failed bundle ->
           let diags = diags-from-parse-errors bands (bundle-errors bundle) in
-          LspState (st.lsp-root-uri) (st.lsp-root-path) ifaces (st.lsp-explicit-ifaces) docs diags [] [] base-schemes (st.lsp-fingerprints) [] (st.lsp-shutdown)
+          LspState (st.lsp-root-uri) (st.lsp-root-path) ifaces (st.lsp-explicit-ifaces) docs diags [] [] base-schemes (st.lsp-fingerprints) (st.lsp-shutdown)
         Parsed prog _ ->
           let defs = source-defs docs (index-program-defs (prog.modules) bands [])
               resolve-fn = \input -> resolve-program-with input ifaces
           in case expand-stages-with-report check-and-retain resolve-fn (\_ -> interface-headers ifaces) prog of
             Err exp-errs ->
               let diags = map (diag-from-compiler bands) (explain-expansion-errors prog exp-errs) in
-              LspState (st.lsp-root-uri) (st.lsp-root-path) ifaces (st.lsp-explicit-ifaces) docs diags [] defs base-schemes (st.lsp-fingerprints) [] (st.lsp-shutdown)
+              LspState (st.lsp-root-uri) (st.lsp-root-path) ifaces (st.lsp-explicit-ifaces) docs diags [] defs base-schemes (st.lsp-fingerprints) (st.lsp-shutdown)
             Ok (expanded, _) ->
               let (resolved, res-errs) = resolve-program-with expanded ifaces in
               let elab = elaborate-for-lsp ifaces "cinch" resolved in
-              let machines = case res-errs of [] -> inspect-lsp-machines ifaces resolved; _ -> [] in
               let elab-errs = explain-expansion-errors expanded (elab.errors) in
               let raw-diags = case res-errs of
                     _ : _ ->
@@ -987,7 +981,7 @@ reanalyze st =
                   goals = sort-by compare-located-goal (unband-goals bands (elaboration-proof-goals elab))
                   diags = err-diags <> todo-warnings-from-goals goals err-diags
                   schemes = prefer-written defs (index-checked-schemes (slot-labels (elaboration-declarations elab)) (elaboration-all-bindings elab) base-schemes)
-              in LspState (st.lsp-root-uri) (st.lsp-root-path) ifaces (st.lsp-explicit-ifaces) docs diags goals defs schemes (st.lsp-fingerprints) machines (st.lsp-shutdown)
+              in LspState (st.lsp-root-uri) (st.lsp-root-path) ifaces (st.lsp-explicit-ifaces) docs diags goals defs schemes (st.lsp-fingerprints) (st.lsp-shutdown)
 
 -- ---------------------------------------------------------- goal queries
 
@@ -1133,33 +1127,26 @@ hover-at st file line col =
         None -> JNull
         Some ident ->
           let bare = bare-ident ident in
-          case model-hover-md st.lsp-machines bare of
-            Some mmd ->
+          let scheme-opt = case find-def-by-name file ident st.lsp-defs of
+                Some d | d.def-file == file && d.def-sig /= "" -> Some d.def-sig
+                other -> case hash-map/lookup ident st.lsp-schemes of
+                  Some s -> Some s
+                  None -> case hash-map/lookup bare st.lsp-schemes of
+                    Some s -> Some s
+                    None -> case other of
+                      Some d | d.def-sig /= "" -> Some d.def-sig
+                      _ -> None in
+          case scheme-opt of
+            None -> JNull
+            Some sch ->
+              let shown = if string-starts-with "data " sch || string-starts-with "type " sch ||
+                                  string-starts-with "shape " sch || string-starts-with "effects " sch
+                              then sch else bare <> ": " <> sch
+                  md = concat-all ["```cinch\n", shown, "\n```"] in
               JObj "contents"
                 (JObj "kind" (JStr "markdown")
-                  (JObj "value" (JStr mmd) JObjEnd))
+                  (JObj "value" (JStr md) JObjEnd))
                 JObjEnd
-            None ->
-              let scheme-opt = case find-def-by-name file ident st.lsp-defs of
-                    Some d | d.def-file == file && d.def-sig /= "" -> Some d.def-sig
-                    other -> case hash-map/lookup ident st.lsp-schemes of
-                      Some s -> Some s
-                      None -> case hash-map/lookup bare st.lsp-schemes of
-                        Some s -> Some s
-                        None -> case other of
-                          Some d | d.def-sig /= "" -> Some d.def-sig
-                          _ -> None in
-              case scheme-opt of
-                None -> JNull
-                Some sch ->
-                  let shown = if string-starts-with "data " sch || string-starts-with "type " sch ||
-                                      string-starts-with "shape " sch || string-starts-with "effects " sch
-                                  then sch else bare <> ": " <> sch
-                      md = concat-all ["```cinch\n", shown, "\n```"] in
-                  JObj "contents"
-                    (JObj "kind" (JStr "markdown")
-                      (JObj "value" (JStr md) JObjEnd))
-                    JObjEnd
 
 definition-at: LspState -> String -> Nat -> Nat -> Json
 definition-at st file line col = case lookup file (st.lsp-docs) of
@@ -1558,12 +1545,12 @@ handle-message st body = case parse-json "<lsp>" body of
                           <> exe-cands
                           <> ["build/bootstrap/stage3/base.cpk", "../build/bootstrap/stage3/base.cpk", "base.cpk"]
                     try-load-first-interfaces candidates
-      let next = LspState root-uri root-path ifaces (st.lsp-explicit-ifaces) (st.lsp-docs) (st.lsp-diags) (st.lsp-goals) (st.lsp-defs) (index-interface-schemes ifaces hash-map/empty) (st.lsp-fingerprints) (st.lsp-machines) False
+      let next = LspState root-uri root-path ifaces (st.lsp-explicit-ifaces) (st.lsp-docs) (st.lsp-diags) (st.lsp-goals) (st.lsp-defs) (index-interface-schemes ifaces hash-map/empty) (st.lsp-fingerprints) False
       (next, [result-response id-opt initialize-result], False)
     else if method == "initialized" || method == "workspace/didChangeConfiguration" then
       (st, [], False)
     else if method == "shutdown" then
-      let next = LspState (st.lsp-root-uri) (st.lsp-root-path) (st.lsp-interfaces) (st.lsp-explicit-ifaces) (st.lsp-docs) (st.lsp-diags) (st.lsp-goals) (st.lsp-defs) (st.lsp-schemes) (st.lsp-fingerprints) (st.lsp-machines) True in
+      let next = LspState (st.lsp-root-uri) (st.lsp-root-path) (st.lsp-interfaces) (st.lsp-explicit-ifaces) (st.lsp-docs) (st.lsp-diags) (st.lsp-goals) (st.lsp-defs) (st.lsp-schemes) (st.lsp-fingerprints) True in
       (next, [result-response id-opt JNull], False)
     else if method == "exit" then
       (st, [], True)
@@ -1573,7 +1560,7 @@ handle-message st body = case parse-json "<lsp>" body of
       let text = case json-str "text" td of Some t -> t; None -> "" in
       let key = key-of-uri st uri
           fps1 = update-fingerprint key (lsp-semantic-fingerprint key text) (st.lsp-fingerprints)
-          st1 = LspState (st.lsp-root-uri) (st.lsp-root-path) (st.lsp-interfaces) (st.lsp-explicit-ifaces) (upsert-doc key text (st.lsp-docs)) (st.lsp-diags) (st.lsp-goals) (st.lsp-defs) (st.lsp-schemes) fps1 (st.lsp-machines) (st.lsp-shutdown)
+          st1 = LspState (st.lsp-root-uri) (st.lsp-root-path) (st.lsp-interfaces) (st.lsp-explicit-ifaces) (upsert-doc key text (st.lsp-docs)) (st.lsp-diags) (st.lsp-goals) (st.lsp-defs) (st.lsp-schemes) fps1 (st.lsp-shutdown)
       in if is-core-uri key then (st1, [publish-single-note st1 key text], False)
          else
            let st2 = reanalyze st1
@@ -1590,7 +1577,7 @@ handle-message st body = case parse-json "<lsp>" body of
       else
         let new-fp = lsp-semantic-fingerprint key text in
         let fps1 = update-fingerprint key new-fp (st.lsp-fingerprints) in
-        let st1 = LspState (st.lsp-root-uri) (st.lsp-root-path) (st.lsp-interfaces) (st.lsp-explicit-ifaces) (upsert-doc key text (st.lsp-docs)) (st.lsp-diags) (st.lsp-goals) (st.lsp-defs) (st.lsp-schemes) fps1 (st.lsp-machines) (st.lsp-shutdown) in
+        let st1 = LspState (st.lsp-root-uri) (st.lsp-root-path) (st.lsp-interfaces) (st.lsp-explicit-ifaces) (upsert-doc key text (st.lsp-docs)) (st.lsp-diags) (st.lsp-goals) (st.lsp-defs) (st.lsp-schemes) fps1 (st.lsp-shutdown) in
         if is-core-uri key then (st1, [publish-single-note st1 key text], False)
         else
           let same-semantic = case (hash-map/lookup key (st.lsp-fingerprints), new-fp) of
@@ -1606,7 +1593,7 @@ handle-message st body = case parse-json "<lsp>" body of
       let uri = extract-doc-uri params
           key = key-of-uri st uri
           fps1 = hash-map/delete key (st.lsp-fingerprints)
-          st1 = LspState (st.lsp-root-uri) (st.lsp-root-path) (st.lsp-interfaces) (st.lsp-explicit-ifaces) (remove-doc key (st.lsp-docs)) (st.lsp-diags) (st.lsp-goals) (st.lsp-defs) (st.lsp-schemes) fps1 (st.lsp-machines) (st.lsp-shutdown)
+          st1 = LspState (st.lsp-root-uri) (st.lsp-root-path) (st.lsp-interfaces) (st.lsp-explicit-ifaces) (remove-doc key (st.lsp-docs)) (st.lsp-diags) (st.lsp-goals) (st.lsp-defs) (st.lsp-schemes) fps1 (st.lsp-shutdown)
           st2 = reanalyze st1
       in (st2, [diagnostics-note uri []], False)
     else if method == "textDocument/hover" then
@@ -1825,7 +1812,7 @@ run-proof-state-cli manifest-opt extra-args =
                 None -> ([], False)
           case loaded-pair of
             (ifaces, explicit) -> do
-              let st0 = LspState "" "" ifaces explicit [(file-path, src)] [] [] [] hash-map/empty hash-map/empty [] False
+              let st0 = LspState "" "" ifaces explicit [(file-path, src)] [] [] [] hash-map/empty hash-map/empty False
               let st1 = reanalyze st0
               let matched = filter-goals-line (parsed.ps-line) (st1.lsp-goals)
               case parsed.ps-json of

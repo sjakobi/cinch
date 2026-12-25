@@ -13,5 +13,4 @@
   (type_family_declaration)
   (instance_declaration)
   (effect_declaration)
-  (machine_declaration)
 ] @class.around

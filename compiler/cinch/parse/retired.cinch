@@ -13,7 +13,7 @@
 
 import algebra/semigroup
 import cinch/ast
-import cinch/parse/token (Fix, is-word-t, list-start-span, slice-src)
+import cinch/parse/token (Fix, con-name-p, is-word-t, list-start-span, slice-src)
 import cinch/parse/type (PBad, POk, Ps, is-colon-t, is-punct-t, sp-of)
 import cinch/report
 import data/bool
@@ -32,8 +32,9 @@ import text/lex (
   TProjDot, TPunct, TQualSlash, TStr, TTickName, TTickType, TVar, TWord, Token, lt-token,
   lt-virtual, span-col, span-end, span-start
 )
+import text/scan (string-split-on, string-strip)
 
-export refuse-retired, retired-message, retired-span
+export drop-retired-attributes, refuse-retired, retired-message, retired-span
 
 -- A refusal: the retired form's span and the message naming it and its
 -- replacement.
@@ -72,8 +73,10 @@ refuse-word sp w rest =
   else if w == "target" then Some (MkRetired sp "`target rewrite` is retired: put `#[rewrite]` on the equality lemma")
   else if w == "when" then Some (MkRetired sp "`when` is retired: write `#[when(<condition>)]` on the declaration")
   else if w == "upgrade" then Some (MkRetired sp "`upgrade` is retired: write `#[hotpatch(...)]` on the declaration")
-  else if w == "contract" then Some (MkRetired sp "`contract` is retired: write `#[invariant]`, `#[liveness]`, `#[deadlock-free]` or `#[measure]`")
-  else if w == "refines" then Some (MkRetired sp "`refines` is retired: write `#[refines(...)]` on the declaration")
+  else if w == "machine" && names-type rest then
+    Some (MkRetired sp ("`machine` is retired: " <> machine-replacement))
+  else if w == "refines" && names-type rest || w == "contract" && names-contract rest then
+    Some (MkRetired sp ("`" <> w <> "` is retired with `machine`: " <> machine-replacement))
   else if w == "implicit" then
     (case rest of
       n : more -> if is-word-t (lt-token n) "instance" then
@@ -86,6 +89,62 @@ refuse-word sp w rest =
   else if w == "data" then refuse-family sp "data" rest
   else if w == "import" then refuse-import-data sp rest
   else None
+
+-- `machine`, `refines` and `contract` are ordinary names elsewhere: only the
+-- old declaration heads are refused.
+names-type: List LToken -> Bool
+names-type toks = case toks of
+  t : _ -> case lt-token t of
+    TCon _ -> True
+    _ -> False
+  [] -> False
+
+-- `contract kind name for subject`.
+names-contract: List LToken -> Bool
+names-contract toks = case toks of
+  _ : _ : t : _ -> case lt-token t of
+    TVar w -> w == "for"
+    _ -> False
+  _ -> False
+
+-- What the refusals of `machine` and its attributes point to.
+machine-replacement: String
+machine-replacement = "explore the step function in a test, see `effect/test/explore`"
+
+-- The refusal for an attribute that stated a property of a `machine`.
+-- `#[recurrence(f)]` on a recursive definition is live: its target is a
+-- lowercase name.
+retired-attribute: String -> Option String
+retired-attribute text = case string-split-on "(" text of
+  name : arguments ->
+    let family = string-strip name
+        targets-machine = case arguments of
+          first : _ -> (case string-split-on "," first of
+            target : _ -> con-name-p (string-strip target)
+            [] -> False)
+          [] -> False
+    in if elem family ["deadlock-free", "invariant", "liveness", "measure", "refines", "stable"]
+        || family == "recurrence" && targets-machine then
+      Some ("`#[" <> family <> "]` is retired with `machine`: " <> machine-replacement)
+      else None
+  [] -> None
+
+-- The attributes at the head of `toks` are checked together, so that a
+-- retired one is refused whichever attributes surround it. `None` when none
+-- is retired; otherwise the refusals, last first, and `toks` without them.
+drop-retired-attributes: List LToken -> Option (List Retired, List LToken)
+drop-retired-attributes toks = case toks of
+  t : rest -> case lt-token t of
+    TAttr text -> case (retired-attribute text, drop-retired-attributes rest) of
+      (Some message, Some (refusals, live)) -> Some (refusals <> [MkRetired (sp-of t) message], live)
+      (Some message, None) -> Some ([MkRetired (sp-of t) message], rest)
+      (None, Some (refusals, live)) -> Some (refusals, t : live)
+      (None, None) -> None
+    TPunct ";" | lt-virtual t -> case drop-retired-attributes rest of
+      Some (refusals, live) -> Some (refusals, t : live)
+      None -> None
+    _ -> None
+  [] -> None
 
 -- `import data "file"`: the retired form of a snapshot.
 refuse-import-data: Span -> List LToken -> Option Retired

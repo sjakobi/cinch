@@ -844,41 +844,6 @@ rename-decl home visible declarations methods d = case d of
   DMacro s body -> ([], fail s "a macro declaration requires compile-time expansion")
   DStage s body -> ([], fail s "a stage declaration requires compile-time checking")
   DGenerate s actions -> ([], fail s "a generate block requires compile-time expansion")
-  -- A temporal contract attaches to a definition of its own module (core
-  -- specification section 10). Its formulas are specification notation
-  -- over that definition's parameters, so the contract's clauses resolve
-  -- in the scope the definition's own first clause binds: the same names
-  -- the body uses, renamed the same way. The target keeps its bare
-  -- spelling (the checker looks the definition up by it), the contract's
-  -- own name is not a global (nothing refers to it), and a contract that
-  -- names no definition of this module is refused here rather than
-  -- silently dropped.
-  DContract s keyword name subject clauses ->
-    if not (defines-value subject declarations || defines-machine subject declarations) then
-      ([], fail s (cat ["the temporal contract `", name, "` names no definition `", home, ".", subject, "`: a contract attaches to a definition or machine of its own module that the checker elaborates (core specification section 10)"]))
-    else case rename-contract-clauses visible (contract-scope subject declarations) clauses of
-      (renamed, errors) -> ([DContract s keyword name (global-name home subject) renamed], errors)
-  DMachine s name (MkMachineSyntax state-ty init-expr actions fair sf sym max-st obs) ->
-    let state-r = rename-type visible list/Nil state-ty in
-    let (init-r, init-errs) = rename-expr visible list/Nil init-expr in
-    let (actions-r, act-errs) = rename-visible-names s visible "machine action" actions in
-    let (fair-r, fair-errs) = rename-visible-names s visible "machine fairness action" fair in
-    let (sf-r, sf-errs) = rename-visible-names s visible "machine strong-fairness action" sf in
-    let (sym-r, sym-errs) = rename-visible-names s visible "machine symmetry type" sym in
-    let (obs-r, obs-errs) = (case obs of
-      None -> (None, list/Nil)
-      Some expr -> (case rename-expr visible list/Nil expr of (e, errs) -> (Some e, errs))) in
-    ([DMachine s (global-name home name) (MkMachineSyntax state-r init-r actions-r fair-r sf-r sym-r max-st obs-r)],
-      init-errs <> act-errs <> fair-errs <> sf-errs <> sym-errs <> obs-errs)
-  DRefines s concrete (MkRefinesSyntax abstract view-expr measure-opt) ->
-    let c-err = (if defines-machine concrete declarations then list/Nil else fail s (cat ["refinement names unknown concrete machine `", home, ".", concrete, "`"])) in
-    let a-err = (if defines-machine abstract declarations then list/Nil else fail s (cat ["refinement names unknown abstract machine `", home, ".", abstract, "`"])) in
-    let (view-r, view-errs) = rename-expr visible list/Nil view-expr in
-    let (measure-r, measure-errs) = (case measure-opt of
-      None -> (None, list/Nil)
-      Some expr -> (case rename-expr visible list/Nil expr of (e, errs) -> (Some e, errs))) in
-    ([DRefines s (global-name home concrete) (MkRefinesSyntax (global-name home abstract) view-r measure-r)],
-      c-err <> a-err <> view-errs <> measure-errs)
   DUpgrade s (MkUpgradeSyntax old-name new-name mig-opt rb-opt rel-opt strat-opt) ->
     let (old-r, old-errs) = (case visible-lookup old-name visible of
       Some b -> ((binding-symbol b), list/Nil)
@@ -925,8 +890,8 @@ rename-decl home visible declarations methods d = case d of
     Ok value ->
       if string-starts-with "recurrence:" value then
         let target = string-drop 11 value in
-        if not (defines-value target declarations || defines-machine target declarations) then
-          ([], fail s (cat ["E-RECURRENCE-NOT-FOUND: `#[recurrence(", target, ")]` on `", home, ".", name, "` names neither a machine nor a recursive definition checked in this build"]))
+        if not (defines-value target declarations) then
+          ([], fail s (cat ["E-RECURRENCE-NOT-FOUND: `#[recurrence(", target, ")]` on `", home, ".", name, "` names no recursive definition checked in this build"]))
         else ([DInlineHint s (global-name home name) (Ok ("recurrence:" <> global-name home target))], [])
       else ([DInlineHint s (global-name home name) hint], []))
   DUnrollHint s name hint -> (case hint of
@@ -972,79 +937,13 @@ rename-mutation-targets sp visible rows = case rows of
     (symbol, errors) -> case rename-mutation-targets sp visible rest of (more, others) -> (JArr (JStr symbol) more, errors <> others)
   other -> (JArrEnd, fail sp "malformed compiler-private mutation target list")
 
--- Whether this module declares a value of `name` a contract can attach to:
--- a signature or an equation. Anything else declares a name a temporal
--- contract has no transitions to claim over.
+-- Whether this module declares a value of `name`: a signature or an equation.
 defines-value: String -> list/List Decl -> Bool
 defines-value name declarations = case declarations of
   [] -> False
   (DSig s actual ty) : rest -> name == actual || defines-value name rest
   (DFun s actual clauses) : rest -> name == actual || defines-value name rest
   other : rest -> defines-value name rest
-
-defines-machine: String -> list/List Decl -> Bool
-defines-machine name declarations = case declarations of
-  list/Nil -> False
-  list/Cons (DMachine s actual syntax) rest -> name == actual || defines-machine name rest
-  list/Cons other rest -> defines-machine name rest
-
-rename-visible-names: Span -> Visible -> String -> list/List String -> (list/List String, list/List Diagnostic)
-rename-visible-names sp visible role names = case names of
-  list/Nil -> (list/Nil, list/Nil)
-  list/Cons name rest -> case rename-visible-names sp visible role rest of
-    (more, errors) -> case visible-lookup name visible of
-      Some binding -> (list/Cons (binding-symbol binding) more, errors)
-      None -> (list/Cons name more, fail sp (cat ["unknown ", role, " `", name, "`"]) <> errors)
-
--- The scope a contract's formulas read: the target definition's
--- parameters, named by the pattern variables of its first clause (core
--- specification section 10: the formulas are specification notation over
--- the definition's own parameters, so a name the body binds means the same
--- thing in the formula).
-contract-scope: String -> list/List Decl -> list/List String
-contract-scope subject declarations = case declarations of
-  [] -> []
-  (DFun s name clauses) : rest -> if subject == name then first-clause-names clauses else contract-scope subject rest
-  other : rest -> contract-scope subject rest
-
-first-clause-names: list/List (list/List Pat, Expr) -> list/List String
-first-clause-names clauses = case clauses of
-  [] -> []
-  (patterns, body) : rest -> patterns-names patterns
-
--- A liveness formula names a finite structured-concurrency obligation,
--- not a value: `joined`, `cleanup` and `fair_handoff` stay as written.
-claim-word: Expr -> Bool
-claim-word body = case body of
-  EVar s word -> word == "joined" || word == "cleanup" || word == "fair_handoff"
-  other -> False
-
-rename-contract-clauses: Visible -> list/List String -> list/List ContractClause -> (list/List ContractClause, list/List Diagnostic)
-rename-contract-clauses visible locals clauses = case clauses of
-  [] -> ([], [])
-  first : rest -> case first of
-    ContractFormula s op body -> if claim-word body then
-        (case rename-contract-clauses visible locals rest of
-          (others, more) -> ((ContractFormula s op body) : others, more))
-      else case rename-expr visible locals body of
-        (renamed, errors) -> case rename-contract-clauses visible locals rest of
-          (others, more) -> ((ContractFormula s op renamed) : others, errors <> more)
-    ContractLeadsTo s op lhs rhs ->
-      let (lhs-r, e1) = rename-expr visible locals lhs in
-      let (rhs-r, e2) = rename-expr visible locals rhs in
-      (case rename-contract-clauses visible locals rest of
-        (others, more) -> ((ContractLeadsTo s op lhs-r rhs-r) : others, e1 <> e2 <> more))
-    ContractDeadlockFree s op -> case rename-contract-clauses visible locals rest of
-      (others, more) -> ((ContractDeadlockFree s op) : others, more)
-    ContractAssume s body -> case rename-expr visible locals body of
-      (renamed, errors) -> case rename-contract-clauses visible locals rest of
-        (others, more) -> ((ContractAssume s renamed) : others, errors <> more)
-    ContractAssumed s text -> case rename-contract-clauses visible locals rest of
-      (others, more) -> ((ContractAssumed s text) : others, more)
-    ContractAssumeFair s strong actions ->
-      let (actions-r, act-errs) = rename-visible-names s visible "contract fairness action" actions in
-      (case rename-contract-clauses visible locals rest of
-        (others, more) -> ((ContractAssumeFair s strong actions-r) : others, act-errs <> more))
 
 is-verify-justification: RewriteJustification -> Bool
 is-verify-justification evidence = case evidence of

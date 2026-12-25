@@ -519,8 +519,6 @@ decl-refusal fns ds d = case d of
   DMacro s body -> [diag s "a macro declaration requires compile-time expansion"]
   DStage s body -> [diag s "a stage declaration requires compile-time checking"]
   DGenerate s actions -> [diag s "a generate block requires compile-time expansion"]
-  -- A contract emits no code: it is a claim about the definition it
-  -- names, verified before lowering.
   DWrapperLayout s name repr label -> []
   DCapability s name -> []
   DTypeSlots s name ps defaults -> []
@@ -533,9 +531,6 @@ decl-refusal fns ds d = case d of
   DBenchAttr s name bspec -> []
   DCompileFailAttr s name cfspec -> []
   DMutateAttr s name mspec -> []
-  DContract s keyword name subject clauses -> []
-  DMachine s name syntax -> []
-  DRefines s concrete syntax -> []
   DUpgrade s syntax -> []
   DHotpatch s hspec -> []
   -- A target-selected declaration lowers as the declaration it wraps;

@@ -35,7 +35,6 @@ import cinch/lint/cli (run-lint-cli)
 import cinch/lsp (run-lsp, run-proof-state-cli)
 import cinch/meta/cli (run-meta-cli)
 import cinch/meta/fix (run-fix-cli)
-import cinch/model-cli (run-model-cli)
 import cinch/parallel (
   CompileStrategy, CompileTuning, Latency, Release, Throughput, apply-worker-budget,
   parse-compile-strategy, parse-nat-word, tuning-with-proof-cache
@@ -274,7 +273,6 @@ data Subcommand
   | SubMutate: core/List String -> Subcommand
   | SubLsp: core/List String -> Subcommand
   | SubProofState: core/List String -> Subcommand
-  | SubModel: core/List String -> Subcommand
   | SubStage4: core/List String -> Subcommand
   | SubVerifyPrims: core/List String -> Subcommand
   | SubCore: core/List String -> Subcommand
@@ -365,7 +363,6 @@ split-cli ws acc check-plat = case ws of
     "mutate" -> Some (reverse acc, check-plat, SubMutate rest)
     "lsp" -> Some (reverse acc, check-plat, SubLsp rest)
     "proof-state" -> Some (reverse acc, check-plat, SubProofState rest)
-    "model" -> Some (reverse acc, check-plat, SubModel rest)
     "serve" -> Some (reverse acc, check-plat, SubStage4 ("serve" : rest))
     "--serve" -> Some (reverse acc, check-plat, SubServeDaemon rest)
     "stage4" -> Some (reverse acc, check-plat, SubStage4 rest)
@@ -680,7 +677,6 @@ cli-help-text =
   <> "  mutate [OPTIONS...] FILE               Run mutation testing ('cinch mutate --help')\n"
   <> "  lsp                                    Start language server\n"
   <> "  proof-state                            Inspect proof state\n"
-  <> "  model                                  Run state-machine model checker\n"
   <> "  serve                                  Start incremental build server\n"
   <> "  stage4                                 Run stage4 CLI commands\n"
   <> "  help [SUBCOMMAND]                      Show this help message\n"
@@ -792,8 +788,6 @@ run-ready-words norm-ws = case norm-ws of
                     run-lsp opts.manifest rest
                   SubProofState rest ->
                     run-proof-state-cli opts.manifest rest
-                  SubModel rest ->
-                    run-model-cli opts.manifest rest
                   SubStage4 rest -> do
                     res <- run-stage4-cli rest
                     case res of

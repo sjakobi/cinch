@@ -5,22 +5,23 @@
 -- sites. Names the resolver keeps local are recorded as binders of their
 -- top-level clause, so a rename can tell when a new spelling is captured.
 
-import data/hash-map as hash-map
 import algebra/semigroup ((<>))
 import cinch/library
 import data/bool as bool
 import data/char as char
-import data/string as string
-import data/string (to-bytes)
 import data/hash-map (HashMap, empty, insert-nat, lookup-nat)
+import data/hash-map as hash-map
 import data/list as list
 import data/machine (wrapping-add-u64)
+import data/string (to-bytes)
+import data/string as string
 import text/lex/token (Span, span-col, span-end, span-start)
 import text/lex/token as token
 import text/scan (string-contains, string-drop, string-take)
 import text/show (nat-to-string)
 
-export Site (..), SiteKind (..), SiteMap (..), name-table, table-lookup, classify, binder-key, token-at, live-tokens, statement-span
+export Site (..), SiteKind (..), SiteMap (..), name-table, table-lookup, classify, binder-key,
+  token-at, live-tokens, statement-span
 
 data SiteKind
   | RefSite: SiteKind
@@ -257,9 +258,7 @@ relocate base t =
 -- word is the attribute's own: `test` in `#[cfg(test)]` is no function.
 term-attributes: list/List String
 term-attributes =
-  [ "decreases", "invariant", "liveness", "recurrence", "stable", "safety", "measure", "refines", "deadlock-free"
-  , "weight", "derive", "specialize", "simp"
-  ]
+  ["decreases", "recurrence", "weight", "derive", "specialize", "simp"]
 
 -- Attribute text is one token. Lex its interior in place so a measure such
 -- as `#[decreases(bytes/len b - i)]` is renamed like any other expression.

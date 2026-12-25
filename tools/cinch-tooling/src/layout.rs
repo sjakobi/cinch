@@ -77,7 +77,7 @@ pub fn check_compiler_architecture(root:&Path)->Result<Vec<String>>{
   let is_pipeline=module=="cinch/pipeline"||module.starts_with("cinch/pipeline/");
   let is_library=module=="cinch/library"||module.starts_with("cinch/library/");
   let is_refactor=module=="cinch/refactor"||module.starts_with("cinch/refactor/");
-  let is_l5=is_library||is_refactor||is_pipeline||module.starts_with("cinch/cli/")||module.starts_with("cinch/fmt/")||module.starts_with("cinch/lint/")||module.starts_with("cinch/lsp")||module.starts_with("cinch/repl/")||module.starts_with("cinch/pkg/")||module.starts_with("cinch/watch/")||module.starts_with("cinch/cxx/")||module.starts_with("cinch/doc/")||module=="cinch/model-cli"||module=="cinch/bench-runner"||module=="cinch/test-runner"||module=="cinch/core/cli"||module=="cinch/meta/cli"||module=="cinch/meta/fix";
+  let is_l5=is_library||is_refactor||is_pipeline||module.starts_with("cinch/cli/")||module.starts_with("cinch/fmt/")||module.starts_with("cinch/lint/")||module.starts_with("cinch/lsp")||module.starts_with("cinch/repl/")||module.starts_with("cinch/pkg/")||module.starts_with("cinch/watch/")||module.starts_with("cinch/cxx/")||module.starts_with("cinch/doc/")||module=="cinch/bench-runner"||module=="cinch/test-runner"||module=="cinch/core/cli"||module=="cinch/meta/cli"||module=="cinch/meta/fix";
   for dep in imports{
    if (dep=="cinch/library"||dep.starts_with("cinch/library/"))&&!is_l5{
     errors.push(format!("compiler/{module}.cinch: layer inversion: L0-L4 module must not import public library module {dep}"));

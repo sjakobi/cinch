@@ -83,10 +83,6 @@ dk-spec : Int
 dk-spec = 10
 dk-law : Int
 dk-law = 11
-dk-machine : Int
-dk-machine = 12
-dk-refines : Int
-dk-refines = 13
 dk-attr : Int
 dk-attr = 14
 dk-import : Int
@@ -118,8 +114,6 @@ data KwHashes = {
   kw-proof: Int,
   kw-spec: Int,
   kw-law: Int,
-  kw-machine: Int,
-  kw-refines: Int,
   kw-where: Int,
   kw-let: Int,
   kw-in: Int,
@@ -169,8 +163,6 @@ kw-hashes-new _ =
     (sh-hash-str "proof")
     (sh-hash-str "spec")
     (sh-hash-str "law")
-    (sh-hash-str "machine")
-    (sh-hash-str "refines")
     (sh-hash-str "where")
     (sh-hash-str "let")
     (sh-hash-str "in")
@@ -1275,12 +1267,6 @@ parse-one-decl p s e =
   else if k == tk-word && h == kw.kw-law then
     let nh = if s + 1 < e then u64v-get p.ps-ts.ts-hash (s + 1) else 0
     in ast-push-decl p.ps-as dk-law nh s e s
-  else if k == tk-word && h == kw.kw-machine then
-    let nh = if s + 1 < e then u64v-get p.ps-ts.ts-hash (s + 1) else 0
-    in ast-push-decl p.ps-as dk-machine nh s e s
-  else if k == tk-word && h == kw.kw-refines then
-    let nh = if s + 1 < e then u64v-get p.ps-ts.ts-hash (s + 1) else 0
-    in ast-push-decl p.ps-as dk-refines nh s e s
   else if k == tk-word && h == kw.kw-import then
     let nh = if s + 1 < e then u64v-get p.ps-ts.ts-hash (s + 1) else 0
     in ast-push-decl p.ps-as dk-import nh s e s

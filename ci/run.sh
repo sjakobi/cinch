@@ -38,8 +38,7 @@ for step in "$@"; do
       for crate in cinch-bootstrap cinch-gates-bench cinch-tooling cinch-stdlib-bench cinch-malleable cinch-unicode-tools cinch-base32-bench; do
         cargo test --offline --manifest-path "tools/$crate/Cargo.toml" -j 2
       done
-      sh tooling/tests/run_stage3_lsp.sh
-      sh tooling/tests/run_stage3_model_cli.sh ;;
+      sh tooling/tests/run_stage3_lsp.sh ;;
     package)
       revision=$(git rev-parse HEAD)
       test "${CINCH_REVISION:-$revision}" = "$revision"

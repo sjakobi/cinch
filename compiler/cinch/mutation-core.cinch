@@ -6,6 +6,13 @@ import cinch/closed-mutation (
   ClosedMutationQuote, closed-quotation-component, closed-quotation-type, quotation-handle
 )
 import cinch/core (core-quotation-closed)
+import cinch/core/eval (mc-eval-native-def)
+import cinch/core/eval/types (
+  McContext, MkMcContext, mc-exact-equal, mc-fields-from-list, mc-fields-to-list, pack-list-val,
+  unpack-list-val
+)
+import cinch/core/eval/value (McBool, McField, McFieldsEnd, McInt, McNominal, McString)
+import cinch/core/eval/value (McTuple, McUnit, McValue)
 import cinch/core/ops (
   CoreClause, CoreDefinition, bool-type, core-definition-has-proof-todo, rewrite-term-equal
 )
@@ -27,13 +34,6 @@ import cinch/nominal (
   interface-global
 )
 import cinch/nominal (GlobalSymbol)
-import cinch/temporal-mc/eval (mc-eval-native-def)
-import cinch/temporal-mc/types (
-  McContext, MkMcContext, mc-exact-equal, mc-fields-from-list, mc-fields-to-list, pack-list-val,
-  unpack-list-val
-)
-import cinch/temporal-mc/value (McBool, McField, McFieldsEnd, McInt, McNominal, McString)
-import cinch/temporal-mc/value (McTuple, McUnit, McValue)
 import cinch/total (total-decimal-value)
 import cinch/type (Scheme, scheme-body, scheme-params, scheme-requirements, substitute-bound)
 import cinch/type/subst (kind-equal, same-shape, union-effects, valid-app-arg-kind)
@@ -597,7 +597,7 @@ law-proof-reference ctx checked term = case term of
   CMethod sp ty name owner slot actuals [CEGiven at subject self] ->
     if given-name self (checked.equation.givens) && same-shape subject (scheme-body (checked.dictionary.scheme)) then law-proof-field slot (checked.dictionary.fields) else Err "mutation law proof dependency has an unavailable lexical dictionary"
   CMethod sp ty name owner slot actuals [CEInstance at subject dictionary [] (CEArgumentsEnd end)] -> case ctx of
-    MkMcContext home defs datas instances scope fields -> case find-instance dictionary instances of
+    MkMcContext defs instances scope -> case find-instance dictionary instances of
       Some selected -> if closed-dictionary selected then law-proof-field slot (selected.fields) else Err "mutation law proof dependency dictionary is not closed"
       None -> Err "mutation law proof dependency dictionary has no admitted definition"
   CMethod sp ty name owner slot actuals evidence -> Err "mutation law proof dependency dictionary is not resolved"
@@ -606,7 +606,7 @@ law-proof-field: Nat -> list/List CoreDictionaryField -> Result String (Option C
 law-proof-field slot fields = case field-at slot fields of Some field -> Ok (Some (field.field-definition)); None -> Err "mutation law proof dependency has no checked dictionary field"
 law-proof-global: McContext -> String -> Result String (Option CoreDefinition)
 law-proof-global ctx name = case ctx of
-  MkMcContext home defs datas instances scope fields -> case find-definition name defs of
+  MkMcContext defs instances scope -> case find-definition name defs of
     Ok definition -> Ok (Some definition)
     Err _ -> case law-proof-instance-definition name instances of
       Some definition -> Ok (Some definition)
@@ -617,7 +617,7 @@ law-proof-field-definition: String -> list/List CoreDictionaryField -> Option Co
 law-proof-field-definition name fields = find-map (\field -> if field.field-definition.name == name then Some (field.field-definition) else None) fields
 checked-law-value: McContext -> list/List CoreData -> list/List UType -> CheckedMutationLaw -> Result String (list/List McValue)
 checked-law-value ctx datas types checked = case (ctx, checked.equation.givens, checked.equation.clauses) of
-  (MkMcContext home defs all-data instances scope fields, [given], [CoreClause sp patterns body]) ->
+  (MkMcContext defs instances scope, [given], [CoreClause sp patterns body]) ->
     (case (law-domains datas patterns 4096, property-operator (MutationSymbols instances (checked.equation.name) [] [] []) checked patterns body) of
       (Err e, _) -> Err e
       (Ok (Some domains), Some (carrier, operator)) -> (case verified-law-proof-status ctx checked of

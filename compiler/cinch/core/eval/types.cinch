@@ -1,6 +1,13 @@
 import algebra/semigroup
 import cinch/builtin (ScalarOperation, scalar-intrinsic)
 import cinch/builtin/names (ScalarShape)
+import cinch/core/eval/value (
+  McClosure, McDefined, McDictionary, McDictionaryRef, McEnvBind, McEnvEnd
+)
+import cinch/core/eval/value (McBool, McByteLiteral, McBytes, McCallable, McCaptured, McChar)
+import cinch/core/eval/value (McField, McFieldsEnd, McGivenBind, McInt, McNominal, McQualified)
+import cinch/core/eval/value (McRecursive, McScope, McString, McStringBuffer, McTuple, McUnit)
+import cinch/core/eval/value (McValue)
 import cinch/core/grind/simplex (erased-pattern)
 import cinch/core/ops (CoreClause, CoreDefinition, ProofScope)
 import cinch/core/syntax (
@@ -9,19 +16,11 @@ import cinch/core/syntax (
   CPAs, CPChar, CPConstructor, CPDone, CPErasedValue, CPField, CPInt, CPProof, CPString, CPSymbol,
   CPTuple, CPVar, CPWild, CPolyElim, CPolyIntro, CPrimitive, CProved, CQualElim, CQualIntro,
   CRecursiveFunctions, CRecursiveValues, CRefine, CRefineProof, CRequire, CScope, CSpawn, CTuple,
-  CWith, CoreData, CoreGiven, CorePattern, CoreTerm, recursive-functions
+  CWith, CoreGiven, CorePattern, CoreTerm, recursive-functions
 )
 import cinch/export-type (export-global)
 import cinch/instance (CoreDictionaryField, CoreInstance, field-at, find-instance)
 import cinch/nominal (global-data-core-cons, global-data-core-nil)
-import cinch/report (Diagnostic)
-import cinch/temporal-mc/value (
-  McClosure, McDefined, McDictionary, McDictionaryRef, McEnvBind, McEnvEnd
-)
-import cinch/temporal-mc/value (McBool, McByteLiteral, McBytes, McCallable, McCaptured, McChar)
-import cinch/temporal-mc/value (McField, McFieldsEnd, McGivenBind, McInt, McNominal, McQualified)
-import cinch/temporal-mc/value (McRecursive, McScope, McString, McStringBuffer, McTuple, McUnit)
-import cinch/temporal-mc/value (McValue)
 import cinch/total (total-decimal-value)
 import cinch/type (scheme-requirements)
 import cinch/type/syntax (
@@ -36,7 +35,7 @@ import data/hash-map as hash-map
 import data/int (add, checked-to-i64, div, from-i64, mul, neg, rem, sub)
 import data/int as int
 import data/list (
-  all, drop, elem, filter, find, foldl, length-nat, not-elem, nth, replicate, reverse, take
+  all, drop, elem, filter, find, length-nat, nth, replicate, reverse, take
 )
 import data/list as list
 import data/machine
@@ -51,143 +50,33 @@ import text/lex/token (Span)
 import text/scan (string-starts-with)
 import text/show (char-string, int-to-string)
 
-export CheckedMachineContract, CheckedMachineInput, CheckedRefinesInput, ExploredMachine,
-  ExploredMeta (..), McByteBuffer (..), McMatch
-export Footprint, FootprintKnown, FootprintOpaque, McActionInput, McActionReport (..),
-  McActionReturn, McAlways
+export McByteBuffer (..), McMatch
 export McContext
-export McContractReport (..), McDeadlockFree, McDictionaryObject (..)
-export McEventually, McFormula
-export McLeadsTo, McMachineReport (..), McMatchErr, McMatchFail, McMatchOk, McNativeSession (..)
-export McOutcome, McRecur, McRefinesReport (..), McReturnDirect, McReturnList
-export McReturnOption, McStable, McVerdictRow (..)
-export MkCheckedMachineContract, MkCheckedMachineInput, MkCheckedRefinesInput, MkExploredMachine
-export MkMcActionInput, MkMcContext, MkMcOutcome, MkReadyAction, ReadyAction, add-nat-unique
-export ctx-record-fields, display-ident, ends-with-dot, int-range-values, mc-append-fields
-export mc-callable, mc-checked-stdlib-runtime, mc-diag, mc-dictionaries, mc-env-lookup,
-  mc-erased-fun-type
-export mc-eval-ctor, mc-eval-machine-binary, mc-eval-machine-unary, mc-eval-num-op, mc-eval-prim
+export McDictionaryObject (..)
+export McMatchErr, McMatchFail, McMatchOk, McNativeSession (..)
+export MkMcContext
+export int-range-values, mc-append-fields
+export mc-callable, mc-checked-stdlib-runtime, mc-dictionaries, mc-env-lookup, mc-erased-fun-type
+export mc-eval-ctor, mc-eval-fixed-width-binary, mc-eval-fixed-width-unary, mc-eval-num-op,
+  mc-eval-prim
 export mc-exact-equal, mc-fields-from-list, mc-fields-to-list, mc-find-def, mc-finish-run,
   mc-finite-sum
 export mc-freeze-run, mc-given, mc-initial-scope, mc-instance-at, mc-match-pattern,
   mc-match-patterns
 export mc-native-mode, mc-native-result, mc-native-scalar-arguments, mc-native-scalar-result
-export mc-native-session, mc-outcome-errors, mc-outcome-verdicts, mc-pattern-arity,
-  mc-prepend-fields
+export mc-native-session, mc-pattern-arity, mc-prepend-fields
 export mc-ready-field, mc-root-givens, mc-run-primitive, mc-store-dictionary, mc-strict-fields
-export mc-strict-slot, mc-value-eq, nats-disjoint, pack-list-val
+export mc-strict-slot, mc-value-eq, pack-list-val
 export short-ident, split-at-nat, unmangle-dash, unpack-list-val
 
 data McContext
-  | MkMcContext: String -> list/List CoreDefinition -> list/List CoreData -> list/List CoreInstance -> ProofScope -> HashMap String (list/List String) -> McContext
+  | MkMcContext: list/List CoreDefinition -> list/List CoreInstance -> ProofScope -> McContext
 
 data McByteBuffer = {
   size: Nat,
   contents: list/List Nat,
 }
-ctx-record-fields: McContext -> HashMap String (list/List String)
-ctx-record-fields ctx = case ctx of MkMcContext _ _ _ _ _ rfields -> rfields
 
-data McActionReturn
-  | McReturnDirect: McActionReturn
-  | McReturnOption: McActionReturn
-  | McReturnList: McActionReturn
-
--- Action symbol, param types before State, return shape.
-data McActionInput
-  | MkMcActionInput: String -> list/List UType -> McActionReturn -> McActionInput
-
--- Span, machine symbol, state type, init term, actions, weak fair, strong fair,
--- symmetry types, optional max_states, optional observe term.
-data CheckedMachineInput
-  | MkCheckedMachineInput: Span -> String -> UType -> CoreTerm -> list/List McActionInput
-    -> list/List String -> list/List String -> list/List String -> Option Nat -> Option CoreTerm -> CheckedMachineInput
-
-data McFormula
-  | McAlways: CoreTerm -> McFormula
-  | McDeadlockFree: McFormula
-  | McEventually: CoreTerm -> McFormula
-  | McLeadsTo: CoreTerm -> CoreTerm -> McFormula
-  | McRecur: CoreTerm -> McFormula
-  | McStable: CoreTerm -> McFormula
-
--- Span, kind keyword, contract name, machine symbol, formula text, formula,
--- extra weak-fair actions, extra strong-fair actions, assumption strings,
--- and assume-guarantee environment predicate terms (`assume = (\s -> Env s)`).
-data CheckedMachineContract
-  | MkCheckedMachineContract: Span -> String -> String -> String -> String -> McFormula
-    -> list/List String -> list/List String -> list/List String -> list/List CoreTerm -> CheckedMachineContract
-
--- Span, concrete machine symbol, abstract machine symbol, view term, optional measure term.
-data CheckedRefinesInput
-  | MkCheckedRefinesInput: Span -> String -> String -> CoreTerm -> Option CoreTerm -> CheckedRefinesInput
-
-data McVerdictRow = {
-  subject: String,
-  name: String,
-  kind: String,
-  formula: String,
-  assumptions: list/List String,
-  result: String,
-}
-
-data McOutcome
-  | MkMcOutcome: list/List McVerdictRow -> list/List Diagnostic -> McOutcome
-
-mc-outcome-verdicts: McOutcome -> list/List McVerdictRow
-mc-outcome-verdicts out = case out of MkMcOutcome rows errs -> rows
-
-mc-outcome-errors: McOutcome -> list/List Diagnostic
-mc-outcome-errors out = case out of MkMcOutcome rows errs -> errs
-
--- Structured inspection reports for `cinch model inspect|trace|dot`.
-data McActionReport = {
-  act-name: String,
-  act-result-kind: String,
-  act-param-domains: list/List (list/List String),
-  act-fair: Bool,
-  act-strong-fair: Bool,
-  act-fair-each: Bool,
-  act-strong-fair-each: Bool,
-}
-data McContractReport = {
-  con-name: String,
-  con-kind: String,
-  con-formula: String,
-  con-assumptions: list/List String,
-  con-passed: Bool,
-  con-detail: String,
-}
-data McRefinesReport = {
-  ref-concrete: String,
-  ref-abstract: String,
-  ref-has-measure: Bool,
-  ref-passed: Bool,
-  ref-detail: String,
-}
-data McMachineReport = {
-  rep-module: String,
-  rep-name: String,
-  rep-state-type: String,
-  rep-max-states: Nat,
-  rep-capped: Bool,
-  rep-states: list/List String,
-  rep-edges: list/List (list/List (String, Nat)),
-  rep-edge-diffs: list/List (list/List (Option String)),
-  rep-parents: list/List (Option (Nat, String)),
-  rep-diameter: Nat,
-  rep-deadlocks: list/List Nat,
-  rep-actions: list/List McActionReport,
-  rep-fair: list/List String,
-  rep-strong-fair: list/List String,
-  rep-fair-each: list/List String,
-  rep-strong-fair-each: list/List String,
-  rep-symmetry-types: list/List String,
-  rep-symmetry-merged: Nat,
-  rep-por-pairs: list/List (String, String),
-  rep-contracts: list/List McContractReport,
-  rep-refinements: list/List McRefinesReport,
-}
 data McDictionaryObject = {
   factory: CoreInstance,
   captures: McValue,
@@ -210,52 +99,10 @@ data McMatch
   | McMatchFail: Nat -> McMatch
   | McMatchErr: String -> McMatch
 
--- Static field footprint for POR analysis.
-data Footprint
-  | FootprintOpaque: Footprint
-  | FootprintKnown: list/List Nat -> list/List Nat -> Footprint
-
--- Extra metadata retained for on-demand machine inspection (zero cost when unused).
-data ExploredMeta = {
-  em-actions: list/List ReadyAction,
-  em-sym-types: list/List String,
-  em-por-pairs: list/List (String, String),
-}
--- Explored finite-state graph for one machine.
--- Fields: span, name, state-ty, max_states limit, nstates, ntrans, capped, sym-merged, por-pairs,
--- states, visited, adj, parents, m-wf, m-sf, m-wfe, m-sfe, sym-map, meta.
-data ExploredMachine
-  | MkExploredMachine: Span -> String -> UType -> Nat -> Nat -> Nat -> Bool -> Nat -> Nat
-    -> HashMap Nat McValue
-    -> HashMap String Nat
-    -> HashMap Nat (list/List (String, String, Nat))
-    -> HashMap Nat (Nat, String)
-    -> list/List String -> list/List String -> list/List String -> list/List String
-    -> HashMap String (list/List String)
-    -> ExploredMeta
-    -> ExploredMachine
-
 -- ------------------------------------------------------------------ helpers
-
-mc-diag: Span -> String -> Diagnostic
-mc-diag sp msg = Diagnostic { rung = "cinch.temporal.mc", span = sp, message = msg }
-
-add-nat-unique: Nat -> list/List Nat -> list/List Nat
-add-nat-unique x xs = if elem x xs then xs else list/Cons x xs
-
-union-nats: list/List Nat -> list/List Nat -> list/List Nat
-union-nats xs ys = foldl (\acc x -> add-nat-unique x acc) ys xs
-
-nats-disjoint: list/List Nat -> list/List Nat -> Bool
-nats-disjoint xs ys = all (\x -> not-elem x ys) xs
 
 short-ident: String -> String
 short-ident text = short-ident-from text 0 0
-
-display-ident: String -> String
-display-ident text = case export-global text of
-  Ok decoded -> short-ident decoded
-  Err _ -> short-ident text
 
 #[diverges]
 short-ident-from: String -> Nat -> Nat -> String
@@ -270,21 +117,6 @@ short-ident-from text idx start =
 
 ends-with-dot: String -> String -> Bool
 ends-with-dot text suffix = text == suffix || short-ident text == suffix
-
-#[diverges]
-string-contains-at: String -> String -> Nat -> Nat -> Bool
-string-contains-at haystack needle idx limit =
-  if idx > limit then False
-  else if string-starts-with needle (slice haystack idx (length haystack)) then True
-  else string-contains-at haystack needle (idx + 1) limit
-
-string-contains: String -> String -> Bool
-string-contains haystack needle =
-  let hlen = length haystack
-      nlen = length needle
-  in if nlen == 0 then True
-  else if nlen > hlen then False
-  else string-contains-at haystack needle 0 (hlen - nlen)
 
 -- ------------------------------------------------------------------ Core evaluator
 
@@ -474,7 +306,7 @@ mc-arrow-result ty = case ty of UFun a b -> mc-arrow-result b; UFunEff a row b -
 mc-callable: McValue -> UType -> String -> String -> McValue -> list/List McValue -> McValue
 mc-callable scope ty name role dictionaries values = McCallable name role ty (McCaptured (mc-native-mode scope) dictionaries (mc-fields-from-list values))
 mc-instance-at: String -> McContext -> Option CoreInstance
-mc-instance-at name ctx = case ctx of MkMcContext home definitions datas instances certificate fields -> find-instance name instances
+mc-instance-at name ctx = case ctx of MkMcContext definitions instances certificate -> find-instance name instances
 -- Preserve the actual checked primitive registry and its complete scalar
 -- type. This is only a typed value adapter to Core's selected LLVM engine;
 -- it neither recognizes source names nor constructs implementation bodies.
@@ -636,8 +468,8 @@ mc-to-i16 x = wrapping-i64-to-i16 (mc-int-to-i64-wrap x)
 mc-to-i32: Int -> I32
 mc-to-i32 x = wrapping-i64-to-i32 (mc-int-to-i64-wrap x)
 
-mc-eval-machine-unary: String -> Int -> Option McValue
-mc-eval-machine-unary op a = case op of
+mc-eval-fixed-width-unary: String -> Int -> Option McValue
+mc-eval-fixed-width-unary op a = case op of
   w | elem w ["u8-to-u16", "u8-to-u32", "u8-to-u64", "u8-to-i16", "u8-to-i32", "u8-to-i64", "u8-to-nat"] ->
     Some (McInt (from-i64 (u8-to-i64 (mc-to-u8 a))))
   w | elem w ["u16-to-u32", "u16-to-u64", "u16-to-i32", "u16-to-i64", "u16-to-nat"] ->
@@ -666,8 +498,8 @@ mc-eval-machine-unary op a = case op of
     Some (McInt (mc-from-u64 (bit-not-u64 (mc-to-u64 a))))
   other -> None
 
-mc-eval-machine-binary: String -> Int -> Int -> Option McValue
-mc-eval-machine-binary op a b = case op of
+mc-eval-fixed-width-binary: String -> Int -> Int -> Option McValue
+mc-eval-fixed-width-binary op a b = case op of
   "eq-u8" ->
     Some (McBool (eq-u8 (mc-to-u8 a) (mc-to-u8 b)))
   "ne-u8" ->
@@ -893,7 +725,7 @@ mc-eval-num-op op a b fuel = case op of
     Ok (McBool (a > b), fuel)
   ">=" ->
     Ok (McBool (a >= b), fuel)
-  other -> Err (concat-all ["unsupported numeric primitive `", op, "` in temporal model checker"])
+  other -> Err (concat-all ["unsupported numeric primitive `", op, "` in the Core evaluator"])
 
 -- Canonical checked primitive identities are the only native fast paths.
 -- Source function names, including operators, never grant semantics here.
@@ -1174,20 +1006,20 @@ mc-eval-ordinary-prim op vals fuel = case vals of
   list/Nil -> case op of
     "decision-true" -> Ok (McBool True, fuel)
     "decision-false" -> Ok (McBool False, fuel)
-    other -> Err (concat-all ["unsupported nullary primitive `", op, "` in temporal model checker"])
+    other -> Err (concat-all ["unsupported nullary primitive `", op, "` in the Core evaluator"])
   [McInt a] -> case op of
     "negate" -> Ok (McInt (neg a), fuel)
     "copy-out" -> Ok (McInt a, fuel)
-    other -> Err (concat-all ["unsupported unary primitive `", op, "` in temporal model checker"])
+    other -> Err (concat-all ["unsupported unary primitive `", op, "` in the Core evaluator"])
   [v] ->
     if op == "copy-out" then Ok (v, fuel)
-    else Err (concat-all ["unsupported unary primitive `", op, "` in temporal model checker"])
+    else Err (concat-all ["unsupported unary primitive `", op, "` in the Core evaluator"])
   [McInt a, McInt b] -> mc-eval-num-op op a b fuel
   [McBool a, McBool b] -> case op of
     "==" -> Ok (McBool (a == b), fuel)
     "/=" -> Ok (McBool (a /= b), fuel)
-    other -> Err (concat-all ["unsupported boolean primitive `", op, "` in temporal model checker"])
-  other -> Err (concat-all ["unsupported primitive `", op, "` in temporal model checker"])
+    other -> Err (concat-all ["unsupported boolean primitive `", op, "` in the Core evaluator"])
+  other -> Err (concat-all ["unsupported primitive `", op, "` in the Core evaluator"])
 
 mc-store-dictionary: McNativeSession -> Nat -> McDictionaryObject -> McNativeSession
 mc-store-dictionary session id object = McNativeSession (session.next-buffer) (session.allocated) (session.buffers) (session.next-dictionary) (hash-map/insert id object (session.dictionaries))
@@ -1295,7 +1127,7 @@ mc-exact-equal a b = case (a, b) of
   (McByteLiteral x, McByteLiteral y) -> mc-byte-list-equal x y
   other -> False
 
--- ------------------------------------------------------------------ value equality, key, rendering
+-- ------------------------------------------------------------------ value equality
 
 mc-value-eq: McValue -> McValue -> Bool
 mc-value-eq a b = case (a, b) of
@@ -1319,9 +1151,6 @@ int-range-values: Int -> Int -> list/List McValue
 int-range-values lo hi =
   if lo > hi then list/Nil
   else list/Cons (McInt lo) (int-range-values (add lo 1) hi)
-
-data ReadyAction
-  | MkReadyAction: String -> String -> McActionReturn -> CoreDefinition -> list/List (list/List McValue) -> list/List (list/List McValue) -> ReadyAction
 
 unpack-list-val: McValue -> Result String (list/List McValue)
 unpack-list-val val = case val of

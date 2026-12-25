@@ -1058,12 +1058,6 @@ check-decl signatures env d = case d of
   DStageLet s bindings -> fail s "stage let requires a generate block"
   DStageEmitValue s value -> fail s "emit requires a generate block"
   DStageBranch s condition yes no -> fail s "a staged branch requires a generate block"
-  -- A temporal contract is verified by the elaboration that owns the
-  -- definition's checked Core and its per-step write log, so this
-  -- untyped rung has nothing to check it against.
-  DContract s keyword name subject clauses -> fail s "a temporal contract needs the checked write log of the definition it names"
-  DMachine s name syntax -> fail s "a state machine declaration requires full temporal elaboration"
-  DRefines s concrete syntax -> fail s "a refinement declaration requires full temporal elaboration"
   DUpgrade s syntax -> fail s "an upgrade declaration requires full typed elaboration"
   DHotpatch s hspec -> (case hspec of Ok value -> []; Err message -> fail s message)
   -- A target-selected declaration is checked as the declaration it wraps.

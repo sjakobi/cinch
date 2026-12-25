@@ -262,7 +262,7 @@ main =
         t-parse = time-now-ns
         -- Full language & formal verification passes (Imports/.cpk, HM/Pi/Refinement,
         -- Classes/Fundeps/Represent, Row Effects, Maranget Exhaustiveness, Rewrite/Simplify,
-        -- #[fip]/#[alloc]/Totality/bv_decide/machine BFS)
+        -- #[fip]/#[alloc]/Totality/bv_decide)
         ims = run-imports-pass ts aslab cpk-ld files
         tys = run-typecheck-pass ts aslab oh ims
         cs = run-classes-pass ts aslab ims
@@ -273,7 +273,7 @@ main =
         hard-errs = u64v-get cs.cl-stats 5
                   + u64v-get es.ef-stats 6
                   + u64v-get ms.mg-stats 5
-                  + u64v-get vf.vf-stats 5
+                  + u64v-get vf.vf-stats 2
         _ = if cpk-path /= 0 then
           let
             cpk = build-cpk-interface n-mods ts aslab tys ms vf oh
@@ -290,7 +290,7 @@ main =
           _ = io-eprint-buf (str-to-buf "match=")
           _ = io-print-int (u64v-get ms.mg-stats 5)
           _ = io-eprint-buf (str-to-buf "verify=")
-          _ = io-print-int (u64v-get vf.vf-stats 5)
+          _ = io-print-int (u64v-get vf.vf-stats 2)
         in 1
       else if check-only /= 0 then
         let

@@ -8,8 +8,6 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-pub const WAVE_SPEC_ROOTS: &[&str] = &["Engine", "Net", "Store", "Stream", "Consensus"];
-
 pub const WAVE_VERIFIED_IMPL_MODULES: &[&str] = &[
     "Engine.Ring.Spsc",
     "Net.Tls.Ktls",
@@ -40,7 +38,6 @@ pub struct FormalGatesConfig {
     pub manifests: Vec<PathBuf>,
     pub allowlist: PathBuf,
     pub strict_jpl: bool,
-    pub models: Vec<PathBuf>,
     pub run_bins: Vec<PathBuf>,
     pub cinchifs: Vec<PathBuf>,
     pub abi_spec: Option<PathBuf>,
@@ -186,210 +183,6 @@ fn gate_tcb_allowlist(manifests: &[PathBuf], allowlist: &Path, strict_jpl: bool)
             ("stderr", JsonValue::from(err)),
         ]),
     }
-}
-
-fn gate_model_inspect(cinch_bin: &str, model_files: &[PathBuf]) -> JsonValue {
-    if model_files.is_empty() {
-        return JsonValue::object(vec![
-            ("gate", JsonValue::from("model_inspect")),
-            ("passed", JsonValue::Bool(true)),
-            ("skipped", JsonValue::Bool(true)),
-            ("reason", JsonValue::from("no model files provided")),
-        ]);
-    }
-    let mut passed = true;
-    let mut checks: Vec<JsonValue> = Vec::new();
-    let extra_env = [("CINCH_MODEL_FAIL_ON_CAPPED", "1")];
-
-    for mf in model_files {
-        let args = vec![
-            "model".to_string(),
-            "inspect".to_string(),
-            mf.to_string_lossy().into_owned(),
-            "--model-fail-on-capped".to_string(),
-            "--json".to_string(),
-        ];
-        let mut violations: Vec<String> = Vec::new();
-        let mut machine_count: usize = 0;
-        let mut machine_summaries: Vec<JsonValue> = Vec::new();
-
-        match run_cmd(cinch_bin, &args, None, &extra_env) {
-            Err(e) => {
-                passed = false;
-                violations.push(format!("failed running cinch model inspect: {e}"));
-            }
-            Ok(proc) => {
-                if proc.returncode != 0 {
-                    passed = false;
-                    violations.push(format!(
-                        "cinch model inspect exited with {}: {}",
-                        proc.returncode,
-                        proc.stderr.trim()
-                    ));
-                } else {
-                    match json::parse(&proc.stdout) {
-                        Err(exc) => {
-                            passed = false;
-                            violations.push(format!("invalid JSON from cinch model inspect: {exc}"));
-                        }
-                        Ok(parsed) => {
-                            let machines = parsed.as_array();
-                            if machines.map(|a| a.is_empty()).unwrap_or(true) {
-                                passed = false;
-                                violations.push("no machines found in model file".to_string());
-                            }
-                            if let Some(machines) = machines {
-                                machine_count = machines.len();
-                                for m in machines {
-                                    let mod_name =
-                                        m.get("module").and_then(|v| v.as_str()).unwrap_or("");
-                                    let name = m.get("name").and_then(|v| v.as_str()).unwrap_or("");
-                                    let mname = format!("{mod_name}.{name}")
-                                        .trim_matches('.')
-                                        .to_string();
-                                    let mut m_violations: Vec<String> = Vec::new();
-
-                                    let capped_val = m.get("capped").and_then(|v| v.as_bool());
-                                    if capped_val != Some(false) {
-                                        passed = false;
-                                        let max_states = m
-                                            .get("max_states")
-                                            .map(|v| v.to_string_compact())
-                                            .unwrap_or_else(|| "None".to_string());
-                                        m_violations.push(format!(
-                                            "machine `{mname}` state space was CAPPED (capped={:?}, max_states={max_states})",
-                                            capped_val
-                                        ));
-                                    }
-
-                                    let contracts = m
-                                        .get("contracts")
-                                        .and_then(|v| v.as_array())
-                                        .unwrap_or(&[]);
-                                    let mut contracts_passed = 0usize;
-                                    for c in contracts {
-                                        if c.get("passed").and_then(|v| v.as_bool()).unwrap_or(false)
-                                        {
-                                            contracts_passed += 1;
-                                        } else {
-                                            passed = false;
-                                            let cname = c
-                                                .get("name")
-                                                .and_then(|v| v.as_str())
-                                                .unwrap_or("");
-                                            m_violations.push(format!(
-                                                "machine `{mname}` contract `{cname}` failed"
-                                            ));
-                                        }
-                                    }
-
-                                    let refinements = m
-                                        .get("refinements")
-                                        .and_then(|v| v.as_array())
-                                        .unwrap_or(&[]);
-                                    let mut refinements_passed = 0usize;
-                                    let mut refinements_with_measure = 0usize;
-                                    for rf in refinements {
-                                        if rf
-                                            .get("has_measure")
-                                            .and_then(|v| v.as_bool())
-                                            .unwrap_or(false)
-                                        {
-                                            refinements_with_measure += 1;
-                                        }
-                                        if rf
-                                            .get("passed")
-                                            .and_then(|v| v.as_bool())
-                                            .unwrap_or(false)
-                                        {
-                                            refinements_passed += 1;
-                                        } else {
-                                            passed = false;
-                                            let rname = rf
-                                                .get("concrete")
-                                                .and_then(|v| v.as_str())
-                                                .unwrap_or("");
-                                            m_violations.push(format!(
-                                                "machine `{mname}` refinement `{rname}` failed"
-                                            ));
-                                        }
-                                    }
-
-                                    violations.extend(m_violations.iter().cloned());
-                                    let m_ok = m_violations.is_empty();
-                                    machine_summaries.push(JsonValue::object(vec![
-                                        ("module", JsonValue::from(mod_name)),
-                                        ("name", JsonValue::from(name)),
-                                        (
-                                            "state_count",
-                                            JsonValue::from(
-                                                m.get("state_count")
-                                                    .and_then(|v| v.as_u64())
-                                                    .unwrap_or(0),
-                                            ),
-                                        ),
-                                        (
-                                            "edge_count",
-                                            JsonValue::from(
-                                                m.get("edge_count")
-                                                    .and_then(|v| v.as_u64())
-                                                    .unwrap_or(0),
-                                            ),
-                                        ),
-                                        (
-                                            "diameter",
-                                            JsonValue::from(
-                                                m.get("diameter")
-                                                    .and_then(|v| v.as_u64())
-                                                    .unwrap_or(0),
-                                            ),
-                                        ),
-                                        ("capped", JsonValue::Bool(capped_val.unwrap_or(true))),
-                                        ("contracts_passed", JsonValue::from(contracts_passed)),
-                                        ("contracts_total", JsonValue::from(contracts.len())),
-                                        ("refinements_passed", JsonValue::from(refinements_passed)),
-                                        ("refinements_total", JsonValue::from(refinements.len())),
-                                        (
-                                            "refinements_with_measure",
-                                            JsonValue::from(refinements_with_measure),
-                                        ),
-                                        (
-                                            "violations",
-                                            JsonValue::Array(
-                                                m_violations
-                                                    .into_iter()
-                                                    .map(JsonValue::from)
-                                                    .collect(),
-                                            ),
-                                        ),
-                                        ("passed", JsonValue::Bool(m_ok)),
-                                    ]));
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        let chk_ok = violations.is_empty();
-        checks.push(JsonValue::object(vec![
-            ("file", JsonValue::from(mf.to_string_lossy().into_owned())),
-            ("machines", JsonValue::from(machine_count)),
-            ("machine_reports", JsonValue::Array(machine_summaries)),
-            (
-                "violations",
-                JsonValue::Array(violations.into_iter().map(JsonValue::from).collect()),
-            ),
-            ("passed", JsonValue::Bool(chk_ok)),
-        ]));
-    }
-
-    JsonValue::object(vec![
-        ("gate", JsonValue::from("model_inspect")),
-        ("passed", JsonValue::Bool(passed)),
-        ("checks", JsonValue::Array(checks)),
-    ])
 }
 
 fn gate_rc_leak_check(run_bins: &[PathBuf]) -> JsonValue {
@@ -545,34 +338,6 @@ fn gate_kernel_abi_and_cache_line(
 // =========================================================================
 // Wave 1-7 Formal Verification Sweep (`--wave-sweep`)
 // =========================================================================
-
-fn collect_spec_files(dir: &Path, out: &mut Vec<PathBuf>) {
-    let Ok(entries) = fs::read_dir(dir) else {
-        return;
-    };
-    let mut paths: Vec<PathBuf> = entries.filter_map(|e| e.ok().map(|x| x.path())).collect();
-    paths.sort();
-    for p in paths {
-        if p.is_dir() {
-            collect_spec_files(&p, out);
-        } else if p.file_name().and_then(|s| s.to_str()) == Some("Spec.cinch") {
-            out.push(p);
-        }
-    }
-}
-
-pub fn discover_wave_spec_files(repo_root: &Path) -> Vec<PathBuf> {
-    let prelude = repo_root.join("packages/stdlib");
-    let mut found = Vec::new();
-    for root_name in WAVE_SPEC_ROOTS {
-        let root_dir = prelude.join(root_name);
-        if root_dir.is_dir() {
-            collect_spec_files(&root_dir, &mut found);
-        }
-    }
-    found.sort();
-    found
-}
 
 fn gate_wave_proof_modules(cinch_bin: &str, repo_root: &Path) -> JsonValue {
     let prelude = repo_root.join("packages/stdlib");
@@ -1099,74 +864,9 @@ pub fn print_wave_sweep_table(summary: &JsonValue) {
     };
     for g in gates {
         let gname = g.get("gate").and_then(|v| v.as_str()).unwrap_or("");
-        let skipped = g.get("skipped").and_then(|v| v.as_bool()).unwrap_or(false);
         let checks = g.get("checks").and_then(|v| v.as_array()).unwrap_or(&[]);
 
-        if gname == "model_inspect" && !skipped {
-            for chk in checks {
-                let mreports = chk
-                    .get("machine_reports")
-                    .and_then(|v| v.as_array())
-                    .unwrap_or(&[]);
-                for m in mreports {
-                    let mod_n = m.get("module").and_then(|v| v.as_str()).unwrap_or("");
-                    let name = m.get("name").and_then(|v| v.as_str()).unwrap_or("");
-                    let label = format!("model: {mod_n}.{name}");
-                    let sc = m.get("state_count").and_then(|v| v.as_u64()).unwrap_or(0);
-                    let ec = m.get("edge_count").and_then(|v| v.as_u64()).unwrap_or(0);
-                    let cp = m
-                        .get("contracts_passed")
-                        .and_then(|v| v.as_u64())
-                        .unwrap_or(0);
-                    let ct = m
-                        .get("contracts_total")
-                        .and_then(|v| v.as_u64())
-                        .unwrap_or(0);
-                    let rp = m
-                        .get("refinements_passed")
-                        .and_then(|v| v.as_u64())
-                        .unwrap_or(0);
-                    let rt = m
-                        .get("refinements_total")
-                        .and_then(|v| v.as_u64())
-                        .unwrap_or(0);
-                    let cap = m.get("capped").and_then(|v| v.as_bool()).unwrap_or(true);
-                    let cap_s = if cap { "True" } else { "False" };
-                    let metric =
-                        format!("states={sc} edges={ec} c={cp}/{ct} r={rp}/{rt} cap={cap_s}");
-                    let vcount = m
-                        .get("violations")
-                        .and_then(|v| v.as_array())
-                        .map(|a| a.len())
-                        .unwrap_or(0);
-                    let st = if m.get("passed").and_then(|v| v.as_bool()).unwrap_or(false) {
-                        "PASS"
-                    } else {
-                        "FAIL"
-                    };
-                    println!("{label:<44} {metric:<38} {vcount:>10} {st:>10}");
-                }
-                if mreports.is_empty() {
-                    let f = chk.get("file").and_then(|v| v.as_str()).unwrap_or("");
-                    let rel = Path::new(f)
-                        .file_name()
-                        .and_then(|s| s.to_str())
-                        .unwrap_or(f);
-                    let label = format!("model: {rel}");
-                    let vcount = chk
-                        .get("violations")
-                        .and_then(|v| v.as_array())
-                        .map(|a| a.len())
-                        .unwrap_or(0);
-                    let st = if chk.get("passed").and_then(|v| v.as_bool()).unwrap_or(false) {
-                        "PASS"
-                    } else {
-                        "FAIL"
-                    };
-                    println!("{label:<44} {:<38} {vcount:>10} {st:>10}", "(error)");
-                }
-            }
-        } else if gname == "wave_cache_line_audit" {
+        if gname == "wave_cache_line_audit" {
             for chk in checks {
                 let label = "cache-line: Engine/Ring/Spsc.cinch";
                 let sc = chk
@@ -1275,15 +975,6 @@ pub fn run_formal_gates(cfg: &FormalGatesConfig) -> i32 {
 
     let mut gates: Vec<JsonValue> = Vec::new();
     let mut manifests = cfg.manifests.clone();
-    let mut models = cfg.models.clone();
-
-    if cfg.wave_sweep {
-        for sp in discover_wave_spec_files(&repo_root) {
-            if !models.contains(&sp) {
-                models.push(sp);
-            }
-        }
-    }
 
     if !cfg.entries.is_empty() || !cfg.verify_prims.is_empty() {
         let (g1, discovered) = gate_prim_verify_strict(
@@ -1313,8 +1004,6 @@ pub fn run_formal_gates(cfg: &FormalGatesConfig) -> i32 {
             cfg.strict_jpl,
         ));
     }
-
-    gates.push(gate_model_inspect(&cinch_bin, &models));
 
     if cfg.wave_sweep {
         gates.push(gate_wave_cache_line_audit(&cinch_bin, &repo_root));

@@ -854,20 +854,6 @@ declaration-reference d = case d of
   DForeign s direction abi symbol name ty -> type-references ty <> (if direction == "export" then [name] else [])
   DStatic s name ty tls align -> type-references ty
   DPrim s name ty spec-opt bodies -> type-references ty <> (case spec-opt of Some expr -> expr-references expr; None -> []) <> prim-body-references bodies
-  -- A temporal contract's formulas are checked as ordinary terms over the
-  -- definition's parameters (core specification section 10), so every
-  -- global they name is a name the module uses: the comparison a formula
-  -- spells `<` resolves to a loaded interface's method, and that method's
-  -- external declaration has to be materialized and registered exactly as
-  -- a body's own `<` materializes it. Leaving the formula out of the
-  -- reference set left the method unbound in the environment the formula
-  -- is checked in.
-  DContract s keyword name subject clauses -> contract-clause-references clauses
-  DMachine s name (MkMachineSyntax state-ty init-expr actions fair sf sym max-st obs) ->
-    type-references state-ty <> expr-references init-expr <> actions <> fair <> sf <> sym
-    <> (case obs of Some e -> expr-references e; None -> [])
-  DRefines s concrete (MkRefinesSyntax abstract view-expr measure-opt) ->
-    expr-references view-expr <> (case measure-opt of Some e -> expr-references e; None -> [])
   DUpgrade s (MkUpgradeSyntax old-n new-n mig-opt rb-opt rel-opt strat-opt) ->
     [old-n, new-n]
     <> (case mig-opt of Some e -> expr-references e; None -> [])
@@ -879,15 +865,6 @@ declaration-reference d = case d of
 type-family-eq-references: list/List TypeFamilyEq -> list/List String
 type-family-eq-references eqs = concat-map (\eq -> case eq of
   TypeFamilyEq s head args rhs -> type-references args <> type-references rhs) eqs
-
-contract-clause-references: list/List ContractClause -> list/List String
-contract-clause-references clauses = concat-map (\first -> case first of
-  ContractFormula s op body -> expr-references body
-  ContractLeadsTo s op lhs rhs -> expr-references lhs <> expr-references rhs
-  ContractDeadlockFree s op -> []
-  ContractAssume s body -> expr-references body
-  ContractAssumed s text -> []
-  ContractAssumeFair s strong actions -> actions) clauses
 
 prim-justification-references: RewriteJustification -> list/List String
 prim-justification-references evidence = case evidence of

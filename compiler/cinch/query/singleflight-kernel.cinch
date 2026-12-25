@@ -1,80 +1,26 @@
--- | cinch/query/singleflight-kernel: pure sans-I/O singleflight state-transition kernel.
---
--- Single source of truth wired directly into BOTH:
---   * `cinch/query/db` (`recompute-singleflight` concurrent runtime implementation)
---   * `cinch/query/singleflight-spec` (`SingleflightMachine` TLA+-style formal
---     verification of mutual exclusion, delivery soundness, and deadlock-freedom)
---
--- Models the per-key singleflight protocol over an atomic in-flight slot and a
--- one-shot rendezvous cell (`MVar (QueryOutcome a)`):
---   1. Claiming a slot transitions `SfSlotEmpty -> SfSlotInflight my-id` as
---      `SfOwner`, or joins an existing `SfSlotInflight owner-id` as
---      `SfWaiter owner-id`.
---   2. Only the active `SfOwner` may publish into `SfCellEmpty`, atomically
---      clearing the in-flight slot (`SfSlotEmpty`) and fulfilling the cell
---      (`SfCellReady`) so all registered waiters wake.
---   3. Waiters read cooperatively via `mvar-read-or-cancel`, resolving `Some out`
---      to `out` and cooperative cancellation (`None`) to `QueryCanceled` without
---      blocking indefinitely or losing a committed handoff.
+-- | cinch/query/singleflight-kernel: the pure decisions of `cinch/query/db`'s
+-- singleflight protocol: whether a task owns an in-flight slot or waits on it,
+-- and what a waiter's rendezvous read means.
 
 import cinch/query/types (QueryCanceled, QueryOutcome)
 import data/option (None, Option, Some)
 import relation/eq ((==))
 
 export SfRole, SfOwner, SfWaiter
-export SfSlotState, SfSlotEmpty, SfSlotInflight
-export SfCellState, SfCellEmpty, SfCellReady
-export sf-role-for-owner, sf-try-claim
-export sf-can-publish, sf-publish-step
-export sf-resolve-wait, sf-outcome-is-canceled
+export sf-role-for-owner, sf-resolve-wait
 
 -- | Role assigned to a task attempting to evaluate a singleflight query key.
 data SfRole
   | SfOwner: SfRole
   | SfWaiter: U64 -> SfRole
 
--- | Abstract state of a per-key `inflight` map entry.
-data SfSlotState
-  | SfSlotEmpty: SfSlotState
-  | SfSlotInflight: U64 -> SfSlotState
-
--- | Abstract state of a singleflight one-shot `MVar` rendezvous cell.
-data SfCellState
-  | SfCellEmpty: SfCellState
-  | SfCellReady: SfCellState
-
 -- | Classify whether `my-id` owns the winning `owner-id` slot or waits on it.
 sf-role-for-owner: U64 -> U64 -> SfRole
 sf-role-for-owner owner-id my-id =
   if owner-id == my-id then SfOwner else SfWaiter owner-id
-
--- | Pure transition for `cmap-modify` on the per-key `inflight` slot.
-sf-try-claim: U64 -> SfSlotState -> (SfRole, SfSlotState)
-sf-try-claim my-id slot = case slot of
-  SfSlotEmpty -> (SfOwner, SfSlotInflight my-id)
-  SfSlotInflight owner-id -> (sf-role-for-owner owner-id my-id, SfSlotInflight owner-id)
-
--- | Guard checking whether `my-id` is authorized to clear the in-flight slot
--- and publish the computed `QueryOutcome` into the rendezvous cell.
-sf-can-publish: U64 -> SfSlotState -> SfCellState -> Bool
-sf-can-publish my-id slot cell = case (slot, cell) of
-  (SfSlotInflight owner-id, SfCellEmpty) -> owner-id == my-id
-  _ -> False
-
--- | Pure owner publish transition: clears the in-flight slot and fills the cell.
-sf-publish-step: U64 -> SfSlotState -> SfCellState -> (SfSlotState, SfCellState)
-sf-publish-step my-id slot cell =
-  if sf-can-publish my-id slot cell then (SfSlotEmpty, SfCellReady)
-  else (slot, cell)
 
 -- | Pure resolution of `mvar-read-or-cancel` for a singleflight waiter.
 sf-resolve-wait: forall a. Option (QueryOutcome a) -> QueryOutcome a
 sf-resolve-wait opt = case opt of
   Some out -> out
   None -> QueryCanceled
-
--- | Predicate observing whether a resolved `QueryOutcome` was cooperatively canceled.
-sf-outcome-is-canceled: forall a. QueryOutcome a -> Bool
-sf-outcome-is-canceled out = case out of
-  QueryCanceled -> True
-  _ -> False

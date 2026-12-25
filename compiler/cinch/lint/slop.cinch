@@ -1,12 +1,12 @@
 -- | cinch/lint/slop: Pillar 4 (`slop/*`) AI-slop, silent failure swallowing,
--- verification/totality dodges, passthrough wrappers, unwired machines, and
+-- verification/totality dodges, passthrough wrappers, and
 -- structural clone guardrails (`design/lint-and-deslop.md` §6).
 
 import algebra/semigroup ((<>))
 import cinch/ast (
-  DForeign, DFun, DGeneratedGroup, DMachine, Decl, EAlt, EApp, EBin, ECase, ECon, EDo, EIf, EList,
-  ELitInt, ELitStr, EProject, EUnit, EVar, Expr, MkMachineSyntax, PCon, PVar, PWild, Pat, alts-of,
-  decls-of, expr-span, exprs-of, module-decls, pats-of
+  DForeign, DFun, DGeneratedGroup, Decl, EAlt, EApp, EBin, ECase, ECon, EDo, EIf, EList, ELitInt,
+  ELitStr, EProject, EUnit, EVar, Expr, PCon, PVar, PWild, Pat, alts-of, decls-of, expr-span,
+  exprs-of, module-decls, pats-of
 )
 import cinch/lint/context (
   FnSummary, LintContext, LintUnit, SumAdtInfo, collect-expr-calls, last-seg, resolve-callees
@@ -38,7 +38,6 @@ check-unit-slop: LintContext -> LintUnit -> List LintFinding
 check-unit-slop ctx u =
   let ds = module-decls u.lu-ast
   in check-impure-kernel ctx u ds
-       <> check-unwired-machines ctx u ds
        <> check-fn-level-slop ctx u
        <> check-decls-slop ctx u ds
 
@@ -86,38 +85,6 @@ check-impure-kernel ctx u ds =
                   , lf-fix = None
                   })) ctx.lctx-functions
     in ffi-fs <> eff-fs
-
--- 6. `slop/unwired-machine`: `machine` spec whose actions never reach a sibling kernel/runtime module.
-check-unwired-machines: LintContext -> LintUnit -> List Decl -> List LintFinding
-check-unwired-machines ctx u ds =
-  if list/length-nat ctx.lctx-units < 2 then []
-  else list/filter-map (\d -> case d of
-    DMachine sp mname (MkMachineSyntax _ _ actions _ _ _ _ _) | actions /= [] ->
-      let wired = any (\act ->
-            let local-q = u.lu-module <> "::" <> act
-            in case hash-map/lookup local-q ctx.lctx-fn-map of
-              None -> True
-              Some fn ->
-                any (\call ->
-                  string-contains "/" call
-                    || any (\tgt -> not (string-starts-with (u.lu-module <> "::") tgt))
-                         (resolve-callees u.lu-module call ctx.lctx-fn-map ctx.lctx-fns-by-short)) fn.fs-direct-calls) actions
-      in if wired then None
-         else Some (LintFinding
-           { lf-code = "slop/unwired-machine"
-           , lf-pack = "slop"
-           , lf-severity = SevWarning
-           , lf-policy = Architectural
-           , lf-file = u.lu-display-file
-           , lf-module = u.lu-module
-           , lf-span = sp
-           , lf-key = u.lu-module <> "::machine(" <> mname <> ")"
-           , lf-message = "`machine " <> mname <> "` defines standalone simulated transition actions not wired to any sibling kernel/runtime module"
-           , lf-guidance = "extract sans-I/O state transitions into an executable `*/kernel` module shared by both the shipped runtime and `machine` spec"
-           , lf-picture = None
-           , lf-fix = None
-           })
-    _ -> None) ds
 
 -- 3. `slop/passthrough-wrapper`, 5. `slop/totality-dodge`, 7. `slop/stringly-error`, 8. `slop/bool-blindness`.
 check-fn-level-slop: LintContext -> LintUnit -> List LintFinding

@@ -4,8 +4,7 @@
 import cinch/repl/eval (
   OutIncomplete, OutQuit, OutText, ReplOutcome, ReplState, ReplStatus, StatusError, StatusReady,
   init-repl-state, repl-bindings-list, repl-complete, repl-eval-line, repl-flush-pending,
-  repl-has-pending, repl-help-text, repl-history, repl-loaded-file, repl-machines-list,
-  repl-should-flush-before
+  repl-has-pending, repl-help-text, repl-history, repl-loaded-file, repl-should-flush-before
 )
 import data/list (List, append, map)
 
@@ -16,7 +15,7 @@ export ReplOutcome, OutText, OutIncomplete, OutQuit
 export ReplState
 export init-repl-state, repl-eval-line, repl-flush-pending, repl-has-pending
 export repl-should-flush-before, repl-complete, repl-history, repl-loaded-file
-export repl-bindings-list, repl-machines-list, repl-help-text, repl-suggestions
+export repl-bindings-list, repl-help-text, repl-suggestions
 
 data ReplEntryKind
   | EntryWelcome: ReplEntryKind
@@ -34,5 +33,5 @@ repl-suggestions: ReplState -> String -> List String
 repl-suggestions st prefix =
   let found = repl-complete st prefix in
   case found of
-    [] -> [":help", ":quit", ":load ", ":reload", ":type ", ":kind ", ":browse", ":machines", ":explore "]
+    [] -> [":help", ":quit", ":load ", ":reload", ":type ", ":kind ", ":browse"]
     xs -> xs

@@ -30,7 +30,7 @@
  *     indentation closes blocks; `in` closes the nearest implicit `let`
  *     block without crossing an explicit delimiter; declaration and
  *     handler headers (`module name`, `signature`, `instance`, `effect`,
- *     `machine`, `prim`, `handler`, `handle ... with Eff`) open a block at
+ *     `prim`, `handler`, `handle ... with Eff`) open a block at
  *     the first indented line, or take an explicit `{ ... }` body;
  *     `where` is a local-block keyword only.
  *
@@ -111,7 +111,6 @@ enum TokenType {
   KW_WHEN,
   KW_USES,
   KW_IMMARG,
-  KW_MACHINE,
   KW_OPEN,
   KW_EXTEND,
   KW_NAMED,
@@ -265,7 +264,7 @@ enum HeaderKind {
   /* `data`/`codata`/`type`/`open data`/`extend`: the body starts at `=` or
      `|`, so a `{` in the header is an implicit binder. */
   HEADER_TYPE,
-  /* `module name`/`signature`/`instance`/`effect`/`machine`/`prim`/
+  /* `module name`/`signature`/`instance`/`effect`/`prim`/
      `handler`: the body is an indented block or an explicit `{ ... }`. */
   HEADER_BLOCK,
 };
@@ -435,10 +434,10 @@ static const struct WordSym RESERVED_WORDS[] = {
 static const struct WordSym CONTEXTUAL_WORDS[] = {
     {"handler", KW_HANDLER},     {"unsafe", KW_UNSAFE},
     {"when", KW_WHEN},           {"uses", KW_USES},
-    {"immarg", KW_IMMARG},       {"machine", KW_MACHINE},
-    {"open", KW_OPEN},           {"extend", KW_EXTEND},
-    {"named", KW_NAMED},         {"scoped", KW_SCOPED},
-    {"use", KW_USE},             {"snapshot", KW_SNAPSHOT},
+    {"immarg", KW_IMMARG},       {"open", KW_OPEN},
+    {"extend", KW_EXTEND},       {"named", KW_NAMED},
+    {"scoped", KW_SCOPED},       {"use", KW_USE},
+    {"snapshot", KW_SNAPSHOT},
     {"quote-decls", KW_QUOTE_DECLS},
     {"quote-type", KW_QUOTE_TYPE},
     {"quote-instance", KW_QUOTE_INSTANCE},
@@ -1868,8 +1867,6 @@ static void note_token(Scanner *s, const TokenClass *tc, bool tok_line_start,
   } else if (strcmp(w, "prim") == 0) {
     opens_header = true;
     is_prim_header = true;
-  } else if (strcmp(w, "machine") == 0) {
-    opens_header = true;
   } else if (strcmp(w, "handler") == 0) {
     /* A `handler Eff e` value's clause block is indented past the
        enclosing block, not past the keyword (`(handler Throw e` + clauses

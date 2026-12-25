@@ -11,14 +11,13 @@ fn print_help() {
          Options:\n  \
          --cinch <PATH>         Path to cinch compiler binary (default: cinch)\n  \
          --repo-root <PATH>     Repository root (default: auto-detected)\n  \
-         --wave-sweep           Sweep all Wave 1-7 Spec.cinch models, cache-line audit, JPL SIMD proofs, and unsafe audits\n  \
+         --wave-sweep           Run the cache-line audit, JPL SIMD proofs, and unsafe audits\n  \
          --entry <PATH>         Entry .cinch program(s) to build with --prim-verify=strict\n  \
          --verify-prims <PATH>  Source .cinch file(s) to check via `cinch verify-prims --policy=jpl --audit-unsafe`\n  \
          --out-dir <PATH>       Output directory for `cinch build`\n  \
          --manifest <PATH>      Build manifest(s) to check with TCB allowlist\n  \
          --allowlist <PATH>     Path to tcb_allowlist.json\n  \
          --strict-jpl           Enforce kernel-proof/kernel-cert only in TCB allowlist check\n  \
-         --model <PATH>         Model .cinch file(s) to inspect with `cinch model inspect --model-fail-on-capped --json`\n  \
          --run-bin <PATH>       Compiled binary/binaries to run under CINCH_RC_DEBUG=1 CINCH_LEAK_CHECK=1\n  \
          --cinchif <PATH>       .cinchif file(s) to audit for kernel ABI & 128B cache-line isolation\n  \
          --abi-spec <PATH>      Optional JSON spec for kernel ABI verification\n  \
@@ -54,7 +53,6 @@ fn main() {
     let mut manifests: Vec<PathBuf> = Vec::new();
     let mut allowlist: Option<PathBuf> = None;
     let mut strict_jpl = false;
-    let mut models: Vec<PathBuf> = Vec::new();
     let mut run_bins: Vec<PathBuf> = Vec::new();
     let mut cinchifs: Vec<PathBuf> = Vec::new();
     let mut abi_spec: Option<PathBuf> = None;
@@ -88,8 +86,6 @@ fn main() {
             manifests.push(PathBuf::from(take_arg(&args, &mut i, "--manifest")));
         } else if a == "--allowlist" || a.starts_with("--allowlist=") {
             allowlist = Some(PathBuf::from(take_arg(&args, &mut i, "--allowlist")));
-        } else if a == "--model" || a.starts_with("--model=") {
-            models.push(PathBuf::from(take_arg(&args, &mut i, "--model")));
         } else if a == "--run-bin" || a.starts_with("--run-bin=") {
             run_bins.push(PathBuf::from(take_arg(&args, &mut i, "--run-bin")));
         } else if a == "--cinchif" || a.starts_with("--cinchif=") {
@@ -124,7 +120,6 @@ fn main() {
         manifests,
         allowlist: allowlist_path,
         strict_jpl,
-        models,
         run_bins,
         cinchifs,
         abi_spec,

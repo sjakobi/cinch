@@ -2,7 +2,7 @@
 -- Combines Typeclass/Fundep/Represent Coherence (`classes`), 64-bit Effect Rows
 -- & Algebraic Handlers (`effects`), Maranget Match Exhaustiveness & Specialization
 -- (`match_spec`), Formal Verification (`verify`: `bv_decide`, `#[fip]`/`#[alloc]`,
--- totality, uncapped BFS `machine`/`refines`), Direct Native Codegen (`aarch64`
+-- totality), Direct Native Codegen (`aarch64`
 -- + `x86_64`), and Dynamic Binary Builders (`macho` + `elf`).
 
 import cinch/stage4/aarch64 (emit-leaf-ir-slab)

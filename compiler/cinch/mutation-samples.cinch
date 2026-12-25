@@ -1,4 +1,10 @@
 import algebra/semigroup
+import cinch/core/eval (mc-eval-native-def-in, mc-eval-native-term-in)
+import cinch/core/eval/types (
+  McContext, McNativeSession, MkMcContext, mc-fields-to-list, mc-native-session
+)
+import cinch/core/eval/value (McBool, McChar, McEnvEnd, McInt)
+import cinch/core/eval/value (McNominal, McString, McTuple, McUnit, McValue)
 import cinch/core/ops (CoreDefinition)
 import cinch/core/syntax (
   CArgument, CArgumentsEnd, CLambda, CPDone, CPField, CPTuple, CPVar, CPWild, CPrimitive, CoreGiven,
@@ -7,12 +13,6 @@ import cinch/core/syntax (
 import cinch/export-type (export-global)
 import cinch/instance (CoreInstance)
 import cinch/property-laws (check-generated-law)
-import cinch/temporal-mc/eval (mc-eval-native-def-in, mc-eval-native-term-in)
-import cinch/temporal-mc/types (
-  McContext, McNativeSession, MkMcContext, mc-fields-to-list, mc-native-session
-)
-import cinch/temporal-mc/value (McBool, McChar, McEnvEnd, McField, McFieldsEnd, McInt)
-import cinch/temporal-mc/value (McNominal, McString, McTuple, McUnit, McValue)
 import cinch/type/syntax (KType, UArg, UCon, UEnd, UError, UFun, UTuple, UType)
 import data/list (find, map)
 -- Native property-law execution. These results are observations only and
@@ -53,7 +53,7 @@ evaluate-generators context generators state = case generators of
         Ok (more, final) -> Ok (value : more, final)
 evaluate-named: (McNativeSession, Nat) -> McContext -> Option (String, CoreInstance) -> String -> list/List McValue -> Result String (McValue, (McNativeSession, Nat))
 evaluate-named (session, fuel) context self identity args = case context of
-  MkMcContext home definitions datas instances scope fields -> case find (\definition -> canonical-native-identity (definition.name) == identity) definitions of
+  MkMcContext definitions instances scope -> case find (\definition -> canonical-native-identity (definition.name) == identity) definitions of
     None -> Err ("native property law function is unavailable: " <> identity)
     Some definition -> case mc-eval-native-def-in session context self definition args fuel of
       Err message -> Err ("native property law evaluator: " <> message)

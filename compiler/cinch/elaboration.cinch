@@ -365,8 +365,8 @@ rewrite-assumption rule = case rule of
 rewrite-assumptions: list/List CheckedRewrite -> list/List (String, String)
 rewrite-assumptions rules = filter-map rewrite-assumption rules
 
--- One verified temporal contract (core specification section 10): the
--- definition and contract it names, the kind and formula, the stated
+-- One verified recurrence claim (core specification section 10): the
+-- definition and predicate it names, the kind and formula, the stated
 -- assumptions, and the verification's own argument. The rows are the
 -- interface facts and manifest rows a consumer reads.
 data TemporalRow = {
@@ -547,8 +547,6 @@ elaboration-data-param-kinds: Elaboration -> list/List (String, list/List (Optio
 elaboration-data-param-kinds e = case e.errors of [] -> (e.fams).pks; other -> []
 elaboration-promoted-fns: Elaboration -> list/List PromotedFn
 elaboration-promoted-fns e = case e.errors of [] -> (e.fams).pfs; other -> []
--- The verified temporal contracts, in declaration order (core
--- specification section 10): the interface facts and manifest rows.
 
 zero: Span
 zero = Span 0 0 1 1
@@ -744,21 +742,6 @@ env-guarded-bindings env = case env of
 checked-guarded-binding: CheckedBinding -> Option GuardedBinding
 checked-guarded-binding binding = case binding of MkConditionalBinding origin name owner slot dictionary head sc guarded -> guarded; other -> None
 
--- ============ temporal contracts (core specification section 10) ============
---
--- A `contract <kind> <name> for <def> where { ... }` claims one temporal
--- formula over a definition's state transitions and states the
--- assumptions it relies on. `cinch/temporal-check` decides each kind
--- against the definition's checked Core; this pass supplies that Core, the
--- formula's elaboration, and the interface fact and manifest row that
--- record the verdict.
---
--- The formula's scope is the definition's parameters: its pattern
--- variables, bound as locals with the carriers its signature gave them, so
--- a formula is checked as an ordinary boolean term over them and the
--- proposition it reads is over the same identities the write log names.
-
--- The contracts a module declares, in written order.
 native-primitive-definition: CheckedBinding -> Option CoreDefinition
 native-primitive-definition binding = case binding of
   MkForeignBinding name scheme plan -> checked-native-primitive name plan

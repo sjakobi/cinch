@@ -2,7 +2,6 @@
 --   1. `#[fip]` / `#[alloc(no_alloc)]` / `#[alloc(max = N)]` static allocation verifier
 --   2. `#[decreases]` totality / structural-descent checker
 --   3. Live `bv_decide` bit-vector theorem prover with helper inlining & counterexample refutation
---   4. Live uncapped `machine` / `refines` BFS state-space model checker over shipped `AstSlab` code
 
 -- Sealed receipt kinds (`item_sealed_fact`)
 import data/bool as bool
@@ -11,8 +10,6 @@ rcpt-alloc : Int
 rcpt-alloc = 1
 rcpt-bv : Int
 rcpt-bv = 2
-rcpt-machine : Int
-rcpt-machine = 3
 rcpt-total : Int
 rcpt-total = 4
 
@@ -24,7 +21,7 @@ data VerifySlab = {
   vf-rcpt-h: Int, -- U64Vec[nrcpts] item name hash
   vf-rcpt-k: Int, -- U8Vec[nrcpts] receipt kind
   vf-rcpt-ok: Int, -- U8Vec[nrcpts] 1=proved, 0=failed
-  vf-stats: Int, -- U64Vec[8]: 0=alloc_ok, 1=bv_ok, 2=mach_ok, 3=states, 4=trans, 5=errs, 6=tot_ok
+  vf-stats: Int, -- U64Vec[8]: 0=alloc_ok, 1=bv_ok, 2=errs, 3=tot_ok
 }
 
 verify-slab-new : TokSlab -> AstSlab -> OpHashes -> ImportSlab -> VerifySlab
@@ -46,7 +43,7 @@ vf-push-rcpt vf h kind ok =
 vf-fail : VerifySlab -> Int -> Int
 vf-fail vf msg =
   let
-    _ = u64v-set vf.vf-stats 5 (u64v-get vf.vf-stats 5 + 1)
+    _ = u64v-set vf.vf-stats 2 (u64v-get vf.vf-stats 2 + 1)
   in io-eprint-buf (str-to-buf msg)
 
 -- ── 1. `#[fip]` & `#[alloc(...)]` Static Path-Sensitive Perceus Reuse Verifier ─
@@ -262,7 +259,7 @@ vf-check-attrs-loop vf i n pending-attr =
             in vf-fail vf "error[totality]: #[decreases] recursive call does not decrease argument\n"
           else
             let
-              _ = u64v-set vf.vf-stats 6 (u64v-get vf.vf-stats 6 + 1)
+              _ = u64v-set vf.vf-stats 3 (u64v-get vf.vf-stats 3 + 1)
             in vf-push-rcpt vf dh rcpt-total 1
         else if pending-attr == (-3) then
           -- `#[no-alloc]`: forbids heap list/closure allocations (unboxed tuples & flat value ctors are stack/register-allocated)
@@ -289,7 +286,7 @@ vf-check-attrs-loop vf i n pending-attr =
     else
       vf-check-attrs-loop vf (i + 1) n (-1)
 
--- ── 2. Live Shipped-Code `AstSlab` Interpreter (for `bv_decide` & `machine`) ─
+-- ── 2. Live Shipped-Code `AstSlab` Interpreter (for `bv_decide`) ─
 
 vf-env-find : Int -> Int -> Int -> Int -> Int
 vf-env-find eh ev idx h =
@@ -594,123 +591,8 @@ vf-check-one-proof vf pname s e =
       _ = buf-free ev
     in 0
 
--- ── 4. Live Uncapped `machine` / `refines` BFS State-Space Model Checker ────
-
-vf-machine-ref : VerifySlab -> Int -> Int -> Int
-vf-machine-ref vf start e =
-  let
-    ts = vf.vf-toks
-    im = vf.vf-imports
-    pos = if buf-get-u8 ts.ts-kind start == tk-op then start + 1 else start
-  in if pos >= e then -1
-  else
-    let
-      owner = im-module im ts pos
-      key = im-reference im ts owner pos (im-qualifier im ts owner pos e)
-      decl = fm-get im.im-declared key
-    in if decl >= 0 && buf-get-u8 vf.vf-as.as-dkind decl == dk-val-def then decl else -1
-
-vf-collect-machine-refs : VerifySlab -> Int -> Int -> Int -> Int -> Int -> Int
-vf-collect-machine-refs vf p e init-slot acts invs =
-  if p + 1 >= e then 0
-  else
-    let
-      k = buf-get-u8 vf.vf-toks.ts-kind p
-      h = u64v-get vf.vf-toks.ts-hash p
-      _ = if k == tk-word && h == sh-hash-str "init" then
-        let di = vf-machine-ref vf (p + 1) e
-        in if di >= 0 then u64v-set init-slot 0 di else 0
-      else if k == tk-word && (h == sh-hash-str "action" || h == sh-hash-str "step") then
-        let di = vf-machine-ref vf (p + 1) e
-        in if di >= 0 then u32v-push acts di else 0
-      else if k == tk-word && (h == sh-hash-str "invariant" || h == sh-hash-str "inv") then
-        let di = vf-machine-ref vf (p + 1) e
-        in if di >= 0 then u32v-push invs di else 0
-      else 0
-    in vf-collect-machine-refs vf (p + 1) e init-slot acts invs
-
-vf-check-invs-at : VerifySlab -> Int -> Int -> Int -> Int -> Bool
-vf-check-invs-at vf invs i n st =
-  if i >= n then True
-  else
-    let
-      di = u32v-get invs i
-      args = buf-new 8
-      _ = u64v-push args st
-      ok = vf-eval-call-decl vf di args 0
-      _ = buf-free args
-    in if ok == 0 then False
-    else vf-check-invs-at vf invs (i + 1) n st
-
-vf-step-actions : VerifySlab -> Int -> Int -> Int -> Int -> FlatMap -> Int -> Int
-vf-step-actions vf acts i n st vis queue =
-  if i >= n then 0
-  else
-    let
-      di = u32v-get acts i
-      args = buf-new 8
-      _ = u64v-push args st
-      nxt = vf-eval-call-decl vf di args 0
-      _ = buf-free args
-      _ = u64v-set vf.vf-stats 4 (u64v-get vf.vf-stats 4 + 1)
-      key = if nxt == 0 then 0x5a5a5a5a5a5a5a5a else nxt
-      _ = if fm-get vis key < 0 then
-        let
-          _ = fm-insert vis key 1
-        in u64v-push queue nxt
-      else 0
-    in vf-step-actions vf acts (i + 1) n st vis queue
-
-vf-bfs-loop : VerifySlab -> Int -> Int -> FlatMap -> Int -> Int -> Int -> Bool
-vf-bfs-loop vf acts invs vis queue qhead max-st =
-  if qhead >= u64v-len queue then True
-  else if qhead >= max-st then True
-  else
-    let
-      st = u64v-get queue qhead
-      _ = u64v-set vf.vf-stats 3 (u64v-get vf.vf-stats 3 + 1)
-    in if bool/not (vf-check-invs-at vf invs 0 (u32v-len invs) st) then False
-    else
-      let _ = vf-step-actions vf acts 0 (u32v-len acts) st vis queue
-      in vf-bfs-loop vf acts invs vis queue (qhead + 1) max-st
-
-vf-check-one-machine : VerifySlab -> Int -> Int -> Int -> Int
-vf-check-one-machine vf mname s e =
-  let
-    init-slot = buf-resize-zero (buf-new 8) 8
-    _ = u64v-set init-slot 0 (-1)
-    acts = buf-new 32
-    invs = buf-new 32
-    _ = vf-collect-machine-refs vf (s + 1) e init-slot acts invs
-    init-di = u64v-get init-slot 0
-    _ = if init-di >= 0 then
-      let
-        empty-v = buf-new 8
-        s0 = vf-eval-call-decl vf init-di empty-v 0
-        _ = buf-free empty-v
-        vis = fm-new 4096
-        queue = buf-new 4096
-        k0 = if s0 == 0 then 0x5a5a5a5a5a5a5a5a else s0
-        _ = fm-insert vis k0 1
-        _ = u64v-push queue s0
-        ok = vf-bfs-loop vf acts invs vis queue 0 65536
-        _ = buf-free queue
-      in if ok then
-        let
-          _ = u64v-set vf.vf-stats 2 (u64v-get vf.vf-stats 2 + 1)
-        in vf-push-rcpt vf mname rcpt-machine 1
-      else
-        let
-          _ = vf-push-rcpt vf mname rcpt-machine 0
-        in vf-fail vf "error[machine]: state-machine invariant violated during uncapped BFS\n"
-    else 0
-    _ = buf-free init-slot
-    _ = buf-free acts
-    _ = buf-free invs
-  in 0
-
-vf-check-proofs-and-machines : VerifySlab -> Int -> Int -> Int
-vf-check-proofs-and-machines vf i n =
+vf-check-proofs : VerifySlab -> Int -> Int -> Int
+vf-check-proofs vf i n =
   if i >= n then 0
   else
     let
@@ -721,7 +603,7 @@ vf-check-proofs-and-machines vf i n =
       _ = if dk == dk-proof || dk == dk-law then vf-check-one-proof vf dh s e
           else if dk == dk-machine then vf-check-one-machine vf dh s e
           else 0
-    in vf-check-proofs-and-machines vf (i + 1) n
+    in vf-check-proofs vf (i + 1) n
 
 run-verify-pass : TokSlab -> AstSlab -> OpHashes -> ImportSlab -> VerifySlab
 run-verify-pass toks aslab oh im =
@@ -729,5 +611,5 @@ run-verify-pass toks aslab oh im =
     ndecls = buf-len aslab.as-dkind
     vf = verify-slab-new toks aslab oh im
     _ = vf-check-attrs-loop vf 0 ndecls (-1)
-    _ = vf-check-proofs-and-machines vf 0 ndecls
+    _ = vf-check-proofs vf 0 ndecls
   in vf

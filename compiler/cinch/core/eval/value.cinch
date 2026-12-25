@@ -27,7 +27,7 @@ data McValue
   | McEnvBind: Nat -> McValue -> McValue -> McValue
   | McEnvEnd: McValue
   -- Evaluation policy and dictionary captures travel with callbacks, not
-  -- in McContext: temporal callers keep their established context ABI.
+  -- in McContext.
   | McScope: Bool -> McValue -> McValue -> McValue
   | McGivenBind: String -> McValue -> McValue -> McValue
   | McDictionary: CoreInstance -> McValue -> McValue

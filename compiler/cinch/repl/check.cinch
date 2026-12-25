@@ -15,12 +15,11 @@ import cinch/export-type (diagnostic-member-name)
 import cinch/infer/proof (elaboration-all-bindings)
 import cinch/meta/driver (has-meta-work, run-meta-program)
 import cinch/parse (parse-program-with-index)
-import cinch/repl/env (ReplEnv, inspect-repl-machines)
+import cinch/repl/env (ReplEnv)
 import cinch/report (Diagnostic)
 import cinch/resolve (resolve-program-with)
 import cinch/soa/index (u64-to-nat-clamped)
 import cinch/stage (expand-stages-with-report, explain-expansion-errors)
-import cinch/temporal-mc/types (McMachineReport)
 import cinch/type (
   Requirement, Scheme, mono, scheme-body, scheme-params, scheme-requirements, thunk-parts
 )
@@ -52,7 +51,6 @@ data ProbeResult = {
 
 data SessionCheck = {
   sc-bindings: List (String, String),
-  sc-machines: List McMachineReport,
   sc-error: Option (Diagnostic, Nat, Nat),
 }
 
@@ -264,15 +262,13 @@ check-session-program: ReplEnv -> Program -> SessionCheck
 check-session-program env prog =
   let (resolved, res-errs) = resolve-program-with prog env.re-ifaces in
   case first-diag-err res-errs of
-    Some err -> SessionCheck [] [] (Some err)
+    Some err -> SessionCheck [] (Some err)
     None ->
       let elab = env.re-elab-fn resolved in
       case first-diag-err elab.errors of
-        Some err -> SessionCheck [] [] (Some err)
+        Some err -> SessionCheck [] (Some err)
         None ->
-          let bs = extract-elab-bindings (elaboration-all-bindings elab) []
-              ms = inspect-repl-machines env resolved
-          in SessionCheck bs ms None
+          SessionCheck (extract-elab-bindings (elaboration-all-bindings elab) []) None
 
 find-core-probe: String -> List CoreDefinition -> Option CoreDefinition
 find-core-probe wanted defs = case defs of

@@ -1,7 +1,7 @@
 ; Indentation ranges for Cinch's layout blocks.
 ;
 ; A header-triggered block (`module name`, `signature`, `instance`, `effect`,
-; `machine`, `prim`, `handle ... with Eff`) has no keyword of its own, so its
+; `prim`, `handle ... with Eff`) has no keyword of its own, so its
 ; range starts at the header's last token: the block body is one level deeper
 ; than the header. `of`/`do`/`let` start at the keyword that opens them.
 
@@ -15,8 +15,6 @@
   (instance_declaration
     (constructor) @start)
   (effect_declaration
-    (constructor) @start)
-  (machine_declaration
     (constructor) @start)
   (prim_declaration
     (identifier) @start)
@@ -48,8 +46,6 @@
   (instance_block
     (lbrace) @start)
   (operation_block
-    (lbrace) @start)
-  (machine_block
     (lbrace) @start)
   (handler_block
     (lbrace) @start)

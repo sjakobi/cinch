@@ -7,7 +7,7 @@ endif
 
 syntax keyword cinchModule module import export as use
 syntax keyword cinchDecl data codata type opaque effect signature instance
-      \ named foreign ccall component prim law machine open extend
+      \ named foreign ccall component prim law open extend
       \ infix infixl infixr proof spec corec meta fact scoped snapshot
       \ table lattice attr rule lint test deriving hiding
 syntax keyword cinchQuote quote-decls quote-type quote-instance quote-value
@@ -15,8 +15,6 @@ syntax keyword cinchKeyword forall Sigma in let letrec where of via
 syntax keyword cinchConditional if then else case
 syntax keyword cinchRepeat do
 syntax keyword cinchHandle handle with
-syntax keyword cinchMachine state init actions fair strong_fair fair_each
-      \ strong_fair_each symmetry max_states observe
 syntax keyword cinchModifier erased own
 syntax keyword cinchReturn return resume
 " Contextual words (ordinary identifiers elsewhere).
@@ -65,7 +63,6 @@ hi def link cinchConditional Conditional
 hi def link cinchRepeat Repeat
 hi def link cinchHandle Keyword
 hi def link cinchQuote Keyword
-hi def link cinchMachine Keyword
 hi def link cinchModifier StorageClass
 hi def link cinchReturn Keyword
 hi def link cinchContextual Identifier

@@ -160,12 +160,6 @@ needs-decls ds = case ds of
     DProof s body -> True
     DSpec s body -> True
     DRewrite s name syntax -> True
-    -- A temporal contract's formulas are compared over the definition's
-    -- parameters (core specification section 10), which is typed work:
-    -- the module goes through inference so the contract is verified.
-    DContract s keyword name subject clauses -> True
-    DMachine s name syntax -> True
-    DRefines s concrete syntax -> True
     DUpgrade s syntax -> True
     DHotpatch s hspec -> True
     DExternal s name kind (Some ty) metadata -> needs-type ty || (case resolved-text metadata of Some text -> True; other -> False)

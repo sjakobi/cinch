@@ -305,7 +305,7 @@ is-reserved-keyword s =
     ["signature", "data", "codata", "let", "in", "if", "then", "else"
     , "case", "of", "do", "where", "module", "import", "export", "foreign"
     , "opaque", "instance", "class", "effect", "forall", "open", "extend"
-    , "machine", "contract", "refines", "proof", "spec", "law", "prim"
+    , "contract", "proof", "spec", "law", "prim"
     , "static", "type", "shape", "effects", "letrec", "handle", "with"
     , "deriving", "record", "codata", "by", "prop", "total", "linear"
     , "affine", "shared", "as", "hiding", "qualified", "infix", "infixl"

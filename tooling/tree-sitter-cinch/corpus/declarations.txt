@@ -692,66 +692,6 @@ effect State s
               (constructor))))))))
 
 ==========================================
-machine: state, init, actions and bounds
-==========================================
-machine VsrMachine
-  state = VsrState
-  init = vsr-init
-  actions = [vsr-step-propose, vsr-step-crash]
-  fair = [vsr-step-propose]
-  max_states = 65536
-
----
-
-(source_file
-  (declaration_block
-    (declaration
-      (machine_declaration
-        (kw_machine)
-        (constructor)
-        (machine_block
-          (machine_clause
-            (identifier)
-            (equals)
-            (application
-              (constructor_path
-                (constructor))))
-          (machine_clause
-            (identifier)
-            (equals)
-            (application
-              (variable
-                (identifier))))
-          (machine_clause
-            (identifier)
-            (equals)
-            (application
-              (list_literal
-                (lbracket)
-                (application
-                  (variable
-                    (identifier)))
-                (comma)
-                (application
-                  (variable
-                    (identifier)))
-                (rbracket))))
-          (machine_clause
-            (identifier)
-            (equals)
-            (application
-              (list_literal
-                (lbracket)
-                (application
-                  (variable
-                    (identifier)))
-                (rbracket))))
-          (machine_clause
-            (identifier)
-            (equals)
-            (int_literal)))))))
-
-==========================================
 prim: target-IR bodies with clauses
 ==========================================
 prim add-one: Int -> Int

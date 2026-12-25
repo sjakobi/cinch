@@ -63,7 +63,7 @@ export render-ready-event, render-plan-event, render-done-event, render-error-ev
 
 -- Whole-program item index built from a resolved Program:
 -- - surface-hash: FNV-1a over all non-DFun declarations + ordered DFun names
--- - has-sensitive: True if proof/spec/law/rewrite/temporal/stage/corec decls exist
+-- - has-sensitive: True if proof/spec/law/rewrite/stage/corec decls exist
 -- - body-hashes: DFun name -> FNV-1a over all clauses of that DFun
 -- - body-names: unique DFun names in declaration order
 -- - body-deps: DFun name -> referenced callee names
@@ -205,9 +205,6 @@ decl-is-sensitive d = case d of
   DRefine sp name params binder ty -> True
   DLaw sp name syn -> True
   DRewrite sp name syn -> True
-  DContract sp kind name def clauses -> True
-  DMachine sp name syntax -> True
-  DRefines sp concrete syntax -> True
   DUpgrade sp syntax -> True
   DHotpatch sp hspec -> True
   DStage sp inner -> True

@@ -3,21 +3,19 @@
 
 import algebra/semigroup ((<>))
 import cinch/ast (
-  ContractAssume, ContractAssumeFair, ContractAssumed, ContractClause, ContractDeadlockFree,
-  ContractFormula, ContractLeadsTo, DBenchAttr, DCapability, DClass, DCodata, DCompileFailAttr,
-  DConditional, DContract, DCorec, DData, DDataFamily, DDataInstance, DDataMult, DDecl,
+  DBenchAttr, DCapability, DClass, DCodata, DCompileFailAttr,
+  DConditional, DCorec, DData, DDataFamily, DDataInstance, DDataMult, DDecl,
   DDeclarationMacro, DDeclsEnd, DEffect, DEmitMacro, DExport, DExtend, DExternal, DFixity, DForeign,
   DFun, DGenerate, DGeneratedGroup, DHotpatch, DImport, DInlineHint, DInstance, DInterface, DLaw,
-  DMachine, DMacro, DMacroBinding, DMeta, DMethod, DModuleProfile, DMutateAttr, DNamedDeclaration,
-  DOpaque, DOpaqueData, DOpenData, DPrim, DProof, DProp, DRecord, DRefine, DRefines, DReprBuilder,
+  DMacro, DMacroBinding, DMeta, DMethod, DModuleProfile, DMutateAttr, DNamedDeclaration,
+  DOpaque, DOpaqueData, DOpenData, DPrim, DProof, DProp, DRecord, DRefine, DReprBuilder,
   DReprJustify, DReprSpecialize, DResolve, DResolveClause, DRewrite, DSig, DSource, DSpec, DStage,
   DStageBranch, DStageEmit, DStageEmitValue, DStageLet, DStatic, DTestAttr, DTypeFamily,
   DTypeInstance, DTypeSlots, DUnmodeled, DUnpackFields, DUnrollHint, DUpgrade, DWrapperLayout, Decl,
   Expr, TypeExpr, ExportFull, ExportItem, ExportModule, ExportName, FactCell, FactPayload, FactRow, HotpatchSpec,
-  MachineSyntax, MetaAttr, MetaDecl, MetaFact, MetaFnEq, MetaFnSig, MetaLattice, MetaLint, MetaRule,
-  MetaSnapshot, MetaTable, MetaTest, MetaUse, MkHotpatchSpec, MkMachineSyntax, MkRefinesSyntax,
-  MkUpgradeSyntax, Module, MutateCheckKind, MutatePluginKind, MutateSkipKind, PrimBody, Program,
-  RefinesSyntax, RewriteJustification, RewriteLaw, RewriteSyntax, RewriteTerm, TypeFamilyEq,
+  MetaAttr, MetaDecl, MetaFact, MetaFnEq, MetaFnSig, MetaLattice, MetaLint, MetaRule,
+  MetaSnapshot, MetaTable, MetaTest, MetaUse, MkHotpatchSpec, MkUpgradeSyntax, Module, MutateCheckKind, MutatePluginKind, MutateSkipKind, PrimBody, Program,
+  RewriteJustification, RewriteLaw, RewriteSyntax, RewriteTerm, TypeFamilyEq,
   UpgradeSyntax, bench-spec-is-bench, compile-fail-category, compile-fail-expected, decls-of,
   module-decls, mutate-attr-kind, mutate-attr-mutators, test-spec-is-test
 )
@@ -176,15 +174,6 @@ meta-decl-json md = case md of
       , opt-expr-json src
       ]
 
-contract-clause-json: ContractClause -> Json
-contract-clause-json c = case c of
-  ContractFormula _ op body -> jarr-list [JStr "Formula", JStr op, source-identity-expr body]
-  ContractLeadsTo _ op l r -> jarr-list [JStr "LeadsTo", JStr op, source-identity-expr l, source-identity-expr r]
-  ContractDeadlockFree _ op -> jarr-list [JStr "DeadlockFree", JStr op]
-  ContractAssume _ body -> jarr-list [JStr "Assume", source-identity-expr body]
-  ContractAssumed _ txt -> jarr-list [JStr "Assumed", JStr txt]
-  ContractAssumeFair _ st acts -> jarr-list [JStr "Fair", JBool st, jstr-list acts]
-
 rewrite-just-json: RewriteJustification -> Json
 rewrite-just-json rj = case rj of
   RewriteTerm e -> jarr-list [JStr "Term", source-identity-expr e]
@@ -239,10 +228,6 @@ decl-canonical-json d = case d of
   DTypeInstance _ n l r -> jarr-list [JStr "DTypeInstance", JStr n, source-identity-type l, source-identity-type r]
   DDataFamily _ n ps -> jarr-list [JStr "DDataFamily", JStr n, source-law-parameters ps]
   DDataInstance _ n ty cs -> jarr-list [JStr "DDataInstance", JStr n, source-identity-type ty, ctors-json cs]
-  DContract _ k n def cs -> jarr-list [JStr "DContract", JStr k, JStr n, JStr def, jarr-list (map contract-clause-json cs)]
-  DMachine _ n (MkMachineSyntax st init acts fair sf fe maxs obs) ->
-    jarr-list [JStr "DMachine", JStr n, source-identity-type st, source-identity-expr init, jstr-list acts, jstr-list fair, jstr-list sf, jstr-list fe, (case maxs of Some m -> JNum (to-int m); None -> JNull), opt-expr-json obs]
-  DRefines _ c (MkRefinesSyntax abs vw ms) -> jarr-list [JStr "DRefines", JStr c, JStr abs, source-identity-expr vw, opt-expr-json ms]
   DUpgrade _ (MkUpgradeSyntax o nw mig rb rel strat) -> jarr-list [JStr "DUpgrade", JStr o, JStr nw, opt-expr-json mig, opt-expr-json rb, opt-expr-json rel, opt-str-json strat]
   DHotpatch _ res -> jarr-list [JStr "DHotpatch", (case res of Err e -> JStr ("Err:" <> e); Ok (MkHotpatchSpec k n sl st sr vr) -> jarr-list [JStr k, JStr n, JStr sl, opt-str-json st])]
   DConditional _ conds inner -> jarr-list [JStr "DConditional", jarr-list (map source-identity-expr conds), decl-canonical-json inner]

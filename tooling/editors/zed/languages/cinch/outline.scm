@@ -32,9 +32,6 @@
 (effect_declaration
   (kw_effect) . (constructor) @name) @item
 
-(machine_declaration
-  (kw_machine) . (constructor) @name) @item
-
 (opaque_type_declaration
   (kw_type) . (constructor) @name) @item
 

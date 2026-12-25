@@ -7,6 +7,7 @@
 import algebra/semigroup
 import cinch/ast
 import cinch/ast as ast
+import cinch/core/eval/types (MkMcContext)
 import cinch/core/ops (CoreClause, CoreDefinition)
 import cinch/core/syntax (CoreData, CoreGiven)
 import cinch/document (
@@ -25,12 +26,6 @@ import cinch/mutation-core (restricted-clause-binders, typed-clause-mutations)
 import cinch/nominal (interface-global)
 import cinch/report (Diagnostic)
 import cinch/resolve (mutation-source-spelling, resolve-checked-mutation-selector)
-import cinch/temporal-mc/eval (mc-eval-def)
-import cinch/temporal-mc/types (
-  McContext, MkMcContext, mc-fields-from-list, mc-fields-to-list, pack-list-val, unpack-list-val
-)
-import cinch/temporal-mc/value (McBool, McChar, McField, McFieldsEnd, McInt, McNominal)
-import cinch/temporal-mc/value (McString, McTuple, McUnit, McValue)
 import cinch/type/syntax (UType)
 import data/bool as bool
 import data/char (code, from-code)
@@ -45,7 +40,7 @@ import data/result (Err, Ok, Result)
 import data/string (concat, concat-all, from-bytes, length, pack, slice, unpack)
 import text/lex/token (Span)
 import text/scan (
-  string-contains, string-drop, string-ends-with, string-split-on, string-starts-with, string-strip
+  string-contains, string-ends-with, string-split-on, string-starts-with, string-strip
 )
 import text/show (int-to-string, nat-to-string)
 
@@ -134,21 +129,11 @@ decl-cf-key d = case d of
   DSpec sp inner -> decl-cf-key inner
   DCorec sp inner -> decl-cf-key inner
   DInstance sp is-imp name params cls members -> Some name
-  DMachine sp name syntax -> Some ("$machine:" <> name)
-  DContract sp kind name subject clauses -> Some ("$contract:" <> name)
-  DRefines sp concrete (MkRefinesSyntax abstract _ _) -> Some ("$refines:" <> concrete <> ":" <> abstract)
   DInlineHint sp name hint -> Some name
   DUnrollHint sp name hint -> Some name
   DMutateAttr sp name mspec -> Some name
   DTestAttr sp name tspec -> Some name
   other -> None
-
-cf-display-name: String -> String
-cf-display-name key =
-  if string-starts-with "$machine:" key then string-drop 9 key
-  else if string-starts-with "$contract:" key then string-drop 10 key
-  else if string-starts-with "$refines:" key then string-drop 9 key
-  else key
 
 collect-cf-attrs: list/List Decl -> list/List (Span, String, CompileFailSpec) -> Result (list/List Diagnostic) (list/List (Span, String, CompileFailSpec))
 collect-cf-attrs ds acc = case ds of
@@ -213,7 +198,7 @@ build-cf-cases-for-module mname attrs cf-decls = case attrs of
   [] -> []
   (sp, key, cfspec) : rest ->
     let mine = select-decls-for-key key cf-decls in
-    CompileFailCase { module = mname, name = cf-display-name key, span = sp, spec = cfspec, decls = mine } : build-cf-cases-for-module mname rest cf-decls
+    CompileFailCase { module = mname, name = key, span = sp, spec = cfspec, decls = mine } : build-cf-cases-for-module mname rest cf-decls
 
 extract-cf-modules: list/List Module -> list/List Module -> list/List CompileFailCase -> Result (list/List Diagnostic) (list/List Module, list/List CompileFailCase)
 extract-cf-modules ms mod-acc case-acc = case ms of
@@ -253,17 +238,7 @@ inject-compile-fail-case clean-prog cf =
 classify-error-category: String -> String
 classify-error-category msg =
   let low = to-lower-ascii msg in
-  if string-contains "temporal " low
-    || string-contains "machine `" low
-    || string-contains "refinement violation (`refines" low
-    || string-contains "refinement liveness violation" low
-    || string-contains "vacuous temporal contract" low
-    || string-contains "state exploration cap" low
-    || string-contains "unsound symmetry reduction" low
-    || string-contains "deadlock" low
-    || string-contains "unexplored machine" low
-    then "model"
-  else if string-contains "bv_decide" low
+  if string-contains "bv_decide" low
     || string-contains "vacuous proof hypothesis" low
     || string-contains "tactic `" low
     || string-contains "disproved" low
@@ -546,7 +521,7 @@ mutate-checked-clauses copyable checked definition home name selected before sou
         definitions = elaboration-native-core elab
         datas = elaboration-data elab
         instances = elaboration-instances elab
-        context = MkMcContext home definitions datas instances (elaboration-method-scope elab) empty
+        context = MkMcContext definitions instances (elaboration-method-scope elab)
     in (case typed-clause-mutations context instances (elaboration-intrinsic-origins elab) (elaboration-mutation-globals elab) (elaboration-closed-mutation-quotes elab) copyable (definition.givens) (definition.name) datas definitions (elaboration-mutation-laws elab) home (mutation-source-spelling (checked.surface) home) (restricted-clause-binders (definition.scheme) checked-pats) selected body checked-body of
       Err message -> Err message
       Ok found -> case wrap-clause-mutants home name (reverse before) pats rest found next-id [] of

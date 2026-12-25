@@ -164,13 +164,12 @@ module.exports = grammar({
     $.kw_fact,
 
     // Contextual words: ordinary identifiers elsewhere (the scanner accepts
-    // them only where the parser can use them, so `open`, `machine`,
-    // `named`, `table`, ... stay usable as names).
+    // them only where the parser can use them, so `open`, `named`,
+    // `table`, ... stay usable as names).
     $.kw_unsafe,
     $.kw_when,
     $.kw_uses,
     $.kw_immarg,
-    $.kw_machine,
     $.kw_open,
     $.kw_extend,
     $.kw_named,
@@ -329,7 +328,6 @@ module.exports = grammar({
     [$.typed_binder, $.constraint_item],
     [$.constraint_item],
     [$.method_signature, $.equation],
-    [$.machine_clause, $._atom],
     [$.inline_handler, $._atom],
     [$.instance_name, $.type_variable],
     [$.instance_name, $.constructor_path],
@@ -378,7 +376,6 @@ module.exports = grammar({
         $.type_instance_declaration,
         $.open_data_declaration,
         $.extend_declaration,
-        $.machine_declaration,
         $.effect_declaration,
         $.opaque_type_declaration,
         $.prim_declaration,
@@ -773,21 +770,6 @@ module.exports = grammar({
         $.constructor_path,
         repeat1($.constructor_branch),
       ),
-
-    // `machine VsrMachine` + `state = ...`, `init = ...`, `actions = [...]`
-    // and the fairness/exploration clauses.
-    machine_declaration: ($) =>
-      seq(
-        optional($._attribute_list),
-        $.kw_machine,
-        $.constructor,
-        $.machine_block,
-      ),
-
-    machine_block: ($) => block($, $.machine_clause),
-
-    machine_clause: ($) =>
-      seq($.identifier, $.equals, choice($._term, $.int_literal)),
 
     // `effect State s` / `effect Log (r: Region)` + operations block.
     effect_declaration: ($) =>

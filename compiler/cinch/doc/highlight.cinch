@@ -36,9 +36,6 @@ is-keyword word = case word of
   "prim" -> True
   "proof" -> True
   "refine" -> True
-  "machine" -> True
-  "contract" -> True
-  "refines" -> True
   "spec" -> True
   "law" -> True
   "meta" -> True

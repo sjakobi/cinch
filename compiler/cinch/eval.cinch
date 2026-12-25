@@ -741,9 +741,6 @@ decl-unmodeleds d = case d of
   DBenchAttr s name bspec -> []
   DCompileFailAttr s name cfspec -> []
   DMutateAttr s name mspec -> []
-  DContract s keyword name subject clauses -> []
-  DMachine s name syntax -> []
-  DRefines s concrete syntax -> []
   DUpgrade s syntax -> []
   DHotpatch s hspec -> []
   -- A target-selected declaration is whatever it wraps: pruning already

@@ -726,46 +726,6 @@ data RewriteSyntax = {
   field5: Option Expr,
   field6: RewriteJustification,
 }
--- One clause of a `contract` declaration's block (core specification
--- section 10): the temporal formula, whose operator matches the
--- contract's kind, and the stated assumptions a contract carries when it
--- relies on the environment.
-data ContractClause
-  -- `<operator> = (P)`: the temporal formula.
-  | ContractFormula: Span -> String -> Expr -> ContractClause
-  -- `leads_to = (P) ~> (Q)`: stuttering-invariant TLA+ leads-to (`[](P => <>Q)`).
-  | ContractLeadsTo: Span -> String -> Expr -> Expr -> ContractClause
-  -- `deadlock_free = (True)`: every reachable state has an enabled action.
-  | ContractDeadlockFree: Span -> String -> ContractClause
-  -- `assume = (P)`: a stated assumed fact (a safety contract's
-  -- establishment is one).
-  | ContractAssume: Span -> Expr -> ContractClause
-  -- `assume = "text"`: a stated environmental assumption (scheduler,
-  -- dependency, crash, network, fairness).
-  | ContractAssumed: Span -> String -> ContractClause
-  -- `fair = [a, b]` / `strong_fair = [a]` / `fair_each = [a]` / `strong_fair_each = [a]`:
-  -- action-level (count 1), per-instance (count 2), or both (count 3) fairness assumptions.
-  | ContractAssumeFair: Span -> Bool -> list/List String -> ContractClause
-
-contract-clause-span: ContractClause -> Span
-contract-clause-span c = case c of
-  ContractFormula s op body -> s
-  ContractLeadsTo s op lhs rhs -> s
-  ContractDeadlockFree s op -> s
-  ContractAssume s body -> s
-  ContractAssumed s text -> s
-  ContractAssumeFair s strong actions -> s
-
--- `machine Name where { state = S; init = e; actions = [...]; ... }`:
--- explicit-state temporal coalgebra.
-data MachineSyntax
-  | MkMachineSyntax: TypeExpr -> Expr -> list/List String -> list/List String -> list/List String -> list/List String -> Option Nat -> Option Expr -> MachineSyntax
-
--- `refines Concrete Abstract where { view = f; [measure = r] }`:
--- checked stuttering-aware simulation refinement.
-data RefinesSyntax
-  | MkRefinesSyntax: String -> Expr -> Option Expr -> RefinesSyntax
-
 -- `upgrade Old to New where { [migrate = f]; [rollback = r]; [related = e]; [strategy = "..."] }`.
 data UpgradeSyntax
   | MkUpgradeSyntax: String -> String -> Option Expr -> Option Expr -> Option Expr -> Option String -> UpgradeSyntax
@@ -844,17 +804,6 @@ data Decl
   | DStageEmitValue: Span -> Expr -> Decl
   | DStageEmit: Span -> Decl -> Decl
   | DStageBranch: Span -> Expr -> Decl -> Decl -> Decl
-  -- `contract <kind> <name> for <def> where { ... }`: a temporal contract
-  -- over a definition (core specification section 10), one of `safety`,
-  -- `liveness`, `recurrence` or `stability`. The kind keyword is kept as
-  -- written; its operator (`always`, `eventually`, `recur`, `stable`) is
-  -- the kind's own, so the parser has already refused a formula whose
-  -- operator disagrees with it.
-  | DContract: Span -> String -> String -> String -> list/List ContractClause -> Decl
-  -- `machine Name where { ... }`: explicit-state temporal coalgebra.
-  | DMachine: Span -> String -> MachineSyntax -> Decl
-  -- `refines Concrete Abstract where { view = ... }`: stuttering refinement.
-  | DRefines: Span -> String -> RefinesSyntax -> Decl
   -- `upgrade Old to New where { ... }`: checked state migration or record view.
   | DUpgrade: Span -> UpgradeSyntax -> Decl
   -- `#[hotpatch(...)]` registration on module, state record, or function.
@@ -1021,9 +970,6 @@ decl-span d = case d of
   DStageEmitValue s value -> s
   DStageEmit s template -> s
   DStageBranch s condition yes no -> s
-  DContract s kind name subject clauses -> s
-  DMachine s name syntax -> s
-  DRefines s concrete syntax -> s
   DUpgrade s syntax -> s
   DHotpatch s hspec -> s
   DDecl s x rest -> s
@@ -1115,11 +1061,6 @@ decl-name d = case d of
   DStageEmitValue s value -> None
   DStageEmit s template -> None
   DStageBranch s condition yes no -> None
-  -- A contract declares no name of its own: it attaches to the definition
-  -- it names, and that definition declares the name.
-  DContract s kind name subject clauses -> None
-  DMachine s name syntax -> None
-  DRefines s concrete syntax -> None
   DUpgrade s syntax -> None
   DHotpatch s hspec -> None
 

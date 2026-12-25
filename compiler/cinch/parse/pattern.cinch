@@ -124,12 +124,9 @@ inline-attribute text =
   else if family == "recurrence" then
     Some (family,
       if open < end && string-ends-with ")" (string-strip text) && string/length arg > 0 then
-        let (head, clauses) = case string-index-of "," arg of
-              Some comma -> (string-strip (string-take comma arg), "\n" <> arg)
-              None -> (arg, "") in
-        if is-valid-temporal-target head then Ok ("recurrence:" <> head <> clauses)
-        else Err ("`#[recurrence(...)]` names the machine or definition it contracts first, then its clauses; `" <> head <> "` is not a valid target name")
-      else Err "`#[recurrence]` requires the machine or definition it contracts")
+        if is-valid-temporal-target arg then Ok ("recurrence:" <> arg)
+        else Err ("`#[recurrence(...)]` names the definition it contracts; `" <> arg <> "` is not a valid target name")
+      else Err "`#[recurrence]` requires the definition it contracts")
   else if family == "unroll" then Some (family, parsed-unroll arg)
   else if string-strip text == "unroll disable" then Some ("unroll", Ok "0")
   else None
@@ -367,9 +364,6 @@ compile-fail-subject d = case d of
   DSpec sp inner -> compile-fail-subject inner
   DCorec sp inner -> compile-fail-subject inner
   DInstance sp is-imp name params cls members -> Some name
-  DMachine sp name syntax -> Some ("$machine:" <> name)
-  DContract sp kind name subject clauses -> Some ("$contract:" <> name)
-  DRefines sp concrete (MkRefinesSyntax abstract _ _) -> Some ("$refines:" <> concrete <> ":" <> abstract)
   other -> None
 
 attach-compile-fail-attrs: Decl -> List (Span, Result String CompileFailSpec) -> List Decl -> List Decl
@@ -379,7 +373,7 @@ attach-compile-fail-attrs d raw-cfs prior = case reverse raw-cfs of
     Err msg -> (DCompileFailAttr sp "" (Err msg)) : prior
     Ok cfspec -> (case compile-fail-subject d of
       Some key -> (DCompileFailAttr sp key (Ok cfspec)) : prior
-      None -> (DCompileFailAttr sp "" (Err "`#[compile_fail]` can annotate functions, `proof`, `instance`, `machine`, `contract`, or `refines` declarations")) : prior))
+      None -> (DCompileFailAttr sp "" (Err "`#[compile_fail]` can annotate functions, `proof`, or `instance` declarations")) : prior))
   (sp, _) : _ -> (DCompileFailAttr sp "" (Err "duplicate `#[compile_fail]` attribute on one declaration")) : prior
 
 attach-mutate-attrs-loop: Decl -> List (Span, Result String MutateAttrSpec) -> List Decl -> List Decl

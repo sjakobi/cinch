@@ -94,7 +94,7 @@ module-input-keys file-id dep-tree-keys =
   query-key-id (QItemTree file-id) : (query-key-id (QItemBodyAst file-id "$all") : dep-tree-keys)
 
 -- | Whether a declaration's body is part of its public semantic contract.
--- `total`, `refine`, `spec`, `type family`, `stage`, and `machine` items
+-- `total`, `refine`, `spec`, `type family`, and `stage` items
 -- are `VisTransparent` so body edits invalidate dependent callers.
 data ItemVisibility
   | VisOpaque: ItemVisibility
@@ -108,7 +108,7 @@ instance Eq_ItemVisibility: Eq ItemVisibility
   (/=) a b = bool/not (a == b)
 
 -- | Proof/contract seal fact exposed by every proof-bearing item
--- (`proof`, `spec`, `law`, `rewrite`, `prim`, `machine`, `refines`, `contract`, `corec`).
+-- (`proof`, `spec`, `law`, `rewrite`, `prim`, `corec`).
 data SealedFact = {
   fact-name: String,
   fact-statement-hash: String,

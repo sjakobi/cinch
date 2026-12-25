@@ -10,18 +10,16 @@ import cinch/contracts (
 )
 import cinch/contracts (prepare-imported-class-methods)
 import cinch/core (total-core-sources-with-declarations)
-import cinch/core/grind/simplex (with-guarded-bindings)
-import cinch/core/obligations (make-proof-scope, with-checked-body-bindings)
-import cinch/core/ops (CoreClause, CoreDefinition, normalize-term-types, unique)
+import cinch/core/ops (CoreClause, CoreDefinition, unique)
 import cinch/core/syntax (
   CAlternative, CApply, CApplyEff, CArgument, CArgumentsEnd, CCase, CEArgument, CEBoxed, CEInstance,
   CENonempty, CEProperty, CEShare, CGuard, CIf, CLambda, CLet, CLocal, CMethod, CPAs, CPConstructor,
   CPField, CPTuple, CPrimitive, CQualifiedUse, CRecursiveFunctions, CRecursiveValues, CScope,
-  CString, CTuple, CUnit, CUse, CoreData, CoreEvidence, CorePattern, CoreTerm, MkCoreData,
-  NicheData, PolyNicheData, TransparentData, UnboxedData, ValueData, ValueField, WithLayout,
+  CString, CTuple, CUse, CoreData, CoreEvidence, CorePattern, CoreTerm, MkCoreData, NicheData,
+  PolyNicheData, TransparentData, UnboxedData, ValueData, ValueField, WithLayout,
   core-data-constructors, core-data-layout, core-type, recursive-member-use, term-children
 )
-import cinch/dictionary (module-dict-table, resolve-inventory-term)
+import cinch/dictionary (module-dict-table)
 import cinch/document
 import cinch/eager (check-eager-values)
 import cinch/elaboration (CheckedBinding, ConstructorFamilies, Elaboration)
@@ -31,7 +29,6 @@ import cinch/elaboration (MutationState)
 import cinch/elaboration (TemporalRow)
 import cinch/elaboration (contexts)
 import cinch/elaboration (env-body-context)
-import cinch/elaboration (env-guarded-bindings)
 import cinch/elaboration (mutation-global-bindings, native-primitive-definitions)
 import cinch/elaboration (primitive-type)
 import cinch/elaboration (source-primitive-bindings)
@@ -65,14 +62,13 @@ import cinch/infer/fip (
   eval-bounded-clauses, eval-bounded-on-ok-clauses
 )
 import cinch/infer/imports (
-  env-givens, env-inventory, indexed, is-corec-name, merge-mutation-state,
-  normalized-intrinsic-origins
+  indexed, is-corec-name, merge-mutation-state, normalized-intrinsic-origins
 )
 import cinch/infer/laws (
   ElaborationImports, InstanceBodyPlans, SourceBodyRun, SourceModuleRun, codata-cycle-member,
   collect-defs-proof-todos, native-source-headers
 )
-import cinch/infer/promoted (convert, parameters)
+import cinch/infer/promoted (parameters)
 import cinch/infer/proof (imported-carrier-kinds)
 import cinch/infer/singleton (obligation-text)
 import cinch/infer/temporal (
@@ -95,29 +91,15 @@ import cinch/load (
 import cinch/logical (check-runtime-sct-reason, check-specification, check-specification-scc-reason)
 import cinch/mutation-core (MutationSymbols, quotation-representation)
 import cinch/nominal (GlobalSymbol)
-import cinch/nominal (global-data-core-list, global-data-core-option)
 import cinch/parallel (CompileTuning, default-tuning)
 import cinch/promote
 import cinch/proof (Proposition)
 import cinch/report (Diagnostic)
 import cinch/represent (lower-represent-program, verify-represent-justifications)
-import cinch/temporal (
-  ContractKind, Liveness, Recurrence, Safety, Stability, check-contract-shape,
-  contract-assumption-rows, contract-formula-row, contract-kind-keyword, contract-renders-formula
-)
+import cinch/temporal (contract-renders-formula)
 import cinch/temporal-check (
-  Parameter, TemporalStep, TemporalVerdict, temporal-definition-parameters,
-  temporal-definition-steps, temporal-descent, temporal-proposition, temporal-recursive,
-  temporal-scope-sites, verdict-message, verdict-verified, verify-liveness, verify-recurrence,
-  verify-safety, verify-stability
-)
-import cinch/temporal-mc (check-temporal-machines, inspect-temporal-machines)
-import cinch/temporal-mc/types (
-  CheckedMachineContract, CheckedMachineInput, CheckedRefinesInput, McActionInput, McActionReturn,
-  McAlways, McDeadlockFree, McEventually, McFormula, McLeadsTo, McMachineReport, McRecur,
-  McReturnDirect, McReturnList, McReturnOption, McStable, McVerdictRow, MkCheckedMachineContract,
-  MkCheckedMachineInput, MkCheckedRefinesInput, MkMcActionInput, MkMcContext, mc-outcome-errors,
-  mc-outcome-verdicts
+  Parameter, TemporalRefused, TemporalVerified, temporal-definition-parameters,
+  temporal-definition-writes, temporal-proposition, temporal-recursive, verify-recurrence
 )
 import cinch/total
 import cinch/type (
@@ -125,14 +107,13 @@ import cinch/type (
   store-intrinsic-origins, store-pattern-warnings, store-proof-goals, with-current-decl
 )
 import cinch/type/subst (
-  borrow-type-parts, fresh-meta, normalize, refinement-view, store-errors, unify
+  borrow-type-parts, refinement-view, store-errors
 )
 import cinch/type/syntax (
-  IntrinsicOrigin, KType, Kind, Store, UApp, UArg, UCon, UForall, UFun, UFunEff, UIndex, UPi,
-  UProofFun, URefine, URequire, USigma, UTuple, UType, UUsageArrow, add-error, store-error-count,
-  type-text
+  IntrinsicOrigin, Kind, Store, UApp, UArg, UCon, UForall, UFun, UFunEff, UIndex, UPi, UProofFun,
+  URefine, URequire, USigma, UTuple, UType, UUsageArrow, add-error, store-error-count, type-text
 )
-import cinch/typing/context (mutation-copyable, wf)
+import cinch/typing/context (mutation-copyable)
 import cinch/unpack (check-unpacked-records)
 import cinch/usage (UsageShape, read-usage-shape)
 import data/array as array
@@ -142,6 +123,7 @@ import data/hash-map as hash-map
 import data/list (any, elem, filter, find, foldl, foldr)
 import data/list as list
 import data/nat (to-int)
+import data/option (is-none)
 import data/string (slice)
 import data/string as string
 import text/lex/token (Span)
@@ -150,9 +132,9 @@ import text/show (int-to-string)
 
 export elaborate-for-lsp, elaborate-program, elaborate-with-admitted-interfaces,
   elaborate-with-admitted-interfaces-tuned, elaborate-with-interfaces,
-  elaborate-with-interfaces-tuned, infer-program, inspect-program-machines,
-  prepare-admitted-elaboration, prepare-admitted-elaboration-cached,
-  prepare-admitted-elaboration-dynamic, prepare-admitted-elaboration-tuned
+  elaborate-with-interfaces-tuned, infer-program, prepare-admitted-elaboration,
+  prepare-admitted-elaboration-cached, prepare-admitted-elaboration-dynamic,
+  prepare-admitted-elaboration-tuned
 
 elaborate-module: Bool -> (list/List Decl -> (Result String InterfaceSet, Option PreparedContracts)) -> String -> Module -> Elaboration
 elaborate-module materialized load label m = elaborate-module-tuned default-tuning materialized load label m
@@ -163,11 +145,6 @@ elaborate-module-tuned tuning materialized load label m =
 
 elaborate-module-tuned-goals: Bool -> CompileTuning -> Bool -> (list/List Decl -> (Result String InterfaceSet, Option PreparedContracts)) -> String -> Module -> Elaboration
 elaborate-module-tuned-goals collect-goals tuning materialized load label m =
-  case elaborate-module-inner collect-goals False tuning materialized load label m of
-    (elab, _, _) -> elab
-
-elaborate-module-inner: Bool -> Bool -> CompileTuning -> Bool -> (list/List Decl -> (Result String InterfaceSet, Option PreparedContracts)) -> String -> Module -> (Elaboration, list/List McMachineReport, Option (Nat, String))
-elaborate-module-inner collect-goals inspect-models tuning materialized load label m =
   let declarations = module-decls m in
   let (interfaces, prepared) = load declarations in
   let (classes, ordered, nominal-rows, read-usage, carrier-kinds, foreign-rows, instance-syntax, total-instances) = (case prepared of
@@ -182,7 +159,7 @@ elaborate-module-inner collect-goals inspect-models tuning materialized load lab
       families = imported-families declarations
       imports = ElaborationImports interfaces classes (syntax, foreign-rows) ordered families nominal-rows read-usage (carrier-kinds, total-instances)
       prepared-mod = prepare-module-with-goals collect-goals imports label (module-decls m)
-  in finish-module-context-native-inner inspect-models tuning imports True (m.name) prepared-mod
+  in finish-module-context-native tuning imports True (m.name) prepared-mod
 #[diverges]
 source-native-proof-signatures: TypeContext -> list/List Decl -> HashMap String Bool -> HashMap String Bool
 source-native-proof-signatures kinds declarations index = case declarations of
@@ -599,8 +576,8 @@ check-value-rules word-bits ds datas core st =
   let reused-map = compute-in-place-reused-params ds datas core in
   check-global-allocator-rules ds core (check-value-defs word-bits ds indexed reused-map datas core st)
 
-finish-module-context-native-inner: Bool -> CompileTuning -> ElaborationImports -> Bool -> String -> PreparedModule -> (Elaboration, list/List McMachineReport, Option (Nat, String))
-finish-module-context-native-inner inspect-models tuning imports retain home (PreparedModule unkinded original-declarations original-specs original-plan original-classes method-kinds method-store refinements repr-specs) =
+finish-module-context-native: CompileTuning -> ElaborationImports -> Bool -> String -> PreparedModule -> Elaboration
+finish-module-context-native tuning imports retain home (PreparedModule unkinded original-declarations original-specs original-plan original-classes method-kinds method-store refinements repr-specs) =
   let initial-bindings = context-body-bindings method-kinds <> builtins in
   let initial-sources = total-core-sources-with-declarations (tuning.target-profile) [] [] (source-primitive-bindings initial-bindings) in
   let initial-run = SourceBodyRun method-kinds initial-bindings [] initial-sources [] [] method-store [] [] [] [] refinements module-dict-table in
@@ -676,13 +653,9 @@ finish-module-context-native-inner inspect-models tuning imports retain home (Pr
     (True, 0) -> checked-imported-classes ordered-classes rows classes linked-kinds descriptions (reference-index (list/map (\r -> (r: CoreClass).name) descriptions))
     (True, other) -> descriptions
     other -> []) in
-  let (temporal-rows, machine-reports, trace-result, temporal-store) = (case inspect-models of
-        True -> (case inspect-machine-declarations home classes linked-kinds families env ds core datas instances pat-store of
-          (reps, tres, mst) -> ([], reps, tres, mst))
-        False -> (case check-temporal-contracts home classes linked-kinds families env ds core datas instances pat-store of
-          (trows, tst) -> (trows, [], None, tst))) in
-  let upgrade-store = case (inspect-models, store-errors temporal-store) of
-        (False, []) -> check-upgrade-declarations linked-kinds env ds temporal-store
+  let (temporal-rows, temporal-store) = check-recurrences home classes linked-kinds families env ds core pat-store in
+  let upgrade-store = case store-errors temporal-store of
+        [] -> check-upgrade-declarations linked-kinds env ds temporal-store
         other -> temporal-store in
   -- Checked Core retains contextual phantom regions. Source provenance retains
   -- the defining header, so a later value signature cannot rewrite an export.
@@ -704,12 +677,11 @@ finish-module-context-native-inner inspect-models tuning imports retain home (Pr
   let (closed-quotes, quote-store) = if retain && store-error-count mutation-store == 0 then
         retain-closed-quotations classes linked-kinds families env (store-intrinsic-origins mutation-store) [] mutation-store
         else ([], mutation-store) in
-  let elab = (if retain then
+  if retain then
         Elaboration (store-errors quote-store) (exports <> finish-bindings quote-store env) (contexts ds) final-core datas effects
           (CoreClassContext classes retained-classes) instances unkinded law-observations rewrites temporal-rows (linked-kinds.family-context) all-proof-rows (store-proof-goals quote-store) (MutationState mutation-laws (normalized-intrinsic-origins quote-store) closed-quotes (case mutation-copy-context of Some context -> [(list/map (\definition -> (definition: CoreDefinition).name) final-core, mutation-copyable context)]; None -> [])) (tuning.target-profile)
         else Elaboration (store-errors export-store) (total-pass-bindings env) [] core datas []
-          (CoreClassContext [] []) [] [] [] [] [] empty-family-context [] [] (MutationState [] [] [] []) (tuning.target-profile)) in
-  (elab, machine-reports, trace-result)
+          (CoreClassContext [] []) [] [] [] [] [] empty-family-context [] [] (MutationState [] [] [] []) (tuning.target-profile)
 
 -- The total pass uses the body bindings, Core, data and refusal status.
 -- Foreign exports and ordinary bindings supply no defining bodies.
@@ -804,22 +776,6 @@ elaborate-for-lsp: list/List LoadedInterface -> String -> Program -> Elaboration
 elaborate-for-lsp known label p =
   elaborate-modules-tuned-goals True default-tuning False (\declarations -> (load-body-interfaces-with-known known (total-interface-inputs declarations), None)) label (p.modules)
 
-inspect-program-machines: list/List LoadedInterface -> String -> Program -> Result (list/List Diagnostic) (list/List McMachineReport, Option (Nat, String))
-inspect-program-machines known label p =
-  inspect-modules-loop (\declarations -> (load-body-interfaces-with-known known (total-interface-inputs declarations), None)) label (p.modules) [] [] None
-
-inspect-modules-loop: (list/List Decl -> (Result String InterfaceSet, Option PreparedContracts)) -> String -> list/List Module
-  -> list/List Diagnostic -> list/List McMachineReport -> Option (Nat, String)
-  -> Result (list/List Diagnostic) (list/List McMachineReport, Option (Nat, String))
-inspect-modules-loop load label ms errs reps trace-res = case ms of
-  [] -> case errs of
-    [] -> Ok (reps, trace-res)
-    _ -> Err errs
-  m : rest ->
-    case elaborate-module-inner False True default-tuning False load label m of
-      (elab, m-reps, m-trace) ->
-        let next-trace = case trace-res of Some _ -> trace-res; None -> m-trace in
-        inspect-modules-loop load label rest (errs <> elab.errors) (reps <> m-reps) next-trace
 elaborate-with-admitted-interfaces: ValidatedInterfaces -> String -> Program -> Elaboration
 elaborate-with-admitted-interfaces admitted label p = elaborate-with-admitted-interfaces-tuned default-tuning admitted label p
 elaborate-with-admitted-interfaces-tuned: CompileTuning -> ValidatedInterfaces -> String -> Program -> Elaboration
@@ -854,13 +810,6 @@ prepare-admitted-elaboration-cached cache admitted label =
 infer-program: String -> Program -> list/List Diagnostic
 infer-program label p = (elaborate-program label p).errors
 
-module-contracts: list/List Decl -> list/List (Span, String, String, String, list/List ContractClause)
-module-contracts declarations = case declarations of
-  [] -> []
-  (DContract s keyword name subject clauses) : rest ->
-    (s, keyword, name, subject, clauses) : (module-contracts rest)
-  other : rest -> module-contracts rest
-
 -- The source name of a global identity: everything after its last `.`, so
 -- a row names `Main.countdown` rather than the encoded global spelling.
 source-subject: String -> String
@@ -873,31 +822,17 @@ source-subject-from identity index start = case char-at identity index of
   Some c -> if eq c '.' then source-subject-from identity (index + 1) (index + 1)
     else source-subject-from identity (index + 1) start
 
-check-temporal-contracts: String -> list/List (String, Kind) -> TypeContext -> ConstructorFamilies -> list/List CheckedBinding -> list/List Decl -> list/List CoreDefinition -> list/List CoreData -> list/List CoreInstance -> Store -> (list/List TemporalRow, Store)
-check-temporal-contracts home classes kinds families env declarations core datas instances st =
-  let machine-names = module-machine-names declarations in
-  let (def-contracts, mach-contracts) = partition-contracts (module-contracts declarations) machine-names list/Nil list/Nil in
-  let (def-rows, def-st) = temporal-contract-loop home classes kinds families env def-contracts core list/Nil st in
-  case store-errors def-st of
-    list/Cons error rest -> (def-rows, def-st)
-    list/Nil ->
-      let (attr-rows, attr-st) = recurrence-attr-loop home classes kinds families env declarations (module-recurrence-attrs declarations machine-names) core list/Nil def-st in
-      case store-errors attr-st of
-        list/Cons error rest -> (def-rows <> attr-rows, attr-st)
-        list/Nil ->
-          let (mach-rows, mach-st) = check-machine-declarations home classes kinds families env declarations mach-contracts core datas instances attr-st in
-          (def-rows <> attr-rows <> mach-rows, mach-st)
+check-recurrences: String -> list/List (String, Kind) -> TypeContext -> ConstructorFamilies -> list/List CheckedBinding -> list/List Decl -> list/List CoreDefinition -> Store -> (list/List TemporalRow, Store)
+check-recurrences home classes kinds families env declarations core st =
+  recurrence-attr-loop home classes kinds families env declarations (module-recurrence-attrs declarations) core [] st
 
-module-recurrence-attrs: list/List Decl -> list/List String -> list/List (Span, String, String)
-module-recurrence-attrs ds machines = case ds of
+module-recurrence-attrs: list/List Decl -> list/List (Span, String, String)
+module-recurrence-attrs ds = case ds of
   [] -> []
   (DInlineHint sp pred-sym (Ok h)) : rest ->
-    if string-starts-with "recurrence:" h then
-      let target-sym = string-drop 11 h in
-      if elem target-sym machines then module-recurrence-attrs rest machines
-      else (sp, pred-sym, target-sym) : module-recurrence-attrs rest machines
-    else module-recurrence-attrs rest machines
-  other : rest -> module-recurrence-attrs rest machines
+    if string-starts-with "recurrence:" h then (sp, pred-sym, string-drop 11 h) : module-recurrence-attrs rest
+    else module-recurrence-attrs rest
+  other : rest -> module-recurrence-attrs rest
 
 collect-pred-clauses: String -> list/List Decl -> list/List (list/List Pat, Expr)
 collect-pred-clauses wanted ds = case ds of
@@ -929,7 +864,7 @@ check-one-recurrence-attr home classes kinds families env declarations sp pred-s
     (None, add-error sp (concat-all ["`#[recurrence(", target-name, ")]` on `", home, ".", target-name, "` contracts the definition with itself"]) st)
   else case find-core-definition target-sym core of
     None ->
-      (None, add-error sp (concat-all ["E-RECURRENCE-NOT-FOUND: `#[recurrence(", target-name, ")]` on `", home, ".", pred-name, "` names neither a machine nor a recursive definition checked in this build"]) st)
+      (None, add-error sp (concat-all ["E-RECURRENCE-NOT-FOUND: `#[recurrence(", target-name, ")]` on `", home, ".", pred-name, "` names no recursive definition checked in this build"]) st)
     Some definition ->
       case collect-pred-clauses pred-sym declarations of
         [] ->
@@ -943,387 +878,34 @@ check-one-recurrence-attr home classes kinds families env declarations sp pred-s
               if length-nat pred-names /= length-nat parameters then
                 (None, add-error sp (concat-all ["`#[recurrence(", target-name, ")]`'s predicate `", pred-name, "` takes ", int-to-string (to-int (length-nat pred-names)), " parameter(s), but `", home, ".", target-name, "` takes ", int-to-string (to-int (length-nat parameters))]) st)
               else
-                verify-temporal-with-scope home classes kinds families env definition sp pred-name Recurrence body [] (formula-scope-with pred-names parameters) st
+                verify-recurrence-attr home classes kinds families env definition sp pred-name body (formula-scope pred-names parameters) st
         _ ->
           (None, add-error sp (concat-all ["`#[recurrence(", target-name, ")]`'s predicate `", pred-name, "` has several equations: a recurrence predicate is one equation over the definition's parameters"]) st)
 
-module-machine-names: list/List Decl -> list/List String
-module-machine-names ds = case ds of
-  list/Nil -> list/Nil
-  list/Cons (DMachine sp name syn) rest -> list/Cons name (module-machine-names rest)
-  list/Cons other rest -> module-machine-names rest
+-- `st` is returned without the formula's store: checking the predicate's
+-- own definition has already reported whatever is wrong with its body.
+verify-recurrence-attr: String -> list/List (String, Kind) -> TypeContext -> ConstructorFamilies -> list/List CheckedBinding -> CoreDefinition -> Span -> String -> Expr -> list/List CheckedBinding -> Store -> (Option TemporalRow, Store)
+verify-recurrence-attr home classes kinds families env definition s name body scope st =
+  case read-formula classes kinds families env scope s name body st of
+    (None, formula-store) -> (None, formula-store)
+    (Some prop, _) ->
+      let display = string/concat home (string/concat "." (source-subject (definition.name)))
+          parameters = temporal-definition-parameters (definition.clauses)
+          writes = temporal-definition-writes (definition.name) (definition.clauses)
+          recursive = temporal-recursive (definition.name) (definition.clauses)
+          has-descent = is-none (check-runtime-sct-reason st definition)
+      in case verify-recurrence name display parameters prop writes recursive has-descent of
+        TemporalVerified result ->
+          let formula = concat-all ["recur (", contract-renders-formula body, ")"] in
+          (Some (TemporalRow (definition.name) name "recurrence" formula [] result), st)
+        TemporalRefused message -> (None, add-error s message st)
 
-partition-contracts: list/List (Span, String, String, String, list/List ContractClause) -> list/List String
-  -> list/List (Span, String, String, String, list/List ContractClause)
-  -> list/List (Span, String, String, String, list/List ContractClause)
-  -> (list/List (Span, String, String, String, list/List ContractClause), list/List (Span, String, String, String, list/List ContractClause))
-partition-contracts pending machines defs machs = case pending of
-  list/Nil -> (reverse defs, reverse machs)
-  list/Cons item rest -> case item of
-    (s, kw, name, subject, clauses) ->
-      if elem subject machines then partition-contracts rest machines defs (list/Cons item machs)
-      else partition-contracts rest machines (list/Cons item defs) machs
-
-check-machine-declarations: String -> list/List (String, Kind) -> TypeContext -> ConstructorFamilies -> list/List CheckedBinding
-  -> list/List Decl -> list/List (Span, String, String, String, list/List ContractClause)
-  -> list/List CoreDefinition -> list/List CoreData -> list/List CoreInstance -> Store -> (list/List TemporalRow, Store)
-check-machine-declarations home classes kinds families env declarations mach-contracts core datas instances st =
-  let raw-machines = collect-machine-decls declarations
-      raw-refines = collect-refines-decls declarations
-  in case (raw-machines, mach-contracts, raw-refines) of
-    (list/Nil, list/Nil, list/Nil) -> (list/Nil, st)
-    other ->
-      let (checked-machines, state-types, s1) = elaborate-machines classes kinds families env raw-machines core hash-map/empty list/Nil st in
-      let (checked-contracts, s2) = elaborate-machine-contracts classes kinds families env mach-contracts state-types list/Nil s1 in
-      let (checked-refines, s3) = elaborate-refines-list classes kinds families env raw-refines state-types list/Nil s2 in
-      case store-errors s3 of
-        list/Cons err rest -> (list/Nil, s3)
-        list/Nil ->
-          let scope = with-guarded-bindings (env-guarded-bindings env) (with-checked-body-bindings (env-body-context env) (make-proof-scope list/Nil list/Nil))
-              rfields = collect-record-field-names declarations hash-map/empty
-              ctx = MkMcContext home core datas instances scope rfields
-              outcome = check-temporal-machines ctx checked-machines checked-contracts checked-refines
-              rows = convert-mc-verdicts (mc-outcome-verdicts outcome)
-              s4 = add-mc-diagnostics (mc-outcome-errors outcome) s3
-          in (rows, s4)
-
-split-trace-where-contracts: list/List (Span, String, String, String, list/List ContractClause)
-  -> list/List (Span, String, String, String, list/List ContractClause)
-  -> Option (Span, String, list/List ContractClause)
-  -> (list/List (Span, String, String, String, list/List ContractClause), Option (Span, String, list/List ContractClause))
-split-trace-where-contracts items acc found = case items of
-  list/Nil -> (reverse acc, found)
-  list/Cons item rest -> case item of
-    (sp, _, cname, subject, clauses) ->
-      if cname == "__cinch_model_trace_where__" then
-        split-trace-where-contracts rest acc (Some (sp, subject, clauses))
-      else
-        split-trace-where-contracts rest (list/Cons item acc) found
-
-elaborate-trace-where: list/List (String, Kind) -> TypeContext -> ConstructorFamilies -> list/List CheckedBinding
-  -> Option (Span, String, list/List ContractClause) -> HashMap String UType -> Store
-  -> (Option (String, CoreTerm), Store)
-elaborate-trace-where classes kinds families env query-opt state-map st = case query-opt of
-  None -> (None, st)
-  Some (sp, subject, clauses) -> case hash-map/lookup subject state-map of
-    None -> (None, st)
-    Some state-u -> case clauses of
-      list/Cons (ContractFormula at _ body) _ ->
-        let pred-ty = UFun state-u (primitive-type "Bool") in
-        case check classes kinds families env list/Nil body pred-ty st of
-          (p0, s1) -> case resolve-mc-term classes env p0 s1 of
-            (p, s2) -> (Some (subject, p), s2)
-      other -> (None, add-error sp "invalid --where predicate" st)
-
-inspect-machine-declarations: String -> list/List (String, Kind) -> TypeContext -> ConstructorFamilies -> list/List CheckedBinding
-  -> list/List Decl -> list/List CoreDefinition -> list/List CoreData -> list/List CoreInstance -> Store
-  -> (list/List McMachineReport, Option (Nat, String), Store)
-inspect-machine-declarations home classes kinds families env declarations core datas instances st =
-  case store-errors st of
-    list/Cons _ _ -> (list/Nil, None, st)
-    list/Nil ->
-      let machine-names = module-machine-names declarations in
-      let (_, mach-contracts-all) = partition-contracts (module-contracts declarations) machine-names list/Nil list/Nil in
-      let (mach-contracts, trace-where-opt) = split-trace-where-contracts mach-contracts-all list/Nil None in
-      let raw-machines = collect-machine-decls declarations
-          raw-refines = collect-refines-decls declarations
-      in case (raw-machines, mach-contracts, raw-refines, trace-where-opt) of
-        (list/Nil, list/Nil, list/Nil, None) -> (list/Nil, None, st)
-        other ->
-          let (checked-machines, state-types, s1) = elaborate-machines classes kinds families env raw-machines core hash-map/empty list/Nil st in
-          let (checked-contracts, s2) = elaborate-machine-contracts classes kinds families env mach-contracts state-types list/Nil s1 in
-          let (checked-refines, s3) = elaborate-refines-list classes kinds families env raw-refines state-types list/Nil s2 in
-          let (trace-query-opt, s4) = elaborate-trace-where classes kinds families env trace-where-opt state-types s3 in
-          case store-errors s4 of
-            list/Cons _ _ -> (list/Nil, None, s4)
-            list/Nil ->
-              let scope = with-guarded-bindings (env-guarded-bindings env) (with-checked-body-bindings (env-body-context env) (make-proof-scope list/Nil list/Nil))
-                  rfields = collect-record-field-names declarations hash-map/empty
-                  ctx = MkMcContext home core datas instances scope rfields
-              in case inspect-temporal-machines ctx checked-machines checked-contracts checked-refines trace-query-opt of
-                Err diags -> (list/Nil, None, add-mc-diagnostics diags s4)
-                Ok (reps, trace-res) -> (reps, trace-res, s4)
-
-collect-record-field-names: list/List Decl -> HashMap String (list/List String) -> HashMap String (list/List String)
-collect-record-field-names ds acc = case ds of
-  list/Nil -> acc
-  list/Cons (DRecord sp name params fields) rest ->
-    collect-record-field-names rest (hash-map/insert (source-subject name) (record-field-label-names fields) acc)
-  list/Cons other rest -> collect-record-field-names rest acc
-
-record-field-label-names: list/List (String, TypeExpr) -> list/List String
-record-field-label-names fs = case fs of
-  list/Nil -> list/Nil
-  list/Cons (lbl, _) rest -> list/Cons lbl (record-field-label-names rest)
-
-collect-machine-decls: list/List Decl -> list/List (Span, String, MachineSyntax)
-collect-machine-decls ds = case ds of
-  list/Nil -> list/Nil
-  list/Cons (DMachine sp name syn) rest -> list/Cons (sp, name, syn) (collect-machine-decls rest)
-  list/Cons other rest -> collect-machine-decls rest
-
-collect-refines-decls: list/List Decl -> list/List (Span, String, RefinesSyntax)
-collect-refines-decls ds = case ds of
-  list/Nil -> list/Nil
-  list/Cons (DRefines sp conc syn) rest -> list/Cons (sp, conc, syn) (collect-refines-decls rest)
-  list/Cons other rest -> collect-refines-decls rest
-
-add-mc-diagnostics: list/List Diagnostic -> Store -> Store
-add-mc-diagnostics diags st = case diags of
-  list/Nil -> st
-  list/Cons d rest -> add-mc-diagnostics rest (add-error (d.span) (d.message) st)
-
-convert-mc-verdicts: list/List McVerdictRow -> list/List TemporalRow
-convert-mc-verdicts rows = case rows of
-  list/Nil -> list/Nil
-  list/Cons r rest -> list/Cons (TemporalRow r.subject r.name r.kind
-    r.formula r.assumptions r.result) (convert-mc-verdicts rest)
-
-resolve-mc-term: list/List (String, Kind) -> list/List CheckedBinding -> CoreTerm -> Store -> (CoreTerm, Store)
-resolve-mc-term classes env term st =
-  case resolve-inventory-term False classes (env-inventory env) (env-givens env) term st of
-    (resolved, checked) -> (normalize-term-types checked resolved, checked)
-
-elaborate-machines: list/List (String, Kind) -> TypeContext -> ConstructorFamilies -> list/List CheckedBinding
-  -> list/List (Span, String, MachineSyntax) -> list/List CoreDefinition -> HashMap String UType -> list/List CheckedMachineInput -> Store
-  -> (list/List CheckedMachineInput, HashMap String UType, Store)
-elaborate-machines classes kinds families env pending core state-map acc st = case pending of
-  list/Nil -> (reverse acc, state-map, st)
-  list/Cons (sp, name, MkMachineSyntax state-ty init-expr actions fair sf sym max-st obs-opt) rest ->
-    case convert False kinds list/Nil state-ty st of
-      (state-u-raw, s1) ->
-        let state-u = normalize s1 state-u-raw in
-        case check classes kinds families env list/Nil init-expr state-u s1 of
-          (init-core0, s2) -> case resolve-mc-term classes env init-core0 s2 of
-            (init-core, s3) ->
-              let (obs-core, s4) = (case obs-opt of
-                    None -> (None, s3)
-                    Some obs-expr -> case fresh-meta KType s3 of
-                      (obs-res, s3a) -> case check classes kinds families env list/Nil obs-expr (UFun state-u obs-res) s3a of
-                        (oc0, s3b) -> case resolve-mc-term classes env oc0 s3b of
-                          (oc, s3c) -> (Some oc, s3c)) in
-              case check-machine-actions sp name state-u actions core list/Nil s4 of
-                (action-inputs, s5) ->
-                  let checked-m = MkCheckedMachineInput sp name state-u init-core action-inputs fair sf sym max-st obs-core in
-                  elaborate-machines classes kinds families env rest core (hash-map/insert name state-u state-map) (list/Cons checked-m acc) s5
-
-check-machine-actions: Span -> String -> UType -> list/List String -> list/List CoreDefinition -> list/List McActionInput -> Store -> (list/List McActionInput, Store)
-check-machine-actions sp mname state-u actions core acc st = case actions of
-  list/Nil -> (reverse acc, st)
-  list/Cons sym rest -> case find-core-definition sym core of
-    None -> check-machine-actions sp mname state-u rest core acc
-      (add-error sp (concat-all ["machine `", source-subject mname, "` names unknown action `", source-subject sym, "`"]) st)
-    Some def ->
-      let (param-tys, ret-ty) = split-fun-spine (scheme-body (def.scheme)) [] in
-      case split-last-type param-tys of
-        None -> check-machine-actions sp mname state-u rest core acc
-          (add-error sp (concat-all ["machine action `", source-subject sym, "` must take the state type as its last argument"]) st)
-        Some (prefix-tys, state-arg) ->
-          let s1 = unify sp state-arg state-u st in
-          case classify-action-return sp ret-ty state-u s1 of
-            (Some ret-kind, s2) ->
-              check-machine-actions sp mname state-u rest core (list/Cons (MkMcActionInput sym prefix-tys ret-kind) acc) s2
-            (None, s2) ->
-              check-machine-actions sp mname state-u rest core acc
-                (add-error sp (concat-all ["machine action `", source-subject sym, "` must return `S`, `Option S`, or `List S`"]) s2)
-
-split-fun-spine: UType -> list/List UType -> (list/List UType, UType)
-split-fun-spine ty acc = case ty of
-  UFun a b -> split-fun-spine b (list/Cons a acc)
-  UFunEff a row b -> split-fun-spine b (list/Cons a acc)
-  other -> (reverse acc, ty)
-
-split-last-type: list/List UType -> Option (list/List UType, UType)
-split-last-type xs = case xs of
-  list/Nil -> None
-  [x] -> Some (list/Nil, x)
-  list/Cons first rest -> case split-last-type rest of
-    Some (init-part, last-item) -> Some (list/Cons first init-part, last-item)
-    None -> None
-
-classify-action-return: Span -> UType -> UType -> Store -> (Option McActionReturn, Store)
-classify-action-return sp ret-ty state-u st =
-  let norm = normalize st ret-ty in
-  case norm of
-    UApp (UCon cname _) inner | cname == global-data-core-option || (source-subject cname) == "Option" ->
-      (Some McReturnOption, unify sp inner state-u st)
-    UApp (UCon cname _) inner | cname == global-data-core-list || (source-subject cname) == "List" ->
-      (Some McReturnList, unify sp inner state-u st)
-    other ->
-      let tried = unify sp norm state-u st in
-      if store-error-count tried == store-error-count st then (Some McReturnDirect, tried)
-      else (None, st)
-
-elaborate-machine-contracts: list/List (String, Kind) -> TypeContext -> ConstructorFamilies -> list/List CheckedBinding
-  -> list/List (Span, String, String, String, list/List ContractClause) -> HashMap String UType -> list/List CheckedMachineContract -> Store
-  -> (list/List CheckedMachineContract, Store)
-elaborate-machine-contracts classes kinds families env pending state-map acc st = case pending of
-  list/Nil -> (reverse acc, st)
-  list/Cons (sp, keyword, cname, subject, clauses) rest ->
-    case check-contract-shape sp keyword clauses of
-      Err message -> elaborate-machine-contracts classes kinds families env rest state-map acc (add-error sp message st)
-      Ok (kind, _) -> case hash-map/lookup subject state-map of
-        None -> elaborate-machine-contracts classes kinds families env rest state-map acc
-          (add-error sp (concat-all ["temporal contract `", cname, "` references unknown machine `", source-subject subject, "`"]) st)
-        Some state-u ->
-          let (wf, sf) = collect-contract-fairness clauses list/Nil list/Nil in
-          let assumptions = contract-assumption-rows clauses in
-          case elaborate-machine-assumptions classes kinds families env state-u clauses list/Nil st of
-            (env-preds, s0) ->
-              case elaborate-machine-formula classes kinds families env sp state-u clauses s0 of
-                (None, s1) -> elaborate-machine-contracts classes kinds families env rest state-map acc s1
-                (Some (form-text, mc-form), s1) ->
-                  let item = MkCheckedMachineContract sp (contract-kind-keyword kind) cname subject form-text mc-form wf sf assumptions env-preds in
-                  elaborate-machine-contracts classes kinds families env rest state-map (list/Cons item acc) s1
-
-elaborate-machine-assumptions: list/List (String, Kind) -> TypeContext -> ConstructorFamilies -> list/List CheckedBinding
-  -> UType -> list/List ContractClause -> list/List CoreTerm -> Store -> (list/List CoreTerm, Store)
-elaborate-machine-assumptions classes kinds families env state-u clauses acc st = case clauses of
-  list/Nil -> (reverse acc, st)
-  list/Cons (ContractAssume _ body) rest ->
-    let pred-ty = UFun state-u (primitive-type "Bool") in
-    case check classes kinds families env list/Nil body pred-ty st of
-      (p0, s1) -> case resolve-mc-term classes env p0 s1 of
-        (p, s2) -> elaborate-machine-assumptions classes kinds families env state-u rest (list/Cons p acc) s2
-  list/Cons other rest -> elaborate-machine-assumptions classes kinds families env state-u rest acc st
-
-collect-contract-fairness: list/List ContractClause -> list/List String -> list/List String -> (list/List String, list/List String)
-collect-contract-fairness clauses wf sf = case clauses of
-  list/Nil -> (wf, sf)
-  list/Cons (ContractAssumeFair _ True acts) rest -> collect-contract-fairness rest wf (sf <> acts)
-  list/Cons (ContractAssumeFair _ False acts) rest -> collect-contract-fairness rest (wf <> acts) sf
-  list/Cons other rest -> collect-contract-fairness rest wf sf
-
-elaborate-machine-formula: list/List (String, Kind) -> TypeContext -> ConstructorFamilies -> list/List CheckedBinding
-  -> Span -> UType -> list/List ContractClause -> Store -> (Option (String, McFormula), Store)
-elaborate-machine-formula classes kinds families env sp state-u clauses st = case clauses of
-  list/Nil -> (None, add-error sp "machine contract is missing its temporal formula" st)
-  list/Cons first rest -> case first of
-    ContractDeadlockFree at op -> (Some ("deadlock_free (True)", McDeadlockFree), st)
-    ContractLeadsTo at op from-expr to-expr ->
-      let pred-ty = UFun state-u (primitive-type "Bool") in
-      case check classes kinds families env list/Nil from-expr pred-ty st of
-        (p0, s1) -> case resolve-mc-term classes env p0 s1 of
-          (p, s2) -> case check classes kinds families env list/Nil to-expr pred-ty s2 of
-            (q0, s3) -> case resolve-mc-term classes env q0 s3 of
-              (q, s4) ->
-                let txt = concat-all ["leads_to (", contract-renders-formula from-expr, ") ~> (", contract-renders-formula to-expr, ")"] in
-                (Some (txt, McLeadsTo p q), s4)
-    ContractFormula at op body ->
-      let pred-ty = UFun state-u (primitive-type "Bool") in
-      case check classes kinds families env list/Nil body pred-ty st of
-        (p0, s1) -> case resolve-mc-term classes env p0 s1 of
-          (p, s2) ->
-            let txt = concat-all [op, " (", contract-renders-formula body, ")"] in
-            if op == "always" then (Some (txt, McAlways p), s2)
-            else if op == "eventually" then (Some (txt, McEventually p), s2)
-            else if op == "recur" then (Some (txt, McRecur p), s2)
-            else if op == "stable" then (Some (txt, McStable p), s2)
-            else (None, add-error at (concat-all ["unsupported machine temporal operator `", op, "`"]) s2)
-    other -> elaborate-machine-formula classes kinds families env sp state-u rest st
-
-elaborate-refines-list: list/List (String, Kind) -> TypeContext -> ConstructorFamilies -> list/List CheckedBinding
-  -> list/List (Span, String, RefinesSyntax) -> HashMap String UType -> list/List CheckedRefinesInput -> Store
-  -> (list/List CheckedRefinesInput, Store)
-elaborate-refines-list classes kinds families env pending state-map acc st = case pending of
-  list/Nil -> (reverse acc, st)
-  list/Cons (sp, conc-sym, MkRefinesSyntax abs-sym view-expr measure-opt) rest ->
-    case (hash-map/lookup conc-sym state-map, hash-map/lookup abs-sym state-map) of
-      (Some conc-u, Some abs-u) ->
-        case check classes kinds families env list/Nil view-expr (UFun conc-u abs-u) st of
-          (v0, s1) -> case resolve-mc-term classes env v0 s1 of
-            (v-core, s2) ->
-              let (m-core-opt, s3) = (case measure-opt of
-                    None -> (None, s2)
-                    Some m-expr -> case fresh-meta KType s2 of
-                      (ret-meta, s2a) -> case check classes kinds families env list/Nil m-expr (UFun conc-u ret-meta) s2a of
-                        (m0, s2b) -> case resolve-mc-term classes env m0 s2b of
-                          (mc, s2c) -> (Some mc, s2c)) in
-              let item = MkCheckedRefinesInput sp conc-sym abs-sym v-core m-core-opt in
-              elaborate-refines-list classes kinds families env rest state-map (list/Cons item acc) s3
-      other -> elaborate-refines-list classes kinds families env rest state-map acc
-        (add-error sp (concat-all ["refinement `refines ", source-subject conc-sym, " ", source-subject abs-sym, "` names an unknown machine"]) st)
-
-temporal-contract-loop: String -> list/List (String, Kind) -> TypeContext -> ConstructorFamilies -> list/List CheckedBinding -> list/List (Span, String, String, String, list/List ContractClause) -> list/List CoreDefinition -> list/List TemporalRow -> Store -> (list/List TemporalRow, Store)
-temporal-contract-loop home classes kinds families env pending core rows st = case store-errors st of
-  error : rest -> (reverse rows, st)
-  [] -> case pending of
-    [] -> (reverse rows, st)
-    (s, keyword, name, subject, clauses) : rest ->
-      case check-one-temporal-contract home classes kinds families env s keyword name subject clauses core st of
-        (Some row, checked) -> temporal-contract-loop home classes kinds families env rest core (row : rows) checked
-        (None, checked) -> temporal-contract-loop home classes kinds families env rest core rows checked
-
-check-one-temporal-contract: String -> list/List (String, Kind) -> TypeContext -> ConstructorFamilies -> list/List CheckedBinding -> Span -> String -> String -> String -> list/List ContractClause -> list/List CoreDefinition -> Store -> (Option TemporalRow, Store)
-check-one-temporal-contract home classes kinds families env s keyword name subject clauses core st =
-  case check-contract-shape s keyword clauses of
-    Err message -> (None, add-error s message st)
-    Ok (kind, body) -> case find-core-definition subject core of
-      None -> (None, add-error s (concat-all
-        ["the temporal contract `", name, "` names no definition `", home, ".", subject, "`: a contract attaches to a definition of its own module that the checker elaborates (core specification section 10)"]) st)
-      Some definition -> verify-temporal home classes kinds families env definition s name kind body clauses st
-
-verify-temporal: String -> list/List (String, Kind) -> TypeContext -> ConstructorFamilies -> list/List CheckedBinding -> CoreDefinition -> Span -> String -> ContractKind -> Expr -> list/List ContractClause -> Store -> (Option TemporalRow, Store)
-verify-temporal home classes kinds families env definition s name kind body clauses st =
-  let parameters = temporal-definition-parameters (definition.clauses) in
-  verify-temporal-with-scope home classes kinds families env definition s name kind body clauses (formula-scope parameters) st
-
-verify-temporal-with-scope: String -> list/List (String, Kind) -> TypeContext -> ConstructorFamilies -> list/List CheckedBinding -> CoreDefinition -> Span -> String -> ContractKind -> Expr -> list/List ContractClause -> list/List CheckedBinding -> Store -> (Option TemporalRow, Store)
-verify-temporal-with-scope home classes kinds families env definition s name kind body clauses scope st =
-  let display = string/concat home (string/concat "." (source-subject (definition.name))) in
-  let steps = temporal-definition-steps (definition.name) (definition.clauses) in
-  let assumptions = contract-assumption-rows clauses in
-  let formula = contract-formula-row kind body in
-  -- A liveness claim is not a state proposition: `joined` and `cleanup`
-  -- name the finite structured-concurrency obligations, and anything else
-  -- is refused as an unbounded eventual claim (core specification section
-  -- 10). Only the safety, stability and recurrence formulas are read as
-  -- comparisons over the definition's parameters, so only those are
-  -- elaborated as boolean terms.
-  case kind of
-    Liveness -> case contract-assumed-facts classes kinds families env scope s name clauses st of
-      (assumed, assumed-store) -> case store-errors assumed-store of
-        error : rest -> (None, assumed-store)
-        [] -> finish-temporal definition s name kind formula assumptions assumed
-          (verify-liveness name display (liveness-claim body) formula assumptions (temporal-scope-sites (definition-body (definition.clauses)))) assumed-store
-    Safety -> read-verified-temporal classes kinds families env definition s name kind body clauses scope steps assumptions formula display st
-    Stability -> read-verified-temporal classes kinds families env definition s name kind body clauses scope steps assumptions formula display st
-    Recurrence -> read-verified-temporal classes kinds families env definition s name kind body clauses scope steps assumptions formula display st
-
--- The formula read as the comparison proposition it states, then the
--- kind's decision procedure over it.
-read-verified-temporal: list/List (String, Kind) -> TypeContext -> ConstructorFamilies -> list/List CheckedBinding -> CoreDefinition -> Span -> String -> ContractKind -> Expr -> list/List ContractClause -> list/List CheckedBinding -> list/List TemporalStep -> list/List String -> String -> String -> Store -> (Option TemporalRow, Store)
-read-verified-temporal classes kinds families env definition s name kind body clauses scope steps assumptions formula display st =
-  let parameters = temporal-definition-parameters (definition.clauses) in
-  case (read-formula classes kinds families env scope s name body st, contract-assumed-facts classes kinds families env scope s name clauses st) of
-    ((None, formula-store), other) -> (None, formula-store)
-    ((Some prop, formula-store), (assumed, assumed-store)) ->
-      case store-errors assumed-store of
-        error : rest -> (None, assumed-store)
-        [] -> finish-temporal definition s name kind formula assumptions assumed
-          (temporal-verdict assumed-store kind name display parameters prop steps definition assumed formula assumptions body) assumed-store
-
-temporal-verdict: Store -> ContractKind -> String -> String -> list/List Parameter -> Proposition -> list/List TemporalStep -> CoreDefinition -> list/List Proposition -> String -> list/List String -> Expr -> TemporalVerdict
-temporal-verdict st kind name display parameters prop steps definition assumed formula assumptions body = case kind of
-  Safety -> verify-safety name display parameters prop steps assumed
-  Stability -> verify-stability name display parameters prop steps
-  Recurrence ->
-    let recursive = temporal-recursive (definition.name) (definition.clauses) in
-    let has-descent = case check-runtime-sct-reason st definition of None -> True; Some _ -> False in
-    verify-recurrence name display parameters prop steps recursive has-descent
-  Liveness -> verify-liveness name display (liveness-claim body) formula assumptions (temporal-scope-sites (definition-body (definition.clauses)))
-
--- The locals a formula is checked in: the definition's parameters, bound
--- at the identity Core gave them so the reading names the same places the
--- write log does.
-formula-scope: list/List Parameter -> list/List CheckedBinding
-formula-scope parameters = case parameters of
-  [] -> []
-  first : rest -> (MkLocalBinding (first.name) (mono (first.ty)) (first.id) 0) : (formula-scope rest)
-
-formula-scope-with: list/List String -> list/List Parameter -> list/List CheckedBinding
-formula-scope-with names parameters = case (names, parameters) of
-  (n : ns, first : rest) -> (MkLocalBinding n (mono (first.ty)) (first.id) 0) : (formula-scope-with ns rest)
+-- The locals a formula is checked in: the definition's parameters under the
+-- predicate's own names, at the identity Core gave them, so the reading names
+-- the same places the write log does.
+formula-scope: list/List String -> list/List Parameter -> list/List CheckedBinding
+formula-scope names parameters = case (names, parameters) of
+  (n : ns, first : rest) -> (MkLocalBinding n (mono (first.ty)) (first.id) 0) : (formula-scope ns rest)
   other -> []
 
 -- The formula checked as an ordinary boolean term over the parameters, read
@@ -1342,37 +924,6 @@ formula-locals scope = case scope of
   (MkLocalBinding name sc id level) : rest -> (name, UIndex (scheme-body sc) (IRigid id name level)) : (formula-locals rest)
   other : rest -> formula-locals rest
 
--- The stated assumed facts (`assume = (P)`), read the same way.
-contract-assumed-facts: list/List (String, Kind) -> TypeContext -> ConstructorFamilies -> list/List CheckedBinding -> list/List CheckedBinding -> Span -> String -> list/List ContractClause -> Store -> (list/List Proposition, Store)
-contract-assumed-facts classes kinds families env scope s name clauses st = assumed-loop classes kinds families env scope s name clauses [] st
-
-assumed-loop: list/List (String, Kind) -> TypeContext -> ConstructorFamilies -> list/List CheckedBinding -> list/List CheckedBinding -> Span -> String -> list/List ContractClause -> list/List Proposition -> Store -> (list/List Proposition, Store)
-assumed-loop classes kinds families env scope s name clauses acc st = case clauses of
-  [] -> (reverse acc, st)
-  first : rest -> case first of
-    ContractAssume at body -> case check classes kinds families (scope <> env) (formula-locals scope) body (primitive-type "Bool") st of
-      (term, checked) -> case temporal-proposition term of
-        Some prop -> assumed-loop classes kinds families env scope s name rest (prop : acc) checked
-        None -> assumed-loop classes kinds families env scope s name rest acc checked
-    other -> assumed-loop classes kinds families env scope s name rest acc st
-
--- A liveness formula's claim: the two finite obligations name themselves,
--- and every other formula is an unbounded eventual claim.
-liveness-claim: Expr -> String
-liveness-claim body = case body of
-  EVar s word -> if word == "joined" then "joined" else if word == "cleanup" then "cleanup" else if word == "fair_handoff" then "fair_handoff" else "unbounded"
-  other -> "unbounded"
-
-definition-body: list/List CoreClause -> CoreTerm
-definition-body clauses = case clauses of
-  [] -> CUnit (Span 0 0 1 1) (primitive-type "Unit")
-  (CoreClause sp patterns body) : rest -> CArgument sp body (definition-body rest)
-
-finish-temporal: CoreDefinition -> Span -> String -> ContractKind -> String -> list/List String -> list/List Proposition -> TemporalVerdict -> Store -> (Option TemporalRow, Store)
-finish-temporal definition s name kind formula assumptions assumed verdict st =
-  if verdict-verified verdict then
-    (Some (TemporalRow (definition.name) name (contract-kind-keyword kind) formula assumptions (verdict-message verdict)), st)
-  else (None, add-error s (verdict-message verdict) st)
 -- Check `upgrade Old to New where { ... }` declarations (runtime evolution
 -- specification sections 2-3, 10).
 check-native-source-headers: list/List (String, Kind) -> TypeContext -> list/List CheckedBinding -> list/List Decl -> Store -> Store

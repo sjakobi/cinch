@@ -51,7 +51,6 @@
   (kw_letrec)
   (kw_lint)
   (kw_llvm)
-  (kw_machine)
   (kw_meta)
   (kw_module)
   (kw_named)

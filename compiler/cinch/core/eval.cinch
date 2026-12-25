@@ -3,116 +3,91 @@ import cinch/core (
   checked-native-runtime-primitive, checked-native-scalar-call, checked-native-scalar-reference
 )
 import cinch/core/contract-ops (guarded-call-spine, selected-method-function)
-import cinch/core/grind/simplex (erased-pattern)
-import cinch/core/ops (CoreClause, CoreDefinition, ProofScope)
-import cinch/core/syntax (
-  CAlternative, CAlternativesEnd, CApply, CApplyEff, CArgument, CCase, CCast, CChar, CDecision,
-  CDischarge, CEArgument, CEArgumentsEnd, CEBoxed, CECopy, CEGiven, CEInstance, CEKernel,
-  CENonempty, CEProperty, CEShare, CErasedApply, CForget, CGuard, CIf, CInt, CLambda, CLet, CLocal,
-  CMethod, CPAs, CPConstructor, CPDone, CPField, CPVar, CPolyElim, CPolyIntro, CPrimitive, CProved,
-  CQualElim, CQualIntro, CQualifiedUse, CRecursiveBinding, CRecursiveBindingsEnd,
-  CRecursiveFunctions, CRefine, CRefineProof, CRequire, CString, CSymbol, CTuple, CUnit, CUse,
-  CWith, CoreConstructor, CoreData, CoreEvidence, CoreGiven, CorePattern, CoreTerm,
-  core-constructor-fields, core-data-constructors, core-data-name, core-type
+import cinch/core/eval/types (
+  int-range-values, mc-append-fields, mc-callable, mc-checked-stdlib-runtime, mc-dictionaries
 )
-import cinch/export-type (defining-name)
-import cinch/guarded (guarded-reading)
-import cinch/index (IBound, IInteger)
-import cinch/instance (CoreDictionaryField, CoreInstance, field-at)
-import cinch/nominal (GlobalSymbol, definition-member)
-import cinch/nominal (global-data-core-none, global-data-core-some)
-import cinch/proof (AInteger, Arithmetic)
-import cinch/report (Diagnostic)
-import cinch/temporal-mc/types (
-  Footprint, FootprintKnown, FootprintOpaque, McActionInput, McActionReturn
+import cinch/core/eval/types (
+  mc-env-lookup, mc-erased-fun-type, mc-eval-ctor, mc-eval-fixed-width-binary,
+  mc-eval-fixed-width-unary
 )
-import cinch/temporal-mc/types (
-  MkMcContext, MkReadyAction, ReadyAction, add-nat-unique, display-ident, ends-with-dot
-)
-import cinch/temporal-mc/types (
-  int-range-values, mc-append-fields, mc-callable, mc-checked-stdlib-runtime, mc-diag,
-  mc-dictionaries
-)
-import cinch/temporal-mc/types (
-  mc-env-lookup, mc-erased-fun-type, mc-eval-ctor, mc-eval-machine-binary, mc-eval-machine-unary
-)
-import cinch/temporal-mc/types (
+import cinch/core/eval/types (
   mc-eval-num-op, mc-eval-prim, mc-fields-from-list, mc-fields-to-list, mc-find-def, mc-finish-run
 )
-import cinch/temporal-mc/types (
+import cinch/core/eval/types (
   mc-finite-sum, mc-freeze-run, mc-given, mc-initial-scope, mc-instance-at, mc-match-pattern
 )
-import cinch/temporal-mc/types (
+import cinch/core/eval/types (
   mc-match-patterns, mc-native-mode, mc-native-result, mc-native-scalar-arguments
 )
-import cinch/temporal-mc/types (
+import cinch/core/eval/types (
   mc-native-scalar-result, mc-native-session, mc-pattern-arity, mc-prepend-fields, mc-ready-field
 )
-import cinch/temporal-mc/types (
+import cinch/core/eval/types (
   mc-root-givens, mc-run-primitive, mc-store-dictionary, mc-strict-fields, mc-strict-slot,
   mc-value-eq
 )
-import cinch/temporal-mc/types (
-  nats-disjoint, pack-list-val, short-ident, split-at-nat, unmangle-dash, unpack-list-val
+import cinch/core/eval/types (
+  pack-list-val, short-ident, split-at-nat, unmangle-dash, unpack-list-val
 )
-import cinch/temporal-mc/types (McContext, McDictionaryObject)
-import cinch/temporal-mc/types (McMatchErr)
-import cinch/temporal-mc/types (McMatchFail, McMatchOk, McNativeSession, McReturnDirect)
-import cinch/temporal-mc/types (McReturnList, McReturnOption, MkMcActionInput)
-import cinch/temporal-mc/value (
+import cinch/core/eval/types (McContext, McDictionaryObject)
+import cinch/core/eval/types (McMatchErr)
+import cinch/core/eval/types (McMatchFail, McMatchOk, McNativeSession)
+import cinch/core/eval/types (MkMcContext)
+import cinch/core/eval/value (
   McDictionary, McDictionaryRef, McEnvBind, McEnvEnd, McEvidenceMarker, McField
 )
-import cinch/temporal-mc/value (
-  McFieldsEnd, McGivenBind, McInt, McNominal, McQualified, McRecursive
+import cinch/core/eval/value (
+  McFieldsEnd, McGivenBind, McInt, McQualified, McRecursive
 )
-import cinch/temporal-mc/value (McBool, McCallable, McCaptured, McChar, McClosure, McDefined)
-import cinch/temporal-mc/value (McScope, McString, McTuple, McUnit, McValue)
+import cinch/core/eval/value (McBool, McCallable, McCaptured, McChar, McClosure, McDefined)
+import cinch/core/eval/value (McScope, McString, McTuple, McUnit, McValue)
+import cinch/core/grind/simplex (erased-pattern)
+import cinch/core/ops (CoreClause, CoreDefinition, ProofScope)
+import cinch/core/syntax (
+  CAlternative, CApply, CApplyEff, CArgument, CCase, CCast, CChar, CDecision, CDischarge,
+  CEArgument, CEArgumentsEnd, CEBoxed, CECopy, CEGiven, CEInstance, CEKernel, CENonempty,
+  CEProperty, CEShare, CErasedApply, CForget, CGuard, CIf, CInt, CLambda, CLet, CLocal, CMethod,
+  CPVar, CPolyElim, CPolyIntro, CPrimitive, CProved, CQualElim, CQualIntro, CQualifiedUse,
+  CRecursiveBinding, CRecursiveBindingsEnd, CRecursiveFunctions, CRefine, CRefineProof, CRequire,
+  CString, CSymbol, CTuple, CUnit, CUse, CWith, CoreEvidence, CoreGiven, CoreTerm, core-type
+)
+import cinch/export-type (defining-name)
+import cinch/guarded (guarded-reading)
+import cinch/instance (CoreDictionaryField, CoreInstance, field-at)
+import cinch/nominal (GlobalSymbol, definition-member)
+import cinch/proof (AInteger, Arithmetic)
 import cinch/total (total-decimal-value)
 import cinch/total-semantics (
   arithmetic-constant, total-numeric-comparison, total-numeric-operation
 )
-import cinch/type (mono, scheme-arity, scheme-body, scheme-requirements)
+import cinch/type (mono, scheme-arity, scheme-requirements)
 import cinch/type/syntax (
-  UApp, UArg, UBound, UCompare, UCon, UEnd, UFun, UFunEff, UIndex, UIndexForget, UIndexPromote,
-  UPropAnd, URefine, URow, UTuple, UType, type-text
+  UEnd, UFun, URow, UType
 )
-import data/hash-map (HashMap, empty, to-list)
+import data/hash-map (empty)
 import data/hash-map as hash-map
-import data/int (add, neg, sub)
-import data/list (any, find, foldl, length-nat, map, nth)
+import data/int (neg, sub)
+import data/list (find, length-nat)
 import data/list as list
 import data/machine
 import data/option (None, Option, Some)
 import data/result (Err, Ok, Result)
-import data/string (compare, concat, concat-all, length, unpack)
+import data/string (compare, concat, concat-all, unpack)
 import text/lex/token (Span)
-import text/show (char-string, int-to-string, nat-to-string)
 
-export canonicalize-symmetry, collect-action-footprints, collect-action-named-footprints,
-  collect-por-pairs
-export count-por-pairs, expand-actions, mc-apply-native-in, mc-apply-one, mc-eval-def,
-  mc-eval-native-def
-export mc-eval-native-def-in, mc-eval-native-term, mc-eval-native-term-in, mc-eval-term,
-  mc-native-closure
-export mc-value-key, prepare-actions, render-mc-value, render-mc-value-with, state-record-ctor
-export validate-symmetry-types
+export mc-apply-one, mc-eval-def, mc-eval-native-def
+export mc-eval-native-def-in, mc-eval-native-term-in, mc-eval-term
 
 mc-eval-def: McContext -> Option (String, CoreInstance) -> CoreDefinition -> list/List McValue -> Nat -> Result String (McValue, Nat)
 mc-eval-def ctx self definition args fuel = mc-finish-run (mc-eval-root False mc-native-session ctx self definition args fuel)
 mc-eval-native-def: McContext -> Option (String, CoreInstance) -> CoreDefinition -> list/List McValue -> Nat -> Result String (McValue, Nat)
 mc-eval-native-def ctx self definition args fuel = mc-native-result (mc-eval-native-def-in mc-native-session ctx self definition args fuel)
-mc-eval-native-term: McContext -> Option (String, CoreInstance) -> McValue -> CoreTerm -> Nat -> Result String (McValue, Nat)
-mc-eval-native-term ctx self env term fuel = mc-native-result (mc-eval-native-term-in mc-native-session ctx self env term fuel)
 mc-eval-native-def-in: McNativeSession -> McContext -> Option (String, CoreInstance) -> CoreDefinition -> list/List McValue -> Nat -> Result String (McValue, Nat, McNativeSession)
 mc-eval-native-def-in session ctx self definition args fuel = mc-freeze-run (mc-eval-root True session ctx self definition args fuel)
 mc-eval-native-term-in: McNativeSession -> McContext -> Option (String, CoreInstance) -> McValue -> CoreTerm -> Nat -> Result String (McValue, Nat, McNativeSession)
 mc-eval-native-term-in session ctx self env term fuel = case mc-root-scope session True ctx self env fuel of
   Err error -> Err error
   Ok (scope, rem, after) -> mc-freeze-run (mc-run-term after ctx scope term rem)
-mc-apply-native-in: McNativeSession -> McContext -> McValue -> list/List McValue -> Nat -> Result String (McValue, Nat, McNativeSession)
-mc-apply-native-in session ctx function args fuel = mc-freeze-run (mc-apply-list-in session ctx (mc-initial-scope True None McEnvEnd) function args fuel)
-mc-native-closure: CorePattern -> CoreTerm -> McValue
-mc-native-closure pattern body = McClosure pattern body (mc-initial-scope True None McEnvEnd)
 mc-root-scope: McNativeSession -> Bool -> McContext -> Option (String, CoreInstance) -> McValue -> Nat -> Result String (McValue, Nat, McNativeSession)
 mc-root-scope session strict ctx self locals fuel =
   let base = mc-initial-scope strict None locals in if not strict then Ok (mc-initial-scope False self locals, fuel, session) else case self of
@@ -160,8 +135,6 @@ mc-call-definition session ctx caller definition dictionaries args fuel =
           case mc-eval-clauses-in session ctx (McScope (mc-native-mode caller) McEnvEnd bound) (definition.name) (definition.clauses) direct (fuel - 1) of
             Err error -> Err error
             Ok (value, rem, after) -> mc-apply-list-in after ctx caller value extra rem
-mc-eval-clauses: McContext -> Option (String, CoreInstance) -> String -> list/List CoreClause -> list/List McValue -> Nat -> Result String (McValue, Nat)
-mc-eval-clauses ctx self name clauses args fuel = mc-finish-run (mc-eval-clauses-in mc-native-session ctx (mc-initial-scope False self McEnvEnd) name clauses args fuel)
 #[diverges]
 mc-eval-clauses-in: McNativeSession -> McContext -> McValue -> String -> list/List CoreClause -> list/List McValue -> Nat -> Result String (McValue, Nat, McNativeSession)
 mc-eval-clauses-in session ctx scope name clauses args fuel =
@@ -200,8 +173,6 @@ mc-eval-native-scalar session ctx scope certificate head ty name role dictionari
         Some result -> case mc-native-scalar-result result of
           None -> Err "checked scalar LLVM result is not a supported typed scalar value"
           Some value -> mc-apply-list-in session ctx scope value extra (fuel - 1)
-mc-eval-use: McContext -> Option (String, CoreInstance) -> UType -> String -> String -> list/List McValue -> Nat -> Result String (McValue, Nat)
-mc-eval-use ctx self ty name role args fuel = mc-finish-run (mc-eval-use-in mc-native-session ctx (mc-initial-scope False self McEnvEnd) ty name role [] McFieldsEnd args fuel)
 #[diverges]
 mc-eval-use-in: McNativeSession -> McContext -> McValue -> UType -> String -> String -> list/List UType -> McValue -> list/List McValue -> Nat -> Result String (McValue, Nat, McNativeSession)
 mc-eval-use-in session ctx scope ty name role actuals dictionaries args fuel =
@@ -217,7 +188,7 @@ mc-eval-use-in session ctx scope ty name role actuals dictionaries args fuel =
         else mc-realize-instance session ctx scope dictionary dictionaries fuel
       None -> Err ("selected checked dictionary is unavailable: " <> name))
   else case ctx of
-    MkMcContext home defs datas instances certificate fields -> case mc-find-def name defs of
+    MkMcContext defs instances certificate -> case mc-find-def name defs of
       Some definition -> mc-call-definition session ctx scope definition dictionaries args fuel
       None -> if mc-native-mode scope then
         let head = CUse (Span 0 0 1 1) ty (GlobalSymbol name) role actuals in
@@ -359,20 +330,20 @@ mc-eval-external-use ctx self name role ty args fuel =
       other | length-nat args < 2 -> Ok (McCallable name role ty (mc-fields-from-list args), fuel)
       other -> Err "invalid arguments to `cmp`")
     other -> case args of
-      [McInt a] -> case mc-eval-machine-unary operation a of
+      [McInt a] -> case mc-eval-fixed-width-unary operation a of
         Some v -> Ok (v, fuel)
-        None -> case mc-eval-machine-binary operation a 0 of
+        None -> case mc-eval-fixed-width-binary operation a 0 of
           Some _ -> Ok (McCallable name role ty (mc-fields-from-list args), fuel)
-          None -> Err (concat-all ["definition `", short, "` is unavailable in temporal model checking"])
-      [McInt a, McInt b] -> case mc-eval-machine-binary operation a b of
+          None -> Err (concat-all ["definition `", short, "` is unavailable to the Core evaluator"])
+      [McInt a, McInt b] -> case mc-eval-fixed-width-binary operation a b of
         Some v -> Ok (v, fuel)
-        None -> Err (concat-all ["definition `", short, "` is unavailable in temporal model checking"])
-      list/Nil -> case mc-eval-machine-unary operation 0 of
+        None -> Err (concat-all ["definition `", short, "` is unavailable to the Core evaluator"])
+      list/Nil -> case mc-eval-fixed-width-unary operation 0 of
         Some _ -> Ok (McCallable name role ty McFieldsEnd, fuel)
-        None -> case mc-eval-machine-binary operation 0 0 of
+        None -> case mc-eval-fixed-width-binary operation 0 0 of
           Some _ -> Ok (McCallable name role ty McFieldsEnd, fuel)
-          None -> Err (concat-all ["definition `", short, "` is unavailable in temporal model checking"])
-      other -> Err (concat-all ["definition `", short, "` is unavailable in temporal model checking"])
+          None -> Err (concat-all ["definition `", short, "` is unavailable to the Core evaluator"])
+      other -> Err (concat-all ["definition `", short, "` is unavailable to the Core evaluator"])
 
 #[diverges]
 mc-apply-one: McContext -> Option (String, CoreInstance) -> McValue -> McValue -> Nat -> Result String (McValue, Nat)
@@ -399,8 +370,6 @@ mc-apply-one-in session ctx caller function arg fuel =
             scope = McScope (mc-native-mode caller || mc-native-mode captured) captured dictionaries
         in (case rest of [] -> mc-run-term session ctx scope body (fuel - 1); other -> Ok (McQualified rest body scope, fuel - 1, session))
     other -> Err "attempted to apply a non-function checked value"
-mc-apply-list: McContext -> Option (String, CoreInstance) -> McValue -> list/List McValue -> Nat -> Result String (McValue, Nat)
-mc-apply-list ctx self function args fuel = mc-finish-run (mc-apply-list-in mc-native-session ctx (mc-initial-scope False self McEnvEnd) function args fuel)
 #[diverges]
 mc-apply-list-in: McNativeSession -> McContext -> McValue -> McValue -> list/List McValue -> Nat -> Result String (McValue, Nat, McNativeSession)
 mc-apply-list-in session ctx scope function args fuel = case args of
@@ -495,7 +464,7 @@ mc-eval-method-in session ctx scope method mname slot evidence arg-terms values 
       else (case mc-legacy-method ctx method mname arg-terms values fuel of Err error -> Err error; Ok (value, done) -> Ok (value, done, session))
 mc-legacy-method: McContext -> CoreTerm -> String -> list/List CoreTerm -> list/List McValue -> Nat -> Result String (McValue, Nat)
 mc-legacy-method ctx method mname arguments values fuel = case ctx of
-  MkMcContext home defs datas instances certificate fields -> case arguments of
+  MkMcContext defs instances certificate -> case arguments of
     [first, second] -> case selected-method-function certificate method (core-type first) (core-type second) of
       Some function -> case (case total-numeric-operation function of Some op -> Some op; None -> total-numeric-comparison function) of
         Some operation -> mc-eval-prim operation values fuel
@@ -525,7 +494,7 @@ mc-eval-builtin-method mname vals fuel =
     [McBool a, McBool b] -> case short of
       "==" -> Ok (McBool (a == b), fuel)
       "/=" -> Ok (McBool (a /= b), fuel)
-      other -> Err (concat-all ["unsupported Bool method `", short, "` in temporal model checker"])
+      other -> Err (concat-all ["unsupported Bool method `", short, "` in the Core evaluator"])
     [a, b] -> case short of
       "==" -> Ok (McBool (mc-value-eq a b), fuel)
       "/=" -> Ok (McBool (not (mc-value-eq a b)), fuel)
@@ -534,15 +503,15 @@ mc-eval-builtin-method mname vals fuel =
         other -> (case (unpack-list-val a, unpack-list-val b) of
           (Ok la, Ok lb) -> Ok (pack-list-val (la <> lb), fuel)
           other -> Err "unsupported `<>` operands in Core evaluator"))
-      other -> Err (concat-all ["unsupported method `", short, "` in temporal model checker"])
+      other -> Err (concat-all ["unsupported method `", short, "` in the Core evaluator"])
     [McInt a] -> case short of
       "negate" -> Ok (McInt (neg a), fuel)
       w | unmangle-dash w == definition-member "data/from-list.from-list" -> Ok (McInt a, fuel)
-      other -> Err (concat-all ["unsupported unary method `", short, "` in temporal model checker"])
+      other -> Err (concat-all ["unsupported unary method `", short, "` in the Core evaluator"])
     [v] -> case short of
       w | unmangle-dash w == definition-member "data/from-list.from-list" -> Ok (v, fuel)
-      other -> Err (concat-all ["unsupported unary method `", short, "` in temporal model checker"])
-    other -> Err (concat-all ["unsupported method `", short, "` in temporal model checker"])
+      other -> Err (concat-all ["unsupported unary method `", short, "` in the Core evaluator"])
+    other -> Err (concat-all ["unsupported method `", short, "` in the Core evaluator"])
 
 -- A binary method named without its arguments and with no dictionary to
 -- select from is the function that applies it: `\a b -> method a b`.
@@ -565,7 +534,7 @@ mc-eta-right = 4000000002
 #[diverges]
 mc-eval-discharged: McContext -> Option (String, CoreInstance) -> McValue -> CoreTerm -> Nat -> Result String (McValue, Nat)
 mc-eval-discharged ctx self env body fuel = if mc-native-mode env then mc-eval-term ctx self env body fuel else case ctx of
-  MkMcContext home defs datas instances scope _ -> case guarded-call-spine scope body list/Nil of
+  MkMcContext defs instances scope -> case guarded-call-spine scope body list/Nil of
     None -> mc-eval-term ctx self env body fuel
     Some (binding, arguments) -> case mc-eval-list ctx self env arguments fuel of
       Err msg -> Err msg
@@ -723,612 +692,3 @@ mc-run-term session ctx scope term fuel =
         let captured = McGivenBind (given.symbol) dictionary (mc-dictionaries scope) in
         mc-run-term after ctx (McScope (mc-native-mode scope) scope captured) body done
     other -> Err "unsupported expression in checked Core evaluator"
-
--- Proof equality compares full defining constructor identities.
-mc-value-key: McValue -> String
-mc-value-key v = case v of
-  McInt n -> concat-all ["I:", int-to-string n]
-  McBool b -> if b then "B:1" else "B:0"
-  McString s -> concat-all ["S:", nat-to-string (length s), ":", s]
-  McChar c -> concat-all ["C:", char-string c]
-  McUnit -> "U"
-  McTuple fs -> concat-all ["T(", mc-fields-key fs, ")"]
-  McNominal name fs -> concat-all ["N:", short-ident name, "(", mc-fields-key fs, ")"]
-  other -> "?"
-
-mc-fields-key: McValue -> String
-mc-fields-key fs = case fs of
-  McFieldsEnd -> ""
-  McField first McFieldsEnd -> mc-value-key first
-  McField first rest -> concat-all [mc-value-key first, ",", mc-fields-key rest]
-  other -> ""
-
-render-mc-value-with: HashMap String (list/List String) -> McValue -> String
-render-mc-value-with rfields v = case v of
-  McInt n -> int-to-string n
-  McBool b -> if b then "True" else "False"
-  McString s -> concat-all ["\"", s, "\""]
-  McChar c -> concat-all ["'", char-string c, "'"]
-  McUnit -> "()"
-  McTuple fs -> concat-all ["(", render-mc-fields-with rfields fs, ")"]
-  McNominal name McFieldsEnd -> short-ident name
-  McNominal name fs ->
-    let short = short-ident name in
-    (case hash-map/lookup short rfields of
-      Some labels -> concat-all [short, " { ", render-record-fields-with rfields labels fs, " }"]
-      None -> concat-all [short, "(", render-mc-fields-with rfields fs, ")"])
-  other -> "<fn>"
-
-render-record-fields-with: HashMap String (list/List String) -> list/List String -> McValue -> String
-render-record-fields-with rfields labels fs = case (labels, fs) of
-  (list/Nil, _) -> ""
-  ([lbl], McField v McFieldsEnd) -> concat-all [lbl, " = ", render-mc-value-with rfields v]
-  (list/Cons lbl more-lbls, McField v rest) -> concat-all [lbl, " = ", render-mc-value-with rfields v, ", ", render-record-fields-with rfields more-lbls rest]
-  other -> render-mc-fields-with rfields fs
-
-render-mc-fields-with: HashMap String (list/List String) -> McValue -> String
-render-mc-fields-with rfields fs = case fs of
-  McFieldsEnd -> ""
-  McField first McFieldsEnd -> render-mc-value-with rfields first
-  McField first rest -> concat-all [render-mc-value-with rfields first, ", ", render-mc-fields-with rfields rest]
-  other -> ""
-
-render-mc-value: McValue -> String
-render-mc-value v = render-mc-value-with empty v
-
--- ------------------------------------------------------------------ symmetry reduction & soundness
-
-find-core-data: String -> list/List CoreData -> Option CoreData
-find-core-data wanted datas = find (\dt -> core-data-name dt == wanted || short-ident (core-data-name dt) == short-ident wanted) datas
-
-nullary-ctor-names: list/List CoreConstructor -> Option (list/List String)
-nullary-ctor-names ctors = case ctors of
-  list/Nil -> Some list/Nil
-  list/Cons c rest -> case core-constructor-fields c of
-    list/Nil -> case nullary-ctor-names rest of
-      Some more -> Some (list/Cons (c.constructor-name) more)
-      None -> None
-    other -> None
-
--- Reject symmetry reduction if the type has an `Ord` or `Finite` instance (breaks permutation symmetry!).
-has-class-instance-for: String -> String -> list/List CoreInstance -> Bool
-has-class-instance-for cls wanted instances = any (\inst -> scheme-is-class-for cls wanted (scheme-body ((inst: CoreInstance).scheme))) instances
-
-scheme-is-class-for: String -> String -> UType -> Bool
-scheme-is-class-for cls wanted ty = case ty of
-  UFun a b -> scheme-is-class-for cls wanted b
-  UFunEff a row b -> scheme-is-class-for cls wanted b
-  UApp (UCon cname _) arg ->
-    (short-ident cname == cls || ends-with-dot cname cls) && utype-mentions wanted arg
-  other -> False
-
-utype-mentions: String -> UType -> Bool
-utype-mentions wanted ty = case ty of
-  UCon name _ -> name == wanted || short-ident name == short-ident wanted
-  UApp f x -> utype-mentions wanted f || utype-mentions wanted x
-  other -> False
-
-validate-symmetry-types: Span -> list/List String -> list/List CoreData -> list/List CoreInstance -> HashMap String (list/List String) -> Result Diagnostic (HashMap String (list/List String))
-validate-symmetry-types sp sym-types datas instances acc = case sym-types of
-  list/Nil -> Ok acc
-  list/Cons sym-ty rest ->
-    let display = short-ident sym-ty in
-    if has-class-instance-for "Ord" sym-ty instances then
-      Err (mc-diag sp (concat-all ["unsound symmetry reduction on `", display, "`: `", display, "` has an `Ord` instance, which breaks permutation symmetry (remove `Ord` or drop `", display, "` from `symmetry`)"]))
-    else if has-class-instance-for "Finite" sym-ty instances then
-      Err (mc-diag sp (concat-all ["unsound symmetry reduction on `", display, "`: `", display, "` has a `Finite` instance, which exposes a fixed enumeration order and breaks permutation symmetry (remove `Finite` or drop `", display, "` from `symmetry`)"]))
-    else case find-core-data sym-ty datas of
-      None -> Err (mc-diag sp (concat-all ["symmetry type `", display, "` is not a finite data type in scope"]))
-      Some dt -> case nullary-ctor-names (core-data-constructors dt) of
-        Some ctors | length-nat ctors >= 2 ->
-          validate-symmetry-types sp rest datas instances (hash-map/insert (core-data-name dt) ctors acc)
-        other -> Err (mc-diag sp (concat-all ["symmetry type `", display, "` must be a finite enum with at least two nullary constructors"]))
-
--- Map each symmetric constructor name to (owner-type, canonical-ctors-list).
-build-sym-ctor-owner: list/List (String, list/List String) -> HashMap String (String, list/List String)
-build-sym-ctor-owner entries = case entries of
-  list/Nil -> empty
-  list/Cons (owner, ctors) rest -> insert-sym-ctors owner ctors ctors (build-sym-ctor-owner rest)
-
-insert-sym-ctors: String -> list/List String -> list/List String -> HashMap String (String, list/List String) -> HashMap String (String, list/List String)
-insert-sym-ctors owner all-ctors rem acc = foldl (\a c -> hash-map/insert (short-ident c) (owner, all-ctors) a) acc rem
-
--- First-appearance canonicalization over symmetric constructors.
-canonicalize-symmetry: HashMap String (list/List String) -> McValue -> McValue
-canonicalize-symmetry sym-map val =
-  let entries = to-list sym-map in
-  case entries of
-    list/Nil -> val
-    other ->
-      let owners = build-sym-ctor-owner entries in
-      case canon-val owners empty empty val of
-        (out, _, _) -> out
-
-nth-str: Nat -> list/List String -> Option String
-nth-str idx xs = nth idx xs
-
-canon-val: HashMap String (String, list/List String) -> HashMap String String -> HashMap String Nat -> McValue -> (McValue, HashMap String String, HashMap String Nat)
-canon-val owners renames next-idx val = case val of
-  McNominal name McFieldsEnd ->
-    let short = short-ident name in
-    (case hash-map/lookup short owners of
-      None -> (val, renames, next-idx)
-      Some (owner, all-ctors) -> case hash-map/lookup short renames of
-        Some mapped -> (McNominal mapped McFieldsEnd, renames, next-idx)
-        None ->
-          let idx = (case hash-map/lookup owner next-idx of Some n -> n; None -> 0) in
-          let mapped = (case nth-str idx all-ctors of Some c -> c; None -> name) in
-          (McNominal mapped McFieldsEnd, hash-map/insert short mapped renames, hash-map/insert owner (idx + 1) next-idx))
-  McNominal name fs -> case canon-fields owners renames next-idx fs of
-    (fs2, r2, n2) -> (McNominal name fs2, r2, n2)
-  McTuple fs -> case canon-fields owners renames next-idx fs of
-    (fs2, r2, n2) -> (McTuple fs2, r2, n2)
-  other -> (val, renames, next-idx)
-
-canon-fields: HashMap String (String, list/List String) -> HashMap String String -> HashMap String Nat -> McValue -> (McValue, HashMap String String, HashMap String Nat)
-canon-fields owners renames next-idx fs = case fs of
-  McFieldsEnd -> (McFieldsEnd, renames, next-idx)
-  McField first rest -> case canon-val owners renames next-idx first of
-    (v2, r2, n2) -> case canon-fields owners r2 n2 rest of
-      (rest2, r3, n3) -> (McField v2 rest2, r3, n3)
-  other -> (fs, renames, next-idx)
-
--- ------------------------------------------------------------------ finite domain enumeration
-
-utype-head-name: UType -> Option String
-utype-head-name ty = case ty of
-  UCon name _ -> Some name
-  UApp f _ -> utype-head-name f
-  other -> None
-
-utype-same-head: UType -> UType -> Bool
-utype-same-head a b = case (utype-head-name a, utype-head-name b) of
-  (Some n1, Some n2) -> n1 == n2 || short-ident n1 == short-ident n2
-  other -> False
-
-find-finite-instance: UType -> list/List CoreInstance -> Option CoreInstance
-find-finite-instance wanted instances = find (\inst -> scheme-matches-finite wanted (scheme-body (inst.scheme))) instances
-
-scheme-matches-finite: UType -> UType -> Bool
-scheme-matches-finite wanted ty = case ty of
-  UApp (UCon cname _) arg ->
-    (short-ident cname == "Finite" || ends-with-dot cname "Finite") && utype-same-head wanted arg
-  other -> False
-
-try-enumerate-finite-instance: McContext -> UType -> Result String (Option (list/List McValue))
-try-enumerate-finite-instance ctx ty = case ctx of
-  MkMcContext _ _ _ instances _ _ ->
-    case find-finite-instance ty instances of
-      None -> Ok None
-      Some inst -> case field-at 0 (inst.fields) of
-        None -> Err (concat-all ["`Finite` instance for `", type-text ty, "` has no `enumerate` method"])
-        Some field ->
-          let def = field.field-definition in
-          case mc-eval-clauses ctx None (def.name) (def.clauses) [McUnit] 50000 of
-            Err emsg -> Err (concat-all ["failed to evaluate `Finite.enumerate` for `", type-text ty, "`: ", emsg])
-            Ok (list-val, _) -> case unpack-list-val list-val of
-              Err umsg -> Err umsg
-              Ok vals ->
-                if length-nat vals > 256 then Err "Finite.enumerate domain exceeds model checker limit (256)"
-                else Ok (Some vals)
-
-enumerate-domain: McContext -> UType -> list/List CoreData -> Result String (list/List McValue)
-enumerate-domain ctx ty datas =
-  case enumerate-builtin-domain ctx ty datas of
-    Ok vs -> Ok vs
-    Err msg -> case try-enumerate-finite-instance ctx ty of
-      Err fmsg -> Err fmsg
-      Ok (Some vals) -> Ok vals
-      Ok None -> Err msg
-
-enumerate-builtin-domain: McContext -> UType -> list/List CoreData -> Result String (list/List McValue)
-enumerate-builtin-domain ctx ty datas = case ty of
-  UCon name _ | name == "Bool" -> Ok [McBool False, McBool True]
-  UCon name _ | name == "Unit" -> Ok [McUnit]
-  UCon name _ -> case find-core-data name datas of
-    Some dt -> case nullary-ctor-names (core-data-constructors dt) of
-      Some ctors -> Ok (make-nullary-values ctors)
-      None -> Err (concat-all ["temporal machine action parameter type `", short-ident name, "` has no finite enumerable domain (use `Bool`, a finite enum `data`, `Fin n`, `InRange 0 2 Nat`, or implement `data/finite.Finite`)"])
-    None -> Err (concat-all ["temporal machine action parameter type `", short-ident name, "` has no finite enumerable domain"])
-  UApp (UCon name _) inner | ends-with-dot name "Option" || short-ident name == "Option" ->
-    (case enumerate-domain ctx inner datas of
-      Err msg -> Err msg
-      Ok vals ->
-        if length-nat vals >= 256 then Err "Option domain exceeds model checker limit (256)"
-        else Ok (list/Cons (McNominal global-data-core-none McFieldsEnd) (wrap-some-values vals)))
-  UApp (UCon name _) (UIndex _ (IInteger n)) | ends-with-dot name "Fin" ->
-    if n >= 0 && n <= 256 then Ok (int-range-values 0 (sub n 1))
-    else Err "Fin domain bound exceeds model checker limit (256)"
-  UApp (UApp (UApp (UCon name _) (UIndex _ (IInteger lo))) (UIndex _ (IInteger hi))) carrier | ends-with-dot name "InRange" ->
-    if lo <= hi && sub hi lo <= 256 then Ok (int-range-values lo hi)
-    else Err "InRange domain is empty or exceeds model checker limit (256)"
-  URefine id name carrier pred ->
-    let default-lo = if is-nat-type carrier then Some 0 else None in
-    case extract-int-bounds id pred default-lo None of
-      (Some lo, Some hi) | lo <= hi && sub hi lo <= 256 -> Ok (int-range-values lo hi)
-      other -> Err (concat-all ["temporal machine action parameter refinement `", type-text ty, "` has no finite integer bounds (use `InRange lo hi Nat` or `lo <= x && x <= hi`)"])
-  UTuple spine -> enumerate-tuple-spine ctx spine datas
-  other -> Err (concat-all ["temporal machine action parameter type `", type-text ty, "` has no finite enumerable domain (use `Bool`, a finite enum `data`, `Fin n`, `InRange 0 2 Nat`, or implement `data/finite.Finite`)"])
-
-is-nat-type: UType -> Bool
-is-nat-type ty = case ty of UCon name _ -> name == "Nat"; other -> False
-
-make-nullary-values: list/List String -> list/List McValue
-make-nullary-values ctors = map (\c -> McNominal c McFieldsEnd) ctors
-
-wrap-some-values: list/List McValue -> list/List McValue
-wrap-some-values vals = map (\v -> McNominal global-data-core-some (McField v McFieldsEnd)) vals
-
-extract-int-bounds: Nat -> UType -> Option Int -> Option Int -> (Option Int, Option Int)
-extract-int-bounds bid pred lo hi = case pred of
-  UPropAnd a b ->
-    case extract-int-bounds bid a lo hi of
-      (lo1, hi1) -> extract-int-bounds bid b lo1 hi1
-  UCompare op lhs rhs ->
-    (case (is-bound-var bid lhs, extract-index-int rhs) of
-      (True, Some k) -> apply-var-cmp op k lo hi
-      other -> case (extract-index-int lhs, is-bound-var bid rhs) of
-        (Some k, True) -> apply-const-cmp op k lo hi
-        other -> (lo, hi))
-  other -> (lo, hi)
-
-is-bound-var: Nat -> UType -> Bool
-is-bound-var bid ty = case ty of
-  UBound id _ _ -> id == bid
-  UIndex _ (IBound id _) -> id == bid
-  UIndexPromote inner -> is-bound-var bid inner
-  UIndexForget inner -> is-bound-var bid inner
-  other -> False
-
-extract-index-int: UType -> Option Int
-extract-index-int ty = case ty of
-  UIndex _ (IInteger n) -> Some n
-  other -> None
-
-max-opt-int: Option Int -> Int -> Option Int
-max-opt-int cur v = case cur of
-  None -> Some v
-  Some old -> Some (if v > old then v else old)
-
-min-opt-int: Option Int -> Int -> Option Int
-min-opt-int cur v = case cur of
-  None -> Some v
-  Some old -> Some (if v < old then v else old)
-
-apply-var-cmp: String -> Int -> Option Int -> Option Int -> (Option Int, Option Int)
-apply-var-cmp op k lo hi = case op of
-  ">=" -> (max-opt-int lo k, hi)
-  ">" -> (max-opt-int lo (add k 1), hi)
-  "<=" -> (lo, min-opt-int hi k)
-  "<" -> (lo, min-opt-int hi (sub k 1))
-  "==" -> (max-opt-int lo k, min-opt-int hi k)
-  other -> (lo, hi)
-
-apply-const-cmp: String -> Int -> Option Int -> Option Int -> (Option Int, Option Int)
-apply-const-cmp op k lo hi = case op of
-  "<=" -> (max-opt-int lo k, hi)
-  "<" -> (max-opt-int lo (add k 1), hi)
-  ">=" -> (lo, min-opt-int hi k)
-  ">" -> (lo, min-opt-int hi (sub k 1))
-  "==" -> (max-opt-int lo k, min-opt-int hi k)
-  other -> (lo, hi)
-
-enumerate-tuple-spine: McContext -> UType -> list/List CoreData -> Result String (list/List McValue)
-enumerate-tuple-spine ctx spine datas = case enumerate-tuple-lists ctx spine datas of
-  Err msg -> Err msg
-  Ok rows -> Ok (map-tuples rows)
-
-map-tuples: list/List (list/List McValue) -> list/List McValue
-map-tuples rows = map (\first -> McTuple (mc-fields-from-list first)) rows
-
-enumerate-tuple-lists: McContext -> UType -> list/List CoreData -> Result String (list/List (list/List McValue))
-enumerate-tuple-lists ctx spine datas = case spine of
-  UEnd -> Ok [list/Nil]
-  UArg first rest -> case enumerate-domain ctx first datas of
-    Err msg -> Err msg
-    Ok vs -> case enumerate-tuple-lists ctx rest datas of
-      Err msg -> Err msg
-      Ok tails -> Ok (cartesian-prepend vs tails)
-  other -> Err "malformed tuple type in action parameter"
-
-enumerate-param-domains: McContext -> list/List UType -> list/List CoreData -> Result String (list/List (list/List McValue))
-enumerate-param-domains ctx tys datas = case tys of
-  list/Nil -> Ok list/Nil
-  list/Cons first rest ->
-    case enumerate-domain ctx first datas of
-      Err msg -> Err msg
-      Ok vs -> case enumerate-param-domains ctx rest datas of
-        Err msg -> Err msg
-        Ok more -> Ok (list/Cons vs more)
-
-cartesian-product-domains: list/List (list/List McValue) -> list/List (list/List McValue)
-cartesian-product-domains doms = case doms of
-  list/Nil -> [list/Nil]
-  list/Cons vs rest -> cartesian-prepend vs (cartesian-product-domains rest)
-
-enumerate-param-tuples: McContext -> list/List UType -> list/List CoreData -> Result String (list/List (list/List McValue))
-enumerate-param-tuples ctx tys datas = case tys of
-  list/Nil -> Ok [list/Nil]
-  list/Cons first rest -> case enumerate-domain ctx first datas of
-    Err msg -> Err msg
-    Ok vs -> case enumerate-param-tuples ctx rest datas of
-      Err msg -> Err msg
-      Ok tails -> Ok (cartesian-prepend vs tails)
-
-cartesian-prepend: forall a. list/List a -> list/List (list/List a) -> list/List (list/List a)
-cartesian-prepend heads tails = case heads of
-  list/Nil -> list/Nil
-  list/Cons h rest -> prepend-one h tails <> cartesian-prepend rest tails
-
-prepend-one: forall a. a -> list/List (list/List a) -> list/List (list/List a)
-prepend-one h tails = case tails of
-  list/Nil -> list/Nil
-  list/Cons t rest -> list/Cons (list/Cons h t) (prepend-one h rest)
-
--- ------------------------------------------------------------------ static field-footprint POR analysis
-
--- Detect if a `CCase` is a record field projection on `state-id`:
--- `case s of { Rec _ _ x _ -> x }`, returning `Some slot-index`.
-projection-slot-of: Nat -> CoreTerm -> Option Nat
-projection-slot-of state-id term = case term of
-  CCase sp ty (CLocal _ _ sid _ _) (CAlternative _ (CPConstructor _ _ _ _ _ fields) (CLocal _ _ wanted _ _) (CAlternativesEnd _)) | sid == state-id ->
-    find-var-in-fields wanted fields 0
-  other -> None
-
-find-var-in-fields: Nat -> CorePattern -> Nat -> Option Nat
-find-var-in-fields wanted fields idx = case fields of
-  CPDone _ -> None
-  CPField _ (CPVar _ _ id _) rest -> if id == wanted then Some idx else find-var-in-fields wanted rest (idx + 1)
-  CPField _ _ rest -> find-var-in-fields wanted rest (idx + 1)
-  other -> None
-
--- Unwrap `Some (...)` or `Cons ...` constructor wrapper to inspect the state constructor.
-record-ctor-args: String -> CoreTerm -> Option (list/List CoreTerm)
-record-ctor-args state-ctor term = case collect-app-spine term list/Nil of
-  (CUse _ _ (GlobalSymbol cname) role _, args) | role == "constructor" ->
-    if cname == state-ctor || short-ident cname == short-ident state-ctor then Some args
-    else None
-  other -> None
-
-collect-app-spine: CoreTerm -> list/List CoreTerm -> (CoreTerm, list/List CoreTerm)
-collect-app-spine term acc = case term of
-  CApply _ _ f x -> collect-app-spine f (list/Cons x acc)
-  other -> (term, acc)
-
--- Analyze an action's CoreDefinition to find read/written state record slots.
-analyze-action-footprint: String -> CoreDefinition -> Footprint
-analyze-action-footprint state-ctor def = case def.clauses of
-  [CoreClause sp pats body] -> case last-pattern-id pats of
-    None -> FootprintOpaque
-    Some state-id -> walk-footprint state-id state-ctor empty body (FootprintKnown list/Nil list/Nil)
-  other -> FootprintOpaque
-
-last-pattern-id: list/List CorePattern -> Option Nat
-last-pattern-id pats = case pats of
-  list/Nil -> None
-  [CPVar _ _ id _] -> Some id
-  [CPAs _ _ id _ _] -> Some id
-  list/Cons _ rest -> last-pattern-id rest
-  other -> None
-
-fp-add-read: Nat -> Footprint -> Footprint
-fp-add-read slot fp = case fp of
-  FootprintOpaque -> FootprintOpaque
-  FootprintKnown rs ws -> FootprintKnown (add-nat-unique slot rs) ws
-
-fp-add-write: Nat -> Footprint -> Footprint
-fp-add-write slot fp = case fp of
-  FootprintOpaque -> FootprintOpaque
-  FootprintKnown rs ws -> FootprintKnown rs (add-nat-unique slot ws)
-
-#[diverges]
-walk-footprint: Nat -> String -> HashMap Nat Nat -> CoreTerm -> Footprint -> Footprint
-walk-footprint sid sctor pass term fp = case fp of
-  FootprintOpaque -> FootprintOpaque
-  FootprintKnown _ _ ->
-    case projection-slot-of sid term of
-      Some slot -> fp-add-read slot fp
-      None -> case record-ctor-args sctor term of
-        Some args -> walk-record-ctor-fields sid sctor pass args 0 fp
-        None -> case term of
-          CLocal _ _ id _ _ ->
-            if id == sid then FootprintOpaque
-            else case hash-map/lookup id pass of
-              Some slot -> fp-add-read slot fp
-              None -> fp
-          CLet _ _ id _ _ rhs body ->
-            (case projection-slot-of sid rhs of
-              Some slot -> walk-footprint sid sctor (hash-map/insert id slot pass) body fp
-              None ->
-                let fp1 = walk-footprint sid sctor pass rhs fp in
-                walk-footprint sid sctor pass body fp1)
-          CIf _ _ c t e ->
-            walk-footprint sid sctor pass e
-              (walk-footprint sid sctor pass t
-                (walk-footprint sid sctor pass c fp))
-          CCase _ _ scrut arms ->
-            let fp1 = walk-footprint sid sctor pass scrut fp in
-            walk-footprint-alts sid sctor pass arms fp1
-          CApply _ _ f x ->
-            walk-footprint sid sctor pass x (walk-footprint sid sctor pass f fp)
-          CPrimitive _ _ _ args -> walk-footprint-args sid sctor pass args fp
-          CTuple _ _ args -> walk-footprint-args sid sctor pass args fp
-          CProved _ _ _ body -> walk-footprint sid sctor pass body fp
-          CRefine _ _ _ body -> walk-footprint sid sctor pass body fp
-          CRefineProof _ _ _ body -> walk-footprint sid sctor pass body fp
-          CForget _ _ body -> walk-footprint sid sctor pass body fp
-          CCast _ _ body -> walk-footprint sid sctor pass body fp
-          CRequire _ _ body -> walk-footprint sid sctor pass body fp
-          CDischarge _ _ _ _ body -> walk-footprint sid sctor pass body fp
-          CPolyElim _ _ body _ -> walk-footprint sid sctor pass body fp
-          CQualElim _ _ body _ -> walk-footprint sid sctor pass body fp
-          CQualIntro _ _ _ body -> walk-footprint sid sctor pass body fp
-          CGuard _ _ c body -> walk-footprint sid sctor pass body (walk-footprint sid sctor pass c fp)
-          other -> fp
-
-#[diverges]
-walk-record-ctor-fields: Nat -> String -> HashMap Nat Nat -> list/List CoreTerm -> Nat -> Footprint -> Footprint
-walk-record-ctor-fields sid sctor pass args slot fp = case args of
-  list/Nil -> fp
-  list/Cons arg rest ->
-    let unchanged = (case projection-slot-of sid arg of
-          Some s -> s == slot
-          None -> case arg of
-            CLocal _ _ id _ _ -> (case hash-map/lookup id pass of Some s -> s == slot; None -> False)
-            other -> False) in
-    if unchanged then walk-record-ctor-fields sid sctor pass rest (slot + 1) fp
-    else
-      let fp1 = fp-add-write slot (walk-footprint sid sctor pass arg fp) in
-      walk-record-ctor-fields sid sctor pass rest (slot + 1) fp1
-
-#[diverges]
-walk-footprint-alts: Nat -> String -> HashMap Nat Nat -> CoreTerm -> Footprint -> Footprint
-walk-footprint-alts sid sctor pass arms fp = case arms of
-  CAlternative _ _ body rest ->
-    walk-footprint-alts sid sctor pass rest (walk-footprint sid sctor pass body fp)
-  other -> fp
-
-#[diverges]
-walk-footprint-args: Nat -> String -> HashMap Nat Nat -> CoreTerm -> Footprint -> Footprint
-walk-footprint-args sid sctor pass args fp = case args of
-  CArgument _ first rest ->
-    walk-footprint-args sid sctor pass rest (walk-footprint sid sctor pass first fp)
-  other -> fp
-
-footprints-independent: Footprint -> Footprint -> Bool
-footprints-independent a b = case (a, b) of
-  (FootprintKnown r1 w1, FootprintKnown r2 w2) ->
-    nats-disjoint w1 r2 && nats-disjoint w1 w2 && nats-disjoint w2 r1
-  other -> False
-
-count-por-pairs: list/List Footprint -> Nat
-count-por-pairs fps = case fps of
-  list/Nil -> 0
-  list/Cons first rest -> count-por-against first rest + count-por-pairs rest
-
-count-por-against: Footprint -> list/List Footprint -> Nat
-count-por-against cur others = case others of
-  list/Nil -> 0
-  list/Cons first rest -> (if footprints-independent cur first then 1 else 0) + count-por-against cur rest
-
-collect-action-footprints: Option String -> list/List McActionInput -> list/List CoreDefinition -> list/List Footprint
-collect-action-footprints sctor-opt actions defs = case sctor-opt of
-  None -> list/Nil
-  Some sctor -> action-footprints sctor actions defs
-
-action-footprints: String -> list/List McActionInput -> list/List CoreDefinition -> list/List Footprint
-action-footprints sctor actions defs = case actions of
-  list/Nil -> list/Nil
-  list/Cons (MkMcActionInput sym _ _) rest ->
-    let fp = case mc-find-def sym defs of
-          Some def -> analyze-action-footprint sctor def
-          None -> FootprintOpaque in
-    list/Cons fp (action-footprints sctor rest defs)
-
-collect-por-pairs: list/List (String, Footprint) -> list/List (String, String)
-collect-por-pairs fps = case fps of
-  list/Nil -> list/Nil
-  list/Cons (a, fa) rest -> collect-por-against a fa rest <> collect-por-pairs rest
-
-collect-por-against: String -> Footprint -> list/List (String, Footprint) -> list/List (String, String)
-collect-por-against a fa others = case others of
-  list/Nil -> list/Nil
-  list/Cons (b, fb) rest ->
-    if footprints-independent fa fb then list/Cons (a, b) (collect-por-against a fa rest)
-    else collect-por-against a fa rest
-
-state-record-ctor: UType -> list/List CoreData -> Option String
-state-record-ctor state-ty datas = case state-ty of
-  UCon name _ -> case find-core-data name datas of
-    Some dt -> case core-data-constructors dt of
-      [ctor] -> Some (ctor.constructor-name)
-      other -> None
-    None -> None
-  other -> None
-
-collect-action-named-footprints: Option String -> list/List McActionInput -> list/List CoreDefinition -> list/List (String, Footprint)
-collect-action-named-footprints sctor-opt actions defs = case sctor-opt of
-  None -> list/Nil
-  Some sctor -> collect-action-fps-loop sctor actions defs
-
-collect-action-fps-loop: String -> list/List McActionInput -> list/List CoreDefinition -> list/List (String, Footprint)
-collect-action-fps-loop sctor actions defs = case actions of
-  list/Nil -> list/Nil
-  list/Cons (MkMcActionInput sym _ _) rest ->
-    let fp = (case mc-find-def sym defs of
-          Some def -> analyze-action-footprint sctor def
-          None -> FootprintOpaque) in
-    list/Cons (display-ident sym, fp) (collect-action-fps-loop sctor rest defs)
-
--- ------------------------------------------------------------------ BFS state-space explorer
-
-prepare-actions: Bool -> Span -> McContext -> list/List McActionInput -> list/List CoreDefinition -> list/List CoreData -> Result Diagnostic (list/List ReadyAction)
-prepare-actions inspecting sp ctx actions defs datas = case actions of
-  list/Nil -> Ok list/Nil
-  list/Cons (MkMcActionInput sym param-tys ret-kind) rest ->
-    case mc-find-def sym defs of
-      None -> Err (mc-diag sp (concat-all ["machine action `", display-ident sym, "` has no checked definition"]))
-      Some def ->
-        let params = if inspecting then
-              case enumerate-param-domains ctx param-tys datas of
-                Err msg -> Err msg
-                Ok doms -> Ok (doms, cartesian-product-domains doms)
-              else case enumerate-param-tuples ctx param-tys datas of
-                Err msg -> Err msg
-                Ok rows -> Ok (list/Nil, rows) in
-        case params of
-          Err msg -> Err (mc-diag sp msg)
-          Ok (param-doms, param-rows) ->
-            case prepare-actions inspecting sp ctx rest defs datas of
-              Err diag -> Err diag
-              Ok more -> Ok (list/Cons (MkReadyAction sym (display-ident sym) ret-kind def param-doms param-rows) more)
-
-action-label: String -> list/List McValue -> String
-action-label short params = case params of
-  list/Nil -> short
-  other -> concat-all [short, "(", render-param-list params, ")"]
-
-render-param-list: list/List McValue -> String
-render-param-list vs = case vs of
-  list/Nil -> ""
-  [v] -> render-mc-value v
-  list/Cons v rest -> concat-all [render-mc-value v, ", ", render-param-list rest]
-
-unpack-action-result: McActionReturn -> McValue -> Result String (list/List McValue)
-unpack-action-result ret-kind val = case ret-kind of
-  McReturnDirect -> Ok [val]
-  McReturnOption -> case val of
-    McNominal cname McFieldsEnd | ends-with-dot cname "None" -> Ok list/Nil
-    McNominal cname (McField inner McFieldsEnd) | ends-with-dot cname "Some" -> Ok [inner]
-    other -> Err "Option action did not return Some/None"
-  McReturnList -> unpack-list-val val
-
-expand-actions: McContext -> list/List ReadyAction -> McValue -> Result String (list/List (String, String, McValue))
-expand-actions ctx actions cur = case actions of
-  list/Nil -> Ok list/Nil
-  list/Cons (MkReadyAction sym short ret-kind def _ param-rows) rest ->
-    case expand-action-rows ctx sym short ret-kind def param-rows cur of
-      Err msg -> Err msg
-      Ok first-edges -> case expand-actions ctx rest cur of
-        Err msg -> Err msg
-        Ok more-edges -> Ok (first-edges <> more-edges)
-
-expand-action-rows: McContext -> String -> String -> McActionReturn -> CoreDefinition -> list/List (list/List McValue) -> McValue -> Result String (list/List (String, String, McValue))
-expand-action-rows ctx sym short ret-kind def rows cur = case rows of
-  list/Nil -> Ok list/Nil
-  list/Cons params rest ->
-    case mc-eval-def ctx None def (params <> [cur]) 20000 of
-      Err msg -> Err msg
-      Ok (res, _) -> case unpack-action-result ret-kind res of
-        Err msg -> Err msg
-        Ok nexts ->
-          let lbl = action-label short params
-              edges = label-targets sym lbl nexts
-          in case expand-action-rows ctx sym short ret-kind def rest cur of
-            Err msg -> Err msg
-            Ok more -> Ok (edges <> more)
-
-label-targets: String -> String -> list/List McValue -> list/List (String, String, McValue)
-label-targets sym lbl targets = map (\t -> (sym, lbl, t)) targets
-
--- Decode parser-encoded fairness lists (count 1 = action-level, count 2 = per-instance, count >= 3 = both).

@@ -3,24 +3,23 @@
 -- Features:
 --   * Warm Cinch palette with rounded borders (header, transcript, sidebar, input, footer)
 --   * Real `cinch/repl/eval` session state (definitions, expressions, `:type`, `:kind`,
---     `:browse`, `:load`, `:reload`, `:machines`, `:explore`, `:trace`, `:dot`)
+--     `:browse`, `:load`, `:reload`)
 --   * Dynamic `cinch> ` / `...> ` continuation prompt driven by `repl-has-pending`
 --   * Scrollable `ViewportModel` transcript with scrollbar (`PgUp`/`PgDn`)
 --   * `TextInputModel` editor with live `repl-complete` Tab suggestions & history (`Up`/`Down`)
---   * Session sidebar showing loaded file, bindings with types, loaded machines, and commands
+--   * Session sidebar showing loaded file, bindings with types, and commands
 
 import algebra/semigroup ((<>))
 import cinch/repl/eval (
   ActDone, ActLoad, ActReload, ActRuntimeProbe, OutIncomplete, OutQuit, OutText, ReplAction,
   ReplOutcome, ReplState, ReplStatus, StatusError, StatusReady, init-repl-state,
   repl-apply-loaded-text, repl-bindings-list, repl-complete, repl-eval-pure, repl-has-pending,
-  repl-loaded-file, repl-machines-list
+  repl-loaded-file
 )
 import cinch/repl/session (
   EntryError, EntryInput, EntryOutput, EntryWelcome, ReplEntry, ReplEntryKind, repl-suggestions
 )
-import cinch/temporal-mc/types (McMachineReport)
-import data/list (List, append, length-nat, map, reverse, take)
+import data/list (List, append, map, reverse, take)
 import data/nat (saturating-sub)
 import data/option (None, Option, Some)
 import data/string (join)
@@ -49,7 +48,6 @@ import terminal-ui/viewport (
 )
 import terminal-ui/viewport as viewport
 import text/scan (string-lines, string-starts-with, string-strip)
-import text/show (nat-to-string)
 
 export run-repl-tui
 
@@ -342,12 +340,6 @@ render-sidebar m pane-h =
       bindings-list = case repl-bindings-list m.tm-state of
         [] -> ["  (none)"]
         xs -> map (\p -> case p of (b, t) -> "  " <> b <> ": " <> t) (take 8 xs)
-      machines-list = case repl-machines-list m.tm-state of
-        [] -> []
-        ms ->
-          [""
-          , apply-inline (style/new |> fg c-accent |> bold True) "Machines"
-          ] <> map (\r -> "  " <> r.rep-name <> " (" <> nat-to-string (length-nat r.rep-states) <> "s)") (take 4 ms)
       body = join (append
         [apply-inline (style/new |> fg c-accent |> bold True) "File"
         , "  " <> file-str
@@ -355,14 +347,11 @@ render-sidebar m pane-h =
         , apply-inline (style/new |> fg c-accent |> bold True) "Bindings"
         ]
         (append bindings-list
-          (append machines-list
-            [""
-            , apply-inline (style/new |> fg c-accent |> bold True) "Commands"
-            , "  :type / :kind / :browse"
-            , "  :load / :reload"
-            , "  :machines / :explore"
-            , "  :trace / :dot / :quit"
-            ]))) "\n"
+          [""
+          , apply-inline (style/new |> fg c-accent |> bold True) "Commands"
+          , "  :type / :kind / :browse"
+          , "  :load / :reload / :quit"
+          ])) "\n"
       panel = style/new
         |> border rounded
         |> border-fg c-muted

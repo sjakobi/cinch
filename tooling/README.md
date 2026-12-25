@@ -272,7 +272,6 @@ for crate in cinch-bootstrap cinch-gates-bench cinch-tooling cinch-stdlib-bench 
   cargo test --offline --manifest-path "tools/$crate/Cargo.toml" -j 2
 done
 sh tooling/tests/run_stage3_lsp.sh
-sh tooling/tests/run_stage3_model_cli.sh
 ```
 
 See [the Buck2 graph](../ci/README.md) for local and CI commands. Workflows under `.github/workflows/` run Nix binary-cache builds (`ladder-cache.yml`), nightly Stage 3 releases (`publish-nightly.yml`), website builds (`website.yml`), and registry catalogue refreshes (`website.yml`).

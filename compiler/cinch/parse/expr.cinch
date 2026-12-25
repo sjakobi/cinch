@@ -69,9 +69,8 @@ import text/lex as lex
 import text/lex/token (Span)
 import text/show (char-string, nat-to-string)
 
-export MachineDraft, MkMachineDraft, at-boundary, dedup-strs, empty-machine-draft, encode-fair-lists
-export finish-machine, parse-atom, parse-bindings, parse-ctor-name, parse-do-statement, parse-expr
-export parse-field, parse-name-bracket-list, parse-prim, parse-record-expr-fields, parse-splice
+export at-boundary, parse-atom, parse-bindings, parse-ctor-name, parse-do-statement, parse-expr
+export parse-field, parse-prim, parse-record-expr-fields, parse-splice
 export parse-when-atom, prim-word
 
 parse-when-atom: List LToken -> Ps Expr
@@ -289,77 +288,6 @@ parse-field toks src = case parse-value-name toks of
       else PBad
     [] -> PBad
   PBad -> PBad
-
--- foreign import ccall "symbol" name :: Type
-dedup-strs: List String -> List String -> List String
-dedup-strs xs acc = case xs of
-  Nil -> reverse acc
-  Cons first rest ->
-    if elem first acc then dedup-strs rest acc
-    else dedup-strs rest (Cons first acc)
-
-encode-fair-lists: List String -> List String -> List String
-encode-fair-lists plain each =
-  let pu = dedup-strs plain Nil
-      eu = dedup-strs each Nil
-  in encode-fair-plain pu eu <> encode-fair-each-only eu pu
-
-encode-fair-plain: List String -> List String -> List String
-encode-fair-plain pu eu = case pu of
-  Nil -> Nil
-  Cons x rest ->
-    if elem x eu then Cons x (Cons x (Cons x (encode-fair-plain rest eu)))
-    else Cons x (encode-fair-plain rest eu)
-
-encode-fair-each-only: List String -> List String -> List String
-encode-fair-each-only eu pu = case eu of
-  Nil -> Nil
-  Cons x rest ->
-    if elem x pu then encode-fair-each-only rest pu
-    else Cons x (Cons x (encode-fair-each-only rest pu))
-
-parse-name-bracket-list: List LToken -> Ps (List String)
-parse-name-bracket-list toks = case expect-punct-t toks "[" of
-  PBad -> PBad
-  POk _ opened -> parse-name-bracket-items opened Nil
-
-#[diverges]
-parse-name-bracket-items: List LToken -> List String -> Ps (List String)
-parse-name-bracket-items toks acc =
-  case toks of
-    Nil -> PBad
-    Cons t rest ->
-      if is-punct-t (lt-token t) "]" then POk (reverse acc) rest
-      else case parse-value-name toks of
-        PBad -> PBad
-        POk name after-name -> parse-name-bracket-tail after-name (Cons name acc)
-
-#[diverges]
-parse-name-bracket-tail: List LToken -> List String -> Ps (List String)
-parse-name-bracket-tail toks acc =
-  case toks of
-    Nil -> PBad
-    Cons t rest ->
-      if is-punct-t (lt-token t) "]" then POk (reverse acc) rest
-      else if is-punct-t (lt-token t) "," then parse-name-bracket-items rest acc
-      else PBad
-
--- `machine Name where { state = S; init = e; actions = [...]; ... }`
-data MachineDraft
-  | MkMachineDraft: Option TypeExpr -> Option Expr -> Option (List String) -> List String -> List String -> List String -> List String -> List String -> Option Nat -> Option Expr -> MachineDraft
-
-empty-machine-draft: MachineDraft
-empty-machine-draft = MkMachineDraft None None None Nil Nil Nil Nil Nil None None
-
-finish-machine: Span -> String -> MachineDraft -> List LToken -> Ps Decl
-finish-machine sp name draft toks =
-  if not (at-boundary toks) then PBad
-  else case draft of
-    MkMachineDraft (Some state-ty) (Some init-expr) (Some actions) fair sf fair-each sf-each sym max-st obs ->
-      let fair-enc = encode-fair-lists fair fair-each
-          sf-enc = encode-fair-lists sf sf-each
-      in POk (DMachine sp name (MkMachineSyntax state-ty init-expr actions fair-enc sf-enc sym max-st obs)) toks
-    other -> PBad
 
 #[decreases(fuel)]
 parse-by-lemma-items: Nat -> List LToken -> Bytes -> List (String, Fix) -> List Expr -> Ps (List Expr)
