@@ -1,7 +1,0 @@
-
-#[diverges]
-work: forall r. [Async r, Cancel r] Result LoadError (Nat, Nat)
-work = withScope $ \s -> do
-  h <- spawn s (\() -> Ok 20)
-  h2 <- spawn s (\() -> Ok 2)
-  joinAllOrCancel s h h2

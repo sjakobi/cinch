@@ -1,0 +1,6 @@
+
+import engine/reactor/linux
+
+main: Int
+main =
+  if eq-u16 (ioring-cqe-buffer-id 0x00070001) 7 then 0 else 1

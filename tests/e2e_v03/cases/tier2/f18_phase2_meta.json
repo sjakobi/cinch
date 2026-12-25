@@ -56,21 +56,6 @@
       }
     },
     {
-      "id": "T2-F18-04",
-      "tier": 2,
-      "features": ["F18"],
-      "title": "machine single-source-of-truth check rejects simulated unwired machine action",
-      "kind": "check_fail",
-      "files": {
-        ".cinchpkg": "{\n  \"schema\": 2,\n  \"name\": \"f18-unwired-machine\",\n  \"version\": \"0.1.0\",\n  \"modules\": [\n    { \"path\": \"main.cinch\" }\n  ]\n}\n",
-        "main.cinch": "import meta/std\nimport data/machine (lt-u8, wrapping-add-u8)\n\ndata DeadState = { count: U8 }\n\nkernel-step: DeadState -> Option DeadState\nkernel-step s = if lt-u8 s.count 10 then Some (DeadState { count = wrapping-add-u8 s.count 1 }) else None\n\nmachine DeadModel\n  state = DeadState\n  init = DeadState { count = 0 }\n  actions = [kernel-step]\n  max_states = 16\n\n#[invariant(DeadModel)]\ndead-bounded: DeadState -> Bool\ndead-bounded s = not (lt-u8 10 s.count)\n\nmain: Int\nmain = 0\n"
-      },
-      "expect": {
-        "exit_code": "nonzero",
-        "output_contains": ["kernel-step"]
-      }
-    },
-    {
       "id": "T2-F18-05",
       "tier": 2,
       "features": ["F18"],

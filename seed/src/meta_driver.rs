@@ -579,7 +579,6 @@ pub const BUILTIN_META_AND_CORE_ATTRS: &[&str] = &[
     "reads-pii",
     "route",
     "codec",
-    "critical",
     "test",
     "test_only",
     "bench_only",
@@ -616,10 +615,7 @@ pub const BUILTIN_META_AND_CORE_ATTRS: &[&str] = &[
     "stack",
     "recursion",
     "rewrite",
-    "invariant",
-    "liveness",
     "recurrence",
-    "refines",
 ];
 
 pub fn levenshtein(a: &str, b: &str) -> usize {

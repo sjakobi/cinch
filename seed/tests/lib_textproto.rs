@@ -59,66 +59,12 @@ fn textproto_declarations_have_canonical_documentation() {
     common::assert_documented("Text.TextProto", include_str!("../../packages/stdlib/text/text-proto.cinch"));
 }
 
-/// Exhaustively verify `MimeHeaderFramingMachine` and its `AbstractHeaderBodyBoundary` refinement
-/// over the live `Text.TextProto` kernel (`should-continue-line`, `step-mime-line`, `mime-next-phase`)
-/// strictly uncapped (`model_fail_on_capped = true` / `CINCH_MODEL_FAIL_ON_CAPPED=1`) on both seed and Stage 3.
-#[test]
-fn mime_header_framing_machine_verifies_uncapped() {
-    use cinch::check::StageMode;
-    use cinch::core::TargetProfile;
-    use cinch::driver::{DriverOptions, Mode};
-
-    let spec = common::cinch_corpus::source("lib_textproto", "mime_header_framing_machine_verifies_uncapped");
-    let dir = common::project(
-        "textproto_framing_machine",
-        &[
-            ("text/text-proto.cinch", include_str!("../../packages/stdlib/text/text-proto.cinch")),
-            ("Main.cinch", spec),
-        ],
-    );
-    let mut strict_opts = DriverOptions::default();
-    strict_opts.model_fail_on_capped = true;
-    common::drive_with_profile_opts(
-        Mode::Check,
-        StageMode::Refresh,
-        &dir,
-        "Main.cinch",
-        None,
-        &TargetProfile::native(),
-        &strict_opts,
-    )
-    .expect("MimeHeaderFramingMachine must verify uncapped with zero violations");
-
-    let manifest_path = dir.join("build/Main.manifest.json");
-    if manifest_path.exists() {
-        let manifest = std::fs::read_to_string(&manifest_path).expect("read Main.manifest.json");
-        for needle in [
-            "\"contract\":\"noBodyLineEverAbsorbedAsHeader\"",
-            "\"contract\":\"donePhaseAbsorbing\"",
-            "\"contract\":\"errorPhaseAbsorbing\"",
-            "refines MimeHeaderFramingMachine AbstractHeaderBodyBoundary",
-            "0 violations",
-        ] {
-            assert!(
-                manifest.contains(needle),
-                "expected {needle} in model manifest:\n{manifest}"
-            );
-        }
-        assert!(
-            !manifest.contains("CAPPED"),
-            "MimeHeaderFramingMachine must never be capped:\n{manifest}"
-        );
-    }
-    common::cleanup(&dir);
-}
-
 /// Negative mutation tests verifying that breaking any real framing guard in `Text.TextProto`
-/// is statically disproved at compile time (both by attached `by bv_decide` proofs and by
-/// `MimeHeaderFramingMachine`).
+/// is statically disproved at compile time by the attached `by bv_decide` proofs.
 #[test]
 fn textproto_framing_proofs_reject_guard_mutations() {
     let real_src = include_str!("../../packages/stdlib/text/text-proto.cinch");
-    let consumer = common::cinch_corpus::source("lib_textproto", "mime_header_framing_machine_verifies_uncapped");
+    let consumer = common::cinch_corpus::source("lib_textproto", "textproto_obs_fold_smuggling");
 
     let mutations: &[(&str, &str, &str)] = &[
         // 1. Reintroduce the reported bug: allow empty lines (`first-len == 0`) to continue!
@@ -165,11 +111,8 @@ fn textproto_framing_proofs_reject_guard_mutations() {
             .expect_err(&format!("{tag}: mutated guard must fail compile-time verification"));
         common::cleanup(&dir);
         assert!(
-            err.contains("bv_decide")
-                || err.contains("disproved")
-                || err.contains("counterexample")
-                || err.contains("violation"),
-            "{tag}: expected formal proof / model disproof diagnostic, got:\n{err}"
+            err.contains("bv_decide") || err.contains("disproved") || err.contains("counterexample"),
+            "{tag}: expected a refuted proof, got:\n{err}"
         );
     }
 }

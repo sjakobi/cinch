@@ -1,0 +1,13 @@
+-- expect: refuse "`grow` is not proved terminating"
+-- The claim's bound comes from the recursion, and this one never descends.
+grow: forall region. Mut region Nat -> Nat -> Nat
+grow m n = do
+  refSet m 3
+  grow m (n + 1)
+
+#[recurrence(grow)]
+marker: forall region. Mut region Nat -> Nat -> Bool
+marker m n = copyOut m < 5
+
+main: Int
+main = 0

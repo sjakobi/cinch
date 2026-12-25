@@ -1,0 +1,10 @@
+-- expect: refuse "`marker` on `Main.once` has no cycle: the definition does not recurse"
+once: forall region. Mut region Nat -> Nat
+once m = do { refSet m 3; copyOut m }
+
+#[recurrence(once)]
+marker: forall region. Mut region Nat -> Bool
+marker m = copyOut m < 5
+
+main: Int
+main = 0

@@ -232,3 +232,28 @@ fn acceptance_example_04_productive_stream_checks() {
         panic!("example 04 must check end to end: {e}");
     }
 }
+
+#[test]
+fn clocked_later_fixes_under_one_clock() {
+    expect_ok("clocked-later", common::cinch_corpus::source("codata", "clocked_later_fixes_under_one_clock"), 0);
+}
+
+#[test]
+fn mismatched_clocks_do_not_compose() {
+    let error = check_sources(common::cinch_corpus::source("codata", "mismatched_clocks_do_not_compose"), "<test>")
+        .expect_err("`laterAp` mixed two clocks")
+        .to_string();
+    assert!(
+        error.contains("regions do not match") || (error.contains("k1") && error.contains("k2")),
+        "expected a clock mismatch, got: {error}"
+    );
+}
+
+#[test]
+fn force_clock_needs_a_polymorphic_clock() {
+    expect_err(
+        "clock-escape",
+        common::cinch_corpus::source("codata", "force_clock_needs_a_polymorphic_clock"),
+        "forceClock requires a clock-polymorphic",
+    );
+}

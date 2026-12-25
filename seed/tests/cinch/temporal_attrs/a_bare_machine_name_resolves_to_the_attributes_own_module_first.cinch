@@ -1,7 +1,0 @@
-{{_n_TWO_WALKS}}
-  #[invariant(Walk)]
-  below2: St -> Bool
-  below2 s = s.n < 2
-module main
-  main: Int
-  main = 0

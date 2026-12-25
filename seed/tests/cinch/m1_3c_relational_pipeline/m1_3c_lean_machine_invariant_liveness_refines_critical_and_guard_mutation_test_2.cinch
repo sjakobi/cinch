@@ -1,1 +1,0 @@
-#[critical] machine exceeding max_states=2 must fail even without env var

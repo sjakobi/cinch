@@ -1,7 +1,0 @@
-{{_n_WALK_MUT}}
-  #[recurrence(CounterM, to = (\s -> True))]
-  oops: forall region. Mut region Nat -> list/List Nat -> Bool
-  oops m xs = copyOut m < 5
-
-  main: Int
-  main = 0

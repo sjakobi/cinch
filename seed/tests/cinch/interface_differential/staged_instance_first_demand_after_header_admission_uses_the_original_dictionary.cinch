@@ -1,9 +1,28 @@
 module main
 import text/util
-#[invariant(Gate)]
-closed: Bool -> Bool
-closed bit = if bit then False else True
+-- A namesake of the package's private class and instance.
+signature Next a
+  step: a -> Option a
+instance NextBool: Next Bool
+  step _ = None
+closed: Option Bool -> Bool
+closed (Some True) = False
+closed _ = True
+-- Reading a Core table runs the lint after the header pass, and an
+-- argument taken from a row keeps the call from folding before that.
+meta lint stays-closed = do
+  f <- meta/functions { name = "main" }
+  _ <- meta/core-exprs { fn = 'main/main }
+  guard (closed (advance (f.name /= "main")) == False)
+  insert (compiler/Diagnostic {
+    severity = 'Error,
+    code = "E-OPEN",
+    span = f.span,
+    message = "advance reaches Some True",
+    notes = [],
+    code_flow = [],
+    suggest_edit = None,
+    target = None
+  })
 main: Int
-main = case advance False of
-  Some True -> 42
-  _ -> 0
+main = 42

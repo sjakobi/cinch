@@ -345,7 +345,7 @@ fn around_on_a_verified_target_is_refused() {
         base_manifest("acme/verified", r#"[{ "path": "Main.cinch", "name": "Main", "exposed": true }]"#),
     );
     let (ok, text) = run_check(&dir);
-    assert!(!ok, "an Around wrap on a verified kernel action must fail:\n{text}");
+    assert!(!ok, "an Around wrap on a function a proof names must fail:\n{text}");
     assert!(
         text.contains("E-META-WRAP-VERIFIED"),
         "expected E-META-WRAP-VERIFIED, got:\n{text}"

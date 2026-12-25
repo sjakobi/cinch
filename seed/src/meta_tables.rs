@@ -3186,71 +3186,6 @@ impl TableRegistry {
         );
         add_set(
             &mut r,
-            "meta/machines",
-            TableStep::Step3CoreLint,
-            PopulationMode::Eager,
-            vec![
-                col("symbol", MetaColType::Symbol, 0, true),
-                col("state_type", MetaColType::Symbol, 1, false),
-                col("init_fn", MetaColType::Symbol, 2, false),
-                col("state_count", MetaColType::Nat, 3, false),
-                col("edge_count", MetaColType::Nat, 4, false),
-                col("was_capped", MetaColType::Bool, 5, false),
-                col("symmetry_reduced", MetaColType::Bool, 6, false),
-                col("span", MetaColType::Span, 7, false),
-            ],
-            &["symbol"],
-            true,
-        );
-        add_set(
-            &mut r,
-            "meta/machine-actions",
-            TableStep::Step3CoreLint,
-            PopulationMode::Eager,
-            vec![
-                col("machine", MetaColType::Symbol, 0, true),
-                col("action_name", MetaColType::String, 1, true),
-                col("kernel_fn", MetaColType::Symbol, 2, true),
-                col("read_fields", MetaColType::List(Box::new(MetaColType::String)), 3, false),
-                col("write_fields", MetaColType::List(Box::new(MetaColType::String)), 4, false),
-                col("fairness", MetaColType::Enum("FairnessKind"), 5, false),
-            ],
-            &["machine", "action_name"],
-            true,
-        );
-        add_set(
-            &mut r,
-            "meta/machine-contracts",
-            TableStep::Step3CoreLint,
-            PopulationMode::Eager,
-            vec![
-                col("machine", MetaColType::Symbol, 0, true),
-                col("name", MetaColType::String, 1, true),
-                col("kind", MetaColType::Enum("ContractKind"), 2, false),
-                col("verified", MetaColType::Bool, 3, false),
-                col("counterexample_len", MetaColType::Option(Box::new(MetaColType::Nat)), 4, false),
-                col("span", MetaColType::Span, 5, false),
-            ],
-            &["machine", "name"],
-            true,
-        );
-        add_set(
-            &mut r,
-            "meta/refinements",
-            TableStep::Step3CoreLint,
-            PopulationMode::Eager,
-            vec![
-                col("concrete_machine", MetaColType::Symbol, 0, true),
-                col("abstract_machine", MetaColType::Symbol, 1, true),
-                col("view_fn", MetaColType::Symbol, 2, false),
-                col("verified", MetaColType::Bool, 3, false),
-                col("span", MetaColType::Span, 4, false),
-            ],
-            &["concrete_machine", "abstract_machine"],
-            true,
-        );
-        add_set(
-            &mut r,
             "meta/deps",
             TableStep::Step3CoreLint,
             PopulationMode::Eager,
@@ -3294,7 +3229,7 @@ impl TableRegistry {
             false,
         );
 
-        // --- Demand-driven Step 3 Core IR / Machine / Info tables ---
+        // --- Demand-driven Step 3 Core IR / Info tables ---
         let dd = PopulationMode::DemandDriven;
         add_set(
             &mut r,
@@ -3492,34 +3427,6 @@ impl TableRegistry {
                 col("span", MetaColType::Span, 6, false),
             ],
             &["fn", "cond_block", "guarded_block"],
-            false,
-        );
-        add_set(
-            &mut r,
-            "meta/machine-states",
-            TableStep::Step3CoreLint,
-            dd,
-            vec![
-                col("machine", MetaColType::Symbol, 0, true),
-                col("state_id", MetaColType::Nat, 1, true),
-                col("is_init", MetaColType::Bool, 2, false),
-                col("is_deadlock", MetaColType::Bool, 3, false),
-            ],
-            &["machine", "state_id"],
-            false,
-        );
-        add_set(
-            &mut r,
-            "meta/machine-transitions",
-            TableStep::Step3CoreLint,
-            dd,
-            vec![
-                col("machine", MetaColType::Symbol, 0, true),
-                col("from_state", MetaColType::Nat, 1, true),
-                col("to_state", MetaColType::Nat, 2, true),
-                col("action_name", MetaColType::String, 3, false),
-            ],
-            &["machine", "from_state", "to_state", "action_name"],
             false,
         );
         add_set(
@@ -4208,7 +4115,6 @@ mod tests {
             "meta/calls",
             "meta/core-exprs",
             "meta/core-dominates",
-            "meta/machines",
             "compiler/TypeDecl",
             "compiler/InstanceDecl",
             "compiler/ValueDecl",

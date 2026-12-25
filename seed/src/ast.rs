@@ -1595,11 +1595,6 @@ impl Decl {
             }
             Decl::Effect(effect) => for (_, ty) in &mut effect.ops { ty.visit_mut(visit); },
             Decl::Attributed { inner, .. } => inner.visit_types_mut(visit),
-            Decl::Machine(machine) => {
-                visit(&mut machine.state);
-                machine.init.visit_types_mut(visit);
-                if let Some(obs) = &mut machine.observe { obs.visit_types_mut(visit); }
-            }
             Decl::Import(..) | Decl::Export(..) | Decl::Fixity(..) => {}
         }
     }
@@ -2218,28 +2213,6 @@ pub struct EffectDecl {
     pub span: Span,
 }
 
-/// `machine Name { state = StateTy; init = initExpr; actions = [a1, ...]; ... }`.
-#[derive(crate::StackClone, Debug)]
-pub struct MachineDecl {
-    pub name: Name,
-    pub state: Type,
-    pub init: Term,
-    pub actions: Vec<Name>,
-    pub fair: Vec<Name>,
-    pub strong_fair: Vec<Name>,
-    pub fair_each: Vec<Name>,
-    pub strong_fair_each: Vec<Name>,
-    pub symmetry: Vec<ConPath>,
-    pub max_states: Option<usize>,
-    pub observe: Option<Term>,
-    /// Property definitions written inside the block, each an attributed
-    /// ordinary value declaration whose temporal attribute has the machine
-    /// argument filled in. The parser hoists them beside the machine, so
-    /// they are exactly the standalone form (see `hoist_machine_props`).
-    pub props: Vec<Decl>,
-    pub span: Span,
-}
-
 /// `#[static_mut]` / `#[thread_local]` `static name: Type`.
 #[derive(crate::StackClone, Debug)]
 pub struct StaticDecl {
@@ -2281,7 +2254,6 @@ pub enum Decl {
     Fixity(FixityDecl),
     Effect(EffectDecl),
     Attributed { attrs: Vec<Attribute>, inner: Box<Decl> },
-    Machine(MachineDecl),
 }
 
 #[derive(crate::StackClone, Debug)]
@@ -2726,56 +2698,6 @@ pub fn collect_decl_refs(d: &Decl, out: &mut Vec<RefSite>) {
             }
             for sub in &m.decls {
                 collect_decl_refs(sub, out);
-            }
-        }
-        Decl::Machine(m) => {
-            collect_type_refs(&m.state, out);
-            collect_term_refs(&m.init, out);
-            for a in &m.actions {
-                out.push(RefSite {
-                    kind: RefKind::Value,
-                    quals: Vec::new(),
-                    name: a.text.clone(),
-                    span: a.span,
-                });
-            }
-            for a in &m.fair {
-                out.push(RefSite {
-                    kind: RefKind::Value,
-                    quals: Vec::new(),
-                    name: a.text.clone(),
-                    span: a.span,
-                });
-            }
-            for a in &m.strong_fair {
-                out.push(RefSite {
-                    kind: RefKind::Value,
-                    quals: Vec::new(),
-                    name: a.text.clone(),
-                    span: a.span,
-                });
-            }
-            for a in &m.fair_each {
-                out.push(RefSite {
-                    kind: RefKind::Value,
-                    quals: Vec::new(),
-                    name: a.text.clone(),
-                    span: a.span,
-                });
-            }
-            for a in &m.strong_fair_each {
-                out.push(RefSite {
-                    kind: RefKind::Value,
-                    quals: Vec::new(),
-                    name: a.text.clone(),
-                    span: a.span,
-                });
-            }
-            for sym in &m.symmetry {
-                out.push(ref_of_path(RefKind::Type, &sym.segments, sym.span()));
-            }
-            if let Some(obs) = &m.observe {
-                collect_term_refs(obs, out);
             }
         }
         Decl::Attributed { inner, .. } => collect_decl_refs(inner, out),
@@ -4570,14 +4492,6 @@ fn hyg_decl_scoped(d: &Decl, cx: &mut HygCx, sc: &mut HygScope) -> Result<Decl> 
             attrs: attrs.clone(),
             inner: Box::new(hyg_decl(inner, cx, sc)?),
         },
-        Decl::Machine(m) => {
-            let mut m = m.clone();
-            m.init = hyg_term(&m.init, cx, sc)?;
-            if let Some(obs) = &m.observe {
-                m.observe = Some(hyg_term(obs, cx, sc)?);
-            }
-            Decl::Machine(m)
-        }
         Decl::Signature(s) => {
             let mut s = s.clone();
             let mut methods = Vec::new();
@@ -5891,12 +5805,6 @@ pub fn subst_holes_decl(d: &Decl, vals: &[Term]) -> Decl {
             attrs: attrs.clone(),
             inner: Box::new(subst_holes_decl(inner, vals)),
         },
-        Decl::Machine(m) => {
-            let mut m = m.clone();
-            m.init = subst_holes(&m.init, vals);
-            m.observe = m.observe.as_ref().map(|t| subst_holes(t, vals));
-            Decl::Machine(m)
-        }
         Decl::Prim(p) => {
             let mut p = p.clone();
             p.spec = p.spec.as_ref().map(|t| subst_holes(t, vals));
@@ -6439,12 +6347,6 @@ fn collect_decl_holes_inner(d: &mut Decl, holes: &mut Vec<HoleExpr>, name_holes:
         }
         Decl::Module(m) => collect_decl_template_holes_with_names(&mut m.decls, holes, name_holes),
         Decl::Attributed { inner, .. } => collect_decl_holes_inner(inner, holes, name_holes),
-        Decl::Machine(m) => {
-            collect_template_holes_with_macros(&mut m.init, holes, false);
-            if let Some(obs) = &mut m.observe {
-                collect_template_holes_with_macros(obs, holes, false);
-            }
-        }
         Decl::Signature(s) => {
             lift_name_splice(&mut s.name, holes, name_holes);
             for (_, ty) in &mut s.methods {

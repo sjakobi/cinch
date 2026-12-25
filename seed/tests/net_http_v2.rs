@@ -1,8 +1,7 @@
-//! Integration, formal-verification (M7 `Http2Machine`), RFC 9113 & RFC 9218
-//! conformance/torture suite, CVE-2023-44487 Rapid-Reset & control-frame flood
-//! defense, 1,000-trial `Effect.Test.Property` differential fuzzing, and 25,000
+//! RFC 9113 & RFC 9218 conformance/torture suite, CVE-2023-44487 Rapid-Reset &
+//! control-frame flood defense, 1,000-trial differential fuzzing, and 25,000
 //! multiplexed request/response zero-allocation / zero-atomic-RC / leak-checked
-//! tests for `Net.Http.V2.{Frame,Stream,Conn,Spec}`.
+//! tests for `Net.Http.V2.{Frame,Stream,Conn}`.
 //!
 //! Routed through `common::drive_with_profile_opts` so the exact same suite
 //! runs against both the Rust seed and the Stage 3 self-hosted compiler.
@@ -12,7 +11,7 @@ mod common;
 use cinch::check::StageMode;
 use cinch::core::TargetProfile;
 use cinch::driver::{DriverOptions, Mode, Package};
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::process::Command;
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -83,7 +82,6 @@ fn net_http_v2_manifest_registration_and_no_alloc_check() {
         ("Net.Http.V2.Frame", "Net/Http/V2/Frame.cinch"),
         ("Net.Http.V2.Stream", "Net/Http/V2/Stream.cinch"),
         ("Net.Http.V2.Conn", "Net/Http/V2/Conn.cinch"),
-        ("Net.Http.V2.Spec", "Net/Http/V2/Spec.cinch"),
     ] {
         let entry = pkg
             .modules
@@ -116,109 +114,7 @@ fn net_http_v2_manifest_registration_and_no_alloc_check() {
 }
 
 // =========================================================================
-// 2. Formal Model M7 (`Http2Machine`): capped=false, 0 violations under
-//    CINCH_MODEL_FAIL_ON_CAPPED=1 + refinement with decreasing measure
-// =========================================================================
-
-#[test]
-fn formal_model_m7_http2_machine_verifies_uncapped_zero_violations() {
-    let manifest_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let spec_path = manifest_dir.join("../packages/stdlib/net/http/v2/spec.cinch");
-    let spec_str = spec_path.to_string_lossy().into_owned();
-    let cinch_bin = common::stage3_cli::stage3_compiler();
-
-    // 1. Check via `common::drive_with_profile_opts` with `model_fail_on_capped = true`
-    let dir = fresh_dir("m7-spec-check");
-    std::fs::write(
-        dir.join("Main.cinch"),
-        common::cinch_corpus::source("net_http_v2", "formal_model_m7_http2_machine_verifies_uncapped_zero_violations"),
-    )
-    .expect("write Main.cinch");
-
-    let mut strict_opts = DriverOptions::default();
-    strict_opts.model_fail_on_capped = true;
-    common::drive_with_profile_opts(
-        Mode::Check,
-        StageMode::Refresh,
-        &dir,
-        "Main.cinch",
-        None,
-        &TargetProfile::native(),
-        &strict_opts,
-    )
-    .expect("Net.Http.V2.Spec must check cleanly with model_fail_on_capped=true");
-
-    // 2. CLI `cinch model inspect <Spec.cinch> Http2Machine --json` with CINCH_MODEL_FAIL_ON_CAPPED=1
-    let inspect_out = Command::new(cinch_bin)
-        .args(["model", "inspect", &spec_str, "Http2Machine", "--json"])
-        .env("CINCH_MODEL_FAIL_ON_CAPPED", "1")
-        .output()
-        .expect("run cinch model inspect Http2Machine");
-    let stdout = String::from_utf8_lossy(&inspect_out.stdout);
-    let stderr = String::from_utf8_lossy(&inspect_out.stderr);
-    assert!(
-        inspect_out.status.success(),
-        "M7 Http2Machine failed under CINCH_MODEL_FAIL_ON_CAPPED=1:\nstdout:\n{stdout}\nstderr:\n{stderr}"
-    );
-    let json: serde_json::Value =
-        serde_json::from_str(&stdout).unwrap_or_else(|e| panic!("invalid JSON: {e}\n{stdout}"));
-    let machines = json
-        .as_array()
-        .expect("top-level machines array in model inspect JSON");
-    let m7 = machines
-        .iter()
-        .find(|m| m.get("name").and_then(|v| v.as_str()) == Some("Http2Machine"))
-        .unwrap_or_else(|| panic!("Http2Machine missing from JSON:\n{stdout}"));
-    let capped = m7.get("capped").and_then(|v| v.as_bool()).expect("capped bool");
-    let states = m7.get("state_count").and_then(|v| v.as_u64()).expect("state_count");
-    let edges = m7.get("edge_count").and_then(|v| v.as_u64()).expect("edge_count");
-    assert!(!capped, "M7 Http2Machine MUST have capped=false; json:\n{stdout}");
-    assert!(states >= 30 && states <= 8192, "unexpected M7 state count: {states}");
-
-    let contracts = m7
-        .get("contracts")
-        .and_then(|v| v.as_array())
-        .expect("contracts array");
-    assert!(
-        contracts.len() >= 5,
-        "expected >= 5 verified contracts (always, 2x stable, 2x leads_to), got {contracts:?}"
-    );
-    for c in contracts {
-        assert_eq!(
-            c.get("passed").and_then(|v| v.as_bool()),
-            Some(true),
-            "contract failed: {c:?}"
-        );
-    }
-
-    let refines = m7
-        .get("refinements")
-        .and_then(|v| v.as_array())
-        .expect("refinements array");
-    let m7_ref = refines
-        .iter()
-        .find(|r| {
-            r.get("concrete").and_then(|v| v.as_str()) == Some("Http2Machine")
-                && r.get("abstract").and_then(|v| v.as_str()) == Some("AbstractMultiplexedHttp")
-        })
-        .unwrap_or_else(|| {
-            panic!("missing Http2Machine refines AbstractMultiplexedHttp in JSON:\n{stdout}")
-        });
-    assert_eq!(
-        m7_ref.get("passed").and_then(|v| v.as_bool()),
-        Some(true),
-        "refinement failed: {m7_ref:?}"
-    );
-
-    eprintln!(
-        "[M7 Http2Machine] state_count={states} edge_count={edges} capped={capped} contracts={} refinement=PASS",
-        contracts.len()
-    );
-    let _ = std::fs::remove_dir_all(&dir);
-}
-
-// =========================================================================
-// 3. RFC 9113 / RFC 9218 Conformance, Torture & Rapid-Reset Defense Suite
+// 2. RFC 9113 / RFC 9218 Conformance, Torture & Rapid-Reset Defense Suite
 // =========================================================================
 
 #[test]
@@ -228,8 +124,8 @@ fn rfc9113_conformance_priority_window_and_rapid_reset_defense() {
 }
 
 // =========================================================================
-// 4. 1,000-trial Effect.Test.Property differential torture test (M7 oracle vs
-//    live DMA H2Conn + H2StreamTable)
+// 3. 1,000-trial differential torture test (reference model vs live DMA H2Conn
+//    + H2StreamTable)
 // =========================================================================
 
 #[test]
@@ -239,7 +135,7 @@ fn property_1000_trial_differential_http2_torture_test() {
 }
 
 // =========================================================================
-// 5. Steady-state 25,000 multiplexed request/response stream cycles:
+// 4. Steady-state 25,000 multiplexed request/response stream cycles:
 //    allocs == 0, atomic_rc == 0, CINCH_RC_DEBUG=1 CINCH_LEAK_CHECK=1
 // =========================================================================
 

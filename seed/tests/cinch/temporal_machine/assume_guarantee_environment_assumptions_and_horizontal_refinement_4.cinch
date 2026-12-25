@@ -1,7 +1,0 @@
-{{_n_base}}
-  contract safety boundedUnderPower for Worker where
-    always = (\s -> s.powered && s.jobs <= 2)
-    assume = (\s -> s.powered)
-
-  main: Int
-  main = 0

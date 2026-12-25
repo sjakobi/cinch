@@ -2990,12 +2990,6 @@ fn is_declaration_expansion(s: &str) -> bool {
                 }
             }
         }
-        if matches!(first_word.as_str(), "machine" | "refines") {
-            let next = skip_ws_and_comments(&cs, after_first);
-            if cs.get(next).is_some_and(|c| c.is_ascii_uppercase()) {
-                return true;
-            }
-        }
     }
 
     let mut paren_depth = 0usize;

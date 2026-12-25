@@ -976,14 +976,11 @@ pub struct DispatchFact {
 pub struct ContractFact {
     /// The exported value's name.
     pub name: String,
-    /// The temporal kind (`"safety"`, `"liveness"`, `"recurrence"`,
-    /// `"stability"`).
+    /// The temporal kind (`"Recurrence"`).
     pub kind: String,
-    /// The formula (`"always (copyOut m < 5)"`, `"eventually (joined)"`,
-    /// ...).
+    /// The formula (`"recur (copyOut m < 5)"`).
     pub formula: String,
-    /// The stated assumptions (`"assume (copyOut m < 5)"`,
-    /// `"assume \"scheduler-fair\""`), sorted.
+    /// The stated assumptions, sorted.
     pub assumptions: Vec<String>,
 }
 

@@ -1,10 +1,10 @@
-//! Check the compiler's own multiplicity operations. The two machines import
-//! production modules, so the state transitions use the shipped functions.
+//! Check the compiler's own multiplicity operations. The laws import the
+//! production modules, so they hold of the shipped functions.
 mod common;
 
 use cinch::check::StageMode;
 use cinch::core::TargetProfile;
-use cinch::driver::{DriverOptions, Mode};
+use cinch::driver::Mode;
 use cinch::types::Mult;
 use common::source_frontend::{check_sources, run_source, run_source_io};
 use std::fs;
@@ -13,7 +13,7 @@ fn case(name: &str) -> &'static str {
     common::cinch_corpus::source("closure_multiplicity", name)
 }
 
-fn check_laws(weaken: bool) -> Result<serde_json::Value, String> {
+fn check_laws(weaken: bool) -> Result<(), String> {
     let dir = common::project("closure_laws", &[("Main.cinch", case("laws"))]);
     if weaken {
         // Modify only the copy resolved for this test project.
@@ -31,67 +31,27 @@ fn check_laws(weaken: bool) -> Result<serde_json::Value, String> {
         )
         .unwrap();
     }
-    let opts = DriverOptions {
-        model_fail_on_capped: true,
-        ..Default::default()
-    };
-    let checked = common::drive_with_profile_opts(
+    let checked = common::drive_with_profile(
         Mode::Check,
         StageMode::Refresh,
         &dir,
         "Main.cinch",
         None,
         &TargetProfile::native(),
-        &opts,
     );
-    let result = checked.map(|_| {
-        let manifest = fs::read(dir.join("build/Main.manifest.json")).expect("model results");
-        let report: serde_json::Value = serde_json::from_slice(&manifest).unwrap();
-        report["temporal"]["contracts"].clone()
-    });
     common::cleanup(&dir);
-    result
+    checked.map(|_| ())
 }
 
 #[test]
 fn compiler_closure_laws() {
-    let rows = check_laws(false).expect("closure usage laws");
-    let contracts = rows.as_array().expect("checked temporal contracts");
-    for (name, states, transitions) in [
-        ("capture-sound", 3, 12),
-        ("branch-sound", 49, 686),
-        ("sequence-sound", 49, 686),
-    ] {
-        let row = contracts
-            .iter()
-            .find(|row| row["contract"] == name)
-            .unwrap_or_else(|| panic!("missing contract {name}"));
-        assert_eq!(row["assumptions"], serde_json::json!([]));
-        // The seed reports states. The self-hosted checker also gives edges.
-        let verdict = row["result"].as_str().expect("contract verdict");
-        assert!(
-            verdict == format!("verified across {states} states")
-                || (verdict.contains(&format!(" {states} states, {transitions} transitions,"))
-                    && verdict.contains("0 violations)")
-                    && !verdict.contains("capped")),
-            "{name} did not cover the expected graph: {verdict}"
-        );
-    }
+    check_laws(false).expect("closure usage laws");
 }
 
 #[test]
-fn weakening_the_compiler_guard_has_a_counterexample() {
+fn weakening_the_compiler_guard_breaks_a_law() {
     let error = check_laws(true).expect_err("allowing affine use of a linear capture must fail");
-    for detail in [
-        "temporal safety violation",
-        "capture-sound",
-        "capture(UsageOne)",
-    ] {
-        assert!(
-            error.contains(detail),
-            "missing {detail} in counterexample: {error}"
-        );
-    }
+    assert!(error.contains("E-CLOSURE-LAW"), "{error}");
 }
 
 #[test]

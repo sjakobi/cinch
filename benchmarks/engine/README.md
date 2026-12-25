@@ -111,7 +111,7 @@ Pass `--external` along with running server endpoints to invoke installed extern
 
 ## 4. Unified Formal-Verification Gate Sweep
 
-Run all registered Wave 1–7 formal models (`M1`–`M16` + `M6b`, 34 machines discovered automatically under `packages/stdlib/{Engine,Net,Store,Stream,Consensus}/**/Spec.cinch`), 128-byte cache-line isolation audit (`Engine/Ring/Spsc.cinch`), JPL-strict LRAT primitive proof checks (`Prim/SimdExt.cinch`, `Prim/Wide.cinch`, `Text/Crc64.cinch`), implementation-attached proofs, `verify-codegen` translation validation, and unsafe boundary contract audits (`Prim/Atomic.cinch`, `Prim/Sys/Io/{Linux,Darwin}.cinch`) in a single command:
+Run the 128-byte cache-line isolation audit (`Engine/Ring/Spsc.cinch`), JPL-strict LRAT primitive proof checks (`Prim/SimdExt.cinch`, `Prim/Wide.cinch`, `Text/Crc64.cinch`), implementation-attached proofs, `verify-codegen` translation validation, and unsafe boundary contract audits (`Prim/Atomic.cinch`, `Prim/Sys/Io/{Linux,Darwin}.cinch`) in a single command:
 
 ```bash
 ./tooling/verification/run-formal-gates.sh --wave-sweep
@@ -123,4 +123,4 @@ Emit pure machine-readable JSON for CI artifacts:
 ./tooling/verification/run-formal-gates.sh --wave-sweep --json
 ```
 
-The sweep fails closed (exit code 1) if any model hits `capped == true`, fails any safety/liveness contract or refinement, or if any primitive, cache-line, or syscall boundary audit reports a violation.
+The sweep fails closed (exit code 1) if any primitive, cache-line, or syscall boundary audit reports a violation.

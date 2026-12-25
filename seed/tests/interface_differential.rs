@@ -803,56 +803,6 @@ fn a_sealed_lemma_checks_without_the_defining_source() {
     assert!(checked.status.success(), "{}", String::from_utf8_lossy(&checked.stderr));
 }
 
-fn machine_util_src() -> &'static str { common::cinch_corpus::source("interface_differential", "machine_util") }
-
-#[test]
-fn machine_body_commits_the_transition_kernel_and_not_source_positions() {
-    let contract = |source: &str| {
-        let ifaces = common::source_frontend::check_source_interfaces(source, "gate.cinch").unwrap();
-        ifaces.iter().find(|iface| iface.module == "gate").unwrap().iface_hash()
-    };
-    let original = contract(machine_util_src());
-    assert_ne!(original, contract(&machine_util_src().replace("max_states = 4", "max_states = 8")));
-    assert_ne!(original, contract(&machine_util_src().replace("valid-state _ = True", "valid-state b = if b then True else True")));
-    let liveness = common::cinch_corpus::fill(&common::cinch_corpus::source("interface_differential", "machine_body_commits_the_transition_kernel_and_not_source_positions"), &[("_n_MACHINE_UTIL", &(machine_util_src()).to_string())]);
-    let live = contract(&liveness);
-    for name in ["ready", "done"] {
-        let changed = liveness.replace(&format!("{name} _ = True"), &format!("{name} b = if b then True else True"));
-        assert_ne!(live, contract(&changed), "the claim depends on {name}");
-    }
-    assert_ne!(original, contract(&machine_util_src().replace("next-state _ = True", "next-state _ = False")));
-    assert_eq!(original, contract(&format!("\n{MACHINE_UTIL}", MACHINE_UTIL = machine_util_src())));
-}
-
-#[test]
-fn machine_body_explores_the_linked_transition_without_source() {
-    let main = common::cinch_corpus::source("interface_differential", "machine_body_explores_the_linked_transition_without_source");
-    let (dir, object) = linked_with(main, machine_util_src());
-    let package = object.parent().unwrap().join("build/package.cpk");
-    let iface = cinch::interface::read_package(&package).unwrap().into_iter()
-        .find(|(i, _)| i.module == "text/util").unwrap().0;
-    assert!(iface.contracts.iter().any(|c| c.kind == "machine/Invariant" && c.name == "valid-state"
-        && c.formula == "text/util.Gate: always (valid-state)"));
-    assert!(iface.sealed.iter().any(|f| f.name == "text/util.valid-state" && f.kind == "contract" && f.sealed));
-    assert!(iface.sealed.iter().any(|f| f.name == "text/util.Gate" && f.kind == "machine"
-        && f.sealed && f.receipt.tier == "explored"));
-    let expected = linked_outputs(dir.path(), &object, "source", "module");
-    std::fs::remove_file(dir.path().join("vendor/acme/util/0.1.0/text/util.cinch")).unwrap();
-    let actual = linked_outputs(dir.path(), &object, "interface", "module");
-    assert_same(&expected, &actual);
-    assert_eq!(actual.iter().find(|(k, _)| k == "run status").unwrap().1, b"Some(42)");
-    let consumer = cinch::interface::read_package(&dir.path().join("build/main.cpk")).unwrap();
-    let iface = &consumer.iter().find(|(i, _)| i.module == "main").unwrap().0;
-    assert!(iface.contracts.iter().any(|c| c.name == "safe" && c.formula == "text/util.Gate: always (safe)"));
-    std::fs::write(dir.path().join("main.cinch"), main.replace("safe _ = True", "safe state = if state then False else True")).unwrap();
-    let cache = tempfile::tempdir().unwrap();
-    let refused = cinch(dir.path(), cache.path(), &["check", "main.cinch", "--package-object",
-        object.to_str().unwrap(), "--dependency-checking", "interface"]);
-    let diagnostic = String::from_utf8_lossy(&refused.stderr);
-    assert!(!refused.status.success() && diagnostic.contains("temporal safety violation")
-        && diagnostic.contains("safe"), "{diagnostic}");
-}
-
 fn spec_helpers_src() -> &'static str { common::cinch_corpus::source("interface_differential", "spec_helpers") }
 
 #[test]
@@ -965,6 +915,8 @@ fn staged_quote_failure_names_the_template_after_the_producer_is_removed() {
         && imported.contains("bad") && imported.contains("Bool") && imported.contains("Int"), "{imported}");
 }
 
+/// The lint evaluates the package's instance after the header pass has
+/// consumed it, and never answers with the consumer's namesake.
 #[test]
 fn staged_instance_first_demand_after_header_admission_uses_the_original_dictionary() {
     let (dir, object) = linked_with(common::cinch_corpus::source("interface_differential", "staged_instance_first_demand_after_header_admission_uses_the_original_dictionary"), common::cinch_corpus::source("interface_differential", "staged_instance_first_demand_after_header_admission_uses_the_original_dictionary_2"));
@@ -972,15 +924,14 @@ fn staged_instance_first_demand_after_header_admission_uses_the_original_diction
         let cache = tempfile::tempdir().unwrap();
         let result = cinch(dir.path(), cache.path(), &["check", "main.cinch", "--package-object",
             object.to_str().unwrap(), "--dependency-checking", mode]);
-        assert!(!result.status.success(), "the transition must reach True");
+        assert!(!result.status.success(), "the package's `step False` is `Some True`");
         String::from_utf8(result.stderr).unwrap()
     };
     let source = check("source");
     std::fs::remove_file(dir.path().join("vendor/acme/util/0.1.0/text/util.cinch")).unwrap();
     let imported = check("interface");
     assert_eq!(source, imported);
-    assert!(imported.contains("temporal safety violation") && imported.contains("closed")
-        && imported.contains("State 1"), "{imported}");
+    assert!(imported.contains("E-OPEN"), "{imported}");
 }
 
 #[test]

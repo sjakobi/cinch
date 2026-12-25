@@ -1,5 +1,5 @@
 
-#[compile_fail(model)]
+#[compile_fail(proof)]
 actually-type-error: Int -> Bool
 actually-type-error x = x
 

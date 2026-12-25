@@ -1,9 +1,0 @@
-{{_n_WALK}}
-  #[stable(CounterM)]
-  atS1: Counter -> Bool
-  atS1 s = case s.val of
-    S1 -> True
-    _ -> False
-
-  main: Int
-  main = 0

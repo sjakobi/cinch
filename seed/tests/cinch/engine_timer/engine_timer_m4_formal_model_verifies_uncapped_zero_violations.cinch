@@ -1,6 +1,0 @@
-
-import engine/timer/spec
-
-main: Int
-main =
-  if tw-place-level 0 3 == 0 && tw-place-level 0 4 == 1 then 0 else 1

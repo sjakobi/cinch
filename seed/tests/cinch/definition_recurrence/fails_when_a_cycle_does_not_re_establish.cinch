@@ -1,0 +1,15 @@
+-- expect: refuse "`marker` on `Main.walk` is not witnessed" "no step of the cycle re-establishes `recur (copyOut m < 5)`"
+-- No cycle writes the state.
+import data/list as list
+walk: forall region. Mut region Nat -> list/List Nat -> Nat
+walk m xs = case xs of
+  list/Nil -> copyOut m
+  list/Cons x rest ->
+    walk m rest
+
+#[recurrence(walk)]
+marker: forall region. Mut region Nat -> list/List Nat -> Bool
+marker m xs = copyOut m < 5
+
+main: Int
+main = 0

@@ -1,7 +1,7 @@
-//! Integration, formal-verification (M9 `Http3Machine`), RFC 9114 + RFC 9218 +
-//! RFC 9297 HTTP/3 conformance suite, end-to-end client/server HTTP/3 over real
-//! `Net.Quic.Conn` packets, and 25,000-cycle zero-allocation / zero-atomic-RC /
-//! leak-checked tests for `Net.Http.V3.{Frame,Conn,Spec}`.
+//! RFC 9114 + RFC 9218 + RFC 9297 HTTP/3 conformance suite, end-to-end
+//! client/server HTTP/3 over real `Net.Quic.Conn` packets, and 25,000-cycle
+//! zero-allocation / zero-atomic-RC / leak-checked tests for
+//! `Net.Http.V3.{Frame,Conn}`.
 //!
 //! Routed through `common::drive_with_profile_opts` / `common::check_interfaces`
 //! so the exact same suite runs against both the Rust seed and the Stage 3
@@ -12,7 +12,7 @@ mod common;
 use cinch::check::StageMode;
 use cinch::core::TargetProfile;
 use cinch::driver::{DriverOptions, Mode, Package};
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::process::Command;
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -82,7 +82,6 @@ fn net_http_v3_manifest_registration_and_no_alloc_check() {
     for (name, rel_path) in [
         ("net/http/v3/frame", "net/http/v3/frame.cinch"),
         ("net/http/v3/conn", "net/http/v3/conn.cinch"),
-        ("net/http/v3/spec", "net/http/v3/spec.cinch"),
     ] {
         let entry = pkg
             .modules
@@ -101,7 +100,7 @@ fn net_http_v3_manifest_registration_and_no_alloc_check() {
     .expect("write Main.cinch");
 
     let ifaces = common::check_interfaces(&dir, "Main.cinch")
-        .expect("Net.Http.V3.{Frame,Conn,Spec} #[no-alloc] hot-path audit must check cleanly");
+        .expect("Net.Http.V3.{Frame,Conn} #[no-alloc] hot-path audit must check cleanly");
     let main_iface = ifaces
         .iter()
         .find(|i| i.module == "Main")
@@ -122,114 +121,7 @@ fn net_http_v3_manifest_registration_and_no_alloc_check() {
 }
 
 // =========================================================================
-// 2. Formal Model M9 (`Http3Machine`): capped=false, 0 violations under
-//    CINCH_MODEL_FAIL_ON_CAPPED=1 + refinement onto AbstractMultiplexedHttp
-// =========================================================================
-
-#[test]
-fn formal_model_m9_http3_machine_verifies_uncapped_zero_violations() {
-    let manifest_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let spec_path = manifest_dir.join("../packages/stdlib/net/http/v3/spec.cinch");
-    let spec_str = spec_path.to_string_lossy().into_owned();
-    let cinch_bin = common::stage3_cli::stage3_compiler();
-
-    // 1. Check via `common::drive_with_profile_opts` with `model_fail_on_capped = true`
-    let dir = fresh_dir("m9-spec-check");
-    std::fs::write(
-        dir.join("Main.cinch"),
-        common::cinch_corpus::source("net_http_v3", "formal_model_m9_http3_machine_verifies_uncapped_zero_violations"),
-    )
-    .expect("write Main.cinch");
-
-    let mut strict_opts = DriverOptions::default();
-    strict_opts.model_fail_on_capped = true;
-    common::drive_with_profile_opts(
-        Mode::Check,
-        StageMode::Refresh,
-        &dir,
-        "Main.cinch",
-        None,
-        &TargetProfile::native(),
-        &strict_opts,
-    )
-    .expect("Net.Http.V3.Spec must check cleanly with model_fail_on_capped=true");
-    let _ = std::fs::remove_dir_all(&dir);
-
-    // 2. CLI `cinch model inspect <Spec.cinch> Http3Machine --json` with CINCH_MODEL_FAIL_ON_CAPPED=1
-    let inspect_out = Command::new(cinch_bin)
-        .args(["model", "inspect", &spec_str, "Http3Machine", "--json"])
-        .env("CINCH_MODEL_FAIL_ON_CAPPED", "1")
-        .output()
-        .expect("run cinch model inspect Http3Machine");
-    let stdout = String::from_utf8_lossy(&inspect_out.stdout);
-    let stderr = String::from_utf8_lossy(&inspect_out.stderr);
-    assert!(
-        inspect_out.status.success(),
-        "M9 Http3Machine failed under CINCH_MODEL_FAIL_ON_CAPPED=1:\nstdout:\n{stdout}\nstderr:\n{stderr}"
-    );
-    let json: serde_json::Value =
-        serde_json::from_str(&stdout).unwrap_or_else(|e| panic!("invalid JSON: {e}\n{stdout}"));
-    let machines = json
-        .as_array()
-        .expect("top-level machines array in model inspect JSON");
-    let m9 = machines
-        .iter()
-        .find(|m| m.get("name").and_then(|v| v.as_str()) == Some("Http3Machine"))
-        .unwrap_or_else(|| panic!("Http3Machine missing from JSON:\n{stdout}"));
-    let capped = m9.get("capped").and_then(|v| v.as_bool()).expect("capped bool");
-    let states = m9.get("state_count").and_then(|v| v.as_u64()).expect("state_count");
-    let edges = m9.get("edge_count").and_then(|v| v.as_u64()).expect("edge_count");
-    assert!(!capped, "M9 Http3Machine MUST have capped=false; json:\n{stdout}");
-    assert!(states >= 20 && states <= 8192, "unexpected M9 state count: {states}");
-
-    let contracts = m9
-        .get("contracts")
-        .and_then(|v| v.as_array())
-        .expect("contracts array");
-    assert!(
-        contracts.len() >= 6,
-        "expected >= 6 verified contracts (always, 3x stable, 2x leads_to), got {contracts:?}"
-    );
-    for c in contracts {
-        assert_eq!(
-            c.get("passed").and_then(|v| v.as_bool()),
-            Some(true),
-            "contract failed: {c:?}"
-        );
-    }
-
-    let refines = m9
-        .get("refinements")
-        .and_then(|v| v.as_array())
-        .expect("refinements array");
-    let m9_ref = refines
-        .iter()
-        .find(|r| {
-            r.get("concrete").and_then(|v| v.as_str()) == Some("Http3Machine")
-                && r.get("abstract").and_then(|v| v.as_str()) == Some("AbstractMultiplexedHttp")
-        })
-        .unwrap_or_else(|| {
-            panic!("missing Http3Machine refines AbstractMultiplexedHttp in JSON:\n{stdout}")
-        });
-    assert_eq!(
-        m9_ref.get("passed").and_then(|v| v.as_bool()),
-        Some(true),
-        "refinement failed: {m9_ref:?}"
-    );
-    assert_eq!(
-        m9_ref.get("has_measure").and_then(|v| v.as_bool()),
-        Some(true),
-        "refinement must have measure: {m9_ref:?}"
-    );
-
-    eprintln!(
-        "[M9 Http3Machine] state_count={states} edge_count={edges} capped={capped} contracts={} refinement=PASS",
-        contracts.len()
-    );
-}
-
-// =========================================================================
-// 3. RFC 9114 + RFC 9218 + RFC 9297 Conformance & Full End-to-End QUIC Suite
+// 2. RFC 9114 + RFC 9218 + RFC 9297 Conformance & Full End-to-End QUIC Suite
 // =========================================================================
 
 #[test]
@@ -239,7 +131,7 @@ fn rfc9114_rfc9297_conformance_and_e2e_quic_suite() {
 }
 
 // =========================================================================
-// 4. Steady-state 25,000 HTTP/3 HEADERS+DATA encode/decode + QPACK zero-HOL
+// 3. Steady-state 25,000 HTTP/3 HEADERS+DATA encode/decode + QPACK zero-HOL
 //    request cycles: allocs == 0, atomic_rc == 0, leaked == 0
 // =========================================================================
 

@@ -1,6 +1,0 @@
-
-import engine/ring/spec as ring-spec
-import engine/ring/spec (bounds-ok)
-
-main: Int
-main = if bounds-ok ring-spec/init then 0 else 1

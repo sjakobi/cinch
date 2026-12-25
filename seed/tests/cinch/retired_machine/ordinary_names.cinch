@@ -1,0 +1,12 @@
+-- expect: run 6
+machine: Int
+machine = 1
+
+refines: Int
+refines = 2
+
+contract: Int -> Int
+contract x = x + refines
+
+main: Int
+main = contract machine + 3

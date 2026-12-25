@@ -29,7 +29,7 @@ usage:
 
 Non-bootstrap CLI tooling (`doc`, `pkg`, `cxx`, `repl`, `lsp`, `watch`,
 `hotpatch`/`upgrade`, `meta`, `fix`, `core`, `verify-prims`, `verify-codegen`,
-`model`, `mutate`, `test`, `proof-state`, `--serve`, `stage4`) lives in the
+`mutate`, `test`, `proof-state`, `--serve`, `stage4`) lives in the
 self-hosted Stage 3 compiler (`build/modules/cinch` / `build/bootstrap/stage3/cinch`).
 ";
 
@@ -327,7 +327,6 @@ fn main() {
             "--lax-prim-verify" => opts.prim_verify = Some(cinch::prim_verify::PrimVerifyMode::Lax),
             "--jpl" => opts.jpl = true,
             "--deny-todo" => opts.deny_todo = true,
-            "--model-fail-on-capped" => opts.model_fail_on_capped = true,
             "--replay-only" => opts.replay_only = true,
             "--proof-cache" => {
                 i += 1;

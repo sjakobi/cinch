@@ -7912,84 +7912,14 @@ struct PendingOpticCombinator {
     span: ast::Span,
 }
 
-/// One `#[invariant(M)]` / `#[deadlock-free(M)]` / `#[stable(M)]` /
-/// `#[liveness(M, ...)]` / `#[recurrence(...)]` / `#[refines(A)]` +
-/// `#[measure(g)]` attachment awaiting verification. A predicate or view
-/// function's body is the predicate itself (the surface retired the redundant
-/// `from = ...` spelling), so the record carries the function's name and the
-/// attribute's own arguments.
-struct PendingTemporalAttr {
+/// One `#[recurrence(f)]` attachment awaiting the definition it names.
+struct PendingRecurrence {
     module: String,
-    /// The annotated function (the predicate, or the refinement view).
+    /// The annotated predicate function.
     function: String,
-    /// The machine the attribute names, as written.
+    /// The definition the attribute names, as written.
     target: String,
-    kind: TemporalAttrKind,
     span: ast::Span,
-}
-
-#[derive(Clone, Debug)]
-enum TemporalAttrKind {
-    /// `#[invariant(M)]`.
-    Invariant,
-    /// `#[deadlock-free(M)]`.
-    DeadlockFree,
-    /// `#[stable(M)]`: `<>[] P`, once the predicate holds it survives every
-    /// fair step.
-    Stable,
-    /// `#[liveness(M)]`: `eventually P`, or `P ~> Q` when `to` is given.
-    Liveness {
-        to: Option<ast::Term>,
-        assume: Option<ast::Term>,
-        fair: Vec<ast::Name>,
-        strong_fair: Vec<ast::Name>,
-        fair_each: Vec<ast::Name>,
-        strong_fair_each: Vec<ast::Name>,
-    },
-    /// `#[recurrence(M, assume = A, fair = [...])]`: `[]<> P`, `P` recurs
-    /// infinitely often on every fair run. The same shape as `#[liveness]`
-    /// with an always-true antecedent, but a distinct temporal kind with its
-    /// own refusal (a `P` no reachable state satisfies is vacuous), and, on a
-    /// recursive definition rather than a machine, the structural-recursion
-    /// cycle check of the retired `contract recurrence ... recur (P)`.
-    Recurrence {
-        assume: Option<ast::Term>,
-        fair: Vec<ast::Name>,
-        strong_fair: Vec<ast::Name>,
-        fair_each: Vec<ast::Name>,
-        strong_fair_each: Vec<ast::Name>,
-    },
-    /// `#[refines(A)]`, with the measure from `#[measure(g)]` when present.
-    Refines { measure: Option<ast::Term> },
-}
-
-impl TemporalAttrKind {
-    /// The attribute spelling this record came from, for diagnostics.
-    fn attr_name(&self) -> &'static str {
-        match self {
-            TemporalAttrKind::Invariant => "invariant",
-            TemporalAttrKind::DeadlockFree => "deadlock-free",
-            TemporalAttrKind::Stable => "stable",
-            TemporalAttrKind::Liveness { .. } => "liveness",
-            TemporalAttrKind::Recurrence { .. } => "recurrence",
-            TemporalAttrKind::Refines { .. } => "refines",
-        }
-    }
-
-    /// Whether two records claim the same contract slot on one function: a
-    /// signature and its equation each carry the declaration's attributes,
-    /// so the same attachment is recorded twice and kept once.
-    fn same_slot(&self, other: &Self) -> bool {
-        matches!(
-            (self, other),
-            (TemporalAttrKind::Invariant, TemporalAttrKind::Invariant)
-                | (TemporalAttrKind::DeadlockFree, TemporalAttrKind::DeadlockFree)
-                | (TemporalAttrKind::Stable, TemporalAttrKind::Stable)
-                | (TemporalAttrKind::Liveness { .. }, TemporalAttrKind::Liveness { .. })
-                | (TemporalAttrKind::Recurrence { .. }, TemporalAttrKind::Recurrence { .. })
-                | (TemporalAttrKind::Refines { .. }, TemporalAttrKind::Refines { .. })
-        )
-    }
 }
 
 /// One `#[recurrence(f)]` claim on a recursive *definition* `f`: the
@@ -8399,8 +8329,8 @@ struct Checker {
     /// values included), as a retained body's parameter list counts them:
     /// the verdict covers no more arguments.
     byte_free_units: HashMap<GlobalId, usize>,
-    /// When false (no user module uses proofs, refinements, rewrites, machines,
-    /// contracts, or mutation laws), large non-prelude user functions skip
+    /// When false (no user module uses proofs, refinements, rewrites
+    /// or mutation laws), large non-prelude user functions skip
     /// retaining full `ECore` clones in `erasure_bodies`.
     retain_all_user_erasure_bodies: bool,
     /// Actual pending evidence uses which crossed a write. Ordinary queries
@@ -8946,9 +8876,6 @@ struct Checker {
     /// The verified temporal contract facts per definition, for the
     /// interface's contract rows (like the P20 assertion facts).
     contract_facts: HashMap<String, Vec<crate::interface::ContractFact>>,
-    /// Machine claims belong to the declaring predicate's module, not
-    /// to a same-named value or to a machine in another package.
-    machine_contracts: HashMap<String, Vec<crate::interface::ContractFact>>,
     /// The verified temporal contract rows for the artifact manifest
     /// (core specification section 10).
     temporal_rows: Vec<TemporalRow>,
@@ -8958,11 +8885,6 @@ struct Checker {
     /// [`Checker::finish_fn`], where the per-step write log's regions have
     /// resolved.
     cur_definition_recurrences: Vec<DefinitionRecurrenceClaim>,
-    /// Explored state-machine summaries retained for CLI (`cinch model`),
-    /// REPL (`:machines`/`:explore`/`:trace`), and LSP hover.
-    machine_reports: Vec<MachineReport>,
-    /// Optional predicate trace result for `cinch model trace --where`.
-    machine_trace_result: Option<(usize, String)>,
     /// `prim` declarations awaiting their deferred pass (primitive
     /// operations and inline target IR specification sections 2-6):
     /// capability conditions, justifications and body selection need
@@ -9002,16 +8924,8 @@ struct Checker {
     /// The class law check rows for the artifact manifest: the honest
     /// record of what the sample-wise check decided.
     law_rows: Vec<crate::core::LawRow>,
-    /// Explicit-state temporal machines (`machine Name ...`) awaiting exploration.
-    pending_machines: Vec<(String, ast::MachineDecl)>,
-    /// Direct checked value dependencies of each module's machines.
-    machine_refs: HashMap<String, Vec<(String, String)>>,
-    /// Temporal attribute attachments (`#[invariant]`, `#[deadlock-free]`,
-    /// `#[liveness]`, `#[refines]` + `#[measure]`) awaiting verification
-    /// against the machine each names, in declaration order.
-    pending_temporal_attrs: Vec<PendingTemporalAttr>,
-    /// Machines marked `#[critical]` (uncapped exploration enforced unconditionally).
-    critical_machines: HashSet<String>,
+    /// `#[recurrence(f)]` attachments awaiting the check of `f`.
+    pending_recurrences: Vec<PendingRecurrence>,
     /// Schema compatibility evidence from checked upgrades, for the
     /// module's interface (runtime evolution specification section 11),
     /// keyed by module.
@@ -9967,11 +9881,8 @@ impl Checker {
             safety_records: Vec::new(),
             safety_facts: HashMap::new(),
             contract_facts: HashMap::new(),
-            machine_contracts: HashMap::new(),
             temporal_rows: Vec::new(),
             cur_definition_recurrences: Vec::new(),
-            machine_reports: Vec::new(),
-            machine_trace_result: None,
             cur_runtime_decides: Vec::new(),
             cur_constructor_allocations: Vec::new(),
             cur_def_deny: false,
@@ -9994,10 +9905,7 @@ impl Checker {
             law_obligations: Vec::new(),
             pres_obligations: Vec::new(),
             law_rows: Vec::new(),
-            pending_machines: Vec::new(),
-            machine_refs: HashMap::new(),
-            pending_temporal_attrs: Vec::new(),
-            critical_machines: HashSet::new(),
+            pending_recurrences: Vec::new(),
             upgrade_evidence: Vec::new(),
             hotpatch_entries: Vec::new(),
             rewrites: Vec::new(),
@@ -28899,7 +28807,6 @@ include!("check_meta_rules.rs");
 include!("check_mutation.rs");
 include!("check_mutation_laws.rs");
 include!("check_law_equality.rs");
-include!("check_temporal_mc.rs");
 include!("check_temporal_def.rs");
 include!("check_default_wire.rs");
 include!("check_interface.rs");

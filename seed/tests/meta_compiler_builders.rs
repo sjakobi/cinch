@@ -195,11 +195,11 @@ fn test_builders_reach_the_test_runner() {
     let src = common::cinch_corpus::source("meta_compiler_builders", "test_builders_reach_the_test_runner");
     std::fs::write(dir.join("Main.cinch"), src).unwrap();
     cinch::driver::run_meta_tests_for_file(&dir.join("Main.cinch"), None).expect("the guard is load-bearing");
-    // With an invariant that holds whatever the guard does, removing the
-    // guard breaks nothing, and the discovered test fails.
-    std::fs::write(dir.join("Main.cinch"), src.replace("notBad s = not-b s.bad", "notBad _ = True")).unwrap();
+    // With a proof that holds whatever the guard does, removing the guard
+    // breaks nothing, and the discovered test fails.
+    std::fs::write(dir.join("Main.cinch"), src.replace("notBad good = good", "notBad _ = True")).unwrap();
     let err = cinch::driver::run_meta_tests_for_file(&dir.join("Main.cinch"), None)
-        .expect_err("a vacuous invariant lets the mutated guard survive")
+        .expect_err("a vacuous proof lets the mutated guard survive")
         .to_string();
     assert!(err.contains("E-META-TEST-FAILED"), "{err}");
     let _ = std::fs::remove_dir_all(&dir);

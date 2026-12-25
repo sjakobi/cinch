@@ -1,7 +1,0 @@
-
-import consensus/vsr/spec as vsr-spec
-import consensus/vsr/spec (invariants)
-
-main: Int
-main =
-  if invariants vsr-spec/init then 0 else 1

@@ -6,7 +6,6 @@ import engine/types
 import prim/atomic
 import store/wal/format
 import store/wal/engine as engine
-import store/wal/spec
 
 #[no-alloc]
 check-format-no-alloc: I64 -> I64 -> [MVar] U32
@@ -69,6 +68,4 @@ main = do
       let pl = wrapping-add-i64 blk 4096
       rc <- check-format-no-alloc blk pl
       _f <- engine-dma-free slab 8192
-      if ne-u32 rc 0 then int/from-i64 (u32-to-i64 rc)
-        else if model-invariants model-init then 0
-        else 98
+      int/from-i64 (u32-to-i64 rc)

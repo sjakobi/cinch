@@ -1,6 +1,0 @@
-{{_n_WALK}}
-  contract recurrence marker for walk where
-    recur = (copyOut m < 5)
-
-  main: Int
-  main = 0

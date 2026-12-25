@@ -629,13 +629,6 @@ fn declaration(decl: &mut Decl, visit: &mut impl FnMut(&mut Name, RefKind)) {
             }
         },
         Decl::Fixity(fixity) => for name in &mut fixity.ops { visit(name, RefKind::Value); },
-        Decl::Machine(machine) => {
-            visit(&mut machine.name, RefKind::Type);
-            term(&mut machine.init, visit);
-            for a in &mut machine.actions { visit(a, RefKind::Value); }
-            for s in &mut machine.symmetry { path(s, RefKind::Type, visit); }
-            if let Some(obs) = &mut machine.observe { term(obs, visit); }
-        }
         Decl::Prim(prim) => {
             visit(&mut prim.name, RefKind::Value);
             for body in &mut prim.bodies {

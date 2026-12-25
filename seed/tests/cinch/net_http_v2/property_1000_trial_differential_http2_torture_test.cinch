@@ -1,43 +1,120 @@
 
 import data/bool
-import data/list
 import data/machine
 import data/nat
 import data/option hiding (map)
-import data/result hiding (from, map)
-import effect/test/property
 import engine/types
 import net/http/v2/frame
 import net/http/v2/stream
 import net/http/v2/conn
-import net/http/v2/spec
 import prim/atomic
 
--- Pure generators for Effect.Test.Property M7 machine verification
-gen-fin2-with: Fin 2 -> Fin 2 -> Gen (Fin 2)
-gen-fin2-with f0 f1 = gen-one-of [gen-pure f0, gen-pure f1]
+data Phase
+  | MPreface: Phase
+  | MOpen: Phase
+  | MGoAway: Phase
 
-gen-fault-kind: Gen FaultKind
-gen-fault-kind = gen-one-of [
-  gen-pure ContInterleave,
-  gen-pure ClosedReopen,
-  gen-pure WindowOverflow
-]
+data StreamState
+  | MSIdle: StreamState
+  | MSHeadersCont: StreamState
+  | MSOpen: StreamState
+  | MSHalfClosedRemote: StreamState
+  | MSClosed: StreamState
 
-h2-actions-with: Fin 2 -> Fin 2 -> List (StepAction ModelState)
-h2-actions-with f0 f1 =
-  let g2 = gen-fin2-with f0 f1 in [
-    step-action "preface" step-preface,
-    step-action-gen "open-direct" g2 (\sid s -> step-open-stream sid OpenDirect s),
-    step-action-gen "open-cont" g2 (\sid s -> step-open-stream sid OpenWithCont s),
-    step-action "continuation" step-continuation,
-    step-action-gen "recv-end-stream" g2 step-recv-end-stream,
-    step-action "window-update" step-window-update,
-    step-action-gen "send-response" g2 step-send-response,
-    step-action-gen "rst-stream" g2 step-rst-stream,
-    step-action-gen "fault" gen-fault-kind step-fault,
-    step-action "close" step-close
-  ]
+-- The two client streams a trace opens, in this order.
+data Stream
+  | First: Stream
+  | Second: Stream
+
+-- Reference model of one server connection: what the concrete `Conn` must
+-- agree with after every step. A step that does not apply yields `None`.
+data Model = { phase: Phase, s1: StreamState, s2: StreamState, rst-count: Nat }
+
+model-init: Model
+model-init = Model { phase = MPreface, s1 = MSIdle, s2 = MSIdle, rst-count = 0 }
+
+ms-rank: StreamState -> Nat
+ms-rank st = case st of
+  MSIdle -> 0
+  MSHeadersCont -> 1
+  MSOpen -> 2
+  MSHalfClosedRemote -> 3
+  MSClosed -> 4
+
+ms-eq: StreamState -> StreamState -> Bool
+ms-eq a b = ms-rank a == ms-rank b
+
+stream-id: Stream -> U32
+stream-id str = case str of
+  First -> 1
+  Second -> 3
+
+stream-state: Stream -> Model -> StreamState
+stream-state str s = case str of
+  First -> s.s1
+  Second -> s.s2
+
+with-stream: Stream -> StreamState -> Model -> Model
+with-stream str st s = case str of
+  First -> Model { ..s, s1 = st }
+  Second -> Model { ..s, s2 = st }
+
+awaiting-response: Stream -> Model -> Bool
+awaiting-response str s =
+  let st = stream-state str s in
+  ms-eq st MSOpen || ms-eq st MSHalfClosedRemote
+
+is-active: Stream -> Model -> Bool
+is-active str s = ms-eq (stream-state str s) MSHeadersCont || awaiting-response str s
+
+-- The stream whose header block is unfinished and so locks the connection.
+cont-stream: Model -> Option Stream
+cont-stream s =
+  if ms-eq s.s1 MSHeadersCont then Some First
+  else if ms-eq s.s2 MSHeadersCont then Some Second
+  else None
+
+is-open: Model -> Bool
+is-open s = case s.phase of
+  MOpen -> True
+  _ -> False
+
+is-unlocked: Model -> Bool
+is-unlocked s = is-open s && is-none (cont-stream s)
+
+when: Bool -> Model -> Option Model
+when enabled s = if enabled then Some s else None
+
+with-goaway: Model -> Model
+with-goaway s = Model { ..s, phase = MGoAway }
+
+step-preface: Model -> Option Model
+step-preface s = case s.phase of
+  MPreface -> Some (Model { ..s, phase = MOpen })
+  _ -> None
+
+-- Stream ids only grow, so the second stream opens after the first.
+step-open: Stream -> StreamState -> Model -> Option Model
+step-open str st s =
+  let next-id = (
+    case str of
+      First -> True
+      Second -> not (ms-eq s.s1 MSIdle)) in
+  when (is-unlocked s && next-id && ms-eq (stream-state str s) MSIdle) (with-stream str st s)
+
+step-recv-end-stream: Stream -> Model -> Option Model
+step-recv-end-stream str s =
+  when (is-unlocked s && ms-eq (stream-state str s) MSOpen) (with-stream str MSHalfClosedRemote s)
+
+step-send-response: Stream -> Model -> Option Model
+step-send-response str s =
+  when (is-unlocked s && awaiting-response str s) (with-stream str MSClosed s)
+
+-- The second reset exceeds the flood limit (CVE-2023-44487).
+step-rst-stream: Stream -> Model -> Option Model
+step-rst-stream str s =
+  let reset = with-stream str MSClosed (Model { ..s, rst-count = s.rst-count + 1 }) in
+  when (is-unlocked s && awaiting-response str s) (if reset.rst-count >= 2 then with-goaway reset else reset)
 
 -- Write a valid 1-byte or 3-byte HPACK GET header frame
 write-hdr-frame: I64 -> U32 -> U8 -> U32 -> [MVar] U32
@@ -48,40 +125,31 @@ write-hdr-frame rx sid flags len = do
   _ <- if ge-u32 len 3 then raw-store-u8 (wrapping-add-i64 rx (u32-to-i64 (wrapping-add-u32 p 2))) 0x84 else ()
   wrapping-add-u32 p len
 
--- Map M7 model stream index (0 -> sid 1, 1 -> sid 3)
-model-sid: Nat -> U32
-model-sid idx = if idx == 0 then 1 else 3
-
--- Verify concrete H2Conn matches M7 H2ModelState on every step
-conn-matches-model: Conn -> ModelState -> [MVar] Bool
+-- Verify the concrete `Conn` matches the model
+conn-matches-model: Conn -> Model -> [MVar] Bool
 conn-matches-model conn s = do
   st <- streams conn
   cs <- state conn
   let phase-ok = (
-    case s.conn-phase of
+    case s.phase of
       MPreface -> eq-u8 cs preface
       MOpen -> eq-u8 cs open
-      MGoAway -> eq-u8 cs goaway
-      MClosed -> True)
+      MGoAway -> eq-u8 cs goaway)
   cont-sid <- cont-stream-id conn
   let lock-ok = (
-    if s.cont-lock == 0 then eq-u32 cont-sid 0
-    else if s.cont-lock == 1 then eq-u32 cont-sid 1
-    else eq-u32 cont-sid 3)
-  let s1-active = ms-eq s.s1 MSHeadersCont || ms-eq s.s1 MSOpen || ms-eq s.s1 MSHalfClosedRemote
-  let s2-active = ms-eq s.s2 MSHeadersCont || ms-eq s.s2 MSOpen || ms-eq s.s2 MSHalfClosedRemote
-  let exp-active = (if s1-active then 1 else 0) + (if s2-active then 1 else 0)
+    case cont-stream s of
+      None -> eq-u32 cont-sid 0
+      Some str -> eq-u32 cont-sid (stream-id str))
+  let exp-active = (if is-active First s then 1 else 0) + (if is-active Second s then 1 else 0)
   act-cnt <- table-active-count st
-  let act-ok = (
-    if mphase-eq s.conn-phase MClosed || mphase-eq s.conn-phase MGoAway then True
-    else u32-to-nat act-cnt == exp-active)
+  let act-ok = not (is-open s) || u32-to-nat act-cnt == exp-active
   rst-cnt <- rst-count conn
-  let rst-ok = u32-to-nat rst-cnt == s.rst-count
-  safety-ok s && phase-ok && lock-ok && act-ok && rst-ok
+  phase-ok && lock-ok && act-ok && u32-to-nat rst-cnt == s.rst-count
 
--- Execute one differential step (op in 0..10) against BOTH M7 model & real DMA H2Conn!
-diff-step: Fin 2 -> Fin 2 -> Conn -> I64 -> I64 -> I64 -> Nat -> ModelState -> [MVar] ModelState
-diff-step f0 f1 conn rx tx body op s =
+-- Execute one step (op in 0..10) against BOTH the model and the real DMA `Conn`
+diff-step: Conn -> I64 -> I64 -> I64 -> Nat -> Model -> [MVar] Model
+diff-step conn rx tx body op s =
+  let awaiting = if awaiting-response First s then First else Second in
   if op == 0 then
     case step-preface s of
       None -> s
@@ -90,58 +158,52 @@ diff-step f0 f1 conn rx tx body op s =
         _ <- feed conn rx 0 n tx 0 256
         s1
   else if op == 1 || op == 2 then
-    let fsid = if op == 1 then f0 else f1 in
-    let sid = if op == 1 then 1 else 3 in
-    case step-open-stream fsid OpenDirect s of
+    let str = if op == 1 then First else Second in
+    case step-open str MSOpen s of
       None -> s
       Some s1 -> do
-        n <- write-hdr-frame rx sid flag-end-headers 3
+        n <- write-hdr-frame rx (stream-id str) flag-end-headers 3
         _ <- feed conn rx 0 n tx 0 256
         s1
   else if op == 3 || op == 4 then
-    let fsid = if op == 3 then f0 else f1 in
-    let sid = if op == 3 then 1 else 3 in
-    case step-open-stream fsid OpenWithCont s of
+    let str = if op == 3 then First else Second in
+    case step-open str MSHeadersCont s of
       None -> s
       Some s1 -> do
-        n <- write-hdr-frame rx sid flag-none 1
+        n <- write-hdr-frame rx (stream-id str) flag-none 1
         _ <- feed conn rx 0 n tx 0 256
         s1
   else if op == 5 then
-    case step-continuation s of
+    case cont-stream s of
       None -> s
-      Some s1 -> do
-        let sid = if s.cont-lock == 1 then 1 else 3
-        p <- frame-write-header-dma rx 0 256 (FrameHeader 2 frame-continuation flag-end-headers 0 sid)
+      Some str -> do
+        p <- frame-write-header-dma rx 0 256 (FrameHeader 2 frame-continuation flag-end-headers 0 (stream-id str))
         _ <- raw-store-u8 (wrapping-add-i64 rx (u32-to-i64 p)) 0x86
         _ <- raw-store-u8 (wrapping-add-i64 rx (u32-to-i64 (wrapping-add-u32 p 1))) 0x84
         _ <- feed conn rx 0 (wrapping-add-u32 p 2) tx 0 256
-        s1
+        with-stream str MSOpen s
   else if op == 6 then
-    let fsid = if ms-eq s.s1 MSOpen then f0 else f1 in
-    let sid = if ms-eq s.s1 MSOpen then 1 else 3 in
-    case step-recv-end-stream fsid s of
+    let str = if ms-eq s.s1 MSOpen then First else Second in
+    case step-recv-end-stream str s of
       None -> s
       Some s1 -> do
-        n <- frame-write-header-dma rx 0 256 (FrameHeader 0 frame-data flag-end-stream 0 sid)
+        n <- frame-write-header-dma rx 0 256 (FrameHeader 0 frame-data flag-end-stream 0 (stream-id str))
         _ <- feed conn rx 0 n tx 0 256
         s1
   else if op == 7 then
-    case step-window-update s of
-      None -> s
-      Some s1 -> do
-        n <- write-window-update-dma rx 0 256 0 1024
-        _ <- feed conn rx 0 n tx 0 256
-        s1
+    if is-unlocked s then do
+      n <- write-window-update-dma rx 0 256 0 1024
+      _ <- feed conn rx 0 n tx 0 256
+      s
+    else s
   else if op == 8 then
-    let fsid = if ms-eq s.s1 MSOpen || ms-eq s.s1 MSHalfClosedRemote then f0 else f1 in
-    let sid = if ms-eq s.s1 MSOpen || ms-eq s.s1 MSHalfClosedRemote then 1 else 3 in
-    case step-send-response fsid s of
+    case step-send-response awaiting s of
       None -> s
       Some s1 -> do
+        let sid = stream-id awaiting
         -- Close cleanly: if stream was still MSOpen, send END_STREAM first on wire so server closes slot on response
         _ <- (
-          case (sid == 1 && ms-eq s.s1 MSOpen) || (sid == 3 && ms-eq s.s2 MSOpen) of
+          case ms-eq (stream-state awaiting s) MSOpen of
             True -> do
               dn <- frame-write-header-dma rx 0 256 (FrameHeader 0 frame-data flag-end-stream 0 sid)
               _ <- feed conn rx 0 dn tx 0 256
@@ -150,93 +212,66 @@ diff-step f0 f1 conn rx tx body op s =
         _ <- send-response conn sid 200 body 4 tx 0 256
         s1
   else if op == 9 then
-    let fsid = if ms-eq s.s1 MSOpen || ms-eq s.s1 MSHalfClosedRemote then f0 else f1 in
-    let sid = if ms-eq s.s1 MSOpen || ms-eq s.s1 MSHalfClosedRemote then 1 else 3 in
-    case step-rst-stream fsid s of
+    case step-rst-stream awaiting s of
       None -> s
       Some s1 -> do
-        n <- write-rst-stream-dma rx 0 256 sid err-cancel
+        n <- write-rst-stream-dma rx 0 256 (stream-id awaiting) err-cancel
         _ <- feed conn rx 0 n tx 0 256
         s1
-  else if op == 10 then
-    -- Protocol faults: CONTINUATION interleave / closed-stream reopen / window overflow
-    if s.cont-lock /= 0 then
-      case step-fault ContInterleave s of
-        None -> s
-        Some s1 -> do
-          n <- write-ping-dma rx 0 256 flag-none body
-          _ <- feed conn rx 0 n tx 0 256
-          s1
-    else if s.s1-closed-ever || s.s2-closed-ever then
-      case step-fault ClosedReopen s of
-        None -> s
-        Some s1 -> do
-          let bad-sid = if s.s1-closed-ever then 1 else 3
-          n <- write-hdr-frame rx bad-sid flag-end-headers 3
-          _ <- feed conn rx 0 n tx 0 256
-          s1
-    else
-      case step-fault WindowOverflow s of
-        None -> s
-        Some s1 -> do
-          n <- write-window-update-dma rx 0 256 0 2147483647
-          _ <- feed conn rx 0 n tx 0 256
-          s1
-  else
-    case step-close s of
-      None -> s
-      Some s1 -> s1
+  else if not (is-open s) then s
+  -- Protocol faults: CONTINUATION interleave / closed-stream reopen / window overflow
+  else case cont-stream s of
+    Some str -> do
+      n <- write-ping-dma rx 0 256 flag-none body
+      _ <- feed conn rx 0 n tx 0 256
+      with-goaway (with-stream str MSClosed s)
+    None ->
+      if ms-eq s.s1 MSClosed || ms-eq s.s2 MSClosed then do
+        let closed = if ms-eq s.s1 MSClosed then First else Second
+        n <- write-hdr-frame rx (stream-id closed) flag-end-headers 3
+        _ <- feed conn rx 0 n tx 0 256
+        with-goaway s
+      else do
+        n <- write-window-update-dma rx 0 256 0 2147483647
+        _ <- feed conn rx 0 n tx 0 256
+        with-goaway s
 
-run-diff-trace: Fin 2 -> Fin 2 -> Conn -> I64 -> I64 -> I64 -> U64 -> Nat -> ModelState -> [MVar] Bool
-run-diff-trace f0 f1 conn rx tx body rng steps s = do
+run-diff-trace: Conn -> I64 -> I64 -> I64 -> U64 -> Nat -> Model -> [MVar] Bool
+run-diff-trace conn rx tx body rng steps s = do
   matched <- conn-matches-model conn s
   if not matched then False
     else if steps == 0 then True
     else do
       let rng1 = wrapping-add-u64 (wrapping-mul-u64 rng 6364136223846793005) 1442695040888963407
-      let op = u32-to-nat (wrapping-u64-to-u32 (rem-u64 (wrapping-shr-u64 rng1 33) 12))
-      s1 <- diff-step f0 f1 conn rx tx body op s
-      run-diff-trace f0 f1 conn rx tx body rng1 (steps - 1) s1
+      let op = u32-to-nat (wrapping-u64-to-u32 (rem-u64 (wrapping-shr-u64 rng1 33) 11))
+      s1 <- diff-step conn rx tx body op s
+      run-diff-trace conn rx tx body rng1 (steps - 1) s1
 
-run-diff-trials: Fin 2 -> Fin 2 -> I64 -> I64 -> I64 -> U64 -> U64 -> [IO, MVar] Bool
-run-diff-trials f0 f1 rx tx body trial total =
+run-diff-trials: I64 -> I64 -> I64 -> U64 -> U64 -> [IO, MVar] Bool
+run-diff-trials rx tx body trial total =
   if ge-u64 trial total then True
   else do
     conn <- new role-server 8
     case not (valid conn) of
       True -> False
       False -> do
-        _ <- set-flood-limits conn 1 64 -- matches M7 rst-count >= 2 => GOAWAY!
+        _ <- set-flood-limits conn 1 64 -- the second reset => GOAWAY
         let seed = wrapping-mul-u64 (wrapping-add-u64 trial 1) 0x9E3779B97F4A7C15
-        ok <- run-diff-trace f0 f1 conn rx tx body seed 20 model-init
+        ok <- run-diff-trace conn rx tx body seed 20 model-init
         _ <- destroy conn
-        if ok then run-diff-trials f0 f1 rx tx body (wrapping-add-u64 trial 1) total
+        if ok then run-diff-trials rx tx body (wrapping-add-u64 trial 1) total
           else False
 
 main: [IO, MVar] Int
-main =
-  case decide (0 < 2) of
-    No _ -> 90
-    Yes w0 -> case decide (1 < 2) of
-      No _ -> 91
-      Yes w1 ->
-        let f0 = Fin 0 w0 in
-        let f1 = Fin 1 w1 in
-        -- 1. 1,000-trial Effect.Test.Property machine check over M7 Http2Machine
-        let cfg = PropConfig 1000 256 60 (prop-seed 9113) in
-        let acts = h2-actions-with f0 f1 in
-        case prop-check-machine-with cfg 28 model-init acts safety-ok of
-          Err _ -> 1
-          Ok _ -> do
-            -- 2. 1,000-trial differential torture test over real DMA H2Conn vs M7 oracle
-            dma <- engine-dma-alloc 8192 4096
-            case eq-u64 dma 0 of
-              True -> 2
-              False -> do
-                let rx = wrapping-u64-to-i64 dma
-                let tx = wrapping-add-i64 rx 4096
-                let body = wrapping-add-i64 tx 2048
-                _ <- raw-store-u32 body 0x41424344
-                ok <- run-diff-trials f0 f1 rx tx body 0 1000
-                _ <- engine-dma-free dma 8192
-                if ok then 0 else 3
+main = do
+  dma <- engine-dma-alloc 8192 4096
+  case eq-u64 dma 0 of
+    True -> 2
+    False -> do
+      let rx = wrapping-u64-to-i64 dma
+      let tx = wrapping-add-i64 rx 4096
+      let body = wrapping-add-i64 tx 2048
+      _ <- raw-store-u32 body 0x41424344
+      ok <- run-diff-trials rx tx body 0 1000
+      _ <- engine-dma-free dma 8192
+      if ok then 0 else 3

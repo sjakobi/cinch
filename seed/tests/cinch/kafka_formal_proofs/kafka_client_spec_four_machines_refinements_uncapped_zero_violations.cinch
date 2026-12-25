@@ -1,5 +1,0 @@
-import data/int
-import kafka/client/kernel as kernel
-import kafka/client/spec
-main: Int
-main = 0

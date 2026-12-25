@@ -21,7 +21,6 @@ pub enum CompileFailCategory {
     Ownership,
     Refinement,
     Proof,
-    Model,
     Law,
     NoAlloc,
     Jpl,
@@ -34,7 +33,6 @@ impl CompileFailCategory {
         "ownership",
         "refinement",
         "proof",
-        "model",
         "law",
         "no_alloc",
         "jpl",
@@ -47,7 +45,6 @@ impl CompileFailCategory {
             "ownership" => Some(Self::Ownership),
             "refinement" => Some(Self::Refinement),
             "proof" => Some(Self::Proof),
-            "model" => Some(Self::Model),
             "law" => Some(Self::Law),
             "no_alloc" => Some(Self::NoAlloc),
             "jpl" => Some(Self::Jpl),
@@ -62,7 +59,6 @@ impl CompileFailCategory {
             Self::Ownership => "ownership",
             Self::Refinement => "refinement",
             Self::Proof => "proof",
-            Self::Model => "model",
             Self::Law => "law",
             Self::NoAlloc => "no_alloc",
             Self::Jpl => "jpl",
@@ -306,21 +302,6 @@ pub(crate) fn mutation_failure_is_observation(message: &str) -> bool {
 /// Classify a compiler error message into the closed user-facing category set.
 pub fn classify_error_category(message: &str) -> CompileFailCategory {
     let lower = message.to_ascii_lowercase();
-    if lower.contains("temporal ")
-        || lower.contains("machine `")
-        || lower.contains("invariant `")
-        || lower.contains("liveness `")
-        || lower.contains("refinement `")
-        || lower.contains("refinement violation (`refines")
-        || lower.contains("refinement liveness violation")
-        || lower.contains("vacuous temporal contract")
-        || lower.contains("state exploration cap")
-        || lower.contains("unsound symmetry reduction")
-        || lower.contains("deadlock")
-        || lower.contains("unexplored machine")
-    {
-        return CompileFailCategory::Model;
-    }
     if lower.contains("bv_decide")
         || lower.contains("e-meta-proof-failed")
         || lower.contains("vacuous proof hypothesis")
@@ -399,7 +380,6 @@ fn decl_subject_name(decl: &ast::Decl) -> Option<String> {
         ast::Decl::Attributed { inner, .. } => decl_subject_name(inner),
         ast::Decl::ValueSig { name, .. } => Some(name.text.clone()),
         ast::Decl::Equation { eq, .. } => Some(eq.name.text.clone()),
-        ast::Decl::Machine(m) => Some(m.name.text.clone()),
         ast::Decl::Instance(i) => i.name.as_ref().map(|n| n.text.clone()),
         _ => None,
     }
@@ -411,7 +391,6 @@ fn decl_allows_compile_fail(decl: &ast::Decl) -> bool {
         ast::Decl::Attributed { inner, .. } => decl_allows_compile_fail(inner),
         ast::Decl::ValueSig { .. }
         | ast::Decl::Equation { .. }
-        | ast::Decl::Machine(_)
         | ast::Decl::Instance(_) => true,
         _ => false,
     }
@@ -496,7 +475,7 @@ pub fn extract_compile_fail_cases(
                 if !decl_allows_compile_fail(&stripped) {
                     return Err(Error::at(
                         spec.span,
-                        "`#[compile_fail]` can annotate functions, `proof`, `instance`, `machine`, `contract`, or `refines` declarations",
+                        "`#[compile_fail]` can annotate functions, `proof` and `instance` declarations",
                     ));
                 }
                 let tname = decl_subject_name(&stripped).unwrap_or_else(|| format!("decl#{idx}"));

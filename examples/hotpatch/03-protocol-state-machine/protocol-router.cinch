@@ -1,7 +1,7 @@
 -- Example 03: Protocol Flow-Control State Machine + Checked Live Upgrade.
--- Combines explicit-state `machine`, `#[invariant]`, `#[hotpatch]`, and
--- `instance Upgrade` to verify that a sliding-window router upgrade preserves the
--- flow-control invariant (`in-flight <= window`) across live migration.
+-- A sliding-window router upgraded in place with `#[hotpatch]` and
+-- `instance Upgrade`. Every step keeps the flow-control rule
+-- (`in-flight <= window`), which `main` checks across the live migration.
 
 #![hotpatch(strategy = "drain", version = 2)]
 import data/upgrade
@@ -40,15 +40,14 @@ ack-frame s =
     Some (RouterV2 { in-flight = cur - 1, window = s.window, acked = s.acked + 1 })
   else None
 
-machine RouterMachine
-  state = RouterV2
-  init = router-init
-  actions = [send-frame, ack-frame]
-  max_states = 64
+within-window: RouterV2 -> Bool
+within-window s = s.in-flight <= s.window
 
-#[invariant(RouterMachine)]
-window-never-exceeded: RouterV2 -> Bool
-window-never-exceeded = (\s -> s.in-flight <= s.window)
+-- Sending until the router refuses must stop at the window.
+fill-window: RouterV2 -> Nat -> RouterV2
+fill-window s attempts =
+  if attempts == 0 then s
+  else fill-window (apply-or-keep send-frame s) (attempts - 1)
 
 apply-or-keep: (RouterV2 -> Option RouterV2) -> RouterV2 -> RouterV2
 apply-or-keep f s = case f s of
@@ -65,4 +64,10 @@ step-demo v1 =
 
 main: Int
 main =
-  if step-demo (RouterV1 { in-flight = 1 }) == 3 then 0 else 1
+  let filled = fill-window (migrate-router (RouterV1 { in-flight = 1 })) 10 in
+  if step-demo (RouterV1 { in-flight = 1 }) == 3
+     && within-window router-init
+     && within-window filled
+     && filled.in-flight == filled.window
+  then 0
+  else 1

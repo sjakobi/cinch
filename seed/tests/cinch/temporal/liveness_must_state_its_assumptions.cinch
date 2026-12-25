@@ -1,6 +1,0 @@
-{{_n_WORK}}
-  contract liveness joinsRun for work where
-    eventually = (joined)
-
-  main: Int
-  main = 0

@@ -1,41 +1,34 @@
-//! Integration tests for Wave 6 `Consensus.Vsr` (`Consensus.Vsr.Protocol`,
-//! `Consensus.Vsr.Replica`, and Formal Model M12 `VsrMachine` in
-//! `Consensus.Vsr.Spec`):
+//! Integration tests for Wave 6 `Consensus.Vsr` (`Consensus.Vsr.Protocol` and
+//! `Consensus.Vsr.Replica`):
 //!
 //!   1. Stdlib manifest registration (`packages/stdlib/package.toml`), canonical
 //!      documentation, exact 64-byte `VsrHeader` POD ABI layout, `#[no-alloc]`
 //!      hot-path interface verification, and `#[profile("jpl")]` cleanliness
 //!      check on `Consensus.Vsr.Protocol` / core replica helpers.
-//!   2. Exhaustive compile-time formal verification of **M12 `VsrMachine`** and
-//!      `AbstractReplicatedLog` under `CINCH_MODEL_FAIL_ON_CAPPED=1` via both
-//!      `common::drive_with_profile_opts` and `cinch model inspect --json`
-//!      (`capped: false`, `0 violations`, `< 5s`).
-//!   3. VSR protocol unit & view-change torture suite: 3-node & 5-node normal
+//!   2. VSR protocol unit & view-change torture suite: 3-node & 5-node normal
 //!      replication, `RequestPrepare` gap repair, primary isolation triggering
 //!      full view change (`StartViewChange` -> `DoViewChange` -> `StartView`),
 //!      uncommitted suffix truncation/override by higher-`normal_view` log,
 //!      LRAT-verified CRC32C tamper rejection, and `Store.Wal.Engine` crash
 //!      recovery + cluster rejoin.
-//!   4. **10,000,000-Tick Deterministic Chaos Simulation (10,000 seeds x 1,000
+//!   3. **10,000,000-Tick Deterministic Chaos Simulation (10,000 seeds x 1,000
 //!      ticks)** over 3-replica VSR clusters with asymmetric network partitions,
 //!      15% packet drop, 15% packet reorder, random primary crashes, and
 //!      periodic healing -> asserts 0 Agreement violations, 0 Prefix Stability
 //!      violations, 0 View Monotonicity violations, 100% liveness commit
 //!      recovery after heal, and `CINCH_RC_DEBUG=1 CINCH_LEAK_CHECK=1`
 //!      (`leaked=0`).
-//!   5. Steady-state 50,000 `Prepare` / `PrepareOk` / `Commit` replication
+//!   4. Steady-state 50,000 `Prepare` / `PrepareOk` / `Commit` replication
 //!      cycles asserting `allocs == 0`, `atomic_rc == 0`, and `leaked=0`.
 //!
-//! Routed through `common::drive_with_profile` / `common::drive_with_profile_opts` /
-//! `common::check_interfaces` / `common::build_executable` so the exact same
+//! Routed through `common::drive_with_profile` / `common::check_interfaces` / `common::build_executable` so the exact same
 //! suite runs against both the Rust seed and the Stage 3 self-hosted compiler.
 
 mod common;
 
 use cinch::check::StageMode;
 use cinch::core::TargetProfile;
-use cinch::driver::{DriverOptions, Mode, Package};
-use cinch::json_util::{parse_json, Json};
+use cinch::driver::{Mode, Package};
 use std::path::PathBuf;
 use std::process::Command;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -43,7 +36,6 @@ use std::time::Instant;
 
 const VSR_PROTOCOL: &str = include_str!("../../packages/stdlib/consensus/vsr/protocol.cinch");
 const VSR_REPLICA: &str = include_str!("../../packages/stdlib/consensus/vsr/replica.cinch");
-const VSR_SPEC: &str = include_str!("../../packages/stdlib/consensus/vsr/spec.cinch");
 const STDLIB_PKG: &str = include_str!("../../packages/stdlib/package.toml");
 
 fn fresh_dir(tag: &str) -> PathBuf {
@@ -97,7 +89,6 @@ fn consensus_vsr_manifest_abi_no_alloc_and_jpl_cleanliness() {
     for (name, rel_path) in [
         ("consensus/vsr/protocol", "consensus/vsr/protocol.cinch"),
         ("consensus/vsr/replica", "consensus/vsr/replica.cinch"),
-        ("consensus/vsr/spec", "consensus/vsr/spec.cinch"),
     ] {
         let entry = pkg
             .modules
@@ -109,7 +100,6 @@ fn consensus_vsr_manifest_abi_no_alloc_and_jpl_cleanliness() {
 
     common::assert_documented("consensus/vsr/protocol", VSR_PROTOCOL);
     common::assert_documented("consensus/vsr/replica", VSR_REPLICA);
-    common::assert_documented("consensus/vsr/spec", VSR_SPEC);
 
     // 1. Check exact 64B VsrHeader ABI layout & #[no-alloc] facts via interfaces.
     let dir = common::project(
@@ -233,168 +223,7 @@ fn consensus_vsr_manifest_abi_no_alloc_and_jpl_cleanliness() {
 }
 
 // =========================================================================
-// 2. Formal Model M12 `VsrMachine` + `AbstractReplicatedLog` (< 5s, uncapped)
-// =========================================================================
-
-#[test]
-fn vsr_machine_m12_formal_model_verifies_uncapped_with_zero_violations() {
-    let main_src = common::cinch_corpus::source("consensus_vsr", "vsr_machine_m12_formal_model_verifies_uncapped_with_zero_violations");
-
-    let dir = common::project(
-        "vsr-machine-m12-check",
-        &[
-            ("consensus/vsr/spec.cinch", VSR_SPEC),
-            ("Main.cinch", main_src),
-        ],
-    );
-
-    // 1. Strict uncapped check via driver (works identically on Rust seed & Stage 3).
-    let mut strict_opts = DriverOptions::default();
-    strict_opts.model_fail_on_capped = true;
-    common::drive_with_profile_opts(
-        Mode::Check,
-        StageMode::Refresh,
-        &dir,
-        "Main.cinch",
-        None,
-        &TargetProfile::native(),
-        &strict_opts,
-    )
-    .expect("M12 VsrMachine strict uncapped check via driver");
-
-    let manifest = std::fs::read_to_string(dir.join("build/Main.manifest.json"))
-        .expect("read build/Main.manifest.json");
-    for expected in [
-        "\"contract\":\"vsrSafety\"",
-        "\"contract\":\"prefixStability\"",
-        "\"contract\":\"viewMonotonic\"",
-        "\"contract\":\"quorumNormalStable\"",
-        "\"contract\":\"viewChangeConverges\"",
-        "\"contract\":\"proposedOpCommits\"",
-        "refines VsrMachine AbstractReplicatedLog",
-        "0 violations",
-    ] {
-        assert!(
-            manifest.contains(expected),
-            "expected {expected} in manifest:\n{manifest}"
-        );
-    }
-    assert!(
-        !manifest.contains("CAPPED"),
-        "M12 VsrMachine must not be capped:\n{manifest}"
-    );
-
-    // 2. CLI `cinch model inspect --json` under `CINCH_MODEL_FAIL_ON_CAPPED=1` (< 5s).
-    let bin = common::stage3_cli::stage3_compiler();
-    let spec_path = dir.join("consensus/vsr/spec.cinch");
-    let spec_str = spec_path.to_string_lossy().to_string();
-
-    let t0 = Instant::now();
-    let inspect_out = Command::new(&bin)
-        .args([
-            "model",
-            "inspect",
-            &spec_str,
-            "VsrMachine",
-            "--json",
-            "--model-fail-on-capped",
-        ])
-        .env("CINCH_MODEL_FAIL_ON_CAPPED", "1")
-        .output()
-        .expect("run cinch model inspect VsrMachine --json");
-    let elapsed = t0.elapsed();
-    assert!(
-        inspect_out.status.success(),
-        "cinch model inspect VsrMachine failed:\nstderr:\n{}",
-        String::from_utf8_lossy(&inspect_out.stderr)
-    );
-
-    let json_text = String::from_utf8(inspect_out.stdout).expect("UTF-8 inspect JSON");
-    let parsed = parse_json(&json_text).expect("parse VsrMachine inspect JSON");
-    let report = match parsed.as_arr() {
-        Some(arr) => arr
-            .iter()
-            .find(|m| m.get("name").and_then(Json::as_str) == Some("VsrMachine"))
-            .unwrap_or_else(|| panic!("VsrMachine missing from inspect JSON: {json_text}")),
-        None => &parsed,
-    };
-    assert_eq!(
-        report.get("capped"),
-        Some(&Json::Bool(false)),
-        "VsrMachine must be uncapped: {json_text}"
-    );
-    let state_count = report
-        .get("state_count")
-        .and_then(Json::as_num)
-        .expect("state_count number") as usize;
-    let edge_count = report
-        .get("edge_count")
-        .and_then(Json::as_num)
-        .expect("edge_count number") as usize;
-    let diameter = report
-        .get("diameter")
-        .and_then(Json::as_num)
-        .expect("diameter number") as usize;
-    eprintln!(
-        "M12 VsrMachine verified in {:.3}s: state_count={state_count}, edge_count={edge_count}, diameter={diameter}, capped=false",
-        elapsed.as_secs_f64()
-    );
-    // The budget is for the model. Every invocation also checks the base
-    // library from source, which alone outruns the budget on a debug seed, so
-    // that cost is measured on an empty program and taken off.
-    let baseline_path = dir.join("Baseline.cinch");
-    std::fs::write(&baseline_path, "main: Int\nmain = 0\n").expect("write Baseline.cinch");
-    let t1 = Instant::now();
-    let baseline_out = Command::new(bin)
-        .args(["check", &baseline_path.to_string_lossy()])
-        .output()
-        .expect("run cinch check Baseline.cinch");
-    let baseline = t1.elapsed();
-    assert!(
-        baseline_out.status.success(),
-        "cinch check Baseline.cinch failed:\nstderr:\n{}",
-        String::from_utf8_lossy(&baseline_out.stderr)
-    );
-    let model_secs = elapsed.saturating_sub(baseline).as_secs_f64();
-    let budget_secs = if cfg!(debug_assertions) { 10.0 } else { 5.0 };
-    assert!(
-        model_secs < budget_secs,
-        "M12 VsrMachine verification exceeded {budget_secs}s budget: {model_secs:.3}s (total {:.3}s, base library {:.3}s)",
-        elapsed.as_secs_f64(),
-        baseline.as_secs_f64()
-    );
-    assert!(
-        state_count >= 50 && state_count < 65536,
-        "unexpected VsrMachine state_count={state_count}: {json_text}"
-    );
-    let contracts = report
-        .get("contracts")
-        .and_then(Json::as_arr)
-        .expect("contracts array");
-    assert!(contracts.len() >= 6, "expected >= 6 contracts: {json_text}");
-    for c in contracts {
-        assert_eq!(
-            c.get("passed"),
-            Some(&Json::Bool(true)),
-            "contract failed: {c:?}"
-        );
-    }
-    let refinements = report
-        .get("refinements")
-        .and_then(Json::as_arr)
-        .expect("refinements array");
-    assert_eq!(refinements.len(), 1, "expected 1 refinement: {json_text}");
-    assert_eq!(
-        refinements[0].get("passed"),
-        Some(&Json::Bool(true)),
-        "refinement failed: {json_text}"
-    );
-
-    common::cleanup(&dir);
-}
-
-// =========================================================================
-// 3. VSR Protocol Unit & View-Change Torture Suite (3-node, 5-node, Repair,
+// 2. VSR Protocol Unit & View-Change Torture Suite (3-node, 5-node, Repair,
 //    Isolation VC, Suffix Truncation, CRC32C Tamper, & WAL Crash Recovery)
 // =========================================================================
 
@@ -405,7 +234,7 @@ fn consensus_vsr_unit_view_change_torture_tamper_and_wal_recovery() {
 }
 
 // =========================================================================
-// 4. 10,000,000-Tick Deterministic Chaos Simulation (10,000 seeds x 1,000 ticks)
+// 3. 10,000,000-Tick Deterministic Chaos Simulation (10,000 seeds x 1,000 ticks)
 // =========================================================================
 
 #[test]
@@ -427,7 +256,7 @@ fn consensus_vsr_10m_tick_deterministic_chaos_simulation() {
 }
 
 // =========================================================================
-// 5. Steady-State 50,000 Prepare/PrepareOk/Commit Zero-Alloc Hot Loop
+// 4. Steady-State 50,000 Prepare/PrepareOk/Commit Zero-Alloc Hot Loop
 // =========================================================================
 
 #[test]

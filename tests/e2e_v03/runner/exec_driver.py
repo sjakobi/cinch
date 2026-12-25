@@ -61,7 +61,6 @@ _VALUE_FLAGS = frozenset(
         "--runtime-archive",
         "--target-version",
         "--allow-raw-link",
-        "--max-states",
     }
 )
 

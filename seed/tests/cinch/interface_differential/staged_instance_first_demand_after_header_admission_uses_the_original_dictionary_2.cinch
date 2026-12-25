@@ -6,8 +6,3 @@ instance NextBool: Next Bool
   step True = None
 advance: Bool -> Option Bool
 advance bit = step bit
-machine Gate
-  state = Bool
-  init = False
-  actions = [advance]
-  max_states = 4

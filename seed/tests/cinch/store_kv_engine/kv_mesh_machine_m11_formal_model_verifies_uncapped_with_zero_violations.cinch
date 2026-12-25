@@ -1,6 +1,0 @@
-
-import store/kv/spec
-
-main: Int
-main =
-  if mesh-invariants mesh-init then 0 else 1

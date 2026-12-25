@@ -3,7 +3,6 @@ import crypto/tls/kernel
 import crypto/tls as tls
 import crypto/chacha20-poly1305
 import net/tls/fast as fast
-import net/tls/fast/spec as tls-spec
 import net/quic/varint
 import net/http/v2/frame (header-make, header-eq, header-pack-u128, header-unpack-u128)
 import net/http/web-socket/frame as web-socket-frame

@@ -1,7 +1,0 @@
-{{_n_WORK}}
-  contract liveness cleanupRuns for work where
-    eventually = (cleanup)
-    assume = "scheduler-fair"
-
-  main: Int
-  main = 0

@@ -1,7 +1,0 @@
-{{_n_WALK}}
-  #[liveness(CounterM, to = (\s -> True), assume = (\s -> False))]
-  unreachable: Counter -> Bool
-  unreachable _ = True
-
-  main: Int
-  main = 0

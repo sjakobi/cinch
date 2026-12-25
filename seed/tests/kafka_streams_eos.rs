@@ -1,15 +1,10 @@
-//! Native production EOS v2, exhaustive shipped-controller model and real guard
-//! tampering. All compilation follows the selected source frontend via common.
+//! Native production EOS v2 against the Mock broker. All compilation follows the
+//! selected source frontend via common.
 mod common;
 
 use cinch::check::StageMode;
 use cinch::core::TargetProfile;
 use cinch::driver::Mode;
-use serde_json::Value;
-
-const KERNEL: &str = include_str!("../../packages/kafka-client/kafka/streams/kernel.cinch");
-const SPEC: &str = include_str!("../../packages/kafka-client/kafka/streams/spec.cinch");
-fn model_main_src() -> &'static str { common::cinch_corpus::source("kafka_streams_eos", "model_main") }
 
 fn stalled_main_src() -> &'static str { common::cinch_corpus::source("kafka_streams_eos", "stalled_main") }
 
@@ -183,136 +178,6 @@ fn native_streams_eos_transactions_restore_rebalances_and_unknown_outcomes() {
     })();
     common::cleanup(&dir);
     result.unwrap_or_else(|e| panic!("native Streams EOS behavior failed:\n{e}"));
-}
-
-fn has_entry(value: &Value, key: &str, expected: &Value) -> bool {
-    match value {
-        Value::Object(object) => object.get(key) == Some(expected)
-            || object.values().any(|child| has_entry(child, key, expected)),
-        Value::Array(array) => array.iter().any(|child| has_entry(child, key, expected)),
-        _ => false,
-    }
-}
-
-fn model_project(label: &str, kernel: &str) -> std::path::PathBuf {
-    common::project(label, &[
-        ("kafka/streams/kernel.cinch", kernel),
-        ("kafka/streams/spec.cinch", SPEC),
-        ("Main.cinch", model_main_src()),
-    ])
-}
-
-#[test]
-fn eos_shipped_controller_proof_and_temporal_refinement_are_exhaustive() {
-    std::env::set_var("CINCH_MODEL_FAIL_ON_CAPPED", "1");
-    let dir = model_project("kafka_streams_eos_model", KERNEL);
-    let checked = common::drive_with_profile(
-        Mode::Check, StageMode::Refresh, &dir, "Main.cinch", None, &TargetProfile::native(),
-    );
-    let manifest = checked.as_ref().ok().map(|_| {
-        serde_json::from_str::<Value>(
-            &std::fs::read_to_string(dir.join("build/Main.manifest.json")).unwrap(),
-        ).unwrap()
-    });
-    common::cleanup(&dir);
-    checked.unwrap_or_else(|e| panic!("shipped EOS controller verification failed:\n{e}"));
-    let manifest = manifest.unwrap();
-    for contract in [
-        "streamsEosSafety", "streamsEosTerminalAbsorbing", "streamsEosDeadlockFree",
-        "streamsEosEventuallyRestores", "streamsEosTransactionResolves",
-    ] {
-        assert!(has_entry(&manifest, "contract", &Value::String(contract.into())),
-            "missing checked contract {contract}:\n{manifest}");
-    }
-    assert!(!has_entry(&manifest, "capped", &Value::Bool(true)),
-        "EOS model must reach closure rather than a state cap:\n{manifest}");
-}
-
-#[test]
-fn eos_models_reject_bypassed_commit_and_restore_guards_in_actual_kernel() {
-    std::env::set_var("CINCH_MODEL_FAIL_ON_CAPPED", "1");
-    for (label, before, after, contract) in [
-        (
-            "kafka_streams_eos_commit_tamper",
-            "eq-u8 event eos-request-commit && eos-commit-allowed s.phase s.ack-mask",
-            "eq-u8 event eos-request-commit && eq-u8 s.phase eos-open",
-            "streamsEosSafety",
-        ),
-        (
-            "kafka_streams_eos_restore_tamper",
-            "eq-u8 event eos-restore-done && eq-u8 s.phase eos-restoring && restored",
-            "eq-u8 event eos-restore-done && eq-u8 s.phase eos-restoring",
-            "streamsEosSafety",
-        ),
-        (
-            "kafka_streams_eos_closed_escape_tamper",
-            "if eq-u8 s.phase eos-closed then None",
-            "if False then None",
-            "streamsEosTerminalAbsorbing",
-        ),
-        (
-            "kafka_streams_eos_fenced_escape_tamper",
-            "else if eq-u8 s.phase eos-fenced then",
-            "else if False then",
-            "streamsEosTerminalAbsorbing",
-        ),
-    ] {
-        let tampered = KERNEL.replace(before, after);
-        assert_ne!(tampered, KERNEL, "mutation must change the shipped guard");
-        let dir = model_project(label, &tampered);
-        let result = common::drive_with_profile(
-            Mode::Check, StageMode::Refresh, &dir, "Main.cinch", None, &TargetProfile::native(),
-        );
-        common::cleanup(&dir);
-        let error = result.expect_err("bypassed shipped EOS guard must violate its attached contract");
-        assert!(error.contains(contract),
-            "expected an EOS safety counterexample, not an unrelated compile failure:\n{error}");
-    }
-}
-
-#[test]
-fn task_assignment_model_is_exhaustive_and_sensitive_to_actual_claim_projection() {
-    std::env::set_var("CINCH_MODEL_FAIL_ON_CAPPED", "1");
-    let assigner = include_str!("../../packages/kafka-client/kafka/streams/assignor.cinch");
-    let tampered = assigner.replace(
-        "(eq-i32 tp.partition partition && member tp.topic shape.sources)",
-        "False",
-    );
-    assert_ne!(assigner, tampered, "mutation must remove actual retained-source claims");
-    for (label, source, should_pass) in [
-        ("streams_task_assignment", assigner, true),
-        ("streams_task_assignment_tamper", tampered.as_str(), false),
-    ] {
-        // The formal spec is a package module the runtime fixture leaves out,
-        // so it goes back in at its package path next to the assignor it checks.
-        let dir = common::kafka_broker::project(label, &[
-            ("Main.cinch", common::cinch_corpus::source("kafka_streams_eos", "task_assignment_model_is_exhaustive_and_sensitive_to_actual_claim_projection")),
-        ]).unwrap();
-        std::fs::write(dir.join("kafka/streams/assignor-spec.cinch"),
-            include_str!("../../packages/kafka-client/kafka/streams/assignor-spec.cinch")).unwrap();
-        std::fs::write(dir.join("kafka/streams/assignor.cinch"), source).unwrap();
-        let result = common::drive_with_profile(
-            Mode::Check, StageMode::Refresh, &dir, "Main.cinch", None, &TargetProfile::native(),
-        );
-        let manifest = result.as_ref().ok().map(|_| serde_json::from_str::<Value>(
-            &std::fs::read_to_string(dir.join("build/Main.manifest.json")).unwrap(),
-        ).unwrap());
-        common::cleanup(&dir);
-        if should_pass {
-            result.unwrap_or_else(|e| panic!("actual task assignment model failed:\n{e}"));
-            let manifest = manifest.unwrap();
-            for contract in ["streamsTaskSafety", "streamsTaskDeadlockFree", "streamsTaskBalances"] {
-                assert!(has_entry(&manifest, "contract", &Value::String(contract.into())),
-                    "missing checked task assignment contract {contract}:\n{manifest}");
-            }
-            assert!(!has_entry(&manifest, "capped", &Value::Bool(true)),
-                "task assignment must be exhaustively explored:\n{manifest}");
-        } else {
-            let error = result.expect_err("forgetting real task claims must permit an unsafe transfer");
-            assert!(error.contains("streamsTaskSafety"),
-                "expected an actual task safety counterexample:\n{error}");
-        }
-    }
 }
 
 #[test]

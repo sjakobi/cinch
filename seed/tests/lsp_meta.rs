@@ -314,7 +314,7 @@ fn a_lsp_badge_lattice_renders_its_converged_cells_as_an_inlay_hint() {
 // ------------------------------------------------------- feature 4: lenses
 
 #[test]
-fn code_lenses_report_live_row_counts_and_machine_summaries() {
+fn code_lenses_report_live_row_counts() {
     let root = fixture();
     let (mut server, _) = opened(&root);
     let resp = request(

@@ -1,7 +1,0 @@
-
-contract safety orphan for missing where
-  always = (1 < 5)
-  assume = (1 < 5)
-
-main: Int
-main = 0

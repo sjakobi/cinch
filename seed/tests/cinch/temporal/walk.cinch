@@ -1,8 +1,0 @@
-
-import data/list as list
-walk: forall region. Mut region Nat -> list/List Nat -> Nat
-walk m xs = case xs of
-  list/Nil -> copyOut m
-  list/Cons x rest -> do
-    refSet m 3
-    walk m rest

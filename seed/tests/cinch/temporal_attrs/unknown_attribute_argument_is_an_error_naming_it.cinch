@@ -1,7 +1,0 @@
-{{_n_WALK}}
-  #[liveness(CounterM, eventually = (\s -> True))]
-  oops: Counter -> Bool
-  oops _ = True
-
-  main: Int
-  main = 0

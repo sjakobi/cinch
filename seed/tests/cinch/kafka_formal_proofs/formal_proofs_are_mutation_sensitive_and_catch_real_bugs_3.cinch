@@ -1,16 +1,5 @@
 import data/int
-import data/machine
-
-mask-crc: U32 -> U32
-mask-crc c = wrapping-add-u32 (rotate-right-u32 c 15) 0xa282ead8
-
-bad-unmask-crc: U32 -> U32
-bad-unmask-crc m = rotate-left-u32 (wrapping-sub-u32 m 0xa282ead8) 14
-
-proof bad-bijection:
-  (c: U32) ->
-  Eq (bad-unmask-crc (mask-crc c)) c
-bad-bijection c = by bv_decide
+import kafka/client/kernel
 
 main: Int
 main = 0

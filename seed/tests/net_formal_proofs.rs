@@ -436,8 +436,8 @@ fn verify_codegen_catches_pod_and_dma_llvm_tampering() {
 
 #[test]
 fn tls_kernel_and_crypto_bv_decide_proofs_are_mutation_sensitive() {
-    // Positive: import all verified modules (which executes every `by bv_decide` proof and
-    // TLA+ model check on the shared `Crypto.Tls.Kernel`) and run leak-checked execution.
+    // Positive: import all verified modules (which executes every `by bv_decide` proof
+    // on the shared `Crypto.Tls.Kernel`) and run leak-checked execution.
     let good = common::cinch_corpus::source("net_formal_proofs", "tls_kernel_and_crypto_bv_decide_proofs_are_mutation_sensitive");
     build_and_run_leak_checked("tls-kernel-and-codecs", good, 0);
 

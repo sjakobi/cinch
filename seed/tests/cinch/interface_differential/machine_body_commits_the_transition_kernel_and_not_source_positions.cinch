@@ -1,8 +1,0 @@
-{{_n_MACHINE_UTIL}}
-ready: Bool -> Bool
-ready _ = True
-done: Bool -> Bool
-done _ = True
-#[liveness(Gate, to = done, assume = ready)]
-waiting: Bool -> Bool
-waiting _ = True

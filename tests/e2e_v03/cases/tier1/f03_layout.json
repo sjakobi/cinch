@@ -52,19 +52,6 @@
     }
   },
   {
-    "id": "T1-F03-05",
-    "tier": 1,
-    "features": ["F03"],
-    "title": "where-less machine declaration in indented and SPJ braced layout",
-    "kind": "check_pass",
-    "files": {
-      "main.cinch": "data CounterState = { count: U8 }\n\ncounter-init: CounterState\ncounter-init = CounterState { count = 0 }\n\nstep-inc: CounterState -> Option CounterState\nstep-inc s = if lt-u8 s.count 3 then Some (CounterState { count = wrapping-add-u8 s.count 1 }) else None\n\nmachine IndentedMachine\n  state = CounterState\n  init = counter-init\n  actions = [step-inc]\n  max_states = 8\n\nmachine BracedMachine { state = CounterState ; init = counter-init ; actions = [step-inc] ; max_states = 8 }\n\nmain: Int\nmain = 0\n"
-    },
-    "expect": {
-      "exit_code": 0
-    }
-  },
-  {
     "id": "T1-F03-06",
     "tier": 1,
     "features": ["F03"],

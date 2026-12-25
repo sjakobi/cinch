@@ -8,7 +8,7 @@
 //! - `where` is restricted solely to function-local blocks (`f x = ... where ...`);
 //!   `where` on declaration or handler headers is rejected.
 //! - `module <name>`, `signature`, `instance` (not `type instance`), `effect`,
-//!   `machine`, `prim`, `handler`, and inline `handle ... with <Eff>` use
+//!   `prim`, `handler`, and inline `handle ... with <Eff>` use
 //!   header-triggered blocks (`HeaderPending`): an explicit `{` (not an
 //!   implicit type binder `{a}`) opens a `{ ; }` block; otherwise an indented
 //!   following line opens an implicit block, and a non-indented line emits an
@@ -680,13 +680,6 @@ fn layout_inner(tokens: Vec<Token>, root_block: bool) -> Result<(Vec<Token>, boo
                         _ => span.col(),
                     };
                     Some((hcol, false))
-                }
-                Tok::VarId(s)
-                    if s == "machine"
-                        && at_decl_boundary
-                        && matches!(tokens.get(idx + 1).map(|t| &t.tok), Some(Tok::ConId(_))) =>
-                {
-                    Some((span.col(), false))
                 }
                 Tok::VarId(s)
                     if s == "handler"

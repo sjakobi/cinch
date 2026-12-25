@@ -1,7 +1,6 @@
-//! Integration, formal-verification (M2 `RingSyncMachine`), cache-line layout
-//! audit, `%1` linear `ClaimToken` compile-fail, 1,000,000-message pinned-worker
+//! Integration, cache-line layout audit, `%1` linear `ClaimToken` compile-fail, 1,000,000-message pinned-worker
 //! SPSC & Multi-Producer Disruptor stress, and shared-memory `mmap` IPC tests
-//! for `Engine.Ring.{Spsc,Disruptor,Shm,Spec}`.
+//! for `Engine.Ring.{Spsc,Disruptor,Shm}`.
 //!
 //! Routed through `common::drive_with_profile` / `common::drive_with_profile_opts` /
 //! `common::check_interfaces` / `common::source_frontend` so the suite runs
@@ -13,7 +12,7 @@ use cinch::check::StageMode;
 use cinch::core::TargetProfile;
 use cinch::driver::{DriverOptions, Mode, Package};
 use cinch::prim_verify::mem_contract::{audit_cache_line_file, MIN_CACHE_LINE_BYTES};
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::process::Command;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Instant;
@@ -112,7 +111,6 @@ fn engine_ring_modules_registered_in_stdlib_package_manifest() {
         ("Engine.Ring.Spsc", "Engine/Ring/Spsc.cinch"),
         ("Engine.Ring.Disruptor", "Engine/Ring/Disruptor.cinch"),
         ("Engine.Ring.Shm", "Engine/Ring/Shm.cinch"),
-        ("Engine.Ring.Spec", "Engine/Ring/Spec.cinch"),
     ] {
         let entry = pkg
             .modules
@@ -124,128 +122,7 @@ fn engine_ring_modules_registered_in_stdlib_package_manifest() {
 }
 
 // =========================================================================
-// 2. Formal Model M2 (`RingSyncMachine`): capped=false, 0 violations under
-//    CINCH_MODEL_FAIL_ON_CAPPED=1
-// =========================================================================
-
-#[test]
-fn formal_model_m2_ring_sync_machine_verifies_uncapped_zero_violations() {
-    let manifest_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let spec_path = manifest_dir.join("../packages/stdlib/engine/ring/spec.cinch");
-    let spec_str = spec_path.to_string_lossy().into_owned();
-    let cinch_bin = env!("CARGO_BIN_EXE_cinch");
-
-    // 1. `cinch check` with `CINCH_MODEL_FAIL_ON_CAPPED=1` on a project importing Engine.Ring.Spec
-    let dir = fresh_dir("m2-spec-check");
-    std::fs::write(
-        dir.join("Main.cinch"),
-        common::cinch_corpus::source("engine_ring", "formal_model_m2_ring_sync_machine_verifies_uncapped_zero_violations"),
-    )
-    .expect("write Main.cinch");
-
-    let mut strict_opts = DriverOptions::default();
-    strict_opts.model_fail_on_capped = true;
-    common::drive_with_profile_opts(
-        Mode::Check,
-        StageMode::Refresh,
-        &dir,
-        "Main.cinch",
-        None,
-        &TargetProfile::native(),
-        &strict_opts,
-    )
-    .expect("Engine.Ring.Spec must check cleanly with model_fail_on_capped=true");
-
-    // 2. CLI `cinch model inspect <Spec.cinch> RingSyncMachine --json --model-fail-on-capped`
-    //    with `CINCH_MODEL_FAIL_ON_CAPPED=1`
-    let inspect_out = Command::new(common::stage3_cli::stage3_compiler())
-        .args(["model", "inspect", &spec_str, "RingSyncMachine", "--json"])
-        .env("CINCH_MODEL_FAIL_ON_CAPPED", "1")
-        .output()
-        .expect("run cinch model inspect RingSyncMachine");
-    let stdout = String::from_utf8_lossy(&inspect_out.stdout);
-    let stderr = String::from_utf8_lossy(&inspect_out.stderr);
-    assert!(
-        inspect_out.status.success(),
-        "M2 RingSyncMachine failed under CINCH_MODEL_FAIL_ON_CAPPED=1:\nstdout:\n{stdout}\nstderr:\n{stderr}"
-    );
-    let json: serde_json::Value =
-        serde_json::from_str(&stdout).unwrap_or_else(|e| panic!("invalid JSON: {e}\n{stdout}"));
-    let machines = json
-        .as_array()
-        .expect("top-level machines array in model inspect JSON");
-    let m2 = machines
-        .iter()
-        .find(|m| m.get("name").and_then(|v| v.as_str()) == Some("RingSyncMachine"))
-        .unwrap_or_else(|| panic!("RingSyncMachine missing from JSON:\n{stdout}"));
-    let capped = m2
-        .get("capped")
-        .and_then(|v| v.as_bool())
-        .expect("capped bool");
-    let states = m2
-        .get("state_count")
-        .and_then(|v| v.as_u64())
-        .expect("state_count");
-    let transitions = m2
-        .get("edge_count")
-        .and_then(|v| v.as_u64())
-        .expect("edge_count");
-    let deadlocks = m2
-        .get("deadlocks")
-        .and_then(|v| v.as_array())
-        .expect("deadlocks array");
-    assert!(!capped, "M2 RingSyncMachine MUST have capped=false, got JSON:\n{stdout}");
-    assert!(deadlocks.is_empty(), "M2 RingSyncMachine MUST have 0 deadlocks, got {deadlocks:?}");
-    assert!(states > 50 && states < 65536, "unexpected M2 state count: {states}");
-
-    // Verify all contracts and refinement are recorded as passed in JSON
-    let contracts = m2
-        .get("contracts")
-        .and_then(|v| v.as_array())
-        .expect("contracts array");
-    assert!(
-        contracts.len() >= 4,
-        "expected >= 4 verified contracts (2 safety + 2 liveness), got {contracts:?}"
-    );
-    for c in contracts {
-        assert_eq!(
-            c.get("passed").and_then(|v| v.as_bool()),
-            Some(true),
-            "contract failed: {c:?}"
-        );
-    }
-    let refines = m2
-        .get("refinements")
-        .and_then(|v| v.as_array())
-        .expect("refinements array");
-    let m2_ref = refines
-        .iter()
-        .find(|r| {
-            r.get("concrete").and_then(|v| v.as_str()) == Some("RingSyncMachine")
-                && r.get("abstract").and_then(|v| v.as_str()) == Some("AbstractFifoQueue")
-        })
-        .unwrap_or_else(|| panic!("missing RingSyncMachine refines AbstractFifoQueue in JSON:\n{stdout}"));
-    assert_eq!(
-        m2_ref.get("passed").and_then(|v| v.as_bool()),
-        Some(true),
-        "refinement failed: {m2_ref:?}"
-    );
-    assert_eq!(
-        m2_ref.get("has_measure").and_then(|v| v.as_bool()),
-        Some(true),
-        "refinement must check stuttering measure: {m2_ref:?}"
-    );
-
-    println!(
-        "[M2 RingSyncMachine] states={states} transitions={transitions} capped={capped} contracts={} refinement=PASS",
-        contracts.len()
-    );
-
-    let _ = std::fs::remove_dir_all(&dir);
-}
-
-// =========================================================================
-// 3. Cache-line isolation audit on `Engine.Ring.Spsc` (`0 violations`)
+// 2. Cache-line isolation audit on `Engine.Ring.Spsc` (`0 violations`)
 // =========================================================================
 
 #[test]
@@ -311,7 +188,7 @@ fn spsc_ring_header_passes_cache_line_isolation_audit() {
 }
 
 // =========================================================================
-// 4. Compile-fail `%1` linear `ClaimToken` tests
+// 3. Compile-fail `%1` linear `ClaimToken` tests
 // =========================================================================
 
 fn check_project_src(tag: &str, src: &str) -> Result<i32, String> {
@@ -365,7 +242,7 @@ fn disruptor_linear_claim_token_forbids_drop_and_double_publish() {
 }
 
 // =========================================================================
-// 5. Functional unit test: SPSC, Batch, CoreMesh (4x3), Disruptor SP+Barrier
+// 4. Functional unit test: SPSC, Batch, CoreMesh (4x3), Disruptor SP+Barrier
 // =========================================================================
 
 #[test]
@@ -376,7 +253,7 @@ fn spsc_batch_core_mesh_and_disruptor_unit_suite_leak_free() {
 }
 
 // =========================================================================
-// 6. Native pinned-worker stress tests:
+// 5. Native pinned-worker stress tests:
 //    - 2 pinned OS workers exchanging 1,000,000 MsgEnvelopes over SpscRing
 //      (both single-item AND batched push/pop!)
 //    - 2 pinned Multi-Producer Disruptor workers -> 1 pinned Consumer
@@ -448,7 +325,7 @@ DEF_CLO(mp_cons, ring_mp_cons)
 }
 
 // =========================================================================
-// 7. `ShmRing` cross-mapping zero-copy IPC test over a real temp-file `mmap`
+// 6. `ShmRing` cross-mapping zero-copy IPC test over a real temp-file `mmap`
 // =========================================================================
 
 #[test]

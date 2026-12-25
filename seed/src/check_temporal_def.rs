@@ -14,12 +14,59 @@
 // an unwitnessed cycle is rejected naming the recursive call.
 
 impl Checker {
+    /// Record the `#[recurrence(f)]` attributes on one function declaration.
+    /// A signature and its equation each carry the declaration's attributes,
+    /// so the same attachment arrives twice and is kept once.
+    fn record_recurrences(
+        &mut self,
+        module: &str,
+        function: &str,
+        decl_attrs: &[crate::ast::Attribute],
+    ) -> Result<()> {
+        for a in decl_attrs.iter().filter(|a| a.name() == "recurrence") {
+            let target = arg_text(a.args.as_deref().unwrap_or(""));
+            if target.is_empty()
+                || !target.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '_' | '-' | '\'' | '.' | '/'))
+            {
+                return Err(Error::at(
+                    a.span,
+                    format!("`#[recurrence(f)]` names one recursive definition; `{target}` is not a definition name"),
+                ));
+            }
+            if !self.pending_recurrences.iter().any(|p| {
+                p.module == module && p.function == function && p.target == target
+            }) {
+                self.pending_recurrences.push(PendingRecurrence {
+                    module: module.to_string(),
+                    function: function.to_string(),
+                    target: target.to_string(),
+                    span: a.span,
+                });
+            }
+        }
+        Ok(())
+    }
+
+    /// A claim no checked definition consumed names nothing in this build.
+    fn refuse_unclaimed_recurrences(&self) -> Result<()> {
+        match self.pending_recurrences.first() {
+            None => Ok(()),
+            Some(rec) => Err(Error::at(
+                rec.span,
+                format!(
+                    "E-RECURRENCE-NOT-FOUND: `#[recurrence({})]` on `{}.{}` names no recursive definition checked in this build",
+                    rec.target, rec.module, rec.function
+                ),
+            )),
+        }
+    }
+
     /// Prepare the `#[recurrence(f)]` claims on the definition being
     /// elaborated, before its body checks. The predicate's own parameter
     /// names are bound at `f`'s parameter domains, so the predicate body reads
     /// against the definition's state (its `Mut` regions are `f`'s). The
-    /// claim is consumed here: a `#[recurrence]` that names this definition is
-    /// this definition's, not a machine's.
+    /// claim is consumed here; [`Checker::refuse_unclaimed_recurrences`]
+    /// reports the ones no definition consumes.
     fn prepare_definition_recurrences(
         &mut self,
         module: &str,
@@ -29,21 +76,10 @@ impl Checker {
         def_span: ast::Span,
     ) -> Result<()> {
         self.cur_definition_recurrences.clear();
-        if self.pending_temporal_attrs.is_empty() {
-            return Ok(());
-        }
-        let mut claims: Vec<PendingTemporalAttr> = Vec::new();
-        let mut keep: Vec<PendingTemporalAttr> = Vec::new();
-        for rec in std::mem::take(&mut self.pending_temporal_attrs) {
-            if matches!(&rec.kind, TemporalAttrKind::Recurrence { .. })
-                && definition_recurrence_target_matches(&rec, module, name)
-            {
-                claims.push(rec);
-            } else {
-                keep.push(rec);
-            }
-        }
-        self.pending_temporal_attrs = keep;
+        let (claims, rest): (Vec<_>, Vec<_>) = std::mem::take(&mut self.pending_recurrences)
+            .into_iter()
+            .partition(|rec| definition_recurrence_target_matches(rec, module, name));
+        self.pending_recurrences = rest;
         if claims.is_empty() {
             return Ok(());
         }
@@ -650,7 +686,7 @@ impl Checker {
 
 /// Does a `#[recurrence(T)]` record name the definition `module.name`?
 fn definition_recurrence_target_matches(
-    rec: &PendingTemporalAttr,
+    rec: &PendingRecurrence,
     module: &str,
     name: &str,
 ) -> bool {

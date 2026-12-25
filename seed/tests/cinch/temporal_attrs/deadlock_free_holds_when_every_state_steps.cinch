@@ -1,7 +1,0 @@
-{{_n_WALK}}
-  #[deadlock-free(CounterM)]
-  live: Counter -> Bool
-  live _ = True
-
-  main: Int
-  main = 0

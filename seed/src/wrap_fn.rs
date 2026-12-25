@@ -200,9 +200,8 @@ pub struct WrapEnv {
     pub imported: HashSet<String>,
     /// Units a linked object may call: used for `W-META-WRAP-INLINED`.
     pub dependency_exports: HashSet<String>,
-    /// Units named by a `machine` kernel action or a checked
-    /// `compiler/RewriteRule` lemma: `Around` is refused on them unless
-    /// the target carries `#[allow-wrap]`.
+    /// Units named by a checked `proof` or `compiler/RewriteRule` lemma:
+    /// `Around` is refused on them unless the target carries `#[allow-wrap]`.
     pub verified: HashSet<String>,
     /// Units whose body is inline target IR (`prim`): forbidden targets.
     pub prim_units: HashSet<String>,
@@ -749,7 +748,7 @@ pub fn validate(
         }
 
         // Verification protection (section 3 Tier 2 invariant 2): an
-        // `Around` wrapper is refused on a kernel action or rewrite lemma
+        // `Around` wrapper is refused on a unit a proof or rewrite lemma names
         // unless the target carries `#[allow-wrap]`.
         if row.mode == WrapMode::Around
             && env.verified.contains(target)
@@ -759,7 +758,7 @@ pub fn validate(
                 "E-META-WRAP-VERIFIED",
                 row.span,
                 format!(
-                    "`{target}` is referenced by a `machine` kernel or a `compiler/RewriteRule` lemma; behavioral `Around` wrapping is refused unless it is marked `#[allow-wrap]`"
+                    "`{target}` is referenced by a checked `proof` or a `compiler/RewriteRule` lemma; behavioral `Around` wrapping is refused unless it is marked `#[allow-wrap]`"
                 ),
             ));
             continue;

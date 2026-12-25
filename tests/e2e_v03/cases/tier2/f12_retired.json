@@ -146,7 +146,7 @@
     "title": "Retired contract declaration is rejected",
     "kind": "check_fail",
     "files": {
-      "main.cinch": "data S = { v: Int }\ninit-s: S\ninit-s = S { v = 0 }\n\nmachine M\n  state = S\n  init = init-s\n  actions = []\n\ncontract safety ok-s for M\n  s.v == 0\n\nmain: Int\nmain = 0\n"
+      "main.cinch": "data S = { v: Int }\ninit-s: S\ninit-s = S { v = 0 }\n\ncontract safety ok-s for M\n  s.v == 0\n\nmain: Int\nmain = 0\n"
     },
     "expect": {
       "exit_code": "nonzero",
@@ -213,14 +213,14 @@
     "id": "T2-F12-16",
     "tier": 2,
     "features": ["F12"],
-    "title": "Retired refines declaration is rejected",
+    "title": "Retired machine declaration is rejected",
     "kind": "check_fail",
     "files": {
-      "main.cinch": "data S = { v: Int }\ninit-s: S\ninit-s = S { v = 0 }\n\nmachine Concrete\n  state = S\n  init = init-s\n  actions = []\n\nmachine Abstract\n  state = S\n  init = init-s\n  actions = []\n\nrefines Concrete Abstract where\n  view = \\s -> s\n\nmain: Int\nmain = 0\n"
+      "main.cinch": "data S = { v: Int }\ninit-s: S\ninit-s = S { v = 0 }\n\nmachine M\n  state = S\n  init = init-s\n  actions = []\n\nmain: Int\nmain = 0\n"
     },
     "expect": {
       "exit_code": "nonzero",
-      "output_regex": ["(?i)(refines|error|parse|syntax|unexpected)"]
+      "output_regex": ["`machine` is retired"]
     }
   },
   {

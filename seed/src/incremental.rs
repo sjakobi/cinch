@@ -611,12 +611,6 @@ fn surface_refs(d: &Decl, out: &mut Vec<RefSite>) {
                 }
             }
         }
-        Decl::Machine(m) => {
-            ast::collect_type_refs(&m.state, out);
-            for s in &m.symmetry {
-                out.push(path_ref(RefKind::Type, &s.segments, s.span()));
-            }
-        }
         Decl::Effect(e) => {
             for (_, ty) in &e.ops {
                 ast::collect_type_refs(ty, out);
@@ -678,15 +672,6 @@ fn body_refs(d: &Decl, out: &mut Vec<RefSite>) {
                 if let Some(j) = &b.justify {
                     ast::collect_term_refs(j, out);
                 }
-            }
-        }
-        Decl::Machine(m) => {
-            ast::collect_term_refs(&m.init, out);
-            for a in &m.actions {
-                out.push(RefSite { kind: RefKind::Value, quals: Vec::new(), name: a.text.clone(), span: a.span });
-            }
-            if let Some(obs) = &m.observe {
-                ast::collect_term_refs(obs, out);
             }
         }
         Decl::Attributed { inner, .. } => body_refs(inner, out),
@@ -1858,8 +1843,6 @@ impl Session {
             workdir: self.root.clone(),
             entry_modules: self.entry_modules.clone(),
             schema_tool: std::env::var("CINCH_SCHEMA_TOOL").ok(),
-            machine_inspect_only: false,
-            machine_trace_query: None,
             ..Default::default()
         };
         let (program, ifaces, report, _diags, searches) =
@@ -2424,8 +2407,6 @@ impl Session {
                 jpl: None,
             },
             temporal,
-            machines: Vec::new(),
-            machine_trace_result: None,
             meta_tests: Vec::new(),
             meta_diagnostics: Vec::new(),
             meta_tables: self.meta_tables.clone(),

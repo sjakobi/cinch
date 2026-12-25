@@ -1,0 +1,7 @@
+-- expect: refuse "`#[recurrence]` is retired with `machine`: explore the step function in a test, see `effect/test/explore`"
+#[recurrence(Counter)]
+small: Nat -> Bool
+small n = n < 4
+
+main: Int
+main = 0

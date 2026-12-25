@@ -655,110 +655,21 @@ fn modifier_name(tok: &Tok) -> Option<&'static str> {
     }
 }
 
-/// Whether a `machine` block item names one of its clauses (as opposed to a
-/// property definition, whose name is arbitrary).
-fn is_machine_clause_keyword(word: &str) -> bool {
-    matches!(
-        word,
-        "state"
-            | "init"
-            | "actions"
-            | "fair"
-            | "strong_fair"
-            | "fair_each"
-            | "strong_fair_each"
-            | "symmetry"
-            | "max_states"
-            | "observe"
-    )
-}
+/// What the refusals of `machine` and its attributes point to.
+const MACHINE_REPLACEMENT: &str = "explore the step function in a test, see `effect/test/explore`";
 
-/// Whether an attribute name is a temporal contract attached to a property
-/// definition: the five temporal operators plus the `#[refines]` view and the
-/// `#[measure]` rank that ranks its silent steps.
-fn is_temporal_prop_attr(name: &str) -> bool {
-    matches!(
-        name,
-        "invariant"
-            | "deadlock-free"
-            | "stable"
-            | "liveness"
-            | "recurrence"
-            | "refines"
-            | "measure"
-    )
-}
-
-/// The temporal attributes of a property definition written inside a
-/// `machine` block, with the block's machine name supplied where the standalone
-/// attribute would have to name it. The block already says which machine the
-/// property is about, so naming it again is an error naming the machine.
-///
-/// `#[refines(Spec)]` is the exception: its argument is the *abstract* machine
-/// the block's machine refines, and the concrete machine is the one it is
-/// written in, exactly as the standalone form infers it from the view's
-/// domain. Naming the enclosing machine there is a self-refinement.
-fn with_machine_target(attrs: Vec<Attribute>, machine: &Name) -> Result<Vec<Attribute>> {
-    let mut out = Vec::with_capacity(attrs.len());
-    for mut a in attrs {
-        let name = a.name();
-        let raw = a.args.as_deref().unwrap_or("").trim().to_string();
-        let raw = raw.strip_prefix('=').unwrap_or(&raw).trim().to_string();
-        let parts = crate::meta_driver::split_attr_args(&raw);
-        if name == "measure" {
-            out.push(a);
-            continue;
-        }
-        if name == "refines" {
-            match parts.first() {
-                Some(target) if target.trim() == machine.text => {
-                    return Err(Error::at(
-                        a.span,
-                        format!(
-                            "`#[refines({})]` inside `machine {}` names the machine it is written in as its own abstract target: `#[refines(...)]` names the machine this one refines, and the block it is written in is the concrete system",
-                            machine.text, machine.text
-                        ),
-                    ))
-                }
-                Some(_) => {}
-                None => {
-                    return Err(Error::at(
-                        a.span,
-                        format!(
-                            "`#[refines]` inside `machine {}` still names the abstract machine it refines: `#[refines(Spec)]` (the block supplies the concrete system)",
-                            machine.text
-                        ),
-                    ))
-                }
-            }
-            out.push(a);
-            continue;
-        }
-        // The machine the property is about is the block it is written in, so
-        // the attribute takes only its own clauses: `#[liveness(to = ...)]`,
-        // `#[recurrence(assume = ...)]`, or nothing at all.
-        let clause_shaped = |arg: &str| arg.contains('=') || arg.starts_with('[');
-        if let Some(head) = parts.first() {
-            if !clause_shaped(head) {
-                return Err(Error::at(
-                    a.span,
-                    format!(
-                        "`#[{name}]` inside `machine {}` takes no machine name: the block it is written in is the machine it contracts (`{}` names a machine a second time)",
-                        machine.text,
-                        head.trim()
-                    ),
-                ));
-            }
-        }
-        let mut args = machine.text.clone();
-        for clause in &parts {
-            args.push_str(", ");
-            args.push_str(clause);
-        }
-        a.args = Some(args);
-        out.push(a);
+/// Whether an attribute states a property of a `machine`. `#[recurrence(f)]`
+/// on a recursive definition does not: its target is a lowercase name.
+fn states_machine_property(name: &str, args: Option<&str>) -> bool {
+    match name {
+        "invariant" | "deadlock-free" | "stable" | "liveness" | "refines" | "measure" => true,
+        "recurrence" => args.is_some_and(|args| {
+            let target = args.split(',').next().unwrap_or("").trim();
+            let short = target.rsplit(['.', '/']).next().unwrap_or("");
+            short.starts_with(|c: char| c.is_ascii_uppercase())
+        }),
+        _ => false,
     }
-    Ok(out)
 }
 
 pub(crate) fn token_as_ident_segment(tok: &Tok) -> Option<String> {
@@ -1147,7 +1058,6 @@ impl<'a> Parser<'a> {
     }
 
     fn finish_module_decls(&mut self, decls: Vec<Decl>) -> Result<(Vec<Import>, Vec<Decl>)> {
-        let decls = Self::hoist_machine_props(decls);
         let decls = crate::ast::splice_sig_members(decls);
         let mut decls = Self::expand_axiom_decls(decls);
         Self::expand_trace_attributes(&mut decls);
@@ -1182,41 +1092,6 @@ impl<'a> Parser<'a> {
             }
         }
         Ok((imports, decls))
-    }
-
-    /// Hoist every `machine` block's property definitions to module level,
-    /// immediately after the machine, so the in-block form is the standalone
-    /// form for everything downstream. The declarations were already given the
-    /// block's machine as their temporal target by `parse_machine_prop`.
-    fn hoist_machine_props(decls: Vec<Decl>) -> Vec<Decl> {
-        let mut out = Vec::with_capacity(decls.len());
-        for d in decls {
-            match d {
-                Decl::Machine(mut m) => {
-                    let props = std::mem::take(&mut m.props);
-                    out.push(Decl::Machine(m));
-                    out.extend(props);
-                }
-                Decl::Attributed { attrs, inner } => match *inner {
-                    Decl::Machine(mut m) => {
-                        let props = std::mem::take(&mut m.props);
-                        out.push(Decl::Attributed {
-                            attrs: attrs.clone(),
-                            inner: Box::new(Decl::Machine(m)),
-                        });
-                        // The machine's own attributes annotate the machine;
-                        // its in-block properties carry their own.
-                        out.extend(props);
-                    }
-                    other => out.push(Decl::Attributed {
-                        attrs,
-                        inner: Box::new(other),
-                    }),
-                },
-                other => out.push(other),
-            }
-        }
-        out
     }
 
     #[crate::grows_stack]
@@ -1419,6 +1294,11 @@ impl<'a> Parser<'a> {
             let span = self.peek().span;
             match self.peek_tok().clone() {
                 Tok::Attr { name, args } => {
+                    if states_machine_property(&name, args.as_deref()) {
+                        return Err(self.err(format!(
+                            "`#[{name}]` is retired with `machine`: {MACHINE_REPLACEMENT}"
+                        )));
+                    }
                     self.bump();
                     attrs.push(Attribute {
                         path: name
@@ -1589,7 +1469,7 @@ impl<'a> Parser<'a> {
                 })
             }
             Tok::VarId(s) if s == "machine" && matches!(self.peek_tok_at(1), Some(Tok::ConId(_))) => {
-                self.parse_machine()
+                Err(self.err(format!("`machine` is retired: {MACHINE_REPLACEMENT}")))
             }
             Tok::VarId(s)
                 if s == "static"
@@ -1800,263 +1680,6 @@ impl<'a> Parser<'a> {
             }
         }
         self.parse_term()
-    }
-
-    /// Parse `[a, b, c]` of value names (used in `machine` fairness clauses).
-    #[crate::grows_stack]
-    fn parse_name_list(&mut self, what: &str) -> Result<Vec<Name>> {
-        self.expect(&Tok::LBracket, &format!("`[` opening {what}"))?;
-        let mut names = Vec::new();
-        if !self.at(&Tok::RBracket) {
-            loop {
-                names.push(self.parse_value_name()?);
-                if self.at(&Tok::Comma) {
-                    self.bump();
-                    if self.at(&Tok::RBracket) {
-                        break;
-                    }
-                } else {
-                    break;
-                }
-            }
-        }
-        self.expect(&Tok::RBracket, &format!("`]` closing {what}"))?;
-        Ok(names)
-    }
-
-    /// Parse `[T1, T2]` of constructor/type paths (used in `symmetry = [...]`).
-    #[crate::grows_stack]
-    fn parse_con_path_list(&mut self, what: &str) -> Result<Vec<ConPath>> {
-        self.expect(&Tok::LBracket, &format!("`[` opening {what}"))?;
-        let mut paths = Vec::new();
-        if !self.at(&Tok::RBracket) {
-            loop {
-                paths.push(self.parse_con_path()?);
-                if self.at(&Tok::Comma) {
-                    self.bump();
-                    if self.at(&Tok::RBracket) {
-                        break;
-                    }
-                } else {
-                    break;
-                }
-            }
-        }
-        self.expect(&Tok::RBracket, &format!("`]` closing {what}"))?;
-        Ok(paths)
-    }
-
-    /// `machine Name { state = StateTy; init = initExpr; actions = [a1, ...]; ... }`:
-    /// an explicit-state temporal coalgebra.
-    #[crate::grows_stack]
-    fn parse_machine(&mut self) -> Result<Decl> {
-        let span = self.bump().span; // contextual `machine`
-        let name = match self.peek_tok().clone() {
-            Tok::ConId(s) => {
-                let sp = self.bump().span;
-                Name::new(s, sp)
-            }
-            t => {
-                return Err(self.err(format!(
-                    "expected a machine name (uppercase identifier), found {}",
-                    describe(&t)
-                )))
-            }
-        };
-        if self.at(&Tok::Where) {
-            return Err(self.err(
-                "Draft 0.3 removed `where` from `machine`; indent the clauses or use `{ ... }`"
-            ));
-        }
-        let mut state: Option<Type> = None;
-        let mut init: Option<Term> = None;
-        let mut actions: Option<Vec<Name>> = None;
-        let mut fair: Vec<Name> = Vec::new();
-        let mut strong_fair: Vec<Name> = Vec::new();
-        let mut fair_each: Vec<Name> = Vec::new();
-        let mut strong_fair_each: Vec<Name> = Vec::new();
-        let mut symmetry: Vec<ConPath> = Vec::new();
-        let mut max_states: Option<usize> = None;
-        let mut observe: Option<Term> = None;
-        let mut props: Vec<Decl> = Vec::new();
-        let mut prop_names: Vec<String> = Vec::new();
-
-        enum MachineItem {
-            State(Type, Span),
-            Init(Term, Span),
-            Actions(Vec<Name>, Span),
-            Fair(Vec<Name>),
-            StrongFair(Vec<Name>),
-            FairEach(Vec<Name>),
-            StrongFairEach(Vec<Name>),
-            Symmetry(Vec<ConPath>),
-            MaxStates(usize),
-            Observe(Term, Span),
-            Prop(Decl),
-        }
-
-        let items = self.parse_block_items("the machine's clauses", |p| {
-            let name_span = p.peek().span;
-            if matches!(p.peek_tok(), Tok::Attr { .. }) {
-                let (decl, prop_name) = p.parse_machine_prop(&name)?;
-                if let Some(n) = prop_name {
-                    prop_names.push(n);
-                }
-                return Ok(MachineItem::Prop(decl));
-            }
-            // A property definition's equations follow its attributed
-            // signature as further block items; they carry no attribute of
-            // their own (the signature's attach to both, as at module level).
-            let continues_prop = match p.peek_tok() {
-                Tok::VarId(s) => {
-                    !is_machine_clause_keyword(s) && prop_names.iter().any(|n| n == s)
-                }
-                Tok::LParen => !prop_names.is_empty(),
-                _ => false,
-            };
-            if continues_prop {
-                return Ok(MachineItem::Prop(p.parse_declaration()?));
-            }
-            let key = match p.peek_tok().clone() {
-                Tok::VarId(s) if !is_machine_clause_keyword(&s) => {
-                    return Err(p.err(format!(
-                        "`{s}` is a property definition with no temporal contract attribute: a definition inside a `machine` block states a property, so it carries `#[invariant]`, `#[deadlock-free]`, `#[stable]`, `#[liveness(...)]`, `#[recurrence(...)]`, or `#[refines(...)]`"
-                    )));
-                }
-                Tok::VarId(s) => {
-                    p.bump();
-                    s
-                }
-                t => {
-                    return Err(p.err(format!(
-                        "expected a machine clause (`state`, `init`, `actions`, `fair`, `strong_fair`, `fair_each`, `strong_fair_each`, `symmetry`, `max_states` or `observe`) or a property definition, found {}",
-                        describe(&t)
-                    )))
-                }
-            };
-            p.expect(&Tok::Equals, "`=` after a machine clause name")?;
-            match key.as_str() {
-                "state" => Ok(MachineItem::State(p.parse_type()?, name_span)),
-                "init" => Ok(MachineItem::Init(p.parse_term()?, name_span)),
-                "actions" => Ok(MachineItem::Actions(p.parse_name_list("machine actions")?, name_span)),
-                "fair" => Ok(MachineItem::Fair(p.parse_name_list("weakly fair actions")?)),
-                "strong_fair" => Ok(MachineItem::StrongFair(p.parse_name_list("strongly fair actions")?)),
-                "fair_each" => Ok(MachineItem::FairEach(p.parse_name_list("per-instance weakly fair actions")?)),
-                "strong_fair_each" => Ok(MachineItem::StrongFairEach(p.parse_name_list("per-instance strongly fair actions")?)),
-                "symmetry" => Ok(MachineItem::Symmetry(p.parse_con_path_list("symmetric types")?)),
-                "max_states" => match p.peek_tok().clone() {
-                    Tok::Int(s) => {
-                        let sp = p.bump().span;
-                        let n = s.parse::<usize>().map_err(|_| {
-                            Error::at(sp, "`max_states` expects a non-negative integer bound")
-                        })?;
-                        Ok(MachineItem::MaxStates(n))
-                    }
-                    t => Err(p.err(format!(
-                        "expected an integer for `max_states`, found {}",
-                        describe(&t)
-                    ))),
-                },
-                "observe" => Ok(MachineItem::Observe(p.parse_term()?, name_span)),
-                other => Err(Error::at(
-                    name_span,
-                    format!(
-                        "`{other}` is not a machine clause; expected `state`, `init`, `actions`, `fair`, `strong_fair`, `fair_each`, `strong_fair_each`, `symmetry`, `max_states` or `observe`"
-                    ),
-                )),
-            }
-        })?;
-        for item in items {
-            match item {
-                MachineItem::State(t, sp) => {
-                    if state.is_some() {
-                        return Err(Error::at(sp, "duplicate `state` clause in machine declaration"));
-                    }
-                    state = Some(t);
-                }
-                MachineItem::Init(t, sp) => {
-                    if init.is_some() {
-                        return Err(Error::at(sp, "duplicate `init` clause in machine declaration"));
-                    }
-                    init = Some(t);
-                }
-                MachineItem::Actions(a, sp) => {
-                    if actions.is_some() {
-                        return Err(Error::at(sp, "duplicate `actions` clause in machine declaration"));
-                    }
-                    actions = Some(a);
-                }
-                MachineItem::Fair(mut f) => fair.append(&mut f),
-                MachineItem::StrongFair(mut f) => strong_fair.append(&mut f),
-                MachineItem::FairEach(mut f) => fair_each.append(&mut f),
-                MachineItem::StrongFairEach(mut f) => strong_fair_each.append(&mut f),
-                MachineItem::Symmetry(mut s) => symmetry.append(&mut s),
-                MachineItem::MaxStates(n) => max_states = Some(n),
-                MachineItem::Observe(t, sp) => {
-                    if observe.is_some() {
-                        return Err(Error::at(sp, "duplicate `observe` clause in machine declaration"));
-                    }
-                    observe = Some(t);
-                }
-                MachineItem::Prop(d) => props.push(d),
-            }
-        }
-        let state = state.ok_or_else(|| Error::at(span, "machine declaration requires a `state = StateType` clause"))?;
-        let init = init.ok_or_else(|| Error::at(span, "machine declaration requires an `init = expr` clause"))?;
-        let actions = actions.ok_or_else(|| Error::at(span, "machine declaration requires an `actions = [a1, ...]` clause"))?;
-        Ok(Decl::Machine(MachineDecl {
-            name,
-            state,
-            init,
-            actions,
-            fair,
-            strong_fair,
-            fair_each,
-            strong_fair_each,
-            symmetry,
-            max_states,
-            observe,
-            props,
-            span,
-        }))
-    }
-
-    /// One property definition inside a `machine` block: an ordinary value
-    /// declaration (a signature and its equations) whose leading attributes
-    /// are temporal contracts. The machine argument is implied by the block, so
-    /// an attribute that names a machine is refused by name, while
-    /// `#[refines(Spec)]` keeps naming the abstract machine it refines. The
-    /// declarations are hoisted to module level beside the machine, which makes
-    /// the in-block form exactly the standalone form downstream: one checking
-    /// path, one set of interface facts, one manifest row.
-    ///
-    /// Returns the declaration and, when it is the definition's signature, the
-    /// definition's name so its equations are recognised as part of it.
-    #[crate::grows_stack]
-    fn parse_machine_prop(&mut self, machine: &Name) -> Result<(Decl, Option<String>)> {
-        let attrs = self.parse_attr_list()?;
-        if !attrs.iter().any(|a| is_temporal_prop_attr(&a.name())) {
-            let names: Vec<String> = attrs.iter().map(|a| format!("#[{}]", a.name())).collect();
-            return Err(Error::at(
-                attrs[0].span,
-                format!(
-                    "a `machine` block holds clauses and property definitions, and a property definition carries a temporal contract attribute (`#[invariant]`, `#[deadlock-free]`, `#[stable]`, `#[liveness(...)]`, `#[recurrence(...)]`, `#[refines(...)]`, or `#[measure(...)]` beside `#[refines(...)]`); found {}",
-                    names.join(", ")
-                ),
-            ));
-        }
-        let inner = self.parse_sig_or_equation()?;
-        let name = match &inner {
-            Decl::ValueSig { name, .. } => Some(name.text.clone()),
-            _ => None,
-        };
-        Ok((
-            Decl::Attributed {
-                attrs: with_machine_target(attrs, machine)?,
-                inner: Box::new(inner),
-            },
-            name,
-        ))
     }
 
     #[crate::grows_stack]
@@ -8553,13 +8176,6 @@ fn resolve_module_decl(d: &mut Decl, fix: &FixityTable) -> Result<()> {
                 resolve_type(arg, fix)?;
             }
             resolve_type(&mut ti.rhs, fix)?;
-        }
-        Decl::Machine(m) => {
-            resolve_type(&mut m.state, fix)?;
-            resolve_term(&mut m.init, fix)?;
-            if let Some(obs) = &mut m.observe {
-                resolve_term(obs, fix)?;
-            }
         }
         Decl::Data(data) => {
             for b in &mut data.params {

@@ -1,3 +1,0 @@
-{{_n_LOOP}}
-  main: Int
-  main = 0

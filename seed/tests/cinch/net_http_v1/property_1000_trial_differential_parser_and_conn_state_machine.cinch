@@ -1,38 +1,137 @@
 
 import data/bool
 import data/bytes
-import data/list
 import data/machine
 import data/nat
 import data/option hiding (from-list, map)
 import data/result hiding (from, map)
 import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare)
-import effect/test/property
 import engine/types
 import net/http/types as http-types
 import net/http/v1/parser (parse-request-dma, parse-chunk-size, parse-chunk-crlf, parse-trailers)
 import net/http/v1/conn
-import net/http/v1/spec
 import prim/atomic
 
--- Differential state pairing formal M5 `H1ModelState` with concrete `H1Conn`.
-data DiffState = {
-  ds-spec: ModelState,
-  ds-conn: H1Conn,
+data ReqInput
+  | GetKa: ReqInput
+  | GetClose: ReqInput
+  | FixedBody: ReqInput
+  | ChunkedBody: ReqInput
+  | SmuggleTeCl: ReqInput
+  | Malformed: ReqInput
 
+data Phase
+  | MReadingHead: Phase
+  | MReadingFixedBody: Phase
+  | MReadingChunkSize: Phase
+  | MReadingChunkData: Phase
+  | MReadingChunkCrlf: Phase
+  | MReadingTrailers: Phase
+  | MClosing: Phase
+  | MClosed: Phase
+  | MProtocolError: Phase
+
+-- Reference model of one connection: what `H1Conn` must agree with after
+-- every step. A step that does not apply in a phase yields `None`.
+data Model = {
+  phase: Phase,
+  keep-alive: Bool,
+  body-rem: Nat, -- unread fixed-body bytes or chunks
+  requests-parsed: Nat,
+  responses-sent: Nat,
+  in-flight: Nat,
 }
+
+model-init: Model
+model-init = Model {
+  phase = MReadingHead, keep-alive = True, body-rem = 0,
+  requests-parsed = 0, responses-sent = 0, in-flight = 0
+}
+
+failed: Model -> Model
+failed s = Model { ..s, phase = MProtocolError, keep-alive = False, body-rem = 0 }
+
+request-done: Model -> Model
+request-done s = Model { ..s, phase = if s.keep-alive then MReadingHead else MClosing, body-rem = 0 }
+
+step-recv-head: ReqInput -> Model -> Option Model
+step-recv-head inp s =
+  if s.requests-parsed >= 3 || s.in-flight >= 2 then None
+  else case s.phase of
+    MReadingHead ->
+      let accepted = Model {
+        ..s, requests-parsed = s.requests-parsed + 1, in-flight = s.in-flight + 1
+      } in
+      Some (case inp of
+        GetKa -> accepted
+        GetClose -> Model { ..accepted, phase = MClosing, keep-alive = False }
+        FixedBody -> Model { ..accepted, phase = MReadingFixedBody, body-rem = 2 }
+        ChunkedBody -> Model { ..accepted, phase = MReadingChunkSize, body-rem = 1 }
+        SmuggleTeCl -> failed s
+        Malformed -> failed s)
+    _ -> None
+
+step-body: Model -> Option Model
+step-body s =
+  let br = s.body-rem in
+  case s.phase of
+    MReadingFixedBody ->
+      Some (if br > 1 then Model { ..s, body-rem = br - 1 } else request-done s)
+    MReadingChunkSize ->
+      Some (Model { ..s, phase = if br > 0 then MReadingChunkData else MReadingTrailers })
+    MReadingChunkData ->
+      if br > 0 then Some (Model { ..s, phase = MReadingChunkCrlf, body-rem = br - 1 }) else None
+    MReadingChunkCrlf -> Some (Model { ..s, phase = MReadingChunkSize })
+    MReadingTrailers -> Some (request-done s)
+    _ -> None
+
+step-body-fault: Model -> Option Model
+step-body-fault s = case s.phase of
+  MReadingChunkSize -> Some (failed s)
+  MReadingChunkCrlf -> Some (failed s)
+  MReadingTrailers -> Some (failed s)
+  _ -> None
+
+-- A response can go out once its request's body has been read: always for an
+-- earlier pipelined request, else only between requests.
+step-send-response: Model -> Option Model
+step-send-response s =
+  let inf = s.in-flight in
+  let body-read = (
+    case s.phase of
+      MReadingHead -> True
+      MClosing -> True
+      MClosed -> False
+      MProtocolError -> False
+      _ -> inf > 1) in
+  if inf == 0 then None
+  else if body-read then
+    Some (Model { ..s, responses-sent = s.responses-sent + 1, in-flight = inf - 1 })
+  else None
+
+step-close: Model -> Option Model
+step-close s =
+  if s.in-flight /= 0 then None
+  else case s.phase of
+    MReadingHead -> Some (Model { ..s, phase = MClosed, keep-alive = False })
+    MClosing -> Some (Model { ..s, phase = MClosed, keep-alive = False })
+    _ -> None
+
+-- The model and the concrete `H1Conn` driven side by side.
+data DiffState = { ds-spec: Model, ds-conn: H1Conn }
+
 copy-str-to-dma: String -> I64 -> [MVar] U32
-copy-str-to-dma s dst =
-  let b = to-bytes s in
-  let n = len b in
-  let _ = copy-bytes-to-dma b 0 dst n in
+copy-str-to-dma s dst = do
+  let b = to-bytes s
+  let n = len b
+  _ <- copy-bytes-to-dma b 0 dst n
   wrapping-i64-to-u32 (to-i64 n)
 
 copy-bytes-to-dma: Bytes -> Nat -> I64 -> Nat -> [MVar] Unit
 copy-bytes-to-dma b i dst n =
   if i >= n then ()
-  else if i < len b then
-    let _ = raw-store-u8 (wrapping-add-i64 dst (to-i64 i)) (get-u8 b i) in
+  else if i < len b then do
+    _ <- raw-store-u8 (wrapping-add-i64 dst (to-i64 i)) (get-u8 b i)
     copy-bytes-to-dma b (i + 1) dst n
   else ()
 
@@ -46,58 +145,62 @@ req-wire inp = case inp of
   SmuggleTeCl -> "POST /smug HTTP/1.1\r\nHost: diff.local\r\nContent-Length: 4\r\nTransfer-Encoding: chunked\r\n\r\n"
   Malformed -> "GET /bad HTTP/1.1\r\nHost : diff.local\r\n\r\n"
 
--- Concrete step mirroring `h1-step-recv-head` using the real SIMD parser + H1Conn.
+-- Concrete step mirroring `step-recv-head` using the real SIMD parser + H1Conn.
 diff-recv-head: I64 -> I64 -> ReqInput -> DiffState -> [MVar] Option DiffState
 diff-recv-head buf hdrs inp ds =
   case step-recv-head inp ds.ds-spec of
     None -> None
-    Some next-spec ->
-      let n = copy-str-to-dma (req-wire inp) buf in
-      let rv = parse-request-dma buf 0 n 0 hdrs in
-      let next-conn = on-head ds.ds-conn rv in
-      Some (DiffState next-spec next-conn)
+    Some next-spec -> do
+      n <- copy-str-to-dma (req-wire inp) buf
+      rv <- parse-request-dma buf 0 n 0 hdrs
+      Some (DiffState next-spec (on-head ds.ds-conn rv))
 
--- Concrete step mirroring `h1-step-body` using real chunk/trailer parsers + H1Conn.
+-- Concrete step mirroring `step-body` using real chunk/trailer parsers + H1Conn.
 diff-body-step: I64 -> DiffState -> [MVar] Option DiffState
 diff-body-step buf ds =
   case step-body ds.ds-spec of
     None -> None
-    Some next-spec ->
-      let c = ds.ds-conn in
-      let next-conn = (
+    Some next-spec -> do
+      let c = ds.ds-conn
+      next-conn <- (
         if eq-u8 c.conn-state state-reading-fixed-body then
           on-fixed-body c 1
-        else if eq-u8 c.conn-state state-reading-chunk-size then
-          let wire = if ds.ds-spec.body-rem > 0 then "1\r\n" else "0\r\n" in
-          let n = copy-str-to-dma wire buf in
-          on-chunk-size c (parse-chunk-size buf 0 n)
+        else if eq-u8 c.conn-state state-reading-chunk-size then do
+          n <- copy-str-to-dma (if ds.ds-spec.body-rem > 0 then "1\r\n" else "0\r\n") buf
+          size <- parse-chunk-size buf 0 n
+          on-chunk-size c size
         else if eq-u8 c.conn-state state-reading-chunk-data then
           on-chunk-data c 1
-        else if eq-u8 c.conn-state state-reading-chunk-crlf then
-          let n = copy-str-to-dma "\r\n" buf in
-          on-chunk-crlf c (parse-chunk-crlf buf 0 n)
-        else
-          let n = copy-str-to-dma "\r\n" buf in
-          on-trailers c (parse-trailers buf 0 n 8)) in
+        else if eq-u8 c.conn-state state-reading-chunk-crlf then do
+          n <- copy-str-to-dma "\r\n" buf
+          crlf <- parse-chunk-crlf buf 0 n
+          on-chunk-crlf c crlf
+        else do
+          n <- copy-str-to-dma "\r\n" buf
+          trailers <- parse-trailers buf 0 n 8
+          on-trailers c trailers)
       Some (DiffState next-spec next-conn)
 
--- Concrete step mirroring `h1-step-body-fault` using real malformed chunk/CRLF/trailer inputs.
+-- Concrete step mirroring `step-body-fault` using real malformed chunk/CRLF/trailer inputs.
 diff-body-fault: I64 -> DiffState -> [MVar] Option DiffState
 diff-body-fault buf ds =
   case step-body-fault ds.ds-spec of
     None -> None
-    Some next-spec ->
-      let c = ds.ds-conn in
-      let next-conn = (
-        if eq-u8 c.conn-state state-reading-chunk-size then
-          let n = copy-str-to-dma "ZZZ\r\n" buf in
-          on-chunk-size c (parse-chunk-size buf 0 n)
-        else if eq-u8 c.conn-state state-reading-chunk-crlf then
-          let n = copy-str-to-dma "XX" buf in
-          on-chunk-crlf c (parse-chunk-crlf buf 0 n)
-        else
-          let n = copy-str-to-dma "Content-Length: 5\r\n\r\n" buf in
-          on-trailers c (parse-trailers buf 0 n 8)) in
+    Some next-spec -> do
+      let c = ds.ds-conn
+      next-conn <- (
+        if eq-u8 c.conn-state state-reading-chunk-size then do
+          n <- copy-str-to-dma "ZZZ\r\n" buf
+          size <- parse-chunk-size buf 0 n
+          on-chunk-size c size
+        else if eq-u8 c.conn-state state-reading-chunk-crlf then do
+          n <- copy-str-to-dma "XX" buf
+          crlf <- parse-chunk-crlf buf 0 n
+          on-chunk-crlf c crlf
+        else do
+          n <- copy-str-to-dma "Content-Length: 5\r\n\r\n" buf
+          trailers <- parse-trailers buf 0 n 8
+          on-trailers c trailers)
       Some (DiffState next-spec next-conn)
 
 diff-send-resp: DiffState -> Option DiffState
@@ -112,7 +215,7 @@ diff-close ds =
     None -> None
     Some next-spec -> Some (DiffState next-spec (h1-on-eof ds.ds-conn))
 
-phase-matches-conn: H1Phase -> U8 -> Bool
+phase-matches-conn: Phase -> U8 -> Bool
 phase-matches-conn ph st = case ph of
   MReadingHead -> eq-u8 st state-reading-head
   MReadingFixedBody -> eq-u8 st state-reading-fixed-body
@@ -128,29 +231,17 @@ diff-invariant: DiffState -> Bool
 diff-invariant ds =
   let s = ds.ds-spec in
   let c = ds.ds-conn in
-  safety-ok s
-    && phase-matches-conn s.phase c.conn-state
+  phase-matches-conn s.phase c.conn-state
     && u32-to-nat c.conn-requests-parsed == s.requests-parsed
     && u32-to-nat c.conn-responses-sent == s.responses-sent
     && u16-to-nat c.conn-in-flight == s.in-flight
-    && (not (phase-eq s.phase MClosed) || can-close c)
+    && (case s.phase of
+          MClosed -> can-close c
+          _ -> True)
 
--- Pure generator of an action opcode sequence (`0..9`) for 1,000 Property trials.
-gen-req-input: Gen ReqInput
-gen-req-input = gen-one-of [
-  gen-pure GetKa,
-  gen-pure GetClose,
-  gen-pure FixedBody,
-  gen-pure ChunkedBody,
-  gen-pure SmuggleTeCl,
-  gen-pure Malformed
-]
-
--- Run 1,000-trial Property machine check on M5 `Http1Machine` first, AND run
--- 1,000 randomized differential traces driving the real DMA SIMD parser + H1Conn!
 run-diff-step-code: I64 -> I64 -> Nat -> DiffState -> [MVar] DiffState
-run-diff-step-code buf hdrs op ds =
-  let opt = (
+run-diff-step-code buf hdrs op ds = do
+  opt <- (
     if op == 0 then diff-recv-head buf hdrs GetKa ds
     else if op == 1 then diff-recv-head buf hdrs GetClose ds
     else if op == 2 then diff-recv-head buf hdrs FixedBody ds
@@ -160,7 +251,7 @@ run-diff-step-code buf hdrs op ds =
     else if op == 6 then diff-body-step buf ds
     else if op == 7 then diff-body-fault buf ds
     else if op == 8 then diff-send-resp ds
-    else diff-close ds) in
+    else diff-close ds)
   case opt of
     Some next -> next
     None -> ds
@@ -169,42 +260,28 @@ run-diff-trace: I64 -> I64 -> U64 -> Nat -> DiffState -> [MVar] Bool
 run-diff-trace buf hdrs rng steps ds =
   if not (diff-invariant ds) then False
   else if steps == 0 then True
-  else
-    let rng1 = wrapping-add-u64 (wrapping-mul-u64 rng 6364136223846793005) 1442695040888963407 in
-    let op = u32-to-nat (wrapping-u64-to-u32 (rem-u64 (wrapping-shr-u64 rng1 33) 10)) in
-    let ds1 = run-diff-step-code buf hdrs op ds in
+  else do
+    let rng1 = wrapping-add-u64 (wrapping-mul-u64 rng 6364136223846793005) 1442695040888963407
+    let op = u32-to-nat (wrapping-u64-to-u32 (rem-u64 (wrapping-shr-u64 rng1 33) 10))
+    ds1 <- run-diff-step-code buf hdrs op ds
     run-diff-trace buf hdrs rng1 (steps - 1) ds1
 
 run-diff-trials: I64 -> I64 -> U64 -> U64 -> [MVar] Bool
 run-diff-trials buf hdrs trial total =
   if ge-u64 trial total then True
-  else
-    let seed = wrapping-mul-u64 (wrapping-add-u64 trial 1) 0x9E3779B97F4A7C15 in
-    let init-ds = DiffState model-init (h1-init 2) in
-    if run-diff-trace buf hdrs seed 24 init-ds then
-      run-diff-trials buf hdrs (wrapping-add-u64 trial 1) total
-    else False
+  else do
+    let seed = wrapping-mul-u64 (wrapping-add-u64 trial 1) 0x9E3779B97F4A7C15
+    ok <- run-diff-trace buf hdrs seed 24 (DiffState model-init (h1-init 2))
+    if ok then run-diff-trials buf hdrs (wrapping-add-u64 trial 1) total
+      else False
 
 main: [IO, MVar] Int
-main =
-  -- 1. 1,000-trial Effect.Test.Property machine check over M5 Http1Machine
-  let cfg = PropConfig 1000 256 60 (prop-seed 9112) in
-  let acts = [
-    step-action-gen "recv-head" gen-req-input step-recv-head,
-    step-action "body" step-body,
-    step-action "body-fault" step-body-fault,
-    step-action "send-response" step-send-response,
-    step-action "close" step-close
-  ] in
-  case prop-check-machine-with cfg 32 model-init acts safety-ok of
-    Err _ -> 1
-    Ok _ ->
-      -- 2. 1,000-trial differential trace over live DMA SIMD parser + H1Conn vs M5 oracle
-      let dma = engine-dma-alloc 8192 4096 in
-      if eq-u64 dma 0 then 2
-      else
-        let buf = wrapping-u64-to-i64 dma in
-        let hdrs = wrapping-add-i64 buf 4096 in
-        let ok = run-diff-trials buf hdrs 0 1000 in
-        let _ = engine-dma-free dma 8192 in
-        if ok then 0 else 3
+main = do
+  dma <- engine-dma-alloc 8192 4096
+  case eq-u64 dma 0 of
+    True -> 2
+    False -> do
+      let buf = wrapping-u64-to-i64 dma
+      ok <- run-diff-trials buf (wrapping-add-i64 buf 4096) 0 1000
+      _ <- engine-dma-free dma 8192
+      if ok then 0 else 3

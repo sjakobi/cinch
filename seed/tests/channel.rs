@@ -240,19 +240,6 @@ fn channel_wide_u128_payloads_round_trip() {
 }
 
 // ---------------------------------------------------------------------------
-// Temporal liveness contract (`fair_handoff`)
-// ---------------------------------------------------------------------------
-
-#[test]
-fn channel_discharges_fair_handoff_liveness_contract() {
-    expect_clean(
-        "channel_fair_handoff",
-        common::cinch_corpus::source("channel", "channel_discharges_fair_handoff_liveness_contract"),
-        1,
-    );
-}
-
-// ---------------------------------------------------------------------------
 // Required static refusals (Concurrency Spec §3, §4, §11)
 // ---------------------------------------------------------------------------
 

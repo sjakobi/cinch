@@ -64,7 +64,6 @@ fn parse_leaked(out: &Output) -> u64 {
 }
 
 fn run_v2_suite(tag: &str, main_src: &str, rc_debug: bool) {
-    std::env::set_var("CINCH_MODEL_FAIL_ON_CAPPED", "1");
     let prelude = Path::new(env!("CARGO_MANIFEST_DIR")).join("../packages/stdlib");
     std::env::set_var("CINCH_BASE", &prelude);
 
@@ -152,13 +151,12 @@ fn sql_v2_kernel_dialect_and_backend_e2e_leak_free() {
 
 #[test]
 fn sql_v2_negative_mutation_rejects_broken_aborted_tx_and_dirty_checkin_guards() {
-    std::env::set_var("CINCH_MODEL_FAIL_ON_CAPPED", "1");
     let prelude = Path::new(env!("CARGO_MANIFEST_DIR")).join("../packages/stdlib");
     std::env::set_var("CINCH_BASE", &prelude);
 
     let orig = include_str!("../../packages/stdlib/data/sql/kernel.cinch");
 
-    // Non-vacuity baseline: unmutated kernel.cinch must check cleanly under CINCH_MODEL_FAIL_ON_CAPPED=1.
+    // Non-vacuity baseline: unmutated kernel.cinch must check cleanly.
     let dir0 = fresh_dir("unmutated_kernel");
     std::fs::write(dir0.join("main.cinch"), orig).expect("write unmutated kernel");
     let res0 = common::drive_with_profile(

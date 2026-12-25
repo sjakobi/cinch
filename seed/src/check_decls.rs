@@ -5116,7 +5116,7 @@ impl Checker {
                 _ => {}
             }
         }
-        self.record_temporal_attrs(&module, &name.text, decl_attrs)?;
+        self.record_recurrences(&module, &name.text, decl_attrs)?;
         let (desugared_ty, _) = self.desugar_elided_borrows_sig(ty, &[])?;
         let s = self.conv_scheme(ty)?;
         let mut conclusion = &s.ty;
@@ -6001,7 +6001,6 @@ impl Checker {
                 | ast::Decl::Static(_)
                 | ast::Decl::Prim(_)
                 | ast::Decl::Instance(_)
-                | ast::Decl::Machine(_)
                 | ast::Decl::Attributed { .. } => {}
             }
         }
@@ -8130,12 +8129,6 @@ impl Checker {
             // module arguments).
             if self.param_modules.contains(&module) {
                 match d {
-                    ast::Decl::Machine(m) => {
-                        return Err(Error::at(
-                            m.span,
-                            "a `machine` declaration in a parameterized module is not supported in the bootstrap slice",
-                        ));
-                    }
                     ast::Decl::Import(i) if !i.args.is_empty() => {
                         return Err(Error::at(
                             i.span,
@@ -8226,12 +8219,6 @@ impl Checker {
                     self.pending_instance_heads
                         .push((module.clone(), inst.clone()));
                     self.instance_defs_pending.entry(module.clone()).or_default().push(inst.clone());
-                }
-                ast::Decl::Machine(m) => {
-                    if decl_attrs.iter().any(|a| a.name() == "critical") {
-                        self.critical_machines.insert(format!("{module}.{}", m.name.text));
-                    }
-                    self.pending_machines.push((module.clone(), m.clone()));
                 }
                 ast::Decl::Meta(md) => {
                     if let Some(div_attr) = decl_attrs.iter().find(|a| a.name() == "diverges") {
@@ -8540,7 +8527,7 @@ impl Checker {
                             _ => {}
                         }
                     }
-                    self.record_temporal_attrs(&module, &eq.name.text, decl_attrs)?;
+                    self.record_recurrences(&module, &eq.name.text, decl_attrs)?;
                     match modifier.as_ref().map(|m| m.text.as_str()) {
                         None | Some("spec") | Some("proof") | Some("corec") | Some("corec proof")
                         | Some("stage") | Some("macro") => {}
@@ -10817,7 +10804,6 @@ impl Checker {
                 | ast::Decl::Static(_)
                 | ast::Decl::Prim(_)
                 | ast::Decl::Instance(_)
-                | ast::Decl::Machine(_)
                 | ast::Decl::Attributed { .. } => {}
             }
             Ok(())
@@ -11589,17 +11575,11 @@ impl Checker {
                     }
                     out.direct = true;
                 }
-                "invariant" | "deadlock-free" | "stable" | "liveness" | "recurrence" | "refines"
-                | "measure" => {
-                    // A temporal contract attaches to the ordinary typed
-                    // function that states its predicate (or, for
-                    // `#[refines]`, the refinement's view).
+                "recurrence" => {
                     if site != AttrSite::FnDecl {
                         return Err(Error::at(
                             a.span,
-                            format!(
-                                "`#[{name}]` attaches to a function declaration: the predicate is an ordinary typed function (design/relational-metaprogramming-proposal.md section 14.1)"
-                            ),
+                            "`#[recurrence]` attaches to a function declaration: the predicate is an ordinary typed function (design/relational-metaprogramming-proposal.md section 14.1)",
                         ));
                     }
                     if let Some(def) = self.meta_state.attr_defs.get(&name) {
@@ -11610,7 +11590,7 @@ impl Checker {
                         )?;
                     }
                 }
-                "route" | "codec" | "critical" | "reads-pii" | "rewrite" => {
+                "route" | "codec" | "reads-pii" | "rewrite" => {
                     if let Some(def) = self.meta_state.attr_defs.get(&name) {
                         crate::meta_driver::validate_user_attr_attachment(
                             def,
@@ -11652,114 +11632,6 @@ impl Checker {
             }
         }
         Ok(out)
-    }
-
-    /// The fixity table an attribute's argument text resolves against: the
-    /// declaring module's own, since a predicate written in an attribute is
-    /// read exactly as the same expression in a body. When the module's
-    /// table is not available (an isolated check), the language's standard
-    /// operator fixities stand in, as they do for `#[decreases]`.
-    fn attr_fixities(&self, module: &str) -> crate::parser::FixityTable {
-        if let Some(t) = self
-            .fold_scx
-            .as_ref()
-            .and_then(|scx| scx.fixities.get(module))
-        {
-            return t.clone();
-        }
-        let mut fix = crate::parser::FixityTable::default();
-        for (op, assoc, prec) in [
-            ("&&", ast::Assoc::Right, 2u8),
-            ("||", ast::Assoc::Right, 1),
-            ("==", ast::Assoc::None, 3),
-            ("/=", ast::Assoc::None, 3),
-            ("<", ast::Assoc::None, 3),
-            ("<=", ast::Assoc::None, 3),
-            (">", ast::Assoc::None, 3),
-            (">=", ast::Assoc::None, 3),
-            ("+", ast::Assoc::Left, 6),
-            ("-", ast::Assoc::Left, 6),
-            ("*", ast::Assoc::Left, 7),
-            ("/", ast::Assoc::Left, 7),
-            ("%", ast::Assoc::Left, 7),
-        ] {
-            let _ = fix.insert(op, assoc, prec);
-        }
-        fix
-    }
-
-    /// Record the temporal contract attributes on one function declaration.
-    /// `#[measure(g)]` is not a contract of its own: it is the ranking
-    /// function of the `#[refines]` beside it, so a `#[measure]` with no
-    /// `#[refines]` on the same function is refused rather than ignored.
-    fn record_temporal_attrs(
-        &mut self,
-        module: &str,
-        function: &str,
-        decl_attrs: &[crate::ast::Attribute],
-    ) -> Result<()> {
-        let temporal: Vec<&crate::ast::Attribute> = decl_attrs
-            .iter()
-            .filter(|a| {
-                matches!(
-                    a.name().as_str(),
-                    "invariant"
-                        | "deadlock-free"
-                        | "stable"
-                        | "liveness"
-                        | "recurrence"
-                        | "refines"
-                        | "measure"
-                )
-            })
-            .collect();
-        if temporal.is_empty() {
-            return Ok(());
-        }
-        let fix = self.attr_fixities(module);
-        let mut records: Vec<PendingTemporalAttr> = Vec::new();
-        let mut measure: Option<(ast::Term, ast::Span)> = None;
-        for a in &temporal {
-            if a.name() == "measure" {
-                let raw = arg_text(a.args.as_deref().unwrap_or(""));
-                if raw.is_empty() {
-                    return Err(Error::at(
-                        a.span,
-                        "`#[measure(g)]` names the stuttering rank function `g` (design/relational-metaprogramming-proposal.md section 14.1)",
-                    ));
-                }
-                let term = parse_attr_term(raw, &fix, a.span, "`#[measure]` rank function")?;
-                measure = Some((term, a.span));
-                continue;
-            }
-            records.push(parse_temporal_attr(a, module, function, &fix)?);
-        }
-        let refines_idx: Vec<usize> = records
-            .iter()
-            .enumerate()
-            .filter(|(_, r)| matches!(r.kind, TemporalAttrKind::Refines { .. }))
-            .map(|(i, _)| i)
-            .collect();
-        if let Some((term, span)) = measure {
-            let Some(&idx) = refines_idx.first() else {
-                return Err(Error::at(
-                    span,
-                    format!(
-                        "`#[measure(g)]` on `{module}.{function}` has no `#[refines(A)]`: a stuttering rank measures a refinement's silent steps, so it attaches to the refinement's view function (design/relational-metaprogramming-proposal.md section 14.1)"
-                    ),
-                ));
-            };
-            records[idx].kind = TemporalAttrKind::Refines { measure: Some(term) };
-        }
-        for r in records {
-            let dup = self.pending_temporal_attrs.iter().any(|p| {
-                p.module == r.module && p.function == r.function && p.kind.same_slot(&r.kind)
-            });
-            if !dup {
-                self.pending_temporal_attrs.push(r);
-            }
-        }
-        Ok(())
     }
 
     /// A declaration's attributes and the declaration they annotate
@@ -30896,249 +30768,6 @@ fn render_formula_term(t: &ast::Term) -> String {
     }
 }
 
-/// One comma-separated component of a temporal attribute's argument list,
-/// with the offset of its first character in the raw argument text.
-fn split_attr_args(raw: &str) -> Vec<(usize, String)> {
-    let mut parts: Vec<(usize, String)> = Vec::new();
-    let mut cur = String::new();
-    let mut start = 0usize;
-    let mut depth = 0usize;
-    let mut in_str = false;
-    let mut escaped = false;
-    for (off, c) in raw.char_indices() {
-        if in_str {
-            cur.push(c);
-            if escaped {
-                escaped = false;
-            } else if c == '\\' {
-                escaped = true;
-            } else if c == '"' {
-                in_str = false;
-            }
-            continue;
-        }
-        match c {
-            '"' => {
-                in_str = true;
-                cur.push(c);
-            }
-            '(' | '[' | '{' => {
-                depth += 1;
-                cur.push(c);
-            }
-            ')' | ']' | '}' => {
-                depth = depth.saturating_sub(1);
-                cur.push(c);
-            }
-            ',' if depth == 0 => {
-                parts.push((start, cur.trim().to_string()));
-                cur = String::new();
-                start = off + c.len_utf8();
-            }
-            _ => cur.push(c),
-        }
-    }
-    parts.push((start, cur.trim().to_string()));
-    parts
-}
-
-/// Parse one attribute argument's expression text into a term, with the
-/// enclosing module's fixities so an operator written in a predicate
-/// (`s.in-flight > 0`, `a && b`) resolves exactly as it does in a body.
-fn parse_attr_term(raw: &str, fix: &crate::parser::FixityTable, span: ast::Span, what: &str) -> Result<ast::Term> {
-    let tokens = crate::lexer::lex(raw)
-        .map_err(|e| Error::at(span, format!("invalid {what}: {}", e.message)))?;
-    crate::parser::parse_term_tokens(&tokens, fix)
-        .map_err(|e| Error::at(span, format!("invalid {what}: {}", e.message)))
-}
-
-/// The machine target named by a temporal attribute's first argument: a bare
-/// or dotted name, never an expression.
-fn attr_machine_target(raw: &str, span: ast::Span, attr: &str) -> Result<String> {
-    let t = raw.trim();
-    let ok = !t.is_empty()
-        && !t.starts_with('-')
-        && !t.ends_with('-')
-        && t.chars().all(|c| {
-            c.is_ascii_alphanumeric()
-                || c == '_'
-                || c == '-'
-                || c == '\''
-                || c == '.'
-                || c == '/'
-        });
-    if !ok {
-        return Err(Error::at(
-            span,
-            format!("`#[{attr}(...)]` names the machine it contracts first, then its clauses; `{t}` is not a machine name"),
-        ));
-    }
-    Ok(t.to_string())
-}
-
-/// Parse the name list of a `fair = [a, b]` clause.
-fn attr_action_names(raw: &str, span: ast::Span, attr: &str) -> Result<Vec<ast::Name>> {
-    let t = raw.trim();
-    let inner = t
-        .strip_prefix('[')
-        .and_then(|r| r.strip_suffix(']'))
-        .ok_or_else(|| {
-            Error::at(
-                span,
-                format!("`#[{attr}(...)]`'s fairness clauses list actions: write `fair = [a, b]`"),
-            )
-        })?;
-    let mut out = Vec::new();
-    for piece in inner.split(',') {
-        let name = piece.trim();
-        if name.is_empty() {
-            return Err(Error::at(span, format!("`#[{attr}(...)]`'s fairness list has an empty action name")));
-        }
-        out.push(ast::Name::new(name, span));
-    }
-    Ok(out)
-}
-
-/// Parse `#[invariant(M)]`, `#[deadlock-free(M)]`, `#[liveness(M, ...)]`, and
-/// `#[refines(A)]` / `#[measure(g)]` arguments into their pending records.
-///
-/// Every clause the checker does not understand is refused by name: a
-/// misspelled `asssume = ...` must not silently verify a weaker contract.
-fn parse_temporal_attr(
-    a: &crate::ast::Attribute,
-    module: &str,
-    function: &str,
-    fix: &crate::parser::FixityTable,
-) -> Result<PendingTemporalAttr> {
-    let attr = a.name();
-    let raw = arg_text(a.args.as_deref().unwrap_or(""));
-    let parts = split_attr_args(raw);
-    let Some((_, head)) = parts.first() else {
-        return Err(Error::at(a.span, format!("`#[{attr}]` requires the machine it contracts")));
-    };
-    let target = attr_machine_target(head, a.span, &attr)?;
-    let mut to: Option<ast::Term> = None;
-    let mut assume: Option<ast::Term> = None;
-    let _measure: Option<ast::Term> = None;
-    let mut fair: Vec<ast::Name> = Vec::new();
-    let mut strong_fair: Vec<ast::Name> = Vec::new();
-    let mut fair_each: Vec<ast::Name> = Vec::new();
-    let mut strong_fair_each: Vec<ast::Name> = Vec::new();
-    for (off, clause) in parts.iter().skip(1) {
-        if clause.is_empty() {
-            return Err(Error::at(a.span, format!("`#[{attr}(...)]` has an empty argument")));
-        }
-        let Some((key, value)) = clause.split_once('=') else {
-            return Err(Error::at(
-                a.span,
-                format!(
-                    "`#[{attr}(...)]` argument `{clause}` is not a clause: write `<name> = <value>` (understood clauses are `to`, `assume`, `fair`, `strong_fair`, `fair_each`, `strong_fair_each`)"
-                ),
-            ));
-        };
-        let key = key.trim();
-        let value = value.trim();
-        if value.is_empty() {
-            return Err(Error::at(a.span, format!("`#[{attr}(...)]`'s `{key}` clause has no value")));
-        }
-        let what = format!("`#[{attr}]` `{key}` clause");
-        let unsupported = |key: &str| -> Error {
-            Error::at(
-                a.span,
-                format!(
-                    "`#[{attr}(...)]` does not understand the clause `{key}` (understood clauses are `to`, `assume`, `fair`, `strong_fair`, `fair_each`, `strong_fair_each`)"
-                ),
-            )
-        };
-        match key {
-            "to" => {
-                if attr == "recurrence" {
-                    return Err(Error::at(
-                        a.span,
-                        "`#[recurrence(...)]` takes no `to` clause: its formula is `[]<> P` (P recurs on every fair run), not `P ~> Q` (use `#[liveness(M, to = Q)]` for leads-to)",
-                    ));
-                }
-                if attr != "liveness" {
-                    return Err(unsupported(key));
-                }
-                if to.replace(parse_attr_term(value, fix, a.span, &what)?).is_some() {
-                    return Err(Error::at(a.span, format!("`#[{attr}(...)]` states `to` twice")));
-                }
-            }
-            "assume" => {
-                if attr != "liveness" && attr != "recurrence" {
-                    return Err(unsupported(key));
-                }
-                if assume.replace(parse_attr_term(value, fix, a.span, &what)?).is_some() {
-                    return Err(Error::at(a.span, format!("`#[{attr}(...)]` states `assume` twice")));
-                }
-            }
-            "fair" | "strong_fair" | "fair_each" | "strong_fair_each" => {
-                if attr != "liveness" && attr != "recurrence" {
-                    return Err(unsupported(key));
-                }
-                let names = attr_action_names(value, a.span, &attr)?;
-                let slot = match key {
-                    "fair" => &mut fair,
-                    "strong_fair" => &mut strong_fair,
-                    "fair_each" => &mut fair_each,
-                    _ => &mut strong_fair_each,
-                };
-                if !slot.is_empty() {
-                    return Err(Error::at(a.span, format!("`#[{attr}(...)]` states `{key}` twice")));
-                }
-                *slot = names;
-            }
-            _ => {
-                let _ = off;
-                return Err(unsupported(key));
-            }
-        }
-    }
-    let kind = match attr.as_str() {
-        "invariant" => TemporalAttrKind::Invariant,
-        "deadlock-free" => TemporalAttrKind::DeadlockFree,
-        "stable" => TemporalAttrKind::Stable,
-        "liveness" => TemporalAttrKind::Liveness {
-            to,
-            assume,
-            fair,
-            strong_fair,
-            fair_each,
-            strong_fair_each,
-        },
-        "recurrence" => {
-            if to.is_some() {
-                return Err(Error::at(
-                    a.span,
-                    "`#[recurrence(...)]` takes no `to` clause: its formula is `[]<> P` (P recurs on every fair run), not `P ~> Q` (use `#[liveness(M, to = Q)]` for leads-to)",
-                ));
-            }
-            TemporalAttrKind::Recurrence {
-                assume,
-                fair,
-                strong_fair,
-                fair_each,
-                strong_fair_each,
-            }
-        }
-        "refines" => TemporalAttrKind::Refines { measure: None },
-        other => {
-            return Err(Error::at(
-                a.span,
-                format!("`#[{other}]` is not a temporal contract attribute"),
-            ))
-        }
-    };
-    Ok(PendingTemporalAttr {
-        module: module.to_string(),
-        function: function.to_string(),
-        target,
-        kind,
-        span: a.span,
-    })
-}
-
 fn parse_static_align(raw: &str, span: ast::Span) -> Result<u32> {
     let trimmed = raw.trim();
     let n = trimmed.parse::<u32>().ok().filter(|n| *n > 0 && n.is_power_of_two());
@@ -32287,8 +31916,7 @@ pub(crate) struct BodyFacts {
     pub self_refs: Vec<ast::Span>,
     /// Structured-concurrency sites in the body (concurrency
     /// specification section 2): `withScope`, `spawn` and
-    /// `joinAllOrCancel` call sites. The temporal liveness claims read
-    /// them as their subject (core specification section 10).
+    /// `joinAllOrCancel` call sites.
     pub conc_sites: Vec<(String, ast::Span)>,
     /// Macro expansion provenance inside the definition (checked from
     /// P9's expansion provenance).
@@ -37095,8 +36723,8 @@ impl Checker {
         let erased_units: HashSet<String> = self.logical.iter()
             .map(|(m, n)| format!("{m}.{n}")).collect();
         // The verified set: every unit a checked proof's equation names on
-        // its left, every unit a harvested rewrite rule's pattern names,
-        // and every `machine` kernel action (proposal section 3 Tier 2).
+        // its left and every unit a harvested rewrite rule's pattern names
+        // (proposal section 3 Tier 2).
         let mut verified: HashSet<String> = HashSet::new();
         for (module, name) in &self.checked_proofs {
             if let Some(scheme) = self.top_schemes.get(&(module.clone(), name.clone())) {
@@ -37114,7 +36742,6 @@ impl Checker {
             crate::simplify::units_mentioned(&rule.pattern, &mut named);
             verified.extend(named);
         }
-        verified.extend(self.machine_kernel_units());
         let no_instrument: HashSet<String> = self.wrap_no_instrument.iter()
             .flat_map(|u| {
                 if let Some(prefix) = u.strip_suffix(".*") {
@@ -37144,21 +36771,6 @@ impl Checker {
             calls: crate::wrap_fn::call_graph(program),
             test_build: self.wrap_test_build || !self.test_only_modules.is_empty(),
         }
-    }
-
-    /// The units a `machine` kernel action names. `machine_reports` is
-    /// moved into the report before the program is assembled, so the
-    /// verified set is read from the converged `meta/machine-actions`
-    /// table (column 2, `kernel_fn`), which is the same fact.
-    fn machine_kernel_units(&self) -> Vec<String> {
-        let Some(rows) = self.meta_state.last_tables.get("meta/machine-actions") else {
-            return Vec::new();
-        };
-        rows.iter()
-            .filter_map(|row| row.get(2).and_then(|v| v.as_str_like()))
-            .filter(|sym| !sym.is_empty())
-            .map(crate::meta_tables::global_of_meta_symbol)
-            .collect()
     }
 
     /// Record the AOP exclusion/opt-in attributes of one declaration.
@@ -37771,9 +37383,9 @@ pub struct TemporalRow {
     pub definition: String,
     /// The contract's name.
     pub contract: String,
-    /// The temporal kind (`safety`, `liveness`, `recurrence`, `stability`).
+    /// The temporal kind (`Recurrence`).
     pub kind: String,
-    /// The formula (`always (copyOut m < 5)`, `eventually (joined)`, ...).
+    /// The formula (`recur (copyOut m < 5)`).
     pub formula: String,
     /// The verification result (the proof method or discharge).
     pub result: String,
@@ -37781,10 +37393,6 @@ pub struct TemporalRow {
     pub assumptions: Vec<String>,
 }
 
-/// The temporal contracts pending verification on the definition being
-/// elaborated (core specification section 10): prepared before its body
-/// checks (the parameter scope the formulas name) and verified after
-/// constraint solving (the per-step write log's regions resolve there).
 impl Checker {
     /// Does any subterm of `t` carry one of the given spans?
     fn term_has_span_in(&self, t: &ast::Term, spans: &[ast::Span]) -> bool {
@@ -42662,16 +42270,6 @@ impl Checker {
         use crate::interface::*;
         let mut iface = Iface::new(module, "");
         iface.exports.quoted_totals = members.quoted_totals.get(module).cloned();
-        if let Some(claims) = self.machine_contracts.get(module) {
-            for claim in claims {
-                for a in &claim.assumptions {
-                    iface.assumptions.declared.push(format!(
-                        "temporal {} on {module}.{}: {a}", claim.kind, claim.name
-                    ));
-                }
-                iface.contracts.push(claim.clone());
-            }
-        }
         // The export surface (surface grammar local amendments section
         // 11): with `export` declarations exactly the names their items
         // resolve to, re-exports included; the declared names as before
@@ -44024,7 +43622,7 @@ pub fn check_program_multi_full_recorded(
     // definitions with no direct call edge to the rule's owner.
     let demand = &prepared.checker.step3_demand;
     if prepared.checker.record_call_spans_demand || demand.reads_body_facts
-        || demand.any_core() || demand.any_machine_graph() || demand.elab_info
+        || demand.any_core() || demand.elab_info
     {
         report.staged_body_reads.extend(modules.iter().map(|m| m.name.text.clone()));
     }
@@ -44269,16 +43867,6 @@ fn validate_imported_contract(checked: &crate::interface::Iface, package: &crate
         return Err(Error::plain(format!(
             "{module}: safety assertions disagree with the defining values (only checked: {only_expected:?}, only package: {only_published:?})"
         )));
-    }
-    // A seal authenticates neither the checker nor the input graph.
-    // Compare the claims against this checker's completed exploration.
-    let machine_claims = |iface: &crate::interface::Iface| {
-        let mut claims = iface.contracts.iter().filter(|c| c.kind.starts_with("machine/")).cloned().collect::<Vec<_>>();
-        claims.sort_unstable();
-        claims
-    };
-    if machine_claims(checked) != machine_claims(package) {
-        return Err(Error::plain(format!("{module}: replayed machine contracts disagree with package receipts")));
     }
     let mut checked_prims = checked.prim_proofs.iter().collect::<Vec<_>>();
     let mut packaged_prims = package.prim_proofs.iter().collect::<Vec<_>>();
@@ -44791,8 +44379,7 @@ fn check_program_multi_full_prepared_core(
                     )
                 }) || decl_needs_erasure_bodies(inner)
             }
-            ast::Decl::Prop(_)
-            | ast::Decl::Machine(_) => true,
+            ast::Decl::Prop(_) => true,
             ast::Decl::ValueSig { modifier: Some(m), .. }
             | ast::Decl::Equation { modifier: Some(m), .. } => {
                 matches!(m.text.as_str(), "proof" | "spec" | "total")
@@ -45135,8 +44722,8 @@ fn check_program_multi_full_prepared_core(
                 .map_err(|e| in_named_module(&c.module_files, &mname, e))?;
         }
         c.expand_pending_type_aliases(false)?;
-        // Step 5: Collect values, equations, foreigns, statics, prims,
-        // pending instances, and machines in `post_surface_order`.
+        // Step 5: Collect values, equations, foreigns, statics, prims
+        // and pending instances in `post_surface_order`.
         let mut opt_states: Vec<Option<CollectedModuleState<'_>>> =
             states.into_iter().map(Some).collect();
         for &idx in &post_surface_order {
@@ -45285,8 +44872,6 @@ fn check_program_multi_full_prepared_core(
             data_imports: Vec::new(),
             safety: SafetyReport::default(),
             temporal: Vec::new(),
-            machines: Vec::new(),
-            machine_trace_result: None,
             meta_tests: Vec::new(),
             meta_diagnostics: Vec::new(),
             meta_tables: HashMap::new(),
@@ -45537,7 +45122,7 @@ fn check_program_multi_full_prepared_core(
     c.check_laws_on_worker()?;
     trace_checker_phase(phase_trace, "prepare", "laws.end", None);
     log_phase_mem("laws.end");
-    c.check_machines_and_refines_mode(!scx.machine_inspect_only, scx.machine_trace_query.as_ref())?;
+    c.refuse_unclaimed_recurrences()?;
     c.check_deallocators()?;
     if c.step3_demand.any_core() {
         let mut span_map = c.core_fn_spans.borrow_mut();
@@ -45565,20 +45150,6 @@ fn check_program_multi_full_prepared_core(
     report.literal_folds = std::mem::take(&mut c.literal_folds);
     report.data_imports = std::mem::take(&mut c.data_imports);
     report.temporal = std::mem::take(&mut c.temporal_rows);
-    report.machines = std::mem::take(&mut c.machine_reports);
-    // The interface consumer has just explored the same declaration.
-    // A capped graph must not acquire a complete receipt, even when
-    // none of its predicates happen to distinguish the two searches.
-    for machine in &report.machines {
-        if let Some(iface) = scx.imported.get(&machine.module) {
-            let id = format!("{}.{}", machine.module, machine.name);
-            if !iface.sealed.iter().any(|fact| fact.kind == "machine" && fact.name == id
-                && fact.sealed == !machine.capped) {
-                return Err(Error::plain(format!("{id}: machine exploration disagrees with package receipt")));
-            }
-        }
-    }
-    report.machine_trace_result = c.machine_trace_result.take();
     if modules.is_empty() {
         return Err(Error::plain("no modules to check"));
     }
@@ -45939,9 +45510,6 @@ fn check_program_multi_full_prepared_core(
             }
             iface.seal_items(|symbol, kind| {
                 let Some(name) = symbol.strip_prefix(module).and_then(|s| s.strip_prefix('.')) else { return false };
-                if kind == "machine" {
-                    return report.machines.iter().any(|m| m.module == module && m.name == name && !m.capped);
-                }
                 let key = (module.to_string(), name.to_string());
                 !c.assumed_proofs.contains(&key)
                     && (!matches!(kind, "proof" | "corec proof") || c.checked_proofs.contains(&key))
@@ -46322,10 +45890,6 @@ pub struct StagingCx {
     /// (modules specification section 11 delegates introspection to a
     /// tool run over the subprocess capability; decision D65).
     pub schema_tool: Option<String>,
-    /// Non-aborting state-machine inspection mode (used by `cinch model`, REPL, and LSP).
-    pub machine_inspect_only: bool,
-    /// Optional predicate trace query `(machine_name, pred_term)` for `cinch model trace --where`.
-    pub machine_trace_query: Option<(String, ast::Term)>,
     /// Root package manifest capability grants (`"meta_plugins"`).
     pub meta_plugins: Vec<crate::pkg::MetaPluginGrant>,
     /// Root package name (empty for single-file compilations outside a manifest).
@@ -46372,8 +45936,6 @@ impl Default for StagingCx {
             workdir: std::path::PathBuf::new(),
             entry_modules: Vec::new(),
             schema_tool: None,
-            machine_inspect_only: false,
-            machine_trace_query: None,
             meta_plugins: Vec::new(),
             root_package: String::new(),
             module_owners: HashMap::new(),
@@ -46448,10 +46010,6 @@ pub struct StageReport {
     /// each contract's kind, formula, verification result and stated
     /// assumptions.
     pub temporal: Vec<TemporalRow>,
-    /// Explored state-machine reports for CLI, REPL, and LSP debugging.
-    pub machines: Vec<MachineReport>,
-    /// Optional predicate trace result for `cinch model trace --where`.
-    pub machine_trace_result: Option<(usize, String)>,
     /// Inline `meta test` results executed during checking (when requested).
     pub meta_tests: Vec<MetaTestResult>,
     /// Diagnostics emitted via `compiler/Diagnostic`.
@@ -46654,8 +46212,6 @@ impl Checker {
             data_imports: Vec::new(),
             safety: SafetyReport::default(),
             temporal: Vec::new(),
-            machines: Vec::new(),
-            machine_trace_result: None,
             meta_tests: Vec::new(),
             meta_diagnostics: Vec::new(),
             meta_tables: HashMap::new(),
@@ -49625,7 +49181,7 @@ impl Checker {
             if !imported || def.methods.iter().all(|m| self.fns.iter().any(|f| f.id == *m)) {
                 return Ok(());
             }
-            // A machine or a later generator can first evaluate this
+            // A later generator can first evaluate this
             // dictionary after the ordinary header pass consumed it.
             self.meta_state.source_decls_snap.iter().find(|(owner, _)| owner == module)
                 .and_then(|(_, decls)| decls.iter().find_map(|(_, decl)| match decl {
@@ -56871,7 +56427,6 @@ impl Checker {
                         ast::Decl::Static(_) => ("static", false),
                         ast::Decl::Fixity(_) => ("fixity", false),
                         ast::Decl::Effect(_) => ("effect", false),
-                        ast::Decl::Machine(_) => ("machine", false),
                         ast::Decl::Module(_) => ("module", false),
                         ast::Decl::Attributed { .. } => ("attributed", false),
                     };
@@ -59817,10 +59372,6 @@ impl Checker {
         let lemmas_tid = engine.registry.id_of("meta/lemmas");
         let proofs_tid = engine.registry.id_of("meta/proofs");
         let assumptions_tid = engine.registry.id_of("meta/assumptions");
-        let machines_tid = engine.registry.id_of("meta/machines");
-        let m_actions_tid = engine.registry.id_of("meta/machine-actions");
-        let m_contracts_tid = engine.registry.id_of("meta/machine-contracts");
-        let refines_tid = engine.registry.id_of("meta/refinements");
         let deps_tid = engine.registry.id_of("meta/deps");
         let cstats_tid = engine.registry.id_of("meta/compile-stats");
 
@@ -61393,130 +60944,6 @@ impl Checker {
                     );
                 }
             }
-            for mr in &self.machine_reports {
-                if mr.capped {
-                    engine.insert_fact(
-                        tid,
-                        &[
-                            MetaValue::Symbol(crate::meta_tables::qualified_meta_symbol(&mr.module, &mr.name)),
-                            MetaValue::Symbol("CappedModel".into()),
-                            MetaValue::String(format!(
-                                "machine exploration capped at {} states (explored {})",
-                                mr.max_states,
-                                mr.states.len()
-                            )),
-                            MetaValue::Span(mr.span.line(), mr.span.col()),
-                        ],
-                    );
-                }
-            }
-        }
-
-        // `meta/machines`, `meta/machine-actions`, `meta/machine-contracts`, `meta/refinements`
-        for mr in &self.machine_reports {
-            let mr_sym = format!("{}.{}", mr.module, mr.name);
-            let sp = MetaValue::Span(mr.span.line(), mr.span.col());
-            if let Some(tid) = machines_tid {
-                engine.insert_fact(
-                    tid,
-                    &[
-                        MetaValue::global_symbol(&mr_sym),
-                        MetaValue::global_symbol(&mr.state_type),
-                        MetaValue::global_symbol(&format!("{mr_sym}.init")),
-                        MetaValue::Nat(mr.states.len() as u128),
-                        MetaValue::Nat(mr.edge_count() as u128),
-                        MetaValue::Bool(mr.capped),
-                        MetaValue::Bool(!mr.symmetry_types.is_empty()),
-                        sp.clone(),
-                    ],
-                );
-            }
-            if let Some(tid) = m_actions_tid {
-                for act in &mr.actions {
-                    let fairness = if act.strong_fair || act.strong_fair_each {
-                        "Strong"
-                    } else if act.fair || act.fair_each {
-                        "Weak"
-                    } else {
-                        "Unfair"
-                    };
-                    let kernel_sym = if act.fn_id.is_empty() {
-                        format!("{mr_sym}.{}", act.name)
-                    } else {
-                        act.fn_id.clone()
-                    };
-                    let reads: Vec<MetaValue> = act
-                        .read_fields
-                        .iter()
-                        .cloned()
-                        .map(MetaValue::String)
-                        .collect();
-                    let writes: Vec<MetaValue> = act
-                        .write_fields
-                        .iter()
-                        .cloned()
-                        .map(MetaValue::String)
-                        .collect();
-                    engine.insert_fact(
-                        tid,
-                        &[
-                            MetaValue::global_symbol(&mr_sym),
-                            MetaValue::String(act.name.clone()),
-                            MetaValue::global_symbol(&kernel_sym),
-                            MetaValue::List(reads),
-                            MetaValue::List(writes),
-                            MetaValue::Symbol(fairness.into()),
-                        ],
-                    );
-                }
-            }
-            if let Some(tid) = m_contracts_tid {
-                for mc in &mr.contracts {
-                    engine.insert_fact(
-                        tid,
-                        &[
-                            MetaValue::global_symbol(&mr_sym),
-                            MetaValue::String(mc.name.clone()),
-                            MetaValue::Symbol(mc.kind.clone()),
-                            MetaValue::Bool(mc.passed),
-                            MetaValue::Option(None),
-                            MetaValue::Span(mc.span.line(), mc.span.col()),
-                        ],
-                    );
-                }
-            }
-            if let Some(tid) = refines_tid {
-                for r in &mr.refinements {
-                    engine.insert_fact(
-                        tid,
-                        &[
-                            MetaValue::global_symbol(&mr_sym),
-                            MetaValue::global_symbol(&r.abstract_target),
-                            MetaValue::global_symbol(&format!("{mr_sym}.view")),
-                            MetaValue::Bool(r.passed),
-                            MetaValue::Span(r.span.line(), r.span.col()),
-                        ],
-                    );
-                }
-            }
-        }
-
-        // Demand-gated `meta/machine-states` and `meta/machine-transitions` (CSR u32 layout)
-        if self.step3_demand.any_machine_graph() {
-            let (m_state_rows, m_trans_rows) = crate::core_facts::extract_machine_graph_rows(
-                &self.machine_reports,
-                &self.step3_demand,
-            );
-            if let Some(tid) = engine.registry.id_of("meta/machine-states") {
-                for row in m_state_rows {
-                    engine.insert_fact(tid, &row);
-                }
-            }
-            if let Some(tid) = engine.registry.id_of("meta/machine-transitions") {
-                for row in m_trans_rows {
-                    engine.insert_fact(tid, &row);
-                }
-            }
         }
 
         // Demand-gated `meta/elab-info` (`InfoTree` records, 0 bytes unless `elab_info_enabled`)
@@ -62211,7 +61638,6 @@ impl Checker {
             };
 
             let mut target_eqs: Vec<(usize, usize)> = Vec::new();
-            let mut machine_action_names: Vec<(usize, String)> = Vec::new();
             for (mi, m) in restored_modules.iter().enumerate() {
                 if want_mod.is_some_and(|wm| wm != m.name.text) {
                     continue;
@@ -62221,24 +61647,7 @@ impl Checker {
                         ast::Decl::Equation { eq, .. } if eq.name.text == want_short => {
                             target_eqs.push((mi, di));
                         }
-                        ast::Decl::Machine(md) if md.name.text == want_short => {
-                            for act in &md.actions {
-                                machine_action_names.push((mi, act.text.clone()));
-                            }
-                        }
                         _ => {}
-                    }
-                }
-            }
-            if target_eqs.is_empty() && !machine_action_names.is_empty() {
-                for (mi, aname) in &machine_action_names {
-                    let m = &restored_modules[*mi];
-                    for (di, d) in m.decls.iter().enumerate() {
-                        if let ast::Decl::Equation { eq, .. } = unwrap_decl(d) {
-                            if eq.name.text == *aname {
-                                target_eqs.push((*mi, di));
-                            }
-                        }
                     }
                 }
             }
@@ -66657,8 +66066,8 @@ mod m1_3b_unit_tests {
     }
 
     #[test]
-    fn m1_3b_all_18_step3_lightweight_tables_populated() {
-        let src = crate::cinch_corpus::source("src_check_decls", "m1_3b_all_18_step3_lightweight_tables_populated");
+    fn m1_3b_step3_lightweight_tables_populated() {
+        let src = crate::cinch_corpus::source("src_check_decls", "m1_3b_step3_lightweight_tables_populated");
         let (_prog, report, _diags) = check_d03_m13b(&[("Main", src)], StagingCx::default())
             .expect("Step 3 feature program must check");
 
@@ -66674,8 +66083,6 @@ mod m1_3b_unit_tests {
             "meta/lemmas",
             "meta/proofs",
             "meta/assumptions",
-            "meta/machines",
-            "meta/machine-actions",
             "meta/deps",
             "meta/compile-stats",
             "meta/rule-stats",
@@ -66688,65 +66095,6 @@ mod m1_3b_unit_tests {
                 "expected non-empty Step 3 table `{req_table}`"
             );
         }
-
-        // Verify `meta/machine-contracts` and `meta/refinements` Step 3 population directly on `Checker::populate_meta_step3_tables`.
-        let mut c = Checker::new();
-        c.machine_reports.push(MachineReport {
-            module: "Main".into(),
-            name: "Counter".into(),
-            span: ast::Span::new(1, 1),
-            state_type: "Int".into(),
-            max_states: 16,
-            capped: false,
-            states: vec!["0".into()],
-            edges: vec![vec![]],
-            edge_diffs: vec![vec![]],
-            parent: vec![None],
-            diameter: 0,
-            deadlocks: vec![],
-            actions: vec![MachineActionReport {
-                name: "step-state".into(),
-                fn_id: "Main.step-state".into(),
-                read_fields: vec![],
-                write_fields: vec![],
-                result_kind: "State".into(),
-                param_domains: vec![],
-                fair: false,
-                strong_fair: false,
-                fair_each: false,
-                strong_fair_each: false,
-            }],
-            fair: vec![],
-            strong_fair: vec![],
-            fair_each: vec![],
-            strong_fair_each: vec![],
-            symmetry_types: vec![],
-            symmetry_merged: 0,
-            por_independent_pairs: vec![],
-            contracts: vec![MachineContractReport {
-                name: "inv_nonneg".into(),
-                kind: "Always".into(),
-                formula: "s >= 0".into(),
-                assumptions: vec![],
-                passed: true,
-                detail: "ok".into(),
-                span: ast::Span::new(1, 1),
-            }],
-            refinements: vec![MachineRefinesReport {
-                concrete: "Counter".into(),
-                abstract_target: "SpecCounter".into(),
-                has_measure: false,
-                passed: true,
-                detail: "ok".into(),
-                span: ast::Span::new(1, 1),
-            }],
-        });
-        let reg = crate::meta_tables::TableRegistry::with_builtins();
-        let mut engine = crate::meta_eval::MetaEngine::new(&reg, crate::meta_eval::MetaLimits::default());
-        c.populate_meta_step3_tables(&mut engine, &[]);
-        let (snap, _) = crate::meta_driver::snapshot_all_tables(&engine);
-        assert_eq!(snap.get("meta/machine-contracts").map(Vec::len), Some(1));
-        assert_eq!(snap.get("meta/refinements").map(Vec::len), Some(1));
     }
 
     #[test]

@@ -233,7 +233,6 @@ pub fn compute_epoch_key(
         let _ = writeln!(w, "prim_verify:{:?}", opts.prim_verify);
         let _ = writeln!(w, "jpl:{}", opts.jpl);
         let _ = writeln!(w, "deny_todo:{}", opts.deny_todo);
-        let _ = writeln!(w, "model_fail_on_capped:{}", opts.model_fail_on_capped);
         let _ = writeln!(w, "replay_only:{}", opts.replay_only);
         let _ = writeln!(w, "target_cpu_native:{}", opts.target_cpu_native);
         let _ = writeln!(w, "no_runtime_dispatch:{}", opts.no_runtime_dispatch);
@@ -244,7 +243,6 @@ pub fn compute_epoch_key(
             "CINCH_RECLAIM",
             "CINCH_RC_DEBUG",
             "CINCH_PRIM_VERIFY",
-            "CINCH_MODEL_FAIL_ON_CAPPED",
             "CINCH_STACK_WIDEN",
             "CINCH_BASE",
             "CINCH_STDLIB",

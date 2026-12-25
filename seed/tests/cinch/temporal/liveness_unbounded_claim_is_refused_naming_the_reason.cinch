@@ -1,7 +1,0 @@
-{{_n_LOOP}}
-  contract liveness reachesZero for countdown where
-    eventually = (copyOut m < 5)
-    assume = "scheduler-fair"
-
-  main: Int
-  main = 0

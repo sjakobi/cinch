@@ -4714,8 +4714,7 @@ fn write_artifacts<'a>(
     // The verified temporal contracts (core specification section 10):
     // per contract, the definition it names, the kind and formula, the
     // verification result (which argument discharged it), and the stated
-    // assumptions (a liveness claim relies on the runtime policies it
-    // names). Definition names, never paths.
+    // assumptions. Definition names, never paths.
     let temporal = J::obj([(
         "contracts",
         J::arr(&report.temporal, |t| {
@@ -5270,8 +5269,6 @@ fn load_project_sources_for(
         workdir: dir,
         entry_modules: project.entry_modules.clone(),
         schema_tool: std::env::var("CINCH_SCHEMA_TOOL").ok(),
-        machine_inspect_only: false,
-        machine_trace_query: None,
         meta_plugins,
         root_package: root_package.clone(),
         module_owners: project.owner.clone(),
@@ -5457,8 +5454,6 @@ pub fn run_meta_tests_for_file(
         workdir: dir,
         entry_modules: project.entry_modules.clone(),
         schema_tool: std::env::var("CINCH_SCHEMA_TOOL").ok(),
-        machine_inspect_only: false,
-        machine_trace_query: None,
         meta_plugins,
         root_package,
         module_owners: project.owner.clone(),
@@ -6703,15 +6698,6 @@ pub(crate) fn scratch_dir(tag: &str) -> Result<std::path::PathBuf> {
     }
 }
 
-/// The flags a compile takes that are neither a mode nor a profile.
-/// Whether `CINCH_MODEL_FAIL_ON_CAPPED` is set to a truthy value (`1`/`true`/`yes`).
-pub fn env_model_fail_on_capped() -> bool {
-    matches!(
-        std::env::var("CINCH_MODEL_FAIL_ON_CAPPED").ok().as_deref(),
-        Some("1" | "true" | "TRUE" | "yes" | "YES")
-    )
-}
-
 /// Diagnostic output format selected via `--format text|sarif`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum OutputFormat {
@@ -6731,6 +6717,7 @@ pub enum DependencyChecking {
     Interface,
 }
 
+/// The flags a compile takes that are neither a mode nor a profile.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct DriverOptions {
     /// Build a native shared library with load-time layout registration.
@@ -6901,9 +6888,6 @@ pub struct DriverOptions {
     pub jpl: bool,
     /// `--deny-todo`: hard-reject unfinished `by todo` / `Proof.todo` proof holes.
     pub deny_todo: bool,
-    /// `--model-fail-on-capped` (`CINCH_MODEL_FAIL_ON_CAPPED=1`): fail checking
-    /// if any `machine` state-space exploration hits its `max_states` cap.
-    pub model_fail_on_capped: bool,
     /// `--target-cpu=native`: probe live host CPU ISA features into the target
     /// profile (statically specialized, zero runtime dispatch).
     pub target_cpu_native: bool,
@@ -6950,12 +6934,6 @@ impl DriverOptions {
 
     pub fn array_report(&self) -> bool {
         self.array_report || std::env::var_os("CINCH_ARRAY_REPORT").is_some()
-    }
-
-    /// Whether `cinch check` / `cinch model inspect` fails if any `machine`
-    /// hits `max_states` (`--model-fail-on-capped` or `CINCH_MODEL_FAIL_ON_CAPPED=1`).
-    pub fn model_fail_on_capped(&self) -> bool {
-        self.model_fail_on_capped || env_model_fail_on_capped()
     }
 
     pub fn resolved_array_target(&self) -> crate::array_ir::ArrayTarget {
@@ -9019,8 +8997,6 @@ fn driver_with_profile_opts_impl(
         workdir: dir.clone(),
         entry_modules: project.entry_modules.clone(),
         schema_tool: std::env::var("CINCH_SCHEMA_TOOL").ok(),
-        machine_inspect_only: false,
-        machine_trace_query: None,
         meta_plugins,
         root_package,
         module_owners: project.owner.clone(),
@@ -9281,20 +9257,6 @@ fn driver_with_profile_opts_impl(
     if !report.meta_artifacts.is_empty() {
         for art in &report.meta_artifacts {
             crate::pkg::write_confined_artifact(&workdir, &art.rel_path, art.content.as_bytes())?;
-        }
-    }
-    if opts.model_fail_on_capped() {
-        if let Some(m) = report.machines.iter().find(|m| m.capped) {
-            return Err(Error::at(
-                m.span,
-                format!(
-                    "machine `{}.{}` hit state exploration cap (`max_states = {}`, explored {} states); raise `max_states` or remove `--model-fail-on-capped`",
-                    m.module,
-                    m.name,
-                    m.max_states,
-                    m.states.len()
-                ),
-            ));
         }
     }
     trace_driver_phase(phase_trace, "check.end");

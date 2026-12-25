@@ -1,7 +1,0 @@
-
-import engine/reactor/linux
-import engine/reactor/spec
-
-main: Int
-main =
-  if rbuf-invariants rbuf-init && eq-u16 (ioring-cqe-buffer-id 0x00070001) 7 then 0 else 1

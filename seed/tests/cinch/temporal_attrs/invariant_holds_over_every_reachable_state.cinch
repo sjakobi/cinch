@@ -1,7 +1,0 @@
-{{_n_WALK}}
-  #[invariant(CounterM)]
-  reachable: Counter -> Bool
-  reachable _ = True
-
-  main: Int
-  main = 0

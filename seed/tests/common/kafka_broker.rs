@@ -91,8 +91,6 @@ fn load_package(directory: &Path, visited: &mut HashSet<PathBuf>, sources: &mut 
             Some(name) => name,
             None => relative.strip_suffix(".cinch").ok_or_else(|| format!("module path {relative} is not a .cinch source"))?,
         };
-        // Formal entry modules have their own proof tests, never runtime imports.
-        if matches!(name, "kafka/client/spec" | "kafka/streams/spec" | "kafka/streams/assignor-spec") { continue; }
         let path = directory.join(relative);
         let source = std::fs::read_to_string(&path).map_err(|error| format!("read {}: {error}", path.display()))?;
         if sources.insert(format!("{name}.cinch"), source).is_some() {

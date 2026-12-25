@@ -668,13 +668,9 @@ impl Encoder<'_> {
             let mut inner = decl;
             let mut attributes_supported = true;
             while let Decl::Attributed { attrs, inner: next } = inner {
-                // Temporal annotations are preserved by the attributed
-                // header. Their ordinary predicate bodies are also needed
-                // for exploration and the machine's contract commitment.
                 attributes_supported &= attrs.iter().all(|a| a.path.len() == 1 && match a.path[0].text.as_str() {
                     "mutator" => a.args.is_none(),
-                    "invariant" | "deadlock-free" | "stable" | "liveness" | "recurrence"
-                    | "refines" | "measure" | "diverges" | "decreases" | "inline"
+                    "recurrence" | "diverges" | "decreases" | "inline"
                     | "noinline" | "no-alloc" | "no-panic" | "no-escape" | "fip"
                     | "cold" | "hot" | "allow" | "deprecated" | "must-use" | "unroll"
                     | "simp" | "simplify" | "rewrite" | "total" | "test" | "safe"
@@ -687,7 +683,7 @@ impl Encoder<'_> {
             let emitted: R<Option<J>> = (|| Ok(match inner {
                 Decl::ValueSig { name, .. } if transparent.contains(name.text.as_str()) => None,
                 Decl::Equation { eq, .. } if transparent.contains(eq.name.text.as_str()) => None,
-                Decl::Prop(_) | Decl::Meta(_) | Decl::Foreign(_) | Decl::Machine(_) => None,
+                Decl::Prop(_) | Decl::Meta(_) | Decl::Foreign(_) => None,
                 Decl::ValueSig { modifier: None, .. } | Decl::Data(_) | Decl::Codata(_) if attributes_supported => None,
                 Decl::Equation { eq, modifier: None } if attributes_supported => {
                     if let Some(clauses) = functions.remove(eq.name.text.as_str()) {
@@ -824,7 +820,6 @@ fn header_label(home: &str, decl: &Decl) -> String {
         Decl::OpaqueType(_) => "opaque type",
         Decl::Fixity(_) => "fixity",
         Decl::Effect(_) => "effect",
-        Decl::Machine(_) => "machine",
         Decl::Attributed { .. } => "attributed",
     };
     match declaration_member(inner) {
@@ -1412,7 +1407,6 @@ pub(crate) fn logical_statements(table: &J, mut visit: impl FnMut(String, &str, 
         match parts(inner)? {
             ("DSig", [def, J::Str(kind), _]) if matches!(kind.as_str(), "proof" | "corec proof" | "spec" | "corec") =>
                 visit(raw(text(def)?)?, kind, row),
-            ("DMachine", [def, ..]) => visit(raw(text(def)?)?, "machine", row),
             ("DPrim", [def, ..]) => {
                 let mut contract = row.clone();
                 project_primitive(&mut contract);

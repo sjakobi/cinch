@@ -1,6 +1,0 @@
-{{_n_base}}
-  contract safety staysPowered for Worker where
-    always = (\s -> s.powered)
-
-  main: Int
-  main = 0

@@ -1,29 +1,14 @@
 module Main
   import meta/compiler (test)
-  data Option a | None | Some a
-  data State = { guarded: Bool, bad: Bool }
+  -- Whether the state is still good after a step.
+  apply-kernel: Bool -> Bool
+  apply-kernel guarded = if guarded then True else False
 
-  not-b: Bool -> Bool
-  not-b b = if b then False else True
+  notBad: Bool -> Bool
+  notBad good = good
 
-  apply-kernel: State -> State
-  apply-kernel s =
-    if s.guarded
-    then State { guarded = True, bad = False }
-    else State { guarded = True, bad = True }
-
-  step: State -> Option State
-  step s = Some (apply-kernel s)
-
-  machine SafeM
-    state = State
-    init = State { guarded = True, bad = False }
-    max_states = 16
-    actions = [step]
-
-  #[invariant(SafeM)]
-  notBad: State -> Bool
-  notBad s = not-b s.bad
+  proof kernel-keeps-good: notBad (apply-kernel True) == True
+  kernel-keeps-good = by bv_decide
 
   meta rule emit-guard-test = do
     f <- meta/functions { name = "apply-kernel" }

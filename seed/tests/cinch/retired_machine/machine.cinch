@@ -1,0 +1,11 @@
+-- expect: refuse "`machine` is retired: explore the step function in a test, see `effect/test/explore`"
+advance: Nat -> Nat
+advance n = if n < 3 then n + 1 else 0
+
+machine Counter
+  state = Nat
+  init = 0
+  actions = [advance]
+
+main: Int
+main = 0

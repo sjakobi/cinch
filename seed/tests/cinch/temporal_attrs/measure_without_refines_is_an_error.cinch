@@ -1,7 +1,0 @@
-{{_n_WALK}}
-  #[measure(rank)]
-  dangling: Counter -> Nat
-  dangling _ = 0
-
-  main: Int
-  main = 0

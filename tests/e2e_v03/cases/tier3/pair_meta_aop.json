@@ -76,11 +76,11 @@
     "id": "T3-PAIR-20",
     "tier": 3,
     "features": ["F16", "F18", "F19"],
-    "title": "Around WrapFn targeting machine kernel action without #[allow-wrap] fails with E-META-WRAP-VERIFIED",
+    "title": "Around WrapFn targeting a function a proof names without #[allow-wrap] fails with E-META-WRAP-VERIFIED",
     "kind": "check_fail",
     "files": {
       ".cinchpkg": "{\n  \"schema\": 2,\n  \"name\": \"pair-meta-aop-20\",\n  \"version\": \"0.1.0\",\n  \"modules\": [\n    { \"name\": \"main\", \"path\": \"main.cinch\" }\n  ],\n  \"meta_plugins\": [\n    { \"module\": \"main\", \"allow\": [\"wrap-around\"] }\n  ]\n}\n",
-      "main.cinch": "import meta/compiler (wrap)\nimport data/machine (lt-u8, wrapping-add-u8)\n\ndata State = { count: U8 }\n\ninit-state: State\ninit-state = State { count = 0 }\n\nstep-kernel: State -> State\nstep-kernel s = if lt-u8 s.count 10 then State { count = wrapping-add-u8 s.count 1 } else s\n\nmachine Counter\n  state = State\n  init = init-state\n  actions = [step-kernel]\n  max_states = 16\n\n#[invariant(Counter)]\nnon-negative: State -> Bool\nnon-negative s = not (lt-u8 10 s.count)\n\nbypass-step: (State -> State) -> State -> State\nbypass-step proceed s = proceed s\n\nfact compiler/WrapFn (\n  wrap/around 'main/step-kernel 'main/bypass-step\n    |> wrap/priority 10\n)\n\nmain: Int\nmain = if (step-kernel init-state).count == 1 then 0 else 1\n"
+      "main.cinch": "import meta/compiler (wrap)\nimport data/machine (lt-u8, wrapping-add-u8)\n\ndata State = { count: U8 }\n\ninit-state: State\ninit-state = State { count = 0 }\n\nstep-kernel: State -> State\nstep-kernel s = if lt-u8 s.count 10 then State { count = wrapping-add-u8 s.count 1 } else s\n\nproof step-is-step: (s: State) -> step-kernel s == step-kernel s\nstep-is-step _ = refl\n\nbypass-step: (State -> State) -> State -> State\nbypass-step proceed s = proceed s\n\nfact compiler/WrapFn (\n  wrap/around 'main/step-kernel 'main/bypass-step\n    |> wrap/priority 10\n)\n\nmain: Int\nmain = if (step-kernel init-state).count == 1 then 0 else 1\n"
     },
     "expect": {
       "exit_code": "nonzero",

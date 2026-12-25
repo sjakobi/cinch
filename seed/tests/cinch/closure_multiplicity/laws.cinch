@@ -1,4 +1,5 @@
-import data/option
+import data/list (all, concat-map, map)
+import data/option (None, Option, Some)
 import cinch/type/syntax (ArrowUsage, UsageZero, UsageOne, UsageAffine, UsageMany)
 import cinch/typing/mult (join-runtime-usage, usage-at-least-as-strict)
 import cinch/typing/context (use-count-choice, use-count-sequence, use-count-fits)
@@ -14,12 +15,12 @@ capture usage s =
       reuse-ok = case usage of UsageOne -> False; UsageAffine -> False; _ -> s.reuse-ok
   in Captures { held = held, drop-ok = drop-ok, reuse-ok = reuse-ok }
 
-machine ClosureCaptures
-  state = Captures
-  init = Captures { held = UsageMany, drop-ok = True, reuse-ok = True }
-  actions = [capture]
+-- Every state within three captures of `s`, which reaches all of them.
+captured: Nat -> Captures -> List Captures
+captured n s =
+  if n == 0 then [s]
+  else Cons s (concat-map (\usage -> captured (n - 1) (capture usage s)) [UsageZero, UsageOne, UsageAffine, UsageMany])
 
-#[invariant(ClosureCaptures)]
 capture-sound: Captures -> Bool
 capture-sound s =
   let held = s.held
@@ -72,18 +73,12 @@ observe sample =
 
 data Paths = { left: Observation, right: Observation }
 
-left-path: Sample -> Paths -> Paths
-left-path a s = Paths { ..s, left = observe a }
+samples: List Sample
+samples = [Unused, Single, Double, Optional, ZeroOrTwo, OneOrTwo, Escaping]
 
-right-path: Sample -> Paths -> Paths
-right-path b s = Paths { ..s, right = observe b }
+paths: List Paths
+paths = concat-map (\a -> map (\b -> Paths { left = observe a, right = observe b }) samples) samples
 
-machine ClosurePaths
-  state = Paths
-  init = Paths { left = observe Unused, right = observe Unused }
-  actions = [left-path, right-path]
-
-#[invariant(ClosurePaths)]
 branch-sound: Paths -> Bool
 branch-sound s =
   let left = s.left
@@ -94,7 +89,6 @@ branch-sound s =
 
 -- Both sides of a sequence run. One side must never call the
 -- callback and the other must meet the specified bound.
-#[invariant(ClosurePaths)]
 sequence-sound: Paths -> Bool
 sequence-sound s =
   let left = s.left
@@ -104,6 +98,27 @@ sequence-sound s =
       affine = (left.unused && right.affine) || (left.affine && right.unused)
   in (use-count-fits UsageOne result == linear)
      && (use-count-fits UsageAffine result == affine)
+
+laws-hold: Nat -> Bool
+laws-hold captures =
+  all capture-sound (captured captures (Captures { held = UsageMany, drop-ok = True, reuse-ok = True }))
+    && all branch-sound paths
+    && all sequence-sound paths
+
+-- Evaluated during the check, so the compiler modules need no native build.
+meta lint closure-laws = do
+  f <- meta/functions { name = "laws-hold" }
+  guard (laws-hold 3 == False)
+  insert (compiler/Diagnostic {
+    severity = 'Error,
+    code = "E-CLOSURE-LAW",
+    span = f.span,
+    message = "a closure usage law does not hold",
+    notes = [],
+    code_flow = [],
+    suggest_edit = None,
+    target = None
+  })
 
 main: Int
 main = 0

@@ -1,8 +1,0 @@
-{{_n_TWO_WALKS}}module main
-  import a
-  #[invariant(Walk)]
-  anything: a/St -> Bool
-  anything _ = True
-
-  main: Int
-  main = 0

@@ -11,7 +11,6 @@
 //! DSig def modifier? type
 //! DTransparent def ordinal modifier? equation
 //! DTransparent def digest (an ordinary helper used by a specification)
-//! DMachine def state init [action] fair strong_fair fair_each strong_fair_each [symmetry] limit? observe?
 //! DWorld def ordinal null equation
 //! DWorld method_def [equation] (empty for an inherited default)
 //! DProp def [binder] type
@@ -170,27 +169,6 @@ impl Encoder<'_> {
                 let row = node("DMeta", [J::Num(*meta_ordinal), result?]);
                 *meta_ordinal += 1;
                 row
-            }
-            Decl::Machine(m) => {
-                if !m.props.is_empty() { return Err(err("unhoisted machine properties")); }
-                self.at(m.span);
-                let def = self.named(&m.name);
-                let state = self.ty(&m.state)?;
-                let init = self.carried_term(&m.init, &[])?;
-                // Keep the visible action label for fairness, separately
-                // from the definition selected by the machine's imports.
-                let actions = m.actions.iter().map(|name| {
-                    let path = ast::ConPath { segments: vec![name.clone()] };
-                    Ok(J::Arr(vec![name.text.as_str().into(), self.reference(ast::RefKind::Value, &path)?]))
-                }).collect::<R<Vec<_>>>()?;
-                let fairness = [&m.fair, &m.strong_fair, &m.fair_each, &m.strong_fair_each]
-                    .map(|names| self.segments(names));
-                let symmetry = m.symmetry.iter().map(|p| self.reference(ast::RefKind::Type, p)).collect::<R<Vec<_>>>()?;
-                let limit = m.max_states.map_or(J::Null, |n| J::Num(n as u64));
-                let observe = match &m.observe { Some(t) => self.carried_term(t, &[])?, None => J::Null };
-                let [fair, strong, each, strong_each] = fairness;
-                node("DMachine", [def, state, init, J::Arr(actions), fair, strong, each, strong_each,
-                    J::Arr(symmetry), limit, observe])
             }
             Decl::Foreign(f) => {
                 self.at(f.span);
@@ -505,22 +483,6 @@ pub(super) fn header_syntax(value: &J, home: &str, defined: &mut Vec<(&'static s
             segments_syntax(ops)?;
         }
         ("DSig", [def, modifier, ty]) => { define("value-signature", def)?; optional_text(modifier)?; type_syntax(ty)?; }
-        ("DMachine", [def, state, init, actions, fair, strong, each, strong_each, symmetry, limit, observe]) => {
-            define("machine", def)?;
-            type_syntax(state)?;
-            super::terms::term_syntax(init)?;
-            for action in array(actions)? {
-                let [label, target] = array(action)? else { return Err(err("invalid machine action")) };
-                local(text(label)?)?;
-                raw(text(target)?)?;
-            }
-            for list in [fair, strong, each, strong_each] {
-                for name in array(list)? { local(text(name)?)?; }
-            }
-            for ty in array(symmetry)? { raw(text(ty)?)?; }
-            if !matches!(limit, J::Null | J::Num(_)) { return Err(err("invalid machine state limit")); }
-            if !matches!(observe, J::Null) { super::terms::term_syntax(observe)?; }
-        }
         ("DWorld", [def, J::Arr(clauses)]) => {
             let id = raw(text(def)?)?;
             let (instance, method) = owned(home, &id)?.split_once('.').ok_or_else(|| err("missing method owner"))?;
@@ -700,7 +662,7 @@ pub(super) fn is_header(tag: &str) -> bool {
     matches!(tag, "DModule" | "DImport" | "DExport" | "DFixity" | "DSig" | "DData" | "DRecord"
         | "DCodata" | "DTypeAlias" | "DTypeFamily" | "DTypeInstance" | "DOpaque" | "DEffect"
         | "DAttributed" | "DSignature" | "DResolve" | "DInstanceHead" | "DOpenData" | "DExtend" | "DTransparent" | "DWorld" | "DProp"
-        | "DPrim" | "DMeta" | "DForeign" | "DMachine")
+        | "DPrim" | "DMeta" | "DForeign")
 }
 
 fn deriving_syntax(value: &J) -> R<()> {
@@ -910,31 +872,6 @@ impl Decoder<'_> {
                 Decl::Equation { eq, modifier }
             }
             ("DMeta", [J::Num(_), row]) => Decl::Meta(self.meta_decl(home, row)?),
-            ("DMachine", [def, state, init, actions, fair, strong, each, strong_each, symmetry, limit, observe]) => {
-                let span = self.span()?;
-                let name = self.definition(home, def)?;
-                let state = self.ty(state)?;
-                let init = self.term(init)?;
-                let actions = array(actions)?.iter().map(|action| {
-                    let [label, target] = array(action)? else { return Err(err("invalid machine action")) };
-                    let mut name = super::types::bound_name(ast::RefKind::Value, text(target)?, self.span()?)?;
-                    name.text = text(label)?.into();
-                    Ok(name)
-                }).collect::<R<Vec<_>>>()?;
-                let fair = self.segments(fair)?;
-                let strong_fair = self.segments(strong)?;
-                let fair_each = self.segments(each)?;
-                let strong_fair_each = self.segments(strong_each)?;
-                let symmetry = array(symmetry)?.iter().map(|t| self.reference(ast::RefKind::Type, t)).collect::<R<Vec<_>>>()?;
-                let max_states = match limit {
-                    J::Null => None,
-                    J::Num(n) => Some(usize::try_from(*n).map_err(|_| err("machine state limit overflow"))?),
-                    _ => return Err(err("invalid machine state limit")),
-                };
-                let observe = match observe { J::Null => None, term => Some(self.term(term)?) };
-                Decl::Machine(ast::MachineDecl { name, state, init, actions, fair, strong_fair,
-                    fair_each, strong_fair_each, symmetry, max_states, observe, props: Vec::new(), span })
-            }
             ("DForeign", [import, abi, symbol, def, ty]) => {
                 let span = self.span()?;
                 let name = self.definition(home, def)?;

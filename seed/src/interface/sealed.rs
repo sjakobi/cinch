@@ -115,14 +115,6 @@ impl Iface {
                 return;
             }
             let sealed = checked(&id, kind);
-            if kind == "machine" {
-                // This receipt is for complete exploration, not for
-                // any individual predicate over the graph.
-                let tier = if sealed { "explored" } else { "incomplete" };
-                facts.push(SealedFact::new(id, kind, statement, sealed, tier,
-                    vec!["cinch-model-checker".to_string()], "cinch-machine-1"));
-                return;
-            }
             let tier = if sealed { "checked" } else { "assumed" };
             let mut tcb = vec!["cinch-checker".to_string()];
             if !sealed {
@@ -192,9 +184,6 @@ impl Iface {
     pub(crate) fn admit_seals(&self) -> Result<(), String> {
         let mut proofs = BTreeSet::new();
         for fact in &self.sealed {
-            if fact.kind == "machine" && fact.sealed {
-                proofs.insert((fact.name.as_str(), fact.kind.as_str()));
-            }
             if matches!(fact.kind.as_str(), "proof" | "corec proof" | "spec" | "corec") {
                 if !fact.sealed { return Err(format!("{}: proof is not sealed", fact.name)); }
                 proofs.insert((fact.name.as_str(), fact.kind.as_str()));

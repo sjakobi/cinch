@@ -1,8 +1,0 @@
-{{_n_STUTTER}}
-  #[refines(AbsM)]
-  #[measure(rank)]
-  viewFn: Conc -> Abs
-  viewFn s = view s
-
-  main: Int
-  main = 0

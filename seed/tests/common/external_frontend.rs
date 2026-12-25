@@ -602,8 +602,8 @@ fn resolve_prelude_sources(
         .collect();
     let mut queue: Vec<String> = Vec::new();
     for path in project_files {
-        // A project file is the module its path names (`store/wal/spec.cinch`
-        // is `store/wal/spec`), so a project's own copy of a library module
+        // A project file is the module its path names (`store/wal/engine.cinch`
+        // is `store/wal/engine`), so a project's own copy of a library module
         // stands in for the library's and is not bundled a second time.
         if let Ok(relative) = path.strip_prefix(dir) {
             provided.insert(relative.with_extension("").to_string_lossy().replace('\\', "/"));

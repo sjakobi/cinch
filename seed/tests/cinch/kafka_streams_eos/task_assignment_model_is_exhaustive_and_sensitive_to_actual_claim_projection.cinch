@@ -1,4 +1,0 @@
-import data/int
-import kafka/streams/assignor-spec
-main: Int
-main = 0

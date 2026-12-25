@@ -80,7 +80,7 @@ fn cli_hierarchy_help_topics_and_scoped_namespaces() {
         ("fmt", "zero-config conventional Draft 0.3 source formatter"),
         ("lint", "--update-baseline"),
         ("fix", "cinch fix qualify"),
-        ("verify", "cinch verify model"),
+        ("verify", "cinch verify codegen"),
         ("emit", "cinch emit core"),
         ("daemon", "cinch daemon start"),
         ("-C", "opt-level=0|1|2|3"),

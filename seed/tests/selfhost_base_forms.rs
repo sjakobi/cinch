@@ -1,8 +1,7 @@
 //! Forms the base library's engine, store and net modules are written in,
 //! which the self-hosted compiler has to read when it compiles those
-//! modules from source: a foreign import of no parameters, a `Fin n`
-//! action parameter read by its pattern, and a container whose region
-//! parameter no constructor mentions.
+//! modules from source: a foreign import of no parameters and a
+//! container whose region parameter no constructor mentions.
 //!
 //! Every program runs through the selected frontend.
 
@@ -23,37 +22,12 @@ fn a_foreign_import_of_no_parameters_runs() {
     assert_eq!(code, 0, "the import returned a different process each call, or none");
 }
 
-/// The model checker enumerates a `Fin 2` action parameter, and the
-/// action reads the index with `Fin i _`: both indices are tried, so the
-/// invariant that only holds while the second lamp stays dark is refused.
-#[test]
-fn a_fin_action_parameter_is_read_by_its_pattern() {
-    check_sources(case("a_fin_action_parameter_is_read_by_its_pattern"), "<test>")
-        .unwrap_or_else(|error| panic!("the machine does not step over its `Fin 2` parameter: {error}"));
-    let error = check_sources(case("a_fin_action_parameter_reaches_every_index"), "<test>")
-        .expect_err("the second index is never tried");
-    assert!(error.contains("temporal safety violation"), "the refusal names the violation: {error}");
-}
-
 /// `Deque r a` and `HashTable r k v` mention `r` in no constructor; an
 /// importer still applies them to a region.
 #[test]
 fn a_region_container_keeps_its_region_through_an_interface() {
     check_sources(case("a_region_container_keeps_its_region_through_an_interface"), "<test>")
         .unwrap_or_else(|error| panic!("the container's region parameter lost its kind: {error}"));
-}
-
-/// A step tests `nat/rem s.mask 2 == 1`: the checker divides, and reads
-/// the class method `==` where the step names it. The mask alternates
-/// between 0 and 1, so the bound holds and the claim that it stays 0 is
-/// refused.
-#[test]
-fn a_machine_step_compares_a_remainder() {
-    check_sources(case("a_machine_step_compares_a_remainder"), "<test>")
-        .unwrap_or_else(|error| panic!("the machine does not step through the comparison: {error}"));
-    let error = check_sources(case("a_machine_step_compares_a_remainder_2"), "<test>")
-        .expect_err("the odd mask is never reached");
-    assert!(error.contains("temporal safety violation"), "the refusal names the violation: {error}");
 }
 
 /// `sub-sat-u64 rem 1` under the guard `rem /= 0` is `rem - 1`: the
@@ -84,41 +58,12 @@ fn a_switch_arm_reads_an_unboxed_record_field() {
     assert_eq!(code, 0, "the skipped frame's end offset is wrong");
 }
 
-/// `#[stable(M)]` is model-checked as `<>[] P`: a latch that stays set is
-/// accepted, one that ends dropped is refused, and one that drops once
-/// before holding for good is accepted.
-#[test]
-fn a_stable_machine_property_is_checked() {
-    check_sources(case("a_stable_machine_property_is_checked"), "<test>")
-        .unwrap_or_else(|error| panic!("the latch is not accepted as stable: {error}"));
-    let error = check_sources(case("a_stable_machine_property_is_checked_2"), "<test>")
-        .expect_err("a latch that drops is not stable");
-    assert!(error.contains("temporal stability violation"), "the refusal names the violation: {error}");
-    check_sources(case("a_stable_machine_property_is_checked_3"), "<test>")
-        .unwrap_or_else(|error| panic!("a flag that drops once and then holds is stable: {error}"));
-}
-
 /// `if d /= 0 then div-u64 a d` and its `==`, `>` and `U128` forms: the
 /// branch condition on a machine word is the divisor's evidence.
 #[test]
 fn a_branch_on_a_machine_word_gives_its_fact() {
     check_sources(case("a_branch_on_a_machine_word_gives_its_fact"), "<test>")
         .unwrap_or_else(|error| panic!("the branch does not establish the divisor: {error}"));
-}
-
-/// `#[recurrence(M, fair = [...])]` on a machine states that the predicate
-/// holds again and again on every fair run: a counter that wraps to zero is
-/// accepted, one that sticks at its top is refused, and so is a `to` clause.
-#[test]
-fn a_machine_recurrence_property_is_checked() {
-    check_sources(case("a_machine_recurrence_property_is_checked"), "<test>")
-        .unwrap_or_else(|error| panic!("the wrapping counter does not recur at zero: {error}"));
-    let error = check_sources(case("a_machine_recurrence_property_is_checked_2"), "<test>")
-        .expect_err("a counter that sticks never returns to zero");
-    assert!(error.contains("fair cycle"), "the refusal shows the cycle: {error}");
-    let error = check_sources(case("a_machine_recurrence_property_is_checked_3"), "<test>")
-        .expect_err("recurrence takes no `to` clause");
-    assert!(error.contains("takes no `to` clause"), "the refusal names the clause: {error}");
 }
 
 /// `bv_decide` reads a prim whose body broadcasts one byte across the

@@ -1,8 +1,0 @@
-
-countdown: forall region. Mut region Nat -> Int -> Nat
-countdown m n =
-  if n == 0
-  then copyOut m
-  else do
-    refSet m 3
-    countdown m (n - 1)

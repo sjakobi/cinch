@@ -1,7 +1,0 @@
-{{_n_WORK}}
-  contract liveness joinsRun for work where
-    eventually = (joined)
-    assume = "scheduler-fair"
-
-  main: Int
-  main = 0

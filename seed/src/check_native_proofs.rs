@@ -654,14 +654,13 @@ impl Checker {
         ECore::Let(origin, Box::new(ECore::Unit), Box::new(core))
     }
 
-    /// Only specifications and machines in the defining package can make an
-    /// ordinary body part of the package contract. A consumer's
-    /// proof must never change the defining module's public hash.
+    /// Only specifications in the defining package can make an ordinary body
+    /// part of the package contract. A consumer's proof must never change
+    /// the defining module's public hash.
     fn specification_helpers(&self) -> HashMap<String, std::collections::BTreeSet<String>> {
         let mut helpers = HashMap::<String, std::collections::BTreeSet<String>>::new();
         let mut pending: Vec<_> = self.specification_functions.iter()
             .filter_map(|key| Some((&key.0, self.logical_refs.get(key)?)))
-            .chain(&self.machine_refs)
             .filter(|(module, _)| !self.imported_modules.contains(*module)).collect();
         while let Some((module, refs)) = pending.pop() {
             for target in refs {

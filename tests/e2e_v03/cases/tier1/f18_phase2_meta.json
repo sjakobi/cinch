@@ -97,20 +97,6 @@
       "expect": {
         "exit_code": 0
       }
-    },
-    {
-      "id": "T1-F18-07",
-      "tier": 1,
-      "features": ["F18"],
-      "title": "machine single-source-of-truth invariants wired to runtime calls and uncapped #[critical] model",
-      "kind": "check_pass",
-      "files": {
-        ".cinchpkg": "{\n  \"schema\": 2,\n  \"name\": \"f18-machine-ssot\",\n  \"version\": \"0.1.0\",\n  \"modules\": [\n    { \"path\": \"main.cinch\" }\n  ]\n}\n",
-        "main.cinch": "import data/machine (lt-u8, wrapping-add-u8)\nexport DoorState, kernel-init, kernel-inc, DoorM\n\ndata DoorState = { count: U8 }\n\nkernel-init: DoorState\nkernel-init = DoorState { count = 0 }\n\nkernel-inc: DoorState -> Option DoorState\nkernel-inc s = if lt-u8 s.count 3 then Some (DoorState { count = wrapping-add-u8 s.count 1 }) else None\n\n#[critical]\nmachine DoorM\n  state = DoorState\n  init = kernel-init\n  actions = [kernel-inc]\n  max_states = 8\n\n#[invariant(DoorM)]\ndoor-bounded: DoorState -> Bool\ndoor-bounded s = not (lt-u8 3 s.count)\n\nmain: Int\nmain =\n  let s0 = kernel-init\n  in case kernel-inc s0 of\n    Some s1 -> if s1.count == 1 then 0 else 1\n    None -> 1\n"
-      },
-      "expect": {
-        "exit_code": 0
-      }
     }
   ]
 }

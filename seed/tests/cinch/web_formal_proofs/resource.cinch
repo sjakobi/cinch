@@ -1,5 +1,4 @@
 import web/resource/kernel
-import web/resource/spec
 
 main: Int
 main = 0

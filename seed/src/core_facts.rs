@@ -1,19 +1,17 @@
 //! Demand-driven Step 3 Core IR extraction, virtual Euler-tour `DomTree`
-//! (via $O(E)$ Lengauer-Tarjan), `meta/machine-{states,transitions}`, and
-//! `meta/elab-info` (`InfoTree`) capture.
+//! (via $O(E)$ Lengauer-Tarjan), and `meta/elab-info` (`InfoTree`) capture.
 //!
-//! Zero bytes are allocated and zero extraction runs for any `meta/core-*`,
-//! `meta/machine-{states,transitions}`, or `meta/elab-info` table unless
-//! demanded by an active rule, `#[materialize]`, or LSP/CLI query.
+//! Zero bytes are allocated and zero extraction runs for any `meta/core-*`
+//! or `meta/elab-info` table unless demanded by an active rule,
+//! `#[materialize]`, or LSP/CLI query.
 
 use crate::ast::Span;
-use crate::check::MachineReport;
 use crate::core::{CPat, Core, FnDef, PrimOp};
 use crate::interface::MetaRuleExport;
 use crate::meta_eval::{CoreSlice, TwoTierInterner};
 use crate::meta_plan::CompiledRulePlan;
-use crate::meta_tables::{meta_symbol, qualified_meta_symbol, MetaValue, TableId, TableRegistry};
-use std::collections::{BTreeSet, HashMap, HashSet};
+use crate::meta_tables::{meta_symbol, MetaValue, TableId, TableRegistry};
+use std::collections::{BTreeSet, HashMap};
 
 // ============================================================================
 // 1. Step 3 Demand Gating
@@ -34,8 +32,6 @@ pub struct Step3Demand {
     pub core_dominates: bool,
     pub core_post_dominates: bool,
     pub core_guards: bool,
-    pub machine_states: bool,
-    pub machine_transitions: bool,
     pub elab_info: bool,
     /// Reads of eager Step 3 tables depend on bodies even when no
     /// demand-driven Core analysis runs.
@@ -61,10 +57,6 @@ impl Step3Demand {
             || self.core_guards
     }
 
-    pub fn any_machine_graph(&self) -> bool {
-        self.materialize_all || self.machine_states || self.machine_transitions
-    }
-
     pub fn mark_table_name(&mut self, name: &str) {
         let stripped = name
             .strip_prefix("local/")
@@ -85,8 +77,6 @@ impl Step3Demand {
             "meta/core-dominates" => self.core_dominates = true,
             "meta/core-post-dominates" => self.core_post_dominates = true,
             "meta/core-guards" => self.core_guards = true,
-            "meta/machine-states" => self.machine_states = true,
-            "meta/machine-transitions" => self.machine_transitions = true,
             "meta/elab-info" => self.elab_info = true,
             "meta/calls" | "meta/method-calls" | "meta/resolved-instances" | "meta/effect-ops" | "meta/handler-bindings"
             | "meta/param-calls" | "meta/arg-fns" | "meta/fn-effects" | "meta/fn-allocs" => {
@@ -111,8 +101,6 @@ impl Step3Demand {
             self.core_dominates = true;
             self.core_post_dominates = true;
             self.core_guards = true;
-            self.machine_states = true;
-            self.machine_transitions = true;
             self.elab_info = true;
         }
         if self.core_dominates
@@ -190,8 +178,6 @@ impl Step3Demand {
             "meta/core-dominates" => self.core_dominates,
             "meta/core-post-dominates" => self.core_post_dominates,
             "meta/core-guards" => self.core_guards,
-            "meta/machine-states" => self.machine_states,
-            "meta/machine-transitions" => self.machine_transitions,
             "meta/elab-info" => self.elab_info,
             _ => false,
         }
@@ -1359,47 +1345,6 @@ pub fn extract_fn_core_facts(
     }
 }
 
-pub fn extract_machine_graph_rows(
-    reports: &[MachineReport],
-    demand: &Step3Demand,
-) -> (Vec<Vec<MetaValue>>, Vec<Vec<MetaValue>>) {
-    if !demand.any_machine_graph() {
-        return (Vec::new(), Vec::new());
-    }
-    let mut state_rows = Vec::new();
-    let mut trans_rows = Vec::new();
-    for mr in reports {
-        let mr_sym = qualified_meta_symbol(&mr.module, &mr.name);
-        if demand.machine_states || demand.materialize_all {
-            let deadlocks: HashSet<usize> = mr.deadlocks.iter().copied().collect();
-            for sid in 0..mr.states.len() {
-                state_rows.push(vec![
-                    MetaValue::Symbol(mr_sym.clone()),
-                    MetaValue::Nat(sid as u128),
-                    MetaValue::Bool(sid == 0),
-                    MetaValue::Bool(deadlocks.contains(&sid)),
-                ]);
-            }
-        }
-        if demand.machine_transitions || demand.materialize_all {
-            // Flat CSR order by (from_state, to_state, action_name)
-            for (from_id, out_edges) in mr.edges.iter().enumerate() {
-                let mut sorted_edges = out_edges.clone();
-                sorted_edges.sort_by(|a, b| a.1.cmp(&b.1).then_with(|| a.0.cmp(&b.0)));
-                for (action_name, to_id) in sorted_edges {
-                    trans_rows.push(vec![
-                        MetaValue::Symbol(mr_sym.clone()),
-                        MetaValue::Nat(from_id as u128),
-                        MetaValue::Nat(to_id as u128),
-                        MetaValue::String(action_name),
-                    ]);
-                }
-            }
-        }
-    }
-    (state_rows, trans_rows)
-}
-
 /// Callback interface attached to `MetaEngine` for lazy per-`fn` Step 3 Core extraction.
 pub trait CoreAnalysisProvider {
     /// Ensure demanded Core IR tables & DomTrees are populated for `fn_sym`.
@@ -1494,7 +1439,6 @@ mod tests {
             &BTreeSet::new(),
         );
         assert!(!d_empty.any_core());
-        assert!(!d_empty.any_machine_graph());
         assert!(!d_empty.elab_info);
 
         let mut demanded = BTreeSet::new();

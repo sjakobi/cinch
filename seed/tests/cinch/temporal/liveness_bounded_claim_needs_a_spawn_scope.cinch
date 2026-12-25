@@ -1,7 +1,0 @@
-{{_n_LOOP}}
-  contract liveness joinsRun for countdown where
-    eventually = (joined)
-    assume = "scheduler-fair"
-
-  main: Int
-  main = 0

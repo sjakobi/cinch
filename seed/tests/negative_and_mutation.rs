@@ -1,6 +1,6 @@
 //! End-to-end tests for:
 //!   1. Compile-time negative testing (`#[compile_fail(...)]`)
-//!   2. Automatic vacuity checking (`by bv_decide` hypotheses & `machine` contracts)
+//!   2. Automatic vacuity checking (`by bv_decide` hypotheses)
 //!   3. Rebranded `Effect.Test.Property` (`Sample`, `MutateValue`, algebraic laws)
 //!   4. Compiler-driven Core/AST mutation testing (`#[check_mutations]`,
 //!      `#[skip_mutations]`, language-level `#[mutator]` plugins, `bv_decide`
@@ -63,7 +63,7 @@ fn compile_fail_rejects_unexpected_success_wrong_category_and_invalid_category()
     let err2 = check_source(wrong_cat, "CfWrongCat")
         .expect_err("expected wrong #[compile_fail] category to fail");
     assert!(
-        err2.contains("failed in category `type` instead of `model`"),
+        err2.contains("failed in category `type` instead of `proof`"),
         "expected category mismatch diagnostic, got: {err2}"
     );
 
@@ -78,9 +78,9 @@ fn compile_fail_rejects_unexpected_success_wrong_category_and_invalid_category()
 }
 
 #[test]
-fn vacuity_checks_catch_unsatisfiable_bv_decide_and_unreachable_machine_contracts() {
+fn vacuity_checks_catch_unsatisfiable_bv_decide_hypotheses() {
     // 1. Contradictory hypotheses in `by bv_decide` -> rejected as vacuous!
-    let vacuous_bv = common::cinch_corpus::source("negative_and_mutation", "vacuity_checks_catch_unsatisfiable_bv_decide_and_unreachable_machine_contracts");
+    let vacuous_bv = common::cinch_corpus::source("negative_and_mutation", "vacuity_checks_catch_unsatisfiable_bv_decide_hypotheses");
     let err = check_source(vacuous_bv, "VacuousBv")
         .expect_err("expected contradictory bv_decide hypotheses to be rejected as vacuous");
     assert!(
@@ -89,14 +89,9 @@ fn vacuity_checks_catch_unsatisfiable_bv_decide_and_unreachable_machine_contract
     );
 
     // 2. Satisfiable hypothesis + inline #[compile_fail(proof, "vacuous")] self-test -> succeeds!
-    let valid_and_negative_vac = common::cinch_corpus::source("negative_and_mutation", "vacuity_checks_catch_unsatisfiable_bv_decide_and_unreachable_machine_contracts_2");
+    let valid_and_negative_vac = common::cinch_corpus::source("negative_and_mutation", "vacuity_checks_catch_unsatisfiable_bv_decide_hypotheses_2");
     check_source(valid_and_negative_vac, "NonVacuousBv")
         .expect("non-vacuous proof and #[compile_fail(proof, \"vacuous\")] must pass");
-
-    // 3. Machine contract with unreachable `assume` and unreachable `leads_to` antecedent!
-    let vacuous_machine = common::cinch_corpus::source("negative_and_mutation", "vacuity_checks_catch_unsatisfiable_bv_decide_and_unreachable_machine_contracts_3");
-    check_source(vacuous_machine, "VacuousMachine")
-        .expect("vacuous machine contracts should be caught by #[compile_fail(model, \"vacuous\")] while valid ones pass");
 }
 
 #[test]

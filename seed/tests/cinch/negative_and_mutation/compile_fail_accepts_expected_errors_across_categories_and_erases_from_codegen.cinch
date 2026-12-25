@@ -35,21 +35,5 @@ bad-bv-short x = by bv_decide
 bad-bare: U8 -> U8
 bad-bare x = True
 
--- 6. Model checking category (violated machine contract)
-step-inc: Nat -> Option Nat
-step-inc n = if n < 3 then Some (n + 1) else None
-
-machine TinyCounter where {
-  state = Nat;
-  init = 0;
-  actions = [step-inc];
-  max_states = 16;
-}
-
-#[compile_fail(model)]
-contract safety broken-bound for TinyCounter where {
-  always = (\s -> s < 2);
-}
-
 main: Unit -> Int
 main _ = if eq-u8 (good-add 20 22) 42 then 0 else 1

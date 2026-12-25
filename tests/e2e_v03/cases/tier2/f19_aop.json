@@ -19,11 +19,11 @@
       "id": "T2-F19-02",
       "tier": 2,
       "features": ["F19", "F18"],
-      "title": "E-META-WRAP-VERIFIED when Around targets machine kernel action without #[allow-wrap]",
+      "title": "E-META-WRAP-VERIFIED when Around targets a function a proof names without #[allow-wrap]",
       "kind": "check_fail",
       "files": {
         ".cinchpkg": "{\n  \"schema\": 2,\n  \"name\": \"f19-wrap-verified\",\n  \"version\": \"0.1.0\",\n  \"modules\": [\n    { \"path\": \"main.cinch\" }\n  ],\n  \"meta_plugins\": [\n    { \"module\": \"main\", \"allow\": [\"wrap-around\"] }\n  ]\n}\n",
-        "main.cinch": "import meta/compiler (wrap)\nimport data/machine (lt-u8, wrapping-add-u8)\n\ndata GateState = { count: U8 }\n\nstep-kernel: GateState -> Option GateState\nstep-kernel s = if lt-u8 s.count 5 then Some (GateState { count = wrapping-add-u8 s.count 1 }) else None\n\nmachine GateM\n  state = GateState\n  init = GateState { count = 0 }\n  actions = [step-kernel]\n  max_states = 8\n\n#[invariant(GateM)]\ngate-bounded: GateState -> Bool\ngate-bounded s = not (lt-u8 5 s.count)\n\nwrap-step: (GateState -> Option GateState) -> GateState -> Option GateState\nwrap-step proceed s = proceed s\n\nfact compiler/WrapFn (wrap/around 'main/step-kernel 'main/wrap-step)\n\nmain: Int\nmain = case step-kernel (GateState { count = 0 }) of\n  Some s -> if s.count == 1 then 0 else 1\n  None -> 1\n"
+        "main.cinch": "import meta/compiler (wrap)\nimport data/machine (lt-u8, wrapping-add-u8)\n\ndata GateState = { count: U8 }\n\nstep-kernel: GateState -> Option GateState\nstep-kernel s = if lt-u8 s.count 5 then Some (GateState { count = wrapping-add-u8 s.count 1 }) else None\n\nproof step-is-step: (s: GateState) -> step-kernel s == step-kernel s\nstep-is-step _ = refl\n\nwrap-step: (GateState -> Option GateState) -> GateState -> Option GateState\nwrap-step proceed s = proceed s\n\nfact compiler/WrapFn (wrap/around 'main/step-kernel 'main/wrap-step)\n\nmain: Int\nmain = case step-kernel (GateState { count = 0 }) of\n  Some s -> if s.count == 1 then 0 else 1\n  None -> 1\n"
       },
       "expect": {
         "exit_code": "nonzero",

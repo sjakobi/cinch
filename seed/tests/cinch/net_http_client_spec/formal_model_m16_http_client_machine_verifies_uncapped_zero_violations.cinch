@@ -1,5 +1,0 @@
-
-import net/http/client/spec (hc-model-init, hc-safety-ok)
-
-main: Int
-main = if hc-safety-ok hc-model-init then 0 else 1

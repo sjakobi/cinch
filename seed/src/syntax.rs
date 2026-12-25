@@ -686,12 +686,6 @@ fn walk_decl(decl: &Decl, visit: &mut impl FnMut(&Term) -> Result<()>) -> Result
             | ast::MetaDecl::Attr { .. }
             | ast::MetaDecl::FnSig { .. } => {}
         },
-        Decl::Machine(machine) => {
-            walk_term(&machine.init, visit)?;
-            if let Some(obs) = &machine.observe {
-                walk_term(obs, visit)?;
-            }
-        }
         Decl::Prim(prim) => {
             for body in &prim.bodies {
                 for when in &body.when {

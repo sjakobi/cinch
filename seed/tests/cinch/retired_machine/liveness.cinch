@@ -1,0 +1,7 @@
+-- expect: refuse "`#[liveness]` is retired with `machine`: explore the step function in a test, see `effect/test/explore`"
+#[liveness(Counter)]
+small: Nat -> Bool
+small n = n < 4
+
+main: Int
+main = 0

@@ -1,8 +1,0 @@
-{{_n_TWO_WALKS}}module main
-  import b
-  #[invariant(b/Walk)]
-  small: b/St -> Bool
-  small s = s.n < 2
-
-  main: Int
-  main = 0

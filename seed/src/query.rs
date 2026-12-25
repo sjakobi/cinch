@@ -79,7 +79,6 @@ pub enum CoreFactKind {
     CoreStoresReads,
     CoreGuards,
     ElabInfo,
-    MachineGraph,
 }
 
 /// Demanded secondary-index bucket key for `Query::MetaTableBucket`.

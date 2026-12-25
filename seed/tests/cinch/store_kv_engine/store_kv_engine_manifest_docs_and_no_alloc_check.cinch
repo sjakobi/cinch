@@ -14,7 +14,6 @@ import store/kv/engine (
   wal-log-expire)
 import store/kv/resp (cmd-get)
 import store/kv/server
-import store/kv/spec
 import store/wal/engine (Engine)
 
 #[no-alloc]
@@ -81,6 +80,4 @@ main = do
                   _dx <- xcore-pool-destroy xpool
                   _ds <- shard-destroy sh
                   _f <- engine-dma-free dma 4096
-                  if ne-u32 rc 0 then int/from-i64 (u32-to-i64 rc)
-                    else if mesh-invariants mesh-init then 0
-                    else 94
+                  int/from-i64 (u32-to-i64 rc)

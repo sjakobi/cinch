@@ -1,0 +1,24 @@
+module Main
+  -- Whether the state is still good after a step.
+  apply-kernel: Bool -> Bool
+  apply-kernel guarded = if guarded then True else False
+
+  notBad: Bool -> Bool
+  notBad good = good
+
+  proof kernel-keeps-good: notBad (apply-kernel True) == True
+  kernel-keeps-good = by bv_decide
+
+  meta rule emit-guard-test = do
+    f <- meta/functions { name = "apply-kernel" }
+    insert (compiler/Test {
+      name = "guard_check",
+      fn_symbol = f.symbol,
+      kind = 'GuardMutation,
+      tags = [],
+      timeout_ms = None,
+      span = f.span
+    })
+
+  main: Int
+  main = 0

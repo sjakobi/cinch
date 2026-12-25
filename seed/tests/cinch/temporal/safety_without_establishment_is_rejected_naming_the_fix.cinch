@@ -1,6 +1,0 @@
-{{_n_LOOP}}
-  contract safety loopInv for countdown where
-    always = (copyOut m < 5)
-
-  main: Int
-  main = 0

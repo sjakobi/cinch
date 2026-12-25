@@ -1,22 +1,17 @@
-//! Integration tests for Wave 5 `Store.Kv` (`Store.Kv.Engine`,
-//! `Store.Kv.Server`, and Formal Model M11 `KvMeshMachine` in `Store.Kv.Spec`):
+//! Integration tests for Wave 5 `Store.Kv` (`Store.Kv.Engine` and
+//! `Store.Kv.Server`):
 //!
 //!   1. Stdlib manifest registration (`packages/stdlib/package.toml`), CinchDoc
 //!      coverage, and compile-time `#[no-alloc]` hot-path verification.
-//!   2. Formal Model **M11 `KvMeshMachine`** & **`AbstractAtomicKv`** via both
-//!      `common::drive_with_profile_opts` (`model_fail_on_capped = true`) and
-//!      `cinch model inspect --json` under `CINCH_MODEL_FAIL_ON_CAPPED=1`
-//!      (`capped: false`, `0 violations`, all contracts + cross-core
-//!      linearizability refinement passing in `< 3s`).
-//!   3. Full `KvShard` SwissTable + DMA arena + `TimerWheel` + `Store.Wal` AOF
+//!   2. Full `KvShard` SwissTable + DMA arena + `TimerWheel` + `Store.Wal` AOF
 //!      tests: insert/update/delete/probe-chain/tombstone reuse, `INCR`/`DECR`
 //!      (incl. overflow & non-int rejection), active (`TimerWheel`) + passive
 //!      TTL expiration, and `Store.Wal` AOF power-loss crash recovery.
-//!   4. Multi-core pinned OS worker mesh linearizability (2 pinned cores via
+//!   3. Multi-core pinned OS worker mesh linearizability (2 pinned cores via
 //!      `Engine.Runtime` + `CoreMesh` SPSC concurrently incrementing keys on
 //!      both shards) + live macOS loopback pipelined RESP2/RESP3 client
 //!      (`-P 16` batches) verifying exact responses and `leaked=0`.
-//!   5. Steady-state 100,000 `GET`/`SET` + RESP parse/encode hot loop asserting
+//!   4. Steady-state 100,000 `GET`/`SET` + RESP parse/encode hot loop asserting
 //!      `engine-thread-alloc-count () == 0`, `engine-thread-atomic-rc-count () == 0`,
 //!      and `CINCH_RC_DEBUG=1 CINCH_LEAK_CHECK=1` (`leaked=0`).
 //!
@@ -29,15 +24,12 @@ mod common;
 use cinch::check::StageMode;
 use cinch::core::TargetProfile;
 use cinch::driver::{DriverOptions, Mode, Package};
-use cinch::json_util::{parse_json, Json};
 use std::path::PathBuf;
 use std::process::Command;
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::time::Instant;
 
 const STORE_KV_ENGINE: &str = include_str!("../../packages/stdlib/store/kv/engine.cinch");
 const STORE_KV_SERVER: &str = include_str!("../../packages/stdlib/store/kv/server.cinch");
-const STORE_KV_SPEC: &str = include_str!("../../packages/stdlib/store/kv/spec.cinch");
 const STDLIB_PKG: &str = include_str!("../../packages/stdlib/package.toml");
 
 fn fresh_dir(tag: &str) -> PathBuf {
@@ -129,7 +121,6 @@ fn store_kv_engine_manifest_docs_and_no_alloc_check() {
     for (name, path) in [
         ("store/kv/engine", "store/kv/engine.cinch"),
         ("store/kv/server", "store/kv/server.cinch"),
-        ("store/kv/spec", "store/kv/spec.cinch"),
     ] {
         let entry = pkg
             .modules
@@ -141,7 +132,6 @@ fn store_kv_engine_manifest_docs_and_no_alloc_check() {
 
     common::assert_documented("store/kv/engine", STORE_KV_ENGINE);
     common::assert_documented("store/kv/server", STORE_KV_SERVER);
-    common::assert_documented("store/kv/spec", STORE_KV_SPEC);
 
     // Compile-time #[no-alloc] audit across Store.Kv.Engine & Store.Kv.Server hot paths
     let src = common::cinch_corpus::source("store_kv_engine", "store_kv_engine_manifest_docs_and_no_alloc_check");
@@ -165,150 +155,7 @@ fn store_kv_engine_manifest_docs_and_no_alloc_check() {
 }
 
 // =========================================================================
-// 2. Formal Model M11 `KvMeshMachine` & `AbstractAtomicKv` linearizability
-// =========================================================================
-
-#[test]
-fn kv_mesh_machine_m11_formal_model_verifies_uncapped_with_zero_violations() {
-    let main_src = common::cinch_corpus::source("store_kv_engine", "kv_mesh_machine_m11_formal_model_verifies_uncapped_with_zero_violations");
-
-    let dir = common::project(
-        "kv-mesh-machine-m11-check",
-        &[
-            ("store/kv/spec.cinch", STORE_KV_SPEC),
-            ("Main.cinch", main_src),
-        ],
-    );
-
-    // 1. Strict uncapped check via driver (works across Rust seed & Stage 3).
-    let mut strict_opts = DriverOptions::default();
-    strict_opts.model_fail_on_capped = true;
-    common::drive_with_profile_opts(
-        Mode::Check,
-        StageMode::Refresh,
-        &dir,
-        "Main.cinch",
-        None,
-        &TargetProfile::native(),
-        &strict_opts,
-    )
-    .expect("M11 KvMeshMachine strict uncapped check via driver");
-
-    let manifest = std::fs::read_to_string(dir.join("build/Main.manifest.json"))
-        .expect("read build/Main.manifest.json");
-    for expected in [
-        "\"contract\":\"kvMeshSafety\"",
-        "\"contract\":\"kvMeshDeadlockFree\"",
-        "\"contract\":\"localReqCompletes\"",
-        "\"contract\":\"remoteReqCompletes\"",
-        "refines KvMeshMachine AbstractAtomicKv",
-        "0 violations",
-    ] {
-        assert!(
-            manifest.contains(expected),
-            "expected `{expected}` in manifest:\n{manifest}"
-        );
-    }
-    assert!(
-        !manifest.contains("CAPPED"),
-        "M11 KvMeshMachine must not be capped:\n{manifest}"
-    );
-
-    // 2. CLI `cinch model inspect --json` under `CINCH_MODEL_FAIL_ON_CAPPED=1` (< 3s).
-    let bin = common::stage3_cli::stage3_compiler();
-    let spec_path = dir.join("store/kv/spec.cinch");
-    let spec_str = spec_path.to_string_lossy().to_string();
-
-    let t0 = Instant::now();
-    let inspect_out = Command::new(bin)
-        .args([
-            "model",
-            "inspect",
-            &spec_str,
-            "KvMeshMachine",
-            "--json",
-            "--model-fail-on-capped",
-        ])
-        .env("CINCH_MODEL_FAIL_ON_CAPPED", "1")
-        .output()
-        .expect("run cinch model inspect KvMeshMachine --json");
-    let elapsed = t0.elapsed();
-    assert!(
-        inspect_out.status.success(),
-        "cinch model inspect KvMeshMachine failed:\nstderr:\n{}",
-        String::from_utf8_lossy(&inspect_out.stderr)
-    );
-
-    let json_text = String::from_utf8(inspect_out.stdout).expect("UTF-8 inspect JSON");
-    let parsed = parse_json(&json_text).expect("parse KvMeshMachine inspect JSON");
-    let report = match parsed.as_arr() {
-        Some(arr) => arr
-            .iter()
-            .find(|m| m.get("name").and_then(Json::as_str) == Some("KvMeshMachine"))
-            .unwrap_or_else(|| panic!("KvMeshMachine missing from inspect JSON: {json_text}")),
-        None => &parsed,
-    };
-    assert_eq!(
-        report.get("capped"),
-        Some(&Json::Bool(false)),
-        "KvMeshMachine must be uncapped: {json_text}"
-    );
-    let state_count = report
-        .get("state_count")
-        .and_then(Json::as_num)
-        .expect("state_count number") as usize;
-    let edge_count = report
-        .get("edge_count")
-        .and_then(Json::as_num)
-        .expect("edge_count number") as usize;
-    let diameter = report
-        .get("diameter")
-        .and_then(Json::as_num)
-        .expect("diameter number") as usize;
-    eprintln!(
-        "M11 KvMeshMachine verified in {:.3}s: state_count={state_count}, edge_count={edge_count}, diameter={diameter}, capped=false",
-        elapsed.as_secs_f64()
-    );
-    assert!(
-        state_count >= 100 && state_count < 65536,
-        "unexpected KvMeshMachine state_count={state_count}: {json_text}"
-    );
-    assert_eq!(
-        report
-            .get("deadlocks")
-            .and_then(Json::as_arr)
-            .map(|a| a.len()),
-        Some(0),
-        "KvMeshMachine must have 0 deadlocks: {json_text}"
-    );
-    let contracts = report
-        .get("contracts")
-        .and_then(Json::as_arr)
-        .expect("contracts array");
-    assert!(contracts.len() >= 4, "expected >= 4 contracts: {json_text}");
-    for c in contracts {
-        assert_eq!(
-            c.get("passed"),
-            Some(&Json::Bool(true)),
-            "contract failed: {c:?}"
-        );
-    }
-    let refinements = report
-        .get("refinements")
-        .and_then(Json::as_arr)
-        .expect("refinements array");
-    assert_eq!(refinements.len(), 1, "expected 1 refinement: {json_text}");
-    assert_eq!(
-        refinements[0].get("passed"),
-        Some(&Json::Bool(true)),
-        "refinement failed: {json_text}"
-    );
-
-    common::cleanup(&dir);
-}
-
-// =========================================================================
-// 3. Full KvShard tests: SwissTable probe-chain/tombstone reuse, INCR/DECR,
+// 2. Full KvShard tests: SwissTable probe-chain/tombstone reuse, INCR/DECR,
 //    EXPIRE/TTL active (TimerWheel) + passive expiry, and Store.Wal AOF recovery
 // =========================================================================
 
@@ -320,7 +167,7 @@ fn kv_shard_swisstable_tombstone_incr_ttl_and_wal_crash_recovery() {
 }
 
 // =========================================================================
-// 4. Multi-Core Pinned Worker Mesh Linearizability + Live Loopback RESP Test
+// 3. Multi-Core Pinned Worker Mesh Linearizability + Live Loopback RESP Test
 // =========================================================================
 
 #[cfg(target_os = "macos")]
@@ -366,7 +213,7 @@ int64_t kv_get_worker_closure(void) {
 }
 
 // =========================================================================
-// 5. Steady-state 100,000 GET/SET + RESP parse/encode hot loop asserting
+// 4. Steady-state 100,000 GET/SET + RESP parse/encode hot loop asserting
 //    allocs == 0, atomic_rc == 0, and CINCH_RC_DEBUG=1 CINCH_LEAK_CHECK=1
 // =========================================================================
 

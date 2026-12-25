@@ -5,9 +5,8 @@
 //!    IFDS field-sensitive taint (`AccessPath` `k=3`), `BarrierGuard` dominance suppression,
 //!    `.cpk` v11 `FlowSummary` replay, and `shortest-witness` -> SARIF 2.1.0 `codeFlows`.
 //! 3. `DiscrTree`, `compiler/RewriteRule` (`#[rewrite]` anchored to `proof` + conditional guard discharge
-//!    + 6-line `signature` law harvesting), `compiler/ProofObligation` tactic dispatch, and Lean `machine`
-//!    (`#[invariant]`, `#[liveness]`, `#[refines]`, `#[critical]` uncapped enforcement, `ActionFootprint`,
-//!    `meta/assumptions`, and guard-mutation `compiler/Test`).
+//!    + 6-line `signature` law harvesting), `compiler/ProofObligation` tactic dispatch, `meta/assumptions`,
+//!    and guard-mutation `compiler/Test`.
 //! 4. `open data` / `extend` (`scope = package` dense unboxed tags vs `scope = world` `__cinch_open_tag_*`
 //!    / `__cinch_open_desc_*` separate `.o` compilation & native link without dep rebuild),
 //!    `meta-count` / `meta-witness` scope rules, and verified `Diagnostic.suggest_edit` in `lsp.rs`
@@ -96,7 +95,7 @@ fn manifest(name: &str, modules_json: &str, prelude: Option<&str>) -> String {
 fn m1_3c_step3_demand_zero_unread_euler_dom_tree_and_lru_eviction() {
     let _ = draft03_base_dir();
 
-    // 1. Demand calculation stays all-false when no rule reads `meta/core-*`, `meta/machine-*`, or `meta/elab-info`.
+    // 1. Demand calculation stays all-false when no rule reads `meta/core-*` or `meta/elab-info`.
     let empty_reg = TableRegistry::default();
     let unread = Step3Demand::from_rules_and_flags(
         &[],
@@ -108,8 +107,6 @@ fn m1_3c_step3_demand_zero_unread_euler_dom_tree_and_lru_eviction() {
     );
     assert!(!unread.any_core());
     assert!(!unread.elab_info);
-    assert!(!unread.machine_states);
-    assert!(!unread.machine_transitions);
 
     // 2. Program with NO Step 3 Core / elab-info consumers must leave `meta/core-exprs` and `meta/elab-info` empty (`0` rows).
     let plain_src = common::cinch_corpus::source("m1_3c_relational_pipeline", "m1_3c_step3_demand_zero_unread_euler_dom_tree_and_lru_eviction");
@@ -424,50 +421,6 @@ fn m1_3c_discr_tree_rewrite_rule_proof_obligation_and_signature_laws() {
 
 
 #[test]
-fn m1_3c_lean_machine_invariant_liveness_refines_critical_and_guard_mutation_test() {
-    let _ = draft03_base_dir();
-
-    // 1. `#[invariant(M)]`, `#[liveness(M)]`, `#[refines(Spec)]`, single-source-of-truth kernel fn,
-    //    `ActionFootprint` (`read_fields` / `write_fields`), and `#[critical]` capped failure.
-    let dir = scratch_dir("lean_machine");
-    std::fs::write(
-        dir.join("Main.cinch"),
-        common::cinch_corpus::source("m1_3c_relational_pipeline", "m1_3c_lean_machine_invariant_liveness_refines_critical_and_guard_mutation_test"),
-    )
-    .unwrap();
-    let err = cinch::driver::run_meta_tests_for_file(&dir.join("Main.cinch"), None)
-        .expect_err(common::cinch_corpus::source("m1_3c_relational_pipeline", "m1_3c_lean_machine_invariant_liveness_refines_critical_and_guard_mutation_test_2"));
-    let msg = err.to_string();
-    assert!(
-        msg.contains("critical") || msg.contains("cap") || msg.contains("max_states"),
-        "expected #[critical] uncapped enforcement failure, got: {msg}"
-    );
-
-    // Raise max_states above reachable states (4) -> passes all Lean invariants/liveness/refines!
-    let ok_src = std::fs::read_to_string(dir.join("Main.cinch"))
-        .unwrap()
-        .replace("max_states = 2", "max_states = 16");
-    std::fs::write(dir.join("Main.cinch"), ok_src).unwrap();
-    let (_prog, _ifaces, rep) = check_sources_full_report(
-        &std::fs::read_to_string(dir.join("Main.cinch")).unwrap(),
-        "Main.cinch",
-    )
-    .expect("lean machine with sufficient max_states must verify");
-    assert!(
-        rep.machines.iter().any(|m| {
-            m.name == "CounterM"
-                && m.actions.iter().any(|a| !a.fn_id.is_empty() && !a.read_fields.is_empty())
-                && m.contracts.iter().any(|c| c.kind == "Invariant" && c.passed)
-                && m.contracts.iter().any(|c| c.kind == "Liveness" && c.passed)
-        }),
-        "CounterM report must contain ActionFootprint + Invariant + Liveness reports: {:?}",
-        rep.machines
-    );
-    let _ = std::fs::remove_dir_all(&dir);
-}
-
-
-#[test]
 fn m1_3c_open_data_package_and_world_cross_package_native_link_and_meta_count_witness() {
     let dir = scratch_dir("open_data_world");
     std::fs::create_dir_all(dir.join("app_pkg/vendor/open-dep")).unwrap();
@@ -766,7 +719,7 @@ fn m1_3c_verified_suggest_edit_lsp_code_action_and_cinch_fix() {
 }
 
 #[test]
-fn m1_3c_guard_mutation_auto_finite_payload_and_kernel_wiring() {
+fn m1_3c_guard_mutation_and_kernel_wiring_lint() {
     let _ = draft03_base_dir();
     let dir = scratch_dir("guard_mut");
     std::fs::write(
@@ -778,35 +731,34 @@ fn m1_3c_guard_mutation_auto_finite_payload_and_kernel_wiring() {
     )
     .unwrap();
 
-    // 1. Positive GuardMutation + non-empty `auto-Finite` payload ADT + single-source kernel wiring.
-    let valid_src = common::cinch_corpus::source("m1_3c_relational_pipeline", "m1_3c_guard_mutation_auto_finite_payload_and_kernel_wiring");
+    // 1. A proof about `apply-kernel` kills the mutants of its guard.
+    let valid_src = common::cinch_corpus::source("m1_3c_relational_pipeline", "m1_3c_guard_mutation_and_kernel_wiring_lint");
     std::fs::write(dir.join("Main.cinch"), valid_src).unwrap();
     cinch::driver::run_meta_tests_for_file(&dir.join("Main.cinch"), None)
-        .expect("real GuardMutation + finite payload ADT + kernel wiring must PASS");
+        .expect("the proof must kill the mutated guard");
 
-    // 2. Vacuity negative GuardMutation: `alwaysOk _ = True` survives mutating `if s.guarded` -> MUST FAIL `E-META-TEST-FAILED`!
-    let vacuous_src = valid_src.replace("notBad s = not-b s.bad", "notBad _ = True");
+    // 2. A proof that holds whatever the guard does lets the mutant survive.
+    let vacuous_src = valid_src.replace("notBad good = good", "notBad _ = True");
     std::fs::write(dir.join("Main.cinch"), &vacuous_src).unwrap();
     let vac_err = cinch::driver::run_meta_tests_for_file(&dir.join("Main.cinch"), None)
-        .expect_err("vacuous invariant surviving GuardMutation MUST fail with E-META-TEST-FAILED");
+        .expect_err("a vacuous proof lets the mutated guard survive");
     assert!(
         vac_err.to_string().contains("E-META-TEST-FAILED"),
         "expected E-META-TEST-FAILED on surviving guard, got: {vac_err}"
     );
 
-    // 3. Single-source kernel wiring lint catches an unwired action (an action
-    //    that bypasses the kernel): it emits a diagnostic when `step` has no
-    //    call to `apply-kernel` in `meta/calls`, and passes when wired.
-    let wiring_check_src = common::cinch_corpus::source("m1_3c_relational_pipeline", "m1_3c_guard_mutation_auto_finite_payload_and_kernel_wiring_2");
+    // 3. A lint over `meta/calls` refuses a `step` that never calls
+    //    `apply-kernel`, and passes one that does.
+    let wiring_check_src = common::cinch_corpus::source("m1_3c_relational_pipeline", "m1_3c_guard_mutation_and_kernel_wiring_lint_2");
     let unwired_err = check_sources(wiring_check_src, "Main.cinch")
-        .expect_err("machine action bypassing kernel must fail E-KERNEL-BYPASS");
+        .expect_err("a step bypassing the kernel must fail E-KERNEL-BYPASS");
     assert!(
         unwired_err.to_string().contains("E-KERNEL-BYPASS"),
         "expected E-KERNEL-BYPASS, got: {unwired_err}"
     );
     let wired_ok_src = wiring_check_src.replace("step s = Some s", "step s = Some (apply-kernel s)");
     check_sources(&wired_ok_src, "Main.cinch")
-        .expect("machine action calling kernel + core-stores must pass E-KERNEL-BYPASS lint");
+        .expect("a step calling the kernel must pass the E-KERNEL-BYPASS lint");
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -1444,34 +1396,6 @@ fn m1_3c_value_decl_sink_rejects_type_decl() {
     assert!(
         err.contains("E-META-SINK-KIND"),
         "expected E-META-SINK-KIND for a type decl in a value sink, got:\n{err}"
-    );
-    let _ = std::fs::remove_dir_all(&dir);
-}
-
-/// Finding 6: `#[invariant(M)]` naming a machine that does not exist must fail
-/// instead of silently checking nothing.
-#[test]
-fn m1_3c_invariant_unknown_machine_is_an_error() {
-    let _ = draft03_base_dir();
-    let dir = scratch_dir("inv_unknown");
-    std::fs::write(
-        dir.join("Main.cinch"),
-        common::cinch_corpus::source("m1_3c_relational_pipeline", "m1_3c_invariant_unknown_machine_is_an_error"),
-    )
-    .unwrap();
-    let err = cinch::driver::run_meta_tests_for_file(&dir.join("Main.cinch"), None)
-        .err()
-        .or_else(|| {
-            check_sources(
-                &std::fs::read_to_string(dir.join("Main.cinch")).unwrap(),
-                "Main.cinch",
-            )
-            .err()
-        })
-        .expect("a typo'd #[invariant] target must fail");
-    assert!(
-        err.to_string().contains("E-MACHINE-NOT-FOUND"),
-        "expected E-MACHINE-NOT-FOUND, got: {err}"
     );
     let _ = std::fs::remove_dir_all(&dir);
 }
