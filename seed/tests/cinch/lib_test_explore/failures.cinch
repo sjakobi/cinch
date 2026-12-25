@@ -1,0 +1,48 @@
+-- expect: run 0
+import algebra/semigroup ((<>))
+import data/bool
+import data/list (List, map)
+import data/string (join, to-bytes)
+import effect/test
+import effect/test/explore
+import relation/eq (Eq, (/=), (==))
+import relation/ord ((<), (>))
+import text/show (Show)
+
+data Event deriving (Eq, Show) | Up | Reset
+
+step: Nat -> Event -> Option Nat
+step n event = case event of
+  Up -> Some (n + 1)
+  Reset -> if n == 2 then Some 0 else None
+
+counter: StateMachine Nat Event
+counter = StateMachine { start = 0, step, events = [Up, Reset], within = \n -> n < 4 }
+
+failure: Claim Nat Event -> [IO] String
+failure claim = do
+  report <- run-suite (explore "counter" counter [claim])
+  join (map (\f -> failure-assertion f <> "\n" <> failure-message f) (report-failures report)) "\n"
+
+main: [IO] Int
+main = do
+  below <- failure (every-state "" { when = anywhere, holds = (\n -> n < 2) })
+  some <- failure (some-state "" (\n -> n > 9))
+  keeps <- failure (every-step "" { when = any-step, holds = (\before _ after -> after > before) })
+  accepts <- failure (must-accept "" { when = (\n -> n == 1), events = [Reset] })
+  refuses <- failure (must-refuse "" { when = (\n -> n == 2), events = [Reset] })
+  back <- failure (can-reach "" { from = anywhere, to = (\n -> n == 0) })
+  untested <- failure (every-state "" { when = (\n -> n > 9), holds = anywhere })
+  report <- run-suite [
+    Case "failures" (\_ -> [
+      assert-eq "every-state" "false in the last state\nstart  0\n  Up     1\n  Up     2" below,
+      assert-eq "some-state" "no such state\nin the 4 states that were visited" some,
+      assert-eq "every-step" "false for the last step\nstart  0\n  Up     1\n  Up     2\n  Reset  0" keeps,
+      assert-eq "must-accept" "the last event is refused\nstart  0\n  Up     1\n  Reset  refused" accepts,
+      assert-eq "must-refuse" "the last event is accepted\nstart  0\n  Up     1\n  Up     2\n  Reset  0" refuses,
+      assert-eq "can-reach" "no way from the last state without leaving `within`\nstart  0\n  Up     1\n  Up     2\n  Up     3" back,
+      assert-eq "untested" "never tested\nthere is nothing to test in the 4 states that were visited" untested
+    ])
+  ]
+  _ <- ioWrite (to-bytes (render-report report))
+  if report-ok report then 0 else 1

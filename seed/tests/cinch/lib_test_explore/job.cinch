@@ -1,0 +1,50 @@
+-- expect: run 0
+import data/bool
+import data/finite (Finite, enumerate)
+import data/string (to-bytes)
+import effect/test (render-report, report-ok, run-suite)
+import effect/test/explore
+import relation/eq (Eq, (/=), (==))
+import relation/ord ((<), (<=))
+import text/show (Show)
+
+-- A job that is tried at most three times.
+data Phase deriving (Eq, Show) | Queued | Running | Done | GivenUp
+
+data Job deriving (Eq, Show) = { phase: Phase, tries: Nat }
+
+data Event deriving (Eq, Show, Finite) | Start | Succeed | Fail
+
+step: Job -> Event -> Option Job
+step job event = case (job.phase, event) of
+  (Queued, Start) -> Some (Job { phase = Running, tries = job.tries + 1 })
+  (Running, Succeed) -> Some (Job { ..job, phase = Done })
+  (Running, Fail) -> Some (Job { ..job, phase = if job.tries < 3 then Queued else GivenUp })
+  _ -> None
+
+job: StateMachine Job Event
+job = StateMachine {
+  start = Job { phase = Queued, tries = 0 },
+  step,
+  events = enumerate (),
+  within = anywhere,
+}
+
+over: Job -> Bool
+over j = j.phase == Done || j.phase == GivenUp
+
+main: [IO] Int
+main = do
+  report <- run-suite $ explore "job" job [
+    every-state "it is tried at most three times" { when = anywhere, holds = (\j -> j.tries <= 3) },
+    some-state "it can be given up" (\j -> j.phase == GivenUp),
+    every-step "only `Start` counts as a try" {
+      when = (\before _ after -> after.tries /= before.tries),
+      holds = (\_ event _ -> event == Start),
+    },
+    must-refuse "nothing happens once it is over" { when = over, events = enumerate () },
+    must-accept "a running job can succeed" { when = (\j -> j.phase == Running), events = [Succeed] },
+    can-reach "there is always a way to end" { from = anywhere, to = over }
+  ]
+  _ <- ioWrite (to-bytes (render-report report))
+  if report-ok report then 0 else 1

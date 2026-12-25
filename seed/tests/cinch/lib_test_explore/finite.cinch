@@ -1,0 +1,32 @@
+-- expect: run 0
+import data/bool
+import data/finite (Finite, enumerate)
+import data/list (List, map)
+import data/string (join)
+import effect/test (Case, assert-eq, report-ok, run-suite)
+import text/show (Show, show)
+
+data Colour deriving (Show, Finite) | Red | Blue
+
+data Event deriving (Show, Finite) | Paint Colour Bool | Stop
+
+data Pixel deriving (Show, Finite) = { colour: Colour, lit: Bool }
+
+events: List Event
+events = enumerate ()
+
+pixels: List Pixel
+pixels = enumerate ()
+
+main: [IO] Int
+main = do
+  report <- run-suite [
+    Case "every value, once" (\_ -> [
+      assert-eq "events" "(Paint Red False), (Paint Red True), (Paint Blue False), (Paint Blue True), Stop"
+        (join (map show events) ", "),
+      assert-eq "records"
+        "Pixel { colour = Red, lit = False }, Pixel { colour = Red, lit = True }, Pixel { colour = Blue, lit = False }, Pixel { colour = Blue, lit = True }"
+        (join (map show pixels) ", ")
+    ])
+  ]
+  if report-ok report then 0 else 1

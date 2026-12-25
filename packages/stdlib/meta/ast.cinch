@@ -87,7 +87,7 @@ meta bool-lit b = if b then quote-value { True } else quote-value { False }
 
 -- The list of `xs`, `Cons x1 (... (Cons xn Nil))`.
 meta list: list2/List ExprAst -> ExprAst
-meta list xs = foldr (\x rest -> quote-value { list2/Cons $(x) $(rest) }) (quote-value { list2/Nil }) xs
+meta list xs = foldr (\x rest -> quote-value { Cons $(x) $(rest) }) (quote-value { Nil }) xs
 
 -- `Some x` or `None`.
 meta option: Option ExprAst -> ExprAst
