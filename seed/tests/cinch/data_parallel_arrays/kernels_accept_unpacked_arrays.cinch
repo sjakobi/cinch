@@ -1,0 +1,41 @@
+-- expect: run 0
+-- `from-list` and `replicate` store each element in 8 bytes, whatever its
+-- type, so these arrays aren't in the packed format the kernels compute on.
+import data/array as array
+import data/array/compute
+import data/machine
+
+elements-u8: Array U8
+elements-u8 = array/from-list [2, 0, 2]
+
+elements-i32: Array I32
+elements-i32 = array/from-list [-7, 3, 5]
+
+elements-u32: Array U32
+elements-u32 = array/from-list [5, 3, 1]
+
+elements-f32: Array F32
+elements-f32 = array/from-list [1.0, -2.0, 4.0]
+
+-- Destinations that nothing else uses, but that aren't packed. A scatter
+-- updates in place only if both hold, so it must copy these.
+fresh-u32: Nat -> Array U32
+fresh-u32 n = array/replicate n 9
+
+fresh-i32: Nat -> Array I32
+fresh-i32 n = array/replicate n (-1)
+
+failures: List Bool -> Int
+failures checks = case checks of
+  [] -> 0
+  passed : rest -> (if passed then 0 else 1) + failures rest
+
+main: Int
+main = failures
+  [ array/to-list (histogram-u8 elements-u8 3) == [1, 0, 2]
+  , reduce-i32 elements-i32 (int-reducer-code AddWrap) == 1
+  , array/to-list (radix-sort-u32 elements-u32) == [1, 3, 5]
+  , saturating-f32-to-i64 (dot-f32 elements-f32 elements-f32 (float-mode-code ExactTree)) == 21
+  , array/to-list (scatter-unique-u32 (fresh-u32 3) (array/from-list [0, 2]) elements-u32) == [5, 9, 3]
+  , array/to-list (scatter-combine-i32 (fresh-i32 2) (array/from-list [1, 1, 0]) elements-i32 (int-reducer-code AddWrap)) == [4, -5]
+  ]

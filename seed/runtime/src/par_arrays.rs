@@ -8,6 +8,7 @@
 //! [`cinch_array_set_exec_mode`]) selects the scalar reference evaluator so
 //! tests can verify agreement against the multicore CPU engine and Metal GPU.
 
+use std::borrow::Cow;
 use std::cell::{Cell, UnsafeCell};
 use std::sync::atomic::{AtomicBool, AtomicI64, AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Mutex, OnceLock};
@@ -455,106 +456,96 @@ where
 }
 
 // ---------------------------------------------------------------------------
-// Packed slice views over Cinch `KIND_ARRAY` blocks
+// Slice views over Cinch `KIND_ARRAY` blocks
 // ---------------------------------------------------------------------------
 
+/// The elements of `a`, which holds them either packed or as 8-byte words:
+/// both formats have the same Cinch type, so any caller can pass either.
+/// They are borrowed if they have the width of `T`, and converted to an owned
+/// copy if not.
 #[inline]
-pub(crate) unsafe fn slice_u8<'a>(a: i64) -> &'a [u8] {
+unsafe fn elements<'a, T: Copy>(a: i64, from_word: fn(i64) -> T) -> Cow<'a, [T]> {
+    let n = unsafe { arrays::cinch_array_len(a) };
+    if n == 0 {
+        return Cow::Borrowed(&[]);
+    }
+    if unsafe { has_width::<T>(a) } {
+        let data = unsafe { arrays::data_ptr(a) }.cast::<T>();
+        return Cow::Borrowed(unsafe { std::slice::from_raw_parts(data, n as usize) });
+    }
+    debug_assert!(!arrays::counted(unsafe { arrays::format(a) }));
+    Cow::Owned((0..n).map(|i| from_word(unsafe { arrays::read(a, i) })).collect())
+}
+
+#[inline]
+unsafe fn has_width<T>(a: i64) -> bool {
+    arrays::elem_width(unsafe { arrays::format(a) }) == size_of::<T>()
+}
+
+/// The storage of `a`, which must hold elements at the width of `T`.
+#[inline]
+unsafe fn elements_mut<'a, T>(a: i64) -> &'a mut [T] {
+    debug_assert!(unsafe { has_width::<T>(a) });
     let n = unsafe { arrays::cinch_array_len(a) } as usize;
     if n == 0 {
-        return &[];
+        return &mut [];
     }
-    unsafe { std::slice::from_raw_parts(arrays::data_ptr(a), n) }
+    unsafe { std::slice::from_raw_parts_mut(arrays::data_ptr(a).cast::<T>(), n) }
+}
+
+#[inline]
+pub(crate) unsafe fn slice_u8<'a>(a: i64) -> Cow<'a, [u8]> {
+    unsafe { elements(a, |w| w as u8) }
 }
 
 #[inline]
 pub(crate) unsafe fn slice_u8_mut<'a>(a: i64) -> &'a mut [u8] {
-    let n = unsafe { arrays::cinch_array_len(a) } as usize;
-    if n == 0 {
-        return &mut [];
-    }
-    unsafe { std::slice::from_raw_parts_mut(arrays::data_ptr(a), n) }
+    unsafe { elements_mut(a) }
 }
 
 #[inline]
-pub(crate) unsafe fn slice_i32<'a>(a: i64) -> &'a [i32] {
-    let n = unsafe { arrays::cinch_array_len(a) } as usize;
-    if n == 0 {
-        return &[];
-    }
-    unsafe { std::slice::from_raw_parts(arrays::data_ptr(a).cast::<i32>(), n) }
+pub(crate) unsafe fn slice_i32<'a>(a: i64) -> Cow<'a, [i32]> {
+    unsafe { elements(a, |w| w as i32) }
 }
 
 #[inline]
 pub(crate) unsafe fn slice_i32_mut<'a>(a: i64) -> &'a mut [i32] {
-    let n = unsafe { arrays::cinch_array_len(a) } as usize;
-    if n == 0 {
-        return &mut [];
-    }
-    unsafe { std::slice::from_raw_parts_mut(arrays::data_ptr(a).cast::<i32>(), n) }
+    unsafe { elements_mut(a) }
 }
 
 #[inline]
-pub(crate) unsafe fn slice_u32<'a>(a: i64) -> &'a [u32] {
-    let n = unsafe { arrays::cinch_array_len(a) } as usize;
-    if n == 0 {
-        return &[];
-    }
-    unsafe { std::slice::from_raw_parts(arrays::data_ptr(a).cast::<u32>(), n) }
+pub(crate) unsafe fn slice_u32<'a>(a: i64) -> Cow<'a, [u32]> {
+    unsafe { elements(a, |w| w as u32) }
 }
 
 #[inline]
 pub(crate) unsafe fn slice_u32_mut<'a>(a: i64) -> &'a mut [u32] {
-    let n = unsafe { arrays::cinch_array_len(a) } as usize;
-    if n == 0 {
-        return &mut [];
-    }
-    unsafe { std::slice::from_raw_parts_mut(arrays::data_ptr(a).cast::<u32>(), n) }
+    unsafe { elements_mut(a) }
 }
 
 #[inline]
-pub(crate) unsafe fn slice_f32<'a>(a: i64) -> &'a [f32] {
-    let n = unsafe { arrays::cinch_array_len(a) } as usize;
-    if n == 0 {
-        return &[];
-    }
-    unsafe { std::slice::from_raw_parts(arrays::data_ptr(a).cast::<f32>(), n) }
+pub(crate) unsafe fn slice_f32<'a>(a: i64) -> Cow<'a, [f32]> {
+    unsafe { elements(a, |w| f32::from_bits(w as u32)) }
 }
 
 #[inline]
 pub(crate) unsafe fn slice_f32_mut<'a>(a: i64) -> &'a mut [f32] {
-    let n = unsafe { arrays::cinch_array_len(a) } as usize;
-    if n == 0 {
-        return &mut [];
-    }
-    unsafe { std::slice::from_raw_parts_mut(arrays::data_ptr(a).cast::<f32>(), n) }
+    unsafe { elements_mut(a) }
 }
 
 #[inline]
-pub(crate) unsafe fn slice_f64<'a>(a: i64) -> &'a [f64] {
-    let n = unsafe { arrays::cinch_array_len(a) } as usize;
-    if n == 0 {
-        return &[];
-    }
-    unsafe { std::slice::from_raw_parts(arrays::data_ptr(a).cast::<f64>(), n) }
+pub(crate) unsafe fn slice_f64<'a>(a: i64) -> Cow<'a, [f64]> {
+    unsafe { elements(a, |w| f64::from_bits(w as u64)) }
 }
 
 #[inline]
 pub(crate) unsafe fn slice_f64_mut<'a>(a: i64) -> &'a mut [f64] {
-    let n = unsafe { arrays::cinch_array_len(a) } as usize;
-    if n == 0 {
-        return &mut [];
-    }
-    unsafe { std::slice::from_raw_parts_mut(arrays::data_ptr(a).cast::<f64>(), n) }
+    unsafe { elements_mut(a) }
 }
 
 #[inline]
-pub(crate) unsafe fn slice_i64<'a>(a: i64) -> &'a [i64] {
-    let n = unsafe { arrays::cinch_array_len(a) } as usize;
-    if n == 0 {
-        return &[];
-    }
-    unsafe { std::slice::from_raw_parts(arrays::data_ptr(a).cast::<i64>(), n) }
+pub(crate) unsafe fn slice_i64<'a>(a: i64) -> Cow<'a, [i64]> {
+    unsafe { elements(a, |w| w) }
 }
 
 // ---------------------------------------------------------------------------
@@ -1058,7 +1049,7 @@ fn reduce_f32_slice(xs: &[f32], op: i64) -> (f32, usize) {
 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn cinch_array_reduce_i32(a: i64, op: i64) -> i64 {
-    let xs = unsafe { slice_i32(a) };
+    let xs = &*unsafe { slice_i32(a) };
     let n = xs.len();
     let mode_ref = is_reference_mode();
     let (res, threads) = if mode_ref || n < 16384 {
@@ -1098,7 +1089,7 @@ pub unsafe extern "C" fn cinch_array_reduce_i32(a: i64, op: i64) -> i64 {
 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn cinch_array_reduce_u32(a: i64, op: i64) -> i64 {
-    let xs = unsafe { slice_u32(a) };
+    let xs = &*unsafe { slice_u32(a) };
     let n = xs.len();
     let mode_ref = is_reference_mode();
     let (res, threads) = if mode_ref || n < 16384 {
@@ -1138,7 +1129,7 @@ pub unsafe extern "C" fn cinch_array_reduce_u32(a: i64, op: i64) -> i64 {
 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn cinch_array_reduce_i64(a: i64, op: i64) -> i64 {
-    let xs = unsafe { slice_i64(a) };
+    let xs = &*unsafe { slice_i64(a) };
     let n = xs.len();
     let mode_ref = is_reference_mode();
     let (res, threads) = if mode_ref || n < 16384 {
@@ -1178,7 +1169,7 @@ pub unsafe extern "C" fn cinch_array_reduce_i64(a: i64, op: i64) -> i64 {
 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn cinch_array_reduce_f32(a: i64, op: i64) -> i64 {
-    let xs = unsafe { slice_f32(a) };
+    let xs = &*unsafe { slice_f32(a) };
     let (res, threads) = reduce_f32_slice(xs, op);
     record_report(LaunchReport {
         backend: if is_reference_mode() { "reference" } else { "cpu" },
@@ -1195,7 +1186,7 @@ pub unsafe extern "C" fn cinch_array_reduce_f32(a: i64, op: i64) -> i64 {
 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn cinch_array_reduce_f64(a: i64, op: i64) -> i64 {
-    let xs = unsafe { slice_f64(a) };
+    let xs = &*unsafe { slice_f64(a) };
     let n = xs.len();
     let mode_ref = is_reference_mode();
     let (res, threads) = if n == 0 {
@@ -1319,8 +1310,8 @@ fn dot_f32_relaxed(xs: &[f32], ys: &[f32]) -> f32 {
 /// `float_mode`: 0 = `F32AddExactTree`, 1 = `F32AddRelaxed`.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn cinch_array_dot_f32(a: i64, b: i64, float_mode: i64) -> i64 {
-    let xs = unsafe { slice_f32(a) };
-    let ys = unsafe { slice_f32(b) };
+    let xs = &*unsafe { slice_f32(a) };
+    let ys = &*unsafe { slice_f32(b) };
     let n = xs.len().min(ys.len());
     let mode_ref = is_reference_mode();
     let exact = float_mode == 0 || float_mode == REDUCE_F32_ADD_EXACT_TREE;
@@ -1355,8 +1346,8 @@ pub unsafe extern "C" fn cinch_array_dot_f32(a: i64, b: i64, float_mode: i64) ->
 /// Fused dot product over packed `Array F64`: allocates ZERO product vector.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn cinch_array_dot_f64(a: i64, b: i64, float_mode: i64) -> i64 {
-    let xs = unsafe { slice_f64(a) };
-    let ys = unsafe { slice_f64(b) };
+    let xs = &*unsafe { slice_f64(a) };
+    let ys = &*unsafe { slice_f64(b) };
     let n = xs.len().min(ys.len());
     let mode_ref = is_reference_mode();
     let exact = float_mode == 0 || float_mode == REDUCE_F64_ADD_EXACT_TREE;
@@ -1424,8 +1415,8 @@ pub unsafe extern "C" fn cinch_array_dot_f64(a: i64, b: i64, float_mode: i64) ->
 /// Fused wrapping `I32` dot product: allocates ZERO product vector.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn cinch_array_dot_i32(a: i64, b: i64) -> i64 {
-    let xs = unsafe { slice_i32(a) };
-    let ys = unsafe { slice_i32(b) };
+    let xs = &*unsafe { slice_i32(a) };
+    let ys = &*unsafe { slice_i32(b) };
     let n = xs.len().min(ys.len());
     let mode_ref = is_reference_mode();
     let (res, threads) = if mode_ref || n < 16384 {
@@ -1464,7 +1455,7 @@ pub unsafe extern "C" fn cinch_array_dot_i32(a: i64, b: i64) -> i64 {
 }
 
 /// Strided fused dot product over two 1D views (handles aliased, sliced, or
-/// transposed views with zero temporary copy).
+/// transposed views without a temporary copy if the arrays are packed).
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn cinch_array_strided_dot_f32(
     a: i64,
@@ -1476,8 +1467,8 @@ pub unsafe extern "C" fn cinch_array_strided_dot_f32(
     len: i64,
     float_mode: i64,
 ) -> i64 {
-    let xs = unsafe { slice_f32(a) };
-    let ys = unsafe { slice_f32(b) };
+    let xs = &*unsafe { slice_f32(a) };
+    let ys = &*unsafe { slice_f32(b) };
     let n = len.max(0) as usize;
     let oa = off_a.max(0) as usize;
     let ob = off_b.max(0) as usize;
@@ -1526,8 +1517,8 @@ pub unsafe extern "C" fn cinch_array_strided_dot_f32(
 /// Fast packed vector binary op (`add`/`sub`/`mul`/`div`) on `Array F32`.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn cinch_array_zip_binop_f32(a: i64, b: i64, binop: i64) -> i64 {
-    let xs = unsafe { slice_f32(a) };
-    let ys = unsafe { slice_f32(b) };
+    let xs = &*unsafe { slice_f32(a) };
+    let ys = &*unsafe { slice_f32(b) };
     if xs.len() != ys.len() {
         return 0;
     }
@@ -1581,8 +1572,8 @@ pub unsafe extern "C" fn cinch_array_zip_binop_f32(a: i64, b: i64, binop: i64) -
 /// Fast packed vector binary op (`add`/`sub`/`mul`) on `Array I32` (wrapping).
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn cinch_array_zip_binop_i32(a: i64, b: i64, binop: i64) -> i64 {
-    let xs = unsafe { slice_i32(a) };
-    let ys = unsafe { slice_i32(b) };
+    let xs = &*unsafe { slice_i32(a) };
+    let ys = &*unsafe { slice_i32(b) };
     if xs.len() != ys.len() {
         return 0;
     }
@@ -1631,7 +1622,7 @@ pub unsafe extern "C" fn cinch_array_zip_binop_i32(a: i64, b: i64, binop: i64) -
 /// Fast packed unary map on `Array F32`.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn cinch_array_map_unary_f32(a: i64, map_op: i64, scalar_bits: i64) -> i64 {
-    let xs = unsafe { slice_f32(a) };
+    let xs = &*unsafe { slice_f32(a) };
     let c = f32::from_bits(scalar_bits as u32);
     let n = xs.len();
     let out = unsafe { arrays::alloc_uninit_packed(n as i64, FMT_F32) };
@@ -1693,7 +1684,7 @@ pub unsafe extern "C" fn cinch_array_fused_map_reduce_f32(
     scalar_bits: i64,
     reduce_op: i64,
 ) -> i64 {
-    let xs = unsafe { slice_f32(a) };
+    let xs = &*unsafe { slice_f32(a) };
     let c = f32::from_bits(scalar_bits as u32);
     let n = xs.len();
     let apply = move |x: f32| -> f32 {
@@ -1770,7 +1761,7 @@ pub unsafe extern "C" fn cinch_array_row_reduce_f32(
 ) -> i64 {
     let r = rows.max(0) as usize;
     let c = cols.max(0) as usize;
-    let xs = unsafe { slice_f32(a) };
+    let xs = &*unsafe { slice_f32(a) };
     if r.checked_mul(c) != Some(xs.len()) {
         return 0;
     }
@@ -1870,7 +1861,7 @@ pub unsafe extern "C" fn cinch_array_row_reduce_i32(
 ) -> i64 {
     let r = rows.max(0) as usize;
     let c = cols.max(0) as usize;
-    let xs = unsafe { slice_i32(a) };
+    let xs = &*unsafe { slice_i32(a) };
     if r.checked_mul(c) != Some(xs.len()) {
         return 0;
     }
@@ -1947,7 +1938,7 @@ pub unsafe extern "C" fn cinch_array_row_reduce_i32(
 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn cinch_array_scan_i32(a: i64, op: i64, inclusive: i64) -> i64 {
-    let xs = unsafe { slice_i32(a) };
+    let xs = &*unsafe { slice_i32(a) };
     let n = xs.len();
     let out = unsafe { arrays::alloc_uninit_packed(n as i64, FMT_I32) };
     let dst = unsafe { slice_i32_mut(out) };
@@ -2021,7 +2012,7 @@ pub unsafe extern "C" fn cinch_array_scan_i32(a: i64, op: i64, inclusive: i64) -
 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn cinch_array_scan_u32(a: i64, op: i64, inclusive: i64) -> i64 {
-    let xs = unsafe { slice_u32(a) };
+    let xs = &*unsafe { slice_u32(a) };
     let n = xs.len();
     let out = unsafe { arrays::alloc_uninit_packed(n as i64, FMT_U32) };
     let dst = unsafe { slice_u32_mut(out) };
@@ -2097,7 +2088,7 @@ pub unsafe extern "C" fn cinch_array_scan_u32(a: i64, op: i64, inclusive: i64) -
 /// Stable parallel compaction of packed `I32` elements strictly greater than `threshold`.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn cinch_array_filter_i32_gt(a: i64, threshold: i64) -> i64 {
-    let xs = unsafe { slice_i32(a) };
+    let xs = &*unsafe { slice_i32(a) };
     let thr = threshold as i32;
     let n = xs.len();
     let mode_ref = is_reference_mode();
@@ -2275,8 +2266,8 @@ pub(crate) fn resolve_edge(idx: i64, len: usize, policy: i64) -> Option<usize> {
 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn cinch_array_gather_f32(data: i64, indices: i64, edge_policy: i64) -> i64 {
-    let src = unsafe { slice_f32(data) };
-    let idx = unsafe { slice_i32(indices) };
+    let src = &*unsafe { slice_f32(data) };
+    let idx = &*unsafe { slice_i32(indices) };
     let m = idx.len();
     let out = unsafe { arrays::alloc_uninit_packed(m as i64, FMT_F32) };
     let dst = unsafe { slice_f32_mut(out) };
@@ -2305,8 +2296,8 @@ pub unsafe extern "C" fn cinch_array_gather_f32(data: i64, indices: i64, edge_po
 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn cinch_array_gather_i32(data: i64, indices: i64, edge_policy: i64) -> i64 {
-    let src = unsafe { slice_i32(data) };
-    let idx = unsafe { slice_i32(indices) };
+    let src = &*unsafe { slice_i32(data) };
+    let idx = &*unsafe { slice_i32(indices) };
     let m = idx.len();
     let out = unsafe { arrays::alloc_uninit_packed(m as i64, FMT_I32) };
     let dst = unsafe { slice_i32_mut(out) };
@@ -2334,7 +2325,7 @@ pub unsafe extern "C" fn cinch_array_gather_i32(data: i64, indices: i64, edge_po
 }
 
 /// Unique-destination scatter replacement on packed `U32`.
-/// Reuses `dest` in place when uniquely owned (`RC == 1`), otherwise copies.
+/// Reuses `dest` in place when uniquely owned (`RC == 1`) and packed, otherwise copies.
 /// Out-of-bounds indices are ignored (Futhark `scatter` semantics).
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn cinch_array_scatter_unique_u32(
@@ -2342,18 +2333,18 @@ pub unsafe extern "C" fn cinch_array_scatter_unique_u32(
     indices: i64,
     values: i64,
 ) -> i64 {
-    let idx = unsafe { slice_u32(indices) };
-    let vals = unsafe { slice_u32(values) };
+    let idx = &*unsafe { slice_u32(indices) };
+    let vals = &*unsafe { slice_u32(values) };
     let m = idx.len().min(vals.len());
     let n = unsafe { arrays::cinch_array_len(dest) } as usize;
-    let reused = unsafe { arrays::is_exclusive(dest) };
+    let reused = unsafe { arrays::is_exclusive(dest) && has_width::<u32>(dest) };
     let out = if reused {
         unsafe { rc::cinch_dup(dest) };
         dest
     } else {
         let fresh = unsafe { arrays::alloc_uninit_packed(n as i64, FMT_U32) };
         if n > 0 {
-            unsafe { slice_u32_mut(fresh) }.copy_from_slice(unsafe { slice_u32(dest) });
+            unsafe { slice_u32_mut(fresh) }.copy_from_slice(&unsafe { slice_u32(dest) });
         }
         fresh
     };
@@ -2394,7 +2385,7 @@ pub unsafe extern "C" fn cinch_array_scatter_unique_u32(
 
 /// Combining scatter on packed `I32` with explicit associative combining op for
 /// colliding indices! Race-free via thread-local privatization when `n` is small
-/// or sequential deterministic combine, reusing `dest` in place when `RC == 1`.
+/// or sequential deterministic combine, reusing `dest` in place when `RC == 1` and packed.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn cinch_array_scatter_combine_i32(
     dest: i64,
@@ -2402,18 +2393,18 @@ pub unsafe extern "C" fn cinch_array_scatter_combine_i32(
     values: i64,
     combine_op: i64,
 ) -> i64 {
-    let idx = unsafe { slice_i32(indices) };
-    let vals = unsafe { slice_i32(values) };
+    let idx = &*unsafe { slice_i32(indices) };
+    let vals = &*unsafe { slice_i32(values) };
     let m = idx.len().min(vals.len());
     let n = unsafe { arrays::cinch_array_len(dest) } as usize;
-    let reused = unsafe { arrays::is_exclusive(dest) };
+    let reused = unsafe { arrays::is_exclusive(dest) && has_width::<i32>(dest) };
     let out = if reused {
         unsafe { rc::cinch_dup(dest) };
         dest
     } else {
         let fresh = unsafe { arrays::alloc_uninit_packed(n as i64, FMT_I32) };
         if n > 0 {
-            unsafe { slice_i32_mut(fresh) }.copy_from_slice(unsafe { slice_i32(dest) });
+            unsafe { slice_i32_mut(fresh) }.copy_from_slice(&unsafe { slice_i32(dest) });
         }
         fresh
     };
@@ -2500,7 +2491,7 @@ fn count_bytes(src: &[u8], out: &mut [u32; 256]) {
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn cinch_array_histogram_u8(data: i64, num_bins: i64) -> i64 {
     let bins = num_bins.max(0) as usize;
-    let src = unsafe { slice_u8(data) };
+    let src = &*unsafe { slice_u8(data) };
     let n = src.len();
     let out = unsafe { arrays::array(bins as i64, FMT_U32) };
     if bins == 0 {
@@ -2547,7 +2538,7 @@ pub unsafe extern "C" fn cinch_array_histogram_u8(data: i64, num_bins: i64) -> i
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn cinch_array_histogram_u32(keys: i64, num_bins: i64) -> i64 {
     let bins = num_bins.max(0) as usize;
-    let src = unsafe { slice_u32(keys) };
+    let src = &*unsafe { slice_u32(keys) };
     let n = src.len();
     let out = unsafe { arrays::array(bins as i64, FMT_U32) };
     if bins == 0 {
@@ -2613,7 +2604,7 @@ pub unsafe extern "C" fn cinch_array_histogram_batch_u8(
     let h = height.max(0) as usize;
     let w = width.max(0) as usize;
     let bins = num_bins.max(0) as usize;
-    let src = unsafe { slice_u8(data) };
+    let src = &*unsafe { slice_u8(data) };
     let frame_pixels = h.saturating_mul(w);
     if f.checked_mul(frame_pixels) != Some(src.len()) {
         return 0;
@@ -2856,11 +2847,11 @@ pub unsafe extern "C" fn cinch_array_stencil2d_u8(
     let h = height.max(0) as usize;
     let w = width.max(0) as usize;
     let total = f.saturating_mul(h).saturating_mul(w);
-    let src_in = unsafe { slice_u8(data) };
+    let src_in = &*unsafe { slice_u8(data) };
     if src_in.len() != total {
         return 0;
     }
-    let w_slice = unsafe { slice_i32(weights_arr) };
+    let w_slice = &*unsafe { slice_i32(weights_arr) };
     if w_slice.len() != 9 {
         return 0;
     }
@@ -2913,7 +2904,7 @@ pub unsafe extern "C" fn cinch_array_stencil2d_u8(
     let mut cur_dst = buf_b;
     for _ in 1..nsteps {
         let (s, t) = run_stencil_step_u8(
-            unsafe { slice_u8(cur_src) },
+            &unsafe { slice_u8(cur_src) },
             unsafe { slice_u8_mut(cur_dst) },
             f,
             h,
@@ -2956,11 +2947,11 @@ pub unsafe extern "C" fn cinch_array_stencil2d_f32(
     let h = height.max(0) as usize;
     let w = width.max(0) as usize;
     let total = f.saturating_mul(h).saturating_mul(w);
-    let src_in = unsafe { slice_f32(data) };
+    let src_in = &*unsafe { slice_f32(data) };
     if src_in.len() != total {
         return 0;
     }
-    let w_slice = unsafe { slice_f32(weights_arr) };
+    let w_slice = &*unsafe { slice_f32(weights_arr) };
     if w_slice.len() != 9 {
         return 0;
     }
@@ -3089,7 +3080,7 @@ pub unsafe extern "C" fn cinch_array_stencil2d_f32(
     let mut cur_src = buf_a;
     let mut cur_dst = buf_b;
     for _ in 1..nsteps {
-        let (s, t) = step_f32(unsafe { slice_f32(cur_src) }, unsafe { slice_f32_mut(cur_dst) });
+        let (s, t) = step_f32(&unsafe { slice_f32(cur_src) }, unsafe { slice_f32_mut(cur_dst) });
         schedule = s;
         threads = t;
         std::mem::swap(&mut cur_src, &mut cur_dst);
@@ -3120,8 +3111,8 @@ pub unsafe extern "C" fn cinch_array_segmented_reduce_f32(
     row_offsets: i64,
     reduce_op: i64,
 ) -> i64 {
-    let vals = unsafe { slice_f32(values) };
-    let offs = unsafe { slice_u32(row_offsets) };
+    let vals = &*unsafe { slice_f32(values) };
+    let offs = &*unsafe { slice_u32(row_offsets) };
     if offs.is_empty() {
         return unsafe { arrays::alloc_uninit_packed(0, FMT_F32) };
     }
@@ -3196,10 +3187,10 @@ pub unsafe extern "C" fn cinch_array_spmv_csr_f32(
     x: i64,
     float_mode: i64,
 ) -> i64 {
-    let vals = unsafe { slice_f32(values) };
-    let cols = unsafe { slice_u32(col_indices) };
-    let offs = unsafe { slice_u32(row_offsets) };
-    let xv = unsafe { slice_f32(x) };
+    let vals = &*unsafe { slice_f32(values) };
+    let cols = &*unsafe { slice_u32(col_indices) };
+    let offs = &*unsafe { slice_u32(row_offsets) };
+    let xv = &*unsafe { slice_f32(x) };
     if offs.is_empty() || vals.len() != cols.len() {
         return unsafe { arrays::alloc_uninit_packed(0, FMT_F32) };
     }
@@ -3399,8 +3390,8 @@ pub unsafe extern "C" fn cinch_array_fill_f64(n: i64, val_bits: i64) -> i64 {
 /// Parallel elementwise binary op on two packed `Array F64` buffers (returns 0 on length mismatch).
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn cinch_array_zip_binop_f64(a: i64, b: i64, binop: i64) -> i64 {
-    let xs = unsafe { slice_f64(a) };
-    let ys = unsafe { slice_f64(b) };
+    let xs = &*unsafe { slice_f64(a) };
+    let ys = &*unsafe { slice_f64(b) };
     if xs.len() != ys.len() {
         return 0;
     }
@@ -3424,7 +3415,7 @@ pub unsafe extern "C" fn cinch_array_zip_binop_f64(a: i64, b: i64, binop: i64) -
 /// Parallel scalar multiplication `c * a` on a packed `Array F64`.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn cinch_array_scale_f64(a: i64, scalar_bits: i64) -> i64 {
-    let xs = unsafe { slice_f64(a) };
+    let xs = &*unsafe { slice_f64(a) };
     let c = f64::from_bits(scalar_bits as u64);
     let n = xs.len();
     let out = unsafe { arrays::alloc_uninit_packed(n as i64, FMT_F64) };
@@ -3442,7 +3433,7 @@ pub unsafe extern "C" fn cinch_array_scale_f64(a: i64, scalar_bits: i64) -> i64 
 /// Adjoint of `arrayRowReduceF32`: broadcast `rows` cotangents across `cols` elements each.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn cinch_array_row_broadcast_f32(v: i64, rows: i64, cols: i64) -> i64 {
-    let xs = unsafe { slice_f32(v) };
+    let xs = &*unsafe { slice_f32(v) };
     let r = rows.max(0) as usize;
     let c = cols.max(0) as usize;
     let total = r.saturating_mul(c);
@@ -3479,8 +3470,8 @@ pub unsafe extern "C" fn cinch_array_scatter_add_f32(
     policy: i64,
 ) -> i64 {
     let len = n.max(0) as usize;
-    let idx = unsafe { slice_i32(indices) };
-    let vs = unsafe { slice_f32(vals) };
+    let idx = &*unsafe { slice_i32(indices) };
+    let vs = &*unsafe { slice_f32(vals) };
     let out = unsafe { arrays::alloc_uninit_packed(len as i64, FMT_F32) };
     let dst = unsafe { slice_f32_mut(out) };
     for slot in dst.iter_mut() {
@@ -3514,11 +3505,11 @@ pub unsafe extern "C" fn cinch_array_stencil2d_adjoint_f32(
     let h = height.max(0) as usize;
     let w = width.max(0) as usize;
     let total = f.saturating_mul(h).saturating_mul(w);
-    let dy_in = unsafe { slice_f32(dy_arr) };
+    let dy_in = &*unsafe { slice_f32(dy_arr) };
     if dy_in.len() != total {
         return 0;
     }
-    let w_slice = unsafe { slice_f32(weights_arr) };
+    let w_slice = &*unsafe { slice_f32(weights_arr) };
     if w_slice.len() != 9 {
         return 0;
     }
@@ -3693,7 +3684,7 @@ mod tests {
             let out2 = cinch_array_row_reduce_f32(few_long, 2, 65536, REDUCE_F32_ADD_EXACT_TREE);
             let rep2 = last_report();
             assert!(rep2.schedule.contains("inner-parallel"), "expected inner-parallel: {}", rep2.schedule);
-            assert_eq!(slice_f32(out2), &[65536.0, 65536.0]);
+            assert_eq!(*slice_f32(out2), [65536.0, 65536.0]);
             rc::cinch_drop(out2);
             rc::cinch_drop(few_long);
         }
@@ -3724,7 +3715,7 @@ mod tests {
             let row_ptr = make_u32(&[0, 2, 2, 4, 4]);
             let x = make_f32(&[10.0, 20.0, 30.0]);
             let y = cinch_array_spmv_csr_f32(vals, cols, row_ptr, x, 0);
-            assert_eq!(slice_f32(y), &[110.0, 0.0, 230.0, 0.0]);
+            assert_eq!(*slice_f32(y), [110.0, 0.0, 230.0, 0.0]);
             rc::cinch_drop(y);
             rc::cinch_drop(vals);
             rc::cinch_drop(cols);
@@ -3739,7 +3730,7 @@ mod tests {
             // Empty axes
             let empty_f32 = make_f32(&[]);
             let r_empty = cinch_array_row_reduce_f32(empty_f32, 4, 0, REDUCE_F32_ADD_EXACT_TREE);
-            assert_eq!(slice_f32(r_empty), &[0.0, 0.0, 0.0, 0.0]);
+            assert_eq!(*slice_f32(r_empty), [0.0, 0.0, 0.0, 0.0]);
             rc::cinch_drop(r_empty);
             rc::cinch_drop(empty_f32);
 
@@ -3748,7 +3739,7 @@ mod tests {
             let idx = make_i32(&vec![2i32; 1000]);
             let vals = make_i32(&vec![3i32; 1000]);
             let out = cinch_array_scatter_combine_i32(dest, idx, vals, REDUCE_ADD_WRAP);
-            assert_eq!(slice_i32(out), &[10, 20, 3030, 40]);
+            assert_eq!(*slice_i32(out), [10, 20, 3030, 40]);
             assert!(last_report().reused_in_place, "unique dest should be reused in place");
             rc::cinch_drop(out);
             rc::cinch_drop(dest);

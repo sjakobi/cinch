@@ -3874,7 +3874,7 @@ mod tests {
                 let cpu_h = par_arrays::cinch_array_histogram_batch_u8(
                     cpu_st, frames as i64, h as i64, w as i64, 256,
                 );
-                assert_eq!(gpu_hist.as_slice(), par_arrays::slice_u32(cpu_h), "{label}: GPU != CPU ref");
+                assert_eq!(gpu_hist, *par_arrays::slice_u32(cpu_h), "{label}: GPU != CPU ref");
                 par_arrays::cinch_array_set_exec_mode(0);
                 crate::rc::cinch_drop(cpu_h);
                 crate::rc::cinch_drop(cpu_st);
