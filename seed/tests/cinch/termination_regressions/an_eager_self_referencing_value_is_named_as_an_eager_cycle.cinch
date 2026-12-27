@@ -1,3 +1,7 @@
+-- expect: refuse "is part of an eager reference cycle"
+-- A nullary value that reads itself outside any lambda loops while it initializes. The
+-- refusal names the eager reference cycle rather than reporting a termination failure
+-- of a `spec`/`proof` definition.
 a: Nat
 a = a + 1
 

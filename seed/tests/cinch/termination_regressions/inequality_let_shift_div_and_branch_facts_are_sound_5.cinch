@@ -1,4 +1,5 @@
-
+-- expect: check
+-- The step is bound by a `let` with an `if`, and `filled > 0` guards it.
 export main
 #[decreases(total - filled)]
 rep-double: I64 -> I64 -> I64

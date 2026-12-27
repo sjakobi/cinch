@@ -1,3 +1,4 @@
+-- expect: refuse "must terminate"
 data Peano | Pz | Ps Peano
 spec loop-spec: Unit -> Peano -> (Peano -> Int)
 loop-spec _ p = \k -> case p of Pz -> 0; Ps q -> loop-spec () (Ps p) q

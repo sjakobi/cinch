@@ -1,5 +1,8 @@
+-- expect: refuse "not proved terminating"
+-- `let g = vb` holds the reference; applying `g` runs `vb`, which calls back. The alias
+-- must not hide the cycle.
 vb: Nat -> Int
-vb n = vb n
+vb n = use n
 
 use: Nat -> Int
 use n =

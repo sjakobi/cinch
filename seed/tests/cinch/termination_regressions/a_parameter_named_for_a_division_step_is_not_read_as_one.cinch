@@ -1,3 +1,7 @@
+-- expect: refuse "not proved terminating"
+-- `div-u64` is `halve`'s second *parameter*, so `div-u64 k 2` is whatever function the
+-- caller passed. Reading it as the base library's division would prove `k / 2 < k`, but
+-- `halve 5 (\x y -> x)` sticks at `k = 5`.
 halve: U64 -> (U64 -> U64 -> U64) -> U64
 halve k div-u64 = if gt-u64 k 0 then halve (div-u64 k 2) div-u64 else 0
 

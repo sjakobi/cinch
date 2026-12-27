@@ -1,3 +1,6 @@
+-- expect: refuse "not proved terminating"
+-- The equality test alone is not a bound: `i + 1` moves away from `0` and reaches it
+-- only by wrapping.
 up: U64 -> U64
 up i = if eq-u64 i 0 then 0 else up (wrapping-add-u64 i 1)
 

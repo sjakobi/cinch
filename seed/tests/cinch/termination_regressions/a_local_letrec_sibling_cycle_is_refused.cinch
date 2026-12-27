@@ -1,3 +1,4 @@
+-- expect: refuse "#[decreases"
 main: Int
 main =
   letrec

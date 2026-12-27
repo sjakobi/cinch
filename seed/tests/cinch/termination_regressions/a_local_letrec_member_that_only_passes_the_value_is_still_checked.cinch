@@ -1,3 +1,5 @@
+-- expect: check
+-- `go` is only called, and never calls itself or `va`.
 va: Nat -> Int
 va = \n -> letrec go: Nat -> Int -> Int; go = \k m -> m in go n 0
 

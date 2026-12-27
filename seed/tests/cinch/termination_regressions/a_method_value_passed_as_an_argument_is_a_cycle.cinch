@@ -1,4 +1,7 @@
 -- expect: refuse "not proved terminating"
+-- `run` is passed to `apply` rather than called here, so the walk sees a bare
+-- `DictProj`. It still reaches the instance's unit: whatever holds the method can apply
+-- it, and the cycle through `helper` must be refused.
 signature Run a
   run: a -> Nat -> Int
 data T

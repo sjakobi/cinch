@@ -1,3 +1,6 @@
+-- expect: refuse "not proved terminating"
+-- `fa` reaches `fb` only by passing it to `apply`. A reference that is not the head of
+-- a call still reaches the definition, so the cycle must be refused.
 apply: (Nat -> Int) -> Nat -> Int
 apply f x = f x
 

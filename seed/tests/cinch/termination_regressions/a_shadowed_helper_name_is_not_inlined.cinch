@@ -1,3 +1,7 @@
+-- expect: refuse "not proved terminating"
+-- The `inc` in scope at the call is the function *parameter*, not the top-level `inc`,
+-- so `walk 0 5 (\x -> x)` never advances. Inlining the top-level definition would read
+-- the step as `i + 1` and accept it.
 inc: U64 -> U64
 inc w = wrapping-add-u64 w 1
 

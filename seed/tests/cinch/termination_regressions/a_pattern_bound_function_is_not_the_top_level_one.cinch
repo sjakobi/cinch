@@ -1,3 +1,8 @@
+-- expect: refuse "not proved terminating"
+-- `walk`'s third parameter destructures to `Pair inc u`, so `inc` is a *local* function
+-- value, not the top-level `inc`. Inlining the top-level definition would read the step
+-- as `i + 1`; the value passed in may be any function, and `walk 0 5 (Pair id ())`
+-- never advances.
 data Pair a b
   | Pair a b
 

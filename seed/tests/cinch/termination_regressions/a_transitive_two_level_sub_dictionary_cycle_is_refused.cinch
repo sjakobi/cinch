@@ -1,3 +1,6 @@
+-- expect: refuse "not proved terminating"
+-- Two-level sub-dictionary: `Run (List (Box a))` dispatches via `Box`, which dispatches
+-- back to `Run_T.run` without descending.
 
 data List a | Nil | Cons a (List a)
 data Box a | MkBox a

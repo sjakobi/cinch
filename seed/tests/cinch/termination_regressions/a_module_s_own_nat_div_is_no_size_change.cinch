@@ -1,3 +1,6 @@
+-- expect: refuse "not proved terminating"
+-- Under the guard `0 < n`, the base `nat-div n 2` halves `n`, but this one returns `n`
+-- unchanged.
 nat-div: Nat -> Nat -> Nat
 nat-div a b = a
 

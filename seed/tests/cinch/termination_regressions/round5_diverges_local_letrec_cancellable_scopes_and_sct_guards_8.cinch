@@ -1,3 +1,4 @@
+-- expect: refuse "not proved terminating"
 
 named instance FakeSub: Sub Nat
   (-) a _ = a

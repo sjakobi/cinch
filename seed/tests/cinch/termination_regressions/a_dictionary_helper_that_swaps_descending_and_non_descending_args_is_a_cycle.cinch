@@ -1,3 +1,7 @@
+-- expect: refuse "not proved terminating"
+-- `swap-args x a b` passes `a` (`q < p`) into `run2`'s unused 3rd arg and `b` (`Ps p`,
+-- growing!) into `run2`'s scrutinized 2nd arg. Flattening origins across arguments
+-- would bleed `q < p` into the 2nd arg and falsely admit this diverging recursion.
 
 data Peano | Pz | Ps Peano
 signature Run2 a

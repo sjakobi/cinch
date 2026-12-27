@@ -1,3 +1,6 @@
+-- expect: refuse "not proved terminating"
+-- The `let` binding shadows the top-level `inc`. The bound function is the identity, so
+-- the loop never advances.
 inc: U64 -> U64
 inc w = wrapping-add-u64 w 1
 

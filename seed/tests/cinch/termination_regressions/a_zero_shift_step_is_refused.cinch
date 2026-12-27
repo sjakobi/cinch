@@ -1,3 +1,5 @@
+-- expect: refuse "not proved terminating"
+-- `k >> 0` is `k`, so the guard does not make the step a descent.
 halve: U64 -> U64
 halve k = if gt-u64 k 0 then halve (wrapping-shr-u64 k 0) else 0
 

@@ -1,3 +1,6 @@
+-- expect: refuse "not proved terminating"
+-- If the formals of `minus` are substituted one after the other, `minus b a` reads as
+-- `1 - 1`. In fact, `f 1 2` calls itself unchanged.
 minus: U64 -> U64 -> U64
 minus a b = if le-u64 b a then wrapping-sub-u64 a b else 0
 

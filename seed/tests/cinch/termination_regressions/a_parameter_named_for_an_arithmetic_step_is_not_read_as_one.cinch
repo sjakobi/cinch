@@ -1,3 +1,6 @@
+-- expect: refuse "not proved terminating"
+-- `add` is a parameter, so `add i 1` is the caller's function, not `+`. The identity
+-- leaves `i` where it is.
 walk: U64 -> U64 -> (U64 -> U64 -> U64) -> U64
 walk i n add = if lt-u64 i n then walk (add i 1) n add else i
 

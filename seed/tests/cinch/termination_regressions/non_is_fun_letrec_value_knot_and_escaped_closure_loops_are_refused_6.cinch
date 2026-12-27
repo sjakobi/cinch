@@ -1,3 +1,4 @@
+-- expect: refuse "must terminate"
 spec va: Nat -> Int
 va = \n -> va (n + 1)
 main: Int

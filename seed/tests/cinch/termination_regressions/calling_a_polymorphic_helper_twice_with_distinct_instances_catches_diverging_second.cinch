@@ -1,3 +1,4 @@
+-- expect: refuse "not proved terminating"
 
 signature Run a
   run: a -> Nat -> Nat

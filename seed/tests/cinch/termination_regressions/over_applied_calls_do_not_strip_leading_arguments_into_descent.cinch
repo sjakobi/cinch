@@ -1,3 +1,4 @@
+-- expect: refuse "not proved terminating"
 data Peano | Pz | Ps Peano
 loop-fn: Unit -> Peano -> (Peano -> Int)
 loop-fn _ p = \k -> case p of Pz -> 0; Ps q -> loop-fn () (Ps p) q

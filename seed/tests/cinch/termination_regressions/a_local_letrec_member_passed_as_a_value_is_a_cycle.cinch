@@ -1,3 +1,6 @@
+-- expect: refuse "not proved terminating"
+-- The member is referenced as a value (`apply go n`), not called at this site, so the
+-- reference must still record an edge.
 apply: (Nat -> Int) -> Nat -> Int
 apply f x = f x
 va: Nat -> Int

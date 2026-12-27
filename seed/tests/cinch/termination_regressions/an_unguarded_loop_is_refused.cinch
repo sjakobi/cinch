@@ -1,3 +1,4 @@
+-- expect: refuse "not proved terminating"
 walk: Bytes -> Nat -> Nat
 walk b i = walk b (i + 1)
 

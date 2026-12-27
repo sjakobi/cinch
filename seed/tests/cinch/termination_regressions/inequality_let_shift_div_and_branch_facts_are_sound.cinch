@@ -1,4 +1,5 @@
-
+-- expect: check
+-- `let q = wrapping-shr-u64 v 4 in if ne-u64 q 0 then recur q`, as in `write-u64-hex-back`.
 export main
 hex-digits: U64 -> U64 -> U64
 hex-digits acc v =

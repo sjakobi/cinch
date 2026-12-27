@@ -1,3 +1,4 @@
+-- expect: refuse "not proved terminating"
 va: Int -> Int
 va = \n -> if n == 0 then 0 else va n
 

@@ -1,4 +1,8 @@
 -- expect: refuse "not proved terminating"
+-- `Run (List a)` is given `Run a` and its `run` dispatches `run` on an element, while
+-- `Run_T.run` hands itself to `poly`, which wraps an element and dispatches through
+-- `Run (List a)`. The sub-dictionary is resolved before lowering, so the cycle is read
+-- even though no separate `Run_List` unit is emitted.
 data List a
   | Nil
   | Cons a (List a)

@@ -1,4 +1,5 @@
-
+-- expect: check
+-- The guard compares with a `let`-bound limit, `bytes/len b`.
 import data/bytes as bytes
 export main
 scan-lim: Bytes -> Nat -> Nat

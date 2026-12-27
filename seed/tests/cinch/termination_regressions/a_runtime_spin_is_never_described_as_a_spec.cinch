@@ -1,3 +1,4 @@
+-- expect: refuse "is not proved terminating"
 spin: Nat -> Int
 spin n = spin n
 

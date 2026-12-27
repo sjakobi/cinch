@@ -1,3 +1,7 @@
+-- expect: refuse "not proved terminating"
+-- `lt-u64` is a parameter, so `lt-u64 i 100` is the caller's predicate and states
+-- nothing about `i`. Reading it as the base library's comparison would invent the guard
+-- `i < 100` that the `i + 1` step needs.
 f: U64 -> (U64 -> U64 -> Bool) -> U64
 f i lt-u64 = if lt-u64 i 100 then f (wrapping-add-u64 i 1) lt-u64 else 0
 

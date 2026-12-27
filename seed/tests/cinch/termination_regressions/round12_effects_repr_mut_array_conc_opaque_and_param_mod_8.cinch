@@ -10,13 +10,13 @@ data Tok
   | Tok0: Tok
 
 signature Inner a
-  inner-run: a -> Unit
+  inner-run: a %1 -> Unit
 
 signature Outer a
-  outer-run: a -> Unit
+  outer-run: a %1 -> Unit
 
 instance Inner_Tok: Inner Tok
-  inner-run _ = spin ()
+  inner-run Tok0 = spin ()
 
 instance Outer_Box: Inner a => Outer (Box a)
   outer-run (BoxOf x) = inner-run x

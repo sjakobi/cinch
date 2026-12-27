@@ -1,3 +1,6 @@
+-- expect: refuse "not proved terminating"
+-- Without a branch fact giving `1 <= n` the clamp may engage and the loop sticks, so
+-- the helper's guard obligation fails.
 minus: U64 -> U64 -> U64
 minus a b = if le-u64 b a then wrapping-sub-u64 a b else 0
 

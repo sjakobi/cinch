@@ -1,3 +1,4 @@
+-- expect: refuse "variable" "escape"
 
 type family Rank (a: Type): Nat {
   Rank Int = 0;

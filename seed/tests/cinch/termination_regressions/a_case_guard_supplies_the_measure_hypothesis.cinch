@@ -1,3 +1,6 @@
+-- expect: check
+-- `case i < n of True ->` is the branch fact `i < n`, which is what the explicit
+-- measure `n - i` needs to stay non-negative.
 #[decreases(n - i)]
 walk: Nat -> Nat -> Nat
 walk n i = case i < n of

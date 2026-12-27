@@ -1,3 +1,6 @@
+-- expect: refuse "not proved terminating"
+-- Only a single all-variable clause is a definitional identity. A helper with two
+-- clauses is left opaque, so a loop stepping through it has no readable descent.
 step: U64 -> U64
 step 0 = 0
 step k = wrapping-sub-u64 k 1

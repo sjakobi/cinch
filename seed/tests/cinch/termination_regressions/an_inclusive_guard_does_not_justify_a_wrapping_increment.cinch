@@ -1,3 +1,7 @@
+-- expect: refuse "not proved terminating"
+-- `up 0 (2^64 - 1)` steps `lo` to the maximum word, where `lo > hi` is false, so it
+-- increments again and wraps to `0`: the loop is infinite. The strict guard `lo < hi`
+-- would bound the step; the inclusive one does not, and the proof must tell them apart.
 up: U64 -> U64 -> U64
 up lo hi = if gt-u64 lo hi then 0 else up (wrapping-add-u64 lo 1) hi
 

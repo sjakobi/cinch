@@ -1,4 +1,6 @@
 -- expect: check
+-- An instance method whose recursion descends over its own argument is a structural
+-- cycle and is admitted. The edge is read, and it descends.
 data Peano
   | Pz
   | Ps Peano

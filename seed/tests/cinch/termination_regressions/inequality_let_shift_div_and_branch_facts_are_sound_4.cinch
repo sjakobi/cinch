@@ -1,4 +1,5 @@
-
+-- expect: refuse "not proved terminating"
+-- `ne-u64 q 1` leaves `q = 0` reachable, and `v = 0` loops forever.
 export main
 bad-ne-one: U64 -> U64
 bad-ne-one v =

@@ -1,3 +1,4 @@
+-- expect: refuse "multiplicity"
 import effect/concurrent
 
 run: forall r s x a e. Concurrent e => Scope r s -> (Unit -> [..e] Result x a) %1 -> [Async r, ..e] Task s x a

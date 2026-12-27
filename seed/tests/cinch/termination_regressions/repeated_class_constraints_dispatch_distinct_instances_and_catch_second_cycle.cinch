@@ -1,3 +1,6 @@
+-- expect: refuse "not proved terminating"
+-- Two `Run` constraints `(Run a, Run b)`: position 0 (`A`) is a leaf, position 1 (`B`)
+-- is in the cycle. Position lookup must not collapse both wants onto slot 0.
 
 data Peano | Pz | Ps Peano
 signature Run a

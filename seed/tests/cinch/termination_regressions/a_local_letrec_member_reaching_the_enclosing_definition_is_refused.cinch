@@ -1,3 +1,5 @@
+-- expect: refuse "not proved terminating"
+-- `go` calls `va` with the same value `va` was given, so the cycle never descends.
 va: Nat -> Int
 va = \n -> letrec go: Nat -> Int; go = \k -> va k in go n
 

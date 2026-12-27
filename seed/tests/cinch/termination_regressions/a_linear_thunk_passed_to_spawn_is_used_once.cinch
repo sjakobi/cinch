@@ -1,3 +1,6 @@
+-- expect: check
+-- `act` is already a delayed task. Passing it to `spawn` counts as one use; inspecting
+-- the argument's shape must not count as a second.
 import effect/concurrent
 
 run: forall r s x a e. Concurrent e => Scope r s -> (Unit -> [..e] Result x a) %1 -> [Async r, ..e] Task s x a

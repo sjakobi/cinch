@@ -1,3 +1,4 @@
+-- expect: refuse "#[decreases"
 #[decreases(i)]
 f: U64 -> U64
 f i = let j = wrapping-sub-u64 i 3 in if gt-u64 i 0 then f j else 0

@@ -1,3 +1,7 @@
+-- expect: check
+-- `inc w = wrapping-add-u64 w 1` is how the stdlib spells its step, so the measure
+-- reader inlines the helper's single all-variable clause and sees `i + 1` rather than
+-- an opaque call.
 inc: U64 -> U64
 inc w = wrapping-add-u64 w 1
 

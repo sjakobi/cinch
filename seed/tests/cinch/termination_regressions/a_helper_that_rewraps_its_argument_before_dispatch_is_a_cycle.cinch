@@ -1,3 +1,7 @@
+-- expect: refuse "not proved terminating"
+-- `poly` passes `Ps p` to `run`, not `p`: the argument grows, so the dispatch edge is
+-- not an identity mapping and the cycle has no descent. An identity relation assumed by
+-- position would wrongly accept this.
 
 data Peano | Pz | Ps Peano
 signature Run a

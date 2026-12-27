@@ -4,12 +4,12 @@ spin: Unit -> Unit
 spin u = spin u
 
 signature Div a
-  div-m: a -> Unit
+  div-m: a %1 -> Unit
 
 data T | T0: T
 
 instance Div_T: Div T
-  div-m _ = spin ()
+  div-m T0 = spin ()
 
 poly: (Div a, Runtime r) => a %1 -> [IO r, Async r, Cancel r] Int
 poly x = withScope (\s -> do

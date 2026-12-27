@@ -1,3 +1,7 @@
+-- expect: check
+-- `let j = wrapping-sub-u64 i 1` is `i - 1` only under `1 <= i`; the binding records
+-- that obligation and the use site discharges it from the `eq-u64 i 0` else-branch, so
+-- the alias is a real descent.
 #[decreases(i)]
 down: U64 -> U64
 down i =

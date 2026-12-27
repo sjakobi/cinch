@@ -1,4 +1,7 @@
 -- expect: refuse "not proved terminating"
+-- Which instance `run 0 n` uses is known only once the type of `0` is solved, after the
+-- body has been walked. The call must still count as an edge, or the cycle through
+-- `helper` goes unseen.
 signature Run a
   run: a -> Nat -> Int
 instance Run_Int: Run Int

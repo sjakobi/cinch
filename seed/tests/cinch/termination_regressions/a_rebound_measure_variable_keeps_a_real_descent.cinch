@@ -1,3 +1,6 @@
+-- expect: check
+-- `m` and `k` are aliases, and the step through them is a genuine countdown, so the
+-- loop is total.
 #[decreases(n)]
 walk: U64 -> U64
 walk n =

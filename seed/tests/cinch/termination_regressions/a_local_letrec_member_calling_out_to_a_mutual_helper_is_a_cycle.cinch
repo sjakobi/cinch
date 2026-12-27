@@ -1,3 +1,6 @@
+-- expect: refuse "not proved terminating"
+-- `go`'s call `other k` counts as a call by `helper`. The descent in `other q` must not
+-- hide it.
 
 data Peano | Pz | Ps Peano
 helper: Peano -> Int

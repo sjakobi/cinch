@@ -1,3 +1,4 @@
+-- expect: refuse "not proved terminating"
 va: Nat -> Int
 va = \n -> va n
 

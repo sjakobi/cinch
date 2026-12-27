@@ -1,3 +1,4 @@
+-- expect: refuse "variable" "escape"
 
 run-eff: (forall (r: Region). (Unit -> [Cancel r] Unit) -> Unit) -> Unit
 run-eff _ = ()

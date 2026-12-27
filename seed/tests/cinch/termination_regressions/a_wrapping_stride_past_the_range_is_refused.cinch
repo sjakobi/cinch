@@ -1,3 +1,7 @@
+-- expect: refuse "not proved terminating"
+-- `stride (2^64 - 8) (2^64 - 1)` wraps to `8`, so `off < limit` stays true and the loop
+-- runs forever. A wrapping step needs its next value bounded, which a strict guard
+-- alone does not supply once the step is wider than one.
 stride: U64 -> U64 -> Unit
 stride off limit =
   if lt-u64 off limit then stride (wrapping-add-u64 off 16) limit else ()

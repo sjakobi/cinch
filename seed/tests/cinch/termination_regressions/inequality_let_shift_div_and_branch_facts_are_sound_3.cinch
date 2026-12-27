@@ -1,4 +1,5 @@
-
+-- expect: refuse "not proved terminating"
+-- `wrapping-shr-u64 v 0` does not decrease `v`, even when `ne-u64 q 0`.
 export main
 bad-shr: U64 -> U64
 bad-shr v =

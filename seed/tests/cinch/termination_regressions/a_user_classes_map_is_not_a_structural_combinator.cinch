@@ -1,3 +1,4 @@
+-- expect: refuse "must terminate"
 signature Mapper c
   map: (c -> Int) -> c -> Int
 

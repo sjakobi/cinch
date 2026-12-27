@@ -1,3 +1,4 @@
+-- expect: refuse "#[decreases"
 bytes-len-i64: Nat -> Nat
 bytes-len-i64 x = 100000000000000000000
 

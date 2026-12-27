@@ -1,3 +1,5 @@
+-- expect: check
+-- The equality test against a literal names the counter just as an ordering does.
 down: U64 -> U64
 down i = if eq-u64 i 0 then 0 else down (wrapping-sub-u64 i 1)
 

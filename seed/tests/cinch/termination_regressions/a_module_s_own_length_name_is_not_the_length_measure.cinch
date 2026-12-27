@@ -1,5 +1,8 @@
-bytes-length: Nat -> Nat
-bytes-length x = 5
+-- expect: refuse "#[decreases"
+-- `bytes-length` is not a base-library name, so this is an ordinary function. Read as a
+-- length, the guard would contradict itself, and that would prove any recursion.
+bytes-length: Nat -> Int
+bytes-length x = 0 - 5
 
 #[decreases(n)]
 walk: Nat -> Nat -> Nat

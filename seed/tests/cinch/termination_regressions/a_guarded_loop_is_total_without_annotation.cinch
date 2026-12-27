@@ -1,3 +1,6 @@
+-- expect: check
+-- The guard `i < bytes/len b` states the bound, so the checker synthesizes `bytes/len b
+-- - i` and proves it.
 import data/bytes as bytes
 walk: Bytes -> Nat -> Nat
 walk b i = case i < bytes/len b of

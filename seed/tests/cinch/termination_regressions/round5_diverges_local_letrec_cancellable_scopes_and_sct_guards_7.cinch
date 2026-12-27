@@ -1,3 +1,4 @@
+-- expect: refuse "not proved terminating"
 
 named instance FakeEq: Eq Nat
   (==) _ _ = False

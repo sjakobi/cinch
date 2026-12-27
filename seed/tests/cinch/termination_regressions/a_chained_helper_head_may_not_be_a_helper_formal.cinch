@@ -1,3 +1,8 @@
+-- expect: refuse "not proved terminating"
+-- `inc w step = step w` applies its *second parameter*. The chained call head `step`
+-- therefore names the argument, not the top-level `step` (which increments); reading
+-- the top-level one would make `walk` look like it ascends when `id` is passed and it
+-- never moves.
 step: U64 -> U64
 step k = wrapping-add-u64 k 1
 

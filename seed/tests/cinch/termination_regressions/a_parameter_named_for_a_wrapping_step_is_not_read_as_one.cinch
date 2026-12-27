@@ -1,3 +1,6 @@
+-- expect: refuse "not proved terminating"
+-- The step is a parameter that shadows an intrinsic, so it is whatever function the
+-- caller passes.
 walk: U64 -> U64 -> (U64 -> U64 -> U64) -> U64
 walk i n wrapping-add-u64 =
   if lt-u64 i n then walk (wrapping-add-u64 i 1) n wrapping-add-u64 else i

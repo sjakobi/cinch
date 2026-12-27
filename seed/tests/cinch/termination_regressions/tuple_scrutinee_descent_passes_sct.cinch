@@ -1,3 +1,4 @@
+-- expect: check
 data Seq
   | Empty
   | Cell Int Seq

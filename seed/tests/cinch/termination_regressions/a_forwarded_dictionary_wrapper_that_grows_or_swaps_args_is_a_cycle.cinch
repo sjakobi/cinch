@@ -1,3 +1,6 @@
+-- expect: refuse "not proved terminating"
+-- `forward-grow` forwards the `Run a` binder to `leaf`, growing the Peano argument on
+-- the way; composition must erase descent and refuse the cycle.
 
 data Peano | Pz | Ps Peano
 signature Run a

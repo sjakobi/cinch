@@ -1,3 +1,4 @@
+-- expect: refuse "not proved terminating"
 
 data TupleFake | TupleFake Nat Nat
 

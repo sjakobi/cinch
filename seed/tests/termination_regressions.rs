@@ -1,21 +1,23 @@
-//! Termination and task-boundary regressions, checked against a minimal
-//! fixture base rather than the real prelude so they run independently of
-//! the stdlib migration.
+//! Termination and task-boundary regressions. A new case belongs in the
+//! corpus: give the program an `-- expect:` line, and `tests/cinch_corpus.rs`
+//! runs it on both compilers.
 //!
-//! Each case pins one rule the seed must enforce on its own:
+//! The cases that go through `check_files` run on the seed alone:
 //!
-//!   spawn `%1`      a linear thunk passed to `spawn` is consumed once (the
-//!                   shape probe must not record a use), while a genuine
-//!                   second use of the same linear value is still refused;
-//!   total tasks     a structurally total recursive task is admitted by
-//!                   `spawn` without a cancellation checkpoint, and a
-//!                   `#[diverges]` one is refused (surface syntax v2
-//!                   section 7.7: total tasks are admitted);
-//!   measure synthesis  a bounded loop over a guard
-//!                   (`case i < bytes-len b of`) needs no annotation, and
-//!                   an unbounded one is refused;
-//!   guard hypotheses   `case i < n of` supplies the branch fact an
-//!                   explicit `#[decreases(n - i)]` needs;
+//! - programs that Stage 3 judges differently, or refuses for another reason.
+//!   Most are about tasks that cannot be cancelled, which Stage 3 does not
+//!   check yet;
+//! - programs that need a second file or their own base library;
+//! - checks of the seed's exact message, where Stage 3 words it differently.
+//!
+//! Most cases use a minimal fixture base rather than the real prelude, so
+//! they run independently of the stdlib migration.
+//!
+//! Some of the rules:
+//!
+//!   total tasks     `spawn` refuses a `#[diverges]` task without a
+//!                   cancellation checkpoint (surface syntax v2 section
+//!                   7.7);
 //!   short-circuit guards  a true `&&` and a false `||` state each side on
 //!                   its own, and a partly unreadable chain is never
 //!                   negated;
@@ -292,47 +294,7 @@ impl<'a> Cases<'a> {
     }
 }
 
-// ---------------------------------------------------------------- spawn `%1`
-
-#[test]
-fn a_linear_thunk_passed_to_spawn_is_used_once() {
-    // `spawn` takes a delayed task; passing the already-suspended
-    // `%1` value must consume it exactly once, with no synthetic second
-    // read from the argument-shape probe.
-    let mut cases = Cases::on(Base::Real);
-    cases.accepts(
-        "spawn-linear-thunk",
-        common::cinch_corpus::source("termination_regressions", "a_linear_thunk_passed_to_spawn_is_used_once"),
-    );
-    cases.finish();
-}
-
-#[test]
-fn a_genuine_double_use_of_a_linear_thunk_is_rejected() {
-    // Two uses of one `%1` value is a real linearity error and must stay
-    // refused; the probe fix must not have weakened this.
-    let mut cases = Cases::on(Base::Real);
-    cases.rejects(
-        "spawn-linear-double-use",
-        common::cinch_corpus::source("termination_regressions", "a_genuine_double_use_of_a_linear_thunk_is_rejected"),
-        "multiplicity",
-    );
-    cases.finish();
-}
-
 // ------------------------------------------------------------- total tasks
-
-#[test]
-fn a_structurally_total_task_is_admitted_without_a_checkpoint() {
-    // A task whose recursion descends structurally is total, so the
-    // cancellation rule does not apply to it (section 7.7).
-    let mut cases = Cases::on(Base::Real);
-    cases.accepts(
-        "total-task-spawn",
-        common::cinch_corpus::source("termination_regressions", "a_structurally_total_task_is_admitted_without_a_checkpoint"),
-    );
-    cases.finish();
-}
 
 #[test]
 fn a_diverging_task_needs_a_cancellation_checkpoint() {
@@ -343,47 +305,6 @@ fn a_diverging_task_needs_a_cancellation_checkpoint() {
         "Cancel r",
     );
     cases.finish();
-}
-
-// --------------------------------------------------- measure synthesis
-
-#[test]
-fn a_guarded_loop_is_total_without_annotation() {
-    // `case i < bytes-len b of True -> f b (i + 1)` states its own bound,
-    // so the checker synthesizes `bytes-len b - i` and proves it.
-    accepts(
-        "guarded-loop",
-        common::cinch_corpus::source("termination_regressions", "a_guarded_loop_is_total_without_annotation"),
-    );
-}
-
-#[test]
-fn an_unguarded_loop_is_refused() {
-    rejects(
-        "unguarded-loop",
-        common::cinch_corpus::source("termination_regressions", "an_unguarded_loop_is_refused"),
-        "not proved terminating",
-    );
-}
-
-// ----------------------------------------------------- guard hypotheses
-
-#[test]
-fn a_case_guard_supplies_the_measure_hypothesis() {
-    // `case i < n of True ->` is the branch fact `i < n`, which is what
-    // the explicit measure `n - i` needs to stay non-negative.
-    accepts(
-        "case-guard-measure",
-        common::cinch_corpus::source("termination_regressions", "a_case_guard_supplies_the_measure_hypothesis"),
-    );
-}
-
-#[test]
-fn tuple_scrutinee_descent_passes_sct() {
-    accepts(
-        "tuple-scrutinee-sct",
-        common::cinch_corpus::source("termination_regressions", "tuple_scrutinee_descent_passes_sct"),
-    );
 }
 
 // ------------------------------------------- typed measures and countdown steps
@@ -413,35 +334,6 @@ fn a_signed_measure_keeps_the_non_negative_obligation() {
         "int-measure-nonneg",
         common::cinch_corpus::source("termination_regressions", "a_signed_measure_keeps_the_non_negative_obligation"),
         "not provably non-negative",
-    );
-}
-
-#[test]
-fn a_guarded_saturating_countdown_proves() {
-    // The stdlib countdown: `saturating-sub-u64 n 1` reads as `n - 1`
-    // because the branch `eq-u64 n 0` is false, so `1 <= n` holds and the
-    // clamp never engages.
-    accepts(
-        "saturating-guarded",
-        common::cinch_corpus::source("termination_regressions", "a_guarded_saturating_countdown_proves"),
-    );
-}
-
-#[test]
-fn a_gt_guarded_saturating_countdown_proves() {
-    accepts(
-        "saturating-gt-guarded",
-        common::cinch_corpus::source("termination_regressions", "a_gt_guarded_saturating_countdown_proves"),
-    );
-}
-
-#[test]
-fn a_guarded_wrapping_countdown_proves() {
-    // `wrapping-sub-u64` is the exact difference under `1 <= n`, which the
-    // `eq-u64 n 0` else-branch supplies.
-    accepts(
-        "wrapping-guarded",
-        common::cinch_corpus::source("termination_regressions", "a_guarded_wrapping_countdown_proves"),
     );
 }
 
@@ -619,64 +511,7 @@ fn a_negated_counter_measure_is_refused() {
     }
 }
 
-// ------------------------------------------------- helper-spelled countdown steps
-
-#[test]
-fn a_step_spelled_through_a_helper_is_read_as_arithmetic() {
-    // `inc w = wrapping-add-u64 w 1` is how the stdlib spells its step, so
-    // the measure reader inlines the helper's single all-variable clause and
-    // sees `i + 1` rather than an opaque call.
-    accepts(
-        "helper-inc-step",
-        common::cinch_corpus::source("termination_regressions", "a_step_spelled_through_a_helper_is_read_as_arithmetic"),
-    );
-}
-
-#[test]
-fn a_clamping_helper_step_needs_its_guard() {
-    // `minus a b = if b <= a then a - b else 0` reads as `a - b` only where
-    // the guard holds; under `gt-u64 n 0` it does, so the countdown proves.
-    accepts(
-        "helper-clamp-guarded",
-        common::cinch_corpus::source("termination_regressions", "a_clamping_helper_step_needs_its_guard"),
-    );
-}
-
-#[test]
-fn an_unguarded_clamping_helper_step_is_refused() {
-    // Without a branch fact giving `1 <= n` the clamp may engage and the
-    // loop sticks, so the helper's guard obligation fails.
-    rejects(
-        "helper-clamp-unguarded",
-        common::cinch_corpus::source("termination_regressions", "an_unguarded_clamping_helper_step_is_refused"),
-        "not proved terminating",
-    );
-}
-
-#[test]
-fn a_multi_clause_helper_is_not_unfolded() {
-    // Only a single all-variable clause is a definitional identity. A helper
-    // with two clauses is left opaque, so a loop stepping through it has no
-    // readable descent.
-    rejects(
-        "helper-multi-clause",
-        common::cinch_corpus::source("termination_regressions", "a_multi_clause_helper_is_not_unfolded"),
-        "not proved terminating",
-    );
-}
-
 // ---------------------------------------------------- halving and division steps
-
-#[test]
-fn a_guarded_halving_loop_is_total_without_annotation() {
-    // `wrapping-shr-u64 k 1` is `k / 2`, and `k / 2 < k` holds for every
-    // positive `k`, which the guard supplies. The measure is the counter
-    // itself, and the quotient is non-negative because `k` is.
-    accepts(
-        "halving-guarded",
-        common::cinch_corpus::source("termination_regressions", "a_guarded_halving_loop_is_total_without_annotation"),
-    );
-}
 
 #[test]
 fn an_unguarded_halving_loop_is_refused() {
@@ -688,16 +523,6 @@ fn an_unguarded_halving_loop_is_refused() {
         "halving-unguarded",
         common::cinch_corpus::source("termination_regressions", "an_unguarded_halving_loop_is_refused"),
         "div k 2",
-    );
-}
-
-#[test]
-fn a_zero_shift_step_is_refused() {
-    // `k >> 0` is `k`, so the guard does not make the step a descent.
-    rejects(
-        "halving-zero-shift",
-        common::cinch_corpus::source("termination_regressions", "a_zero_shift_step_is_refused"),
-        "not proved terminating",
     );
 }
 
@@ -716,141 +541,12 @@ fn a_division_by_one_step_is_refused() {
 }
 
 #[test]
-fn a_local_alias_of_a_helper_step_is_read_through() {
-    // `let j = dec i in f j` binds the helper's arithmetic, not an opaque
-    // call, so the measure sees the step the alias stands for.
-    accepts(
-        "let-alias-helper-step",
-        common::cinch_corpus::source("termination_regressions", "a_local_alias_of_a_helper_step_is_read_through"),
-    );
-}
-
-#[test]
-fn an_equality_guarded_counter_is_its_own_measure() {
-    // `if eq-u64 i 0 then acc else f (i - 1)` is the stdlib's other countdown
-    // spelling; the equality test against a literal names the counter just as
-    // an ordering does.
-    accepts(
-        "eq-guarded-counter",
-        common::cinch_corpus::source("termination_regressions", "an_equality_guarded_counter_is_its_own_measure"),
-    );
-}
-
-#[test]
-fn an_equality_guarded_counter_whose_step_does_not_descend_is_refused() {
-    // The equality test alone is not a bound: `i + 1` never reaches `0`.
-    rejects(
-        "eq-guarded-runaway",
-        common::cinch_corpus::source("termination_regressions", "an_equality_guarded_counter_whose_step_does_not_descend_is_refused"),
-        "not proved terminating",
-    );
-}
-
-#[test]
-fn an_alias_carries_the_exactness_of_its_step() {
-    // `let j = wrapping-sub-u64 i 1` is `i - 1` only under `1 <= i`; the
-    // binding records that obligation and the use site discharges it from the
-    // `eq-u64 i 0` else-branch, so the alias is a real descent.
-    accepts(
-        "alias-step-sides",
-        common::cinch_corpus::source("termination_regressions", "an_alias_carries_the_exactness_of_its_step"),
-    );
-}
-
-#[test]
 fn an_alias_without_its_guard_is_refused() {
-    // The same alias with no branch fact giving `1 <= i` is not a descent.
+    // An alias of `i - 1` with no branch fact giving `1 <= i` is not a descent.
     rejects(
         "alias-step-unguarded",
         common::cinch_corpus::source("termination_regressions", "an_alias_without_its_guard_is_refused"),
         "exactness",
-    );
-}
-
-// ------------------------------------------------- soundness counterexamples
-
-#[test]
-fn a_helper_step_does_not_capture_its_actuals() {
-    // `minus a b` substitutes its formals sequentially, so `minus b 1` would
-    // rewrite the `b` that names the *caller's* second argument twice and
-    // read `1 - 1`. `f 1 2` then steps to `f 0 2`, back to `f 1 2`, forever.
-    rejects(
-        "helper-formal-capture",
-        common::cinch_corpus::source("termination_regressions", "a_helper_step_does_not_capture_its_actuals"),
-        "not proved terminating",
-    );
-}
-
-#[test]
-fn a_helper_step_does_not_capture_swapped_actuals() {
-    // The same capture with the actuals swapped: `minus b a` reads as
-    // `1 - 1` after sequential substitution, so `f 1 2` oscillates.
-    rejects(
-        "helper-formal-capture-swapped",
-        common::cinch_corpus::source("termination_regressions", "a_helper_step_does_not_capture_swapped_actuals"),
-        "not proved terminating",
-    );
-}
-
-#[test]
-fn a_shadowed_helper_name_is_not_inlined() {
-    // The `inc` in scope at the call is the function *parameter*, not the
-    // top-level `inc`, so `walk 0 5 (\\x -> x)` never advances. Inlining the
-    // top-level definition would read the step as `i + 1` and accept it.
-    rejects(
-        "helper-shadowed-parameter",
-        common::cinch_corpus::source("termination_regressions", "a_shadowed_helper_name_is_not_inlined"),
-        "not proved terminating",
-    );
-}
-
-#[test]
-fn a_let_bound_helper_name_is_not_inlined() {
-    // A `let` binding shadows the top-level `inc` too; the bound function is
-    // the identity, so the loop never advances.
-    rejects(
-        "helper-shadowed-let",
-        common::cinch_corpus::source("termination_regressions", "a_let_bound_helper_name_is_not_inlined"),
-        "not proved terminating",
-    );
-}
-
-#[test]
-fn an_alias_side_condition_is_renamed_with_its_alias() {
-    // The rebound `b` is `a - b` under `b <= a`, and the recursive call passes
-    // the rebound `b` as the first argument. Without renaming the alias's
-    // exactness condition the proof reads the old `b` and accepts a loop that
-    // wraps at `f 1 5 5`.
-    rejects(
-        "alias-side-rename",
-        common::cinch_corpus::source("termination_regressions", "an_alias_side_condition_is_renamed_with_its_alias"),
-        "not proved terminating",
-    );
-}
-
-#[test]
-fn a_wrapping_stride_past_the_range_is_refused() {
-    // `stride (2^64 - 8) (2^64 - 1)` takes one step to the maximum word plus
-    // eight, which wraps to `0`, so `off < limit` stays true and the loop runs
-    // forever. A wrapping step needs its next value bounded, which a strict
-    // guard alone does not supply once the step is wider than one.
-    rejects(
-        "wrapping-stride",
-        common::cinch_corpus::source("termination_regressions", "a_wrapping_stride_past_the_range_is_refused"),
-        "not proved terminating",
-    );
-}
-
-#[test]
-fn an_inclusive_guard_does_not_justify_a_wrapping_increment() {
-    // `up 0 (2^64 - 1)` steps `lo` to the maximum word, where `lo > hi` is
-    // false, so it increments again and wraps to `0`: the loop is infinite.
-    // The strict guard `lo < hi` would bound the step; the inclusive one does
-    // not, and the proof must tell them apart.
-    rejects(
-        "wrapping-inclusive-guard",
-        common::cinch_corpus::source("termination_regressions", "an_inclusive_guard_does_not_justify_a_wrapping_increment"),
-        "not proved terminating",
     );
 }
 
@@ -908,32 +604,6 @@ fn a_helper_guard_may_not_mention_a_non_formal() {
 }
 
 #[test]
-fn a_pattern_bound_function_is_not_the_top_level_one() {
-    // `walk`'s third parameter destructures to `Pair inc u`, so `inc` is a
-    // *local* function value, not the top-level `inc`. Inlining the
-    // top-level definition read the step as `i + 1`; the value passed in may
-    // be any function, and `walk 0 5 (Pair id ())` never advances.
-    rejects(
-        "pattern-bound-function-not-inlined",
-        common::cinch_corpus::source("termination_regressions", "a_pattern_bound_function_is_not_the_top_level_one"),
-        "not proved terminating",
-    );
-}
-
-#[test]
-fn a_chained_helper_head_may_not_be_a_helper_formal() {
-    // `inc w step = step w` applies its *second parameter*. The chained call
-    // head `step` therefore names the argument, not the top-level `step`
-    // (which increments); reading the top-level one made `walk` look like it
-    // ascends when `id` is passed and it never moves.
-    rejects(
-        "helper-chained-head-is-formal",
-        common::cinch_corpus::source("termination_regressions", "a_chained_helper_head_may_not_be_a_helper_formal"),
-        "not proved terminating",
-    );
-}
-
-#[test]
 fn an_alias_equation_is_not_asserted_before_its_sides() {
     // `let j = wrapping-sub-u64 i 3` is `i - 3` only under `3 <= i`. The
     // binding recorded both the equation `j == i - 3` and that obligation,
@@ -968,53 +638,6 @@ fn an_unknown_wrapping_width_is_not_read_as_exact() {
         "unknown-wrap-width",
         common::cinch_corpus::source("termination_regressions", "an_unknown_wrapping_width_is_not_read_as_exact"),
         "not a decidable arithmetic expression",
-    );
-}
-
-// ---------------------------------- soundness review, round two: name shadowing
-
-#[test]
-fn a_parameter_named_for_a_division_step_is_not_read_as_one() {
-    // `div-u64` is `halve`'s second *parameter*, so `div-u64 k 2` is whatever
-    // function the caller passed. Reading the spelling as the division step
-    // proved `k / 2 < k`, but `halve 5 (\x y -> x)` sticks at `k = 5`.
-    rejects(
-        "shadowed-division-step",
-        common::cinch_corpus::source("termination_regressions", "a_parameter_named_for_a_division_step_is_not_read_as_one"),
-        "not proved terminating",
-    );
-}
-
-#[test]
-fn a_parameter_named_for_an_arithmetic_step_is_not_read_as_one() {
-    // `add` is a parameter, so `add i 1` is the caller's function, not `+`.
-    // The identity leaves `i` where it is.
-    rejects(
-        "shadowed-add-step",
-        common::cinch_corpus::source("termination_regressions", "a_parameter_named_for_an_arithmetic_step_is_not_read_as_one"),
-        "not proved terminating",
-    );
-}
-
-#[test]
-fn a_parameter_named_for_a_wrapping_step_is_not_read_as_one() {
-    // The same shadowing with the full intrinsic spelling.
-    rejects(
-        "shadowed-wrapping-add-step",
-        common::cinch_corpus::source("termination_regressions", "a_parameter_named_for_a_wrapping_step_is_not_read_as_one"),
-        "not proved terminating",
-    );
-}
-
-#[test]
-fn a_parameter_named_for_a_comparison_states_no_guard_fact() {
-    // `lt-u64` is a parameter, so `lt-u64 i 100` is the caller's predicate and
-    // states nothing about `i`. Reading the spelling as the comparison invented
-    // the guard `i < 100` that the `i + 1` step needs.
-    rejects(
-        "shadowed-comparison-guard",
-        common::cinch_corpus::source("termination_regressions", "a_parameter_named_for_a_comparison_states_no_guard_fact"),
-        "not proved terminating",
     );
 }
 
@@ -1192,18 +815,6 @@ fn a_module_s_own_byte_count_carries_no_machine_bound() {
     rejects(
         "own-bytes-len-i64",
         common::cinch_corpus::source("termination_regressions", "a_module_s_own_byte_count_carries_no_machine_bound"),
-        "termination proof failed",
-    );
-}
-
-#[test]
-fn a_module_s_own_length_name_is_not_the_length_measure() {
-    // `bytes-length` is not a base-library name, so this is an ordinary
-    // function. Read as the baked length measure it was a `Nat`, and the
-    // guard `bytes-length x < 0` contradicted that sort.
-    rejects(
-        "own-bytes-length",
-        common::cinch_corpus::source("termination_regressions", "a_module_s_own_length_name_is_not_the_length_measure"),
         "termination proof failed",
     );
 }
@@ -1397,32 +1008,6 @@ fn a_guarded_literal_arm_excludes_nothing() {
     );
 }
 
-// ------------------------------------- the size-change fallback's vocabulary
-
-#[test]
-fn a_module_s_own_nat_sub_is_no_size_change() {
-    // With no annotation the size-change fallback reads the recursion. This
-    // `nat-sub` is the module's own and returns its first argument; read by
-    // its spelling as the base subtraction, `nat-sub n 1` was a strict
-    // descent and `walk 1` passed, though it never moves.
-    rejects(
-        "own-nat-sub-sct",
-        common::cinch_corpus::source("termination_regressions", "a_module_s_own_nat_sub_is_no_size_change"),
-        "not proved terminating",
-    );
-}
-
-#[test]
-fn a_module_s_own_nat_div_is_no_size_change() {
-    // The same for division: under the guard `0 < n` the base `nat-div n 2`
-    // halves `n`, but this one returns `n` unchanged.
-    rejects(
-        "own-nat-div-sct",
-        common::cinch_corpus::source("termination_regressions", "a_module_s_own_nat_div_is_no_size_change"),
-        "not proved terminating",
-    );
-}
-
 // ------------------------------------------- the instance a method runs
 
 #[test]
@@ -1506,55 +1091,7 @@ fn a_rebound_measure_variable_drops_its_stale_alias_equations() {
     );
 }
 
-#[test]
-fn a_rebound_measure_variable_keeps_a_real_descent() {
-    // The same rebinding shape, but the step really descends: the inner
-    // `let k = m - 1` is a genuine countdown, so the loop is total. This is
-    // the positive half of the stale-alias rule, and it must not be lost to
-    // the fix.
-    accepts(
-        "shadow-real-descent",
-        common::cinch_corpus::source("termination_regressions", "a_rebound_measure_variable_keeps_a_real_descent"),
-    );
-}
-
 // ---------------------------------------- top-level lambda values
-
-#[test]
-fn a_top_level_lambda_value_reads_the_lambdas_parameters() {
-    // `va = \n -> ...` records no pattern arity, so a call into it from a
-    // mutual group carried more arguments than the definition's own arity and
-    // the size-change check gave up with an arity complaint. The value is that
-    // lambda: its parameters are the definition's, so the group is read as the
-    // real call cycle it is and refused for the actual reason.
-    rejects(
-        "top-lambda-mutual-descent",
-        common::cinch_corpus::source("termination_regressions", "a_top_level_lambda_value_reads_the_lambdas_parameters"),
-        "mutually recursive definitions",
-    );
-}
-
-#[test]
-fn a_top_level_lambda_value_that_descends_nowhere_is_refused() {
-    // The single-definition spelling of the same arity rule: the lambda's
-    // parameter is the definition's, so the self-loop is read and refused.
-    rejects(
-        "top-lambda-single-loop",
-        common::cinch_corpus::source("termination_regressions", "a_top_level_lambda_value_that_descends_nowhere_is_refused"),
-        "not proved terminating",
-    );
-}
-
-#[test]
-fn a_top_level_lambda_value_that_does_not_descend_is_refused() {
-    // Reading the lambda's parameters must not turn the arity fix into a
-    // proof: this loop applies its own parameter unchanged at the same size.
-    rejects(
-        "top-lambda-self-loop",
-        common::cinch_corpus::source("termination_regressions", "a_top_level_lambda_value_that_does_not_descend_is_refused"),
-        "not proved terminating",
-    );
-}
 
 #[test]
 fn a_partial_application_of_a_top_level_lambda_value_is_refused() {
@@ -1570,35 +1107,12 @@ fn a_partial_application_of_a_top_level_lambda_value_is_refused() {
     );
 }
 
-// --------------------------------------- eager value cycles
-
-#[test]
-fn an_eager_self_referencing_value_is_named_as_an_eager_cycle() {
-    // A nullary value that reads itself outside any lambda loops while it
-    // initializes. The refusal names the eager reference cycle rather than
-    // reporting a termination failure of a `spec`/`proof` definition.
-    rejects(
-        "eager-value-self",
-        common::cinch_corpus::source("termination_regressions", "an_eager_self_referencing_value_is_named_as_an_eager_cycle"),
-        "is part of an eager reference cycle",
-    );
-}
-
-#[test]
-fn a_runtime_spin_does_not_claim_to_be_a_spec_definition() {
-    // A runtime definition that fails its termination check is refused as a
-    // runtime definition. The message must not call it a `spec`/`proof`
-    // definition, which it is not.
-    rejects(
-        "runtime-spin-wording",
-        common::cinch_corpus::source("termination_regressions", "a_runtime_spin_does_not_claim_to_be_a_spec_definition"),
-        "is not proved terminating",
-    );
-}
+// ------------------------------------------ `spec` wording
 
 #[test]
 fn a_runtime_spin_is_never_described_as_a_spec() {
-    // The same refusal must not mention the logical fragment's wording.
+    // The refusal of a runtime definition must not mention the logical
+    // fragment's wording.
     let source = common::cinch_corpus::source("termination_regressions", "a_runtime_spin_is_never_described_as_a_spec");
     match check(source) {
         Ok(()) => panic!("runtime-spin-wording-absent: expected the module to be refused"),
@@ -1619,42 +1133,6 @@ fn a_spec_still_says_it_is_a_spec_definition() {
     );
 }
 
-// ---------------------------------- non-call recursive references
-
-#[test]
-fn a_recursive_value_passed_as_an_argument_is_a_cycle() {
-    // `fa` and `fb` are mutually recursive, and `fb` reaches `fa` only by
-    // being passed to `apply`. A reference that is not the head of a call
-    // still reaches the definition, so the cycle must be refused.
-    rejects(
-        "non-call-peer-reference",
-        common::cinch_corpus::source("termination_regressions", "a_recursive_value_passed_as_an_argument_is_a_cycle"),
-        "not proved terminating",
-    );
-}
-
-#[test]
-fn a_recursive_value_aliased_by_a_let_is_a_cycle() {
-    // `let g = vb` holds the reference; applying `g` runs `vb`, which calls
-    // back. The alias must not hide the cycle.
-    rejects(
-        "let-alias-peer-reference",
-        common::cinch_corpus::source("termination_regressions", "a_recursive_value_aliased_by_a_let_is_a_cycle"),
-        "not proved terminating",
-    );
-}
-
-#[test]
-fn a_recursive_value_stored_in_a_tuple_field_is_a_cycle() {
-    // A tuple field holds the reference; a cycle that turns on the field is
-    // still a cycle.
-    rejects(
-        "tuple-field-peer-reference",
-        common::cinch_corpus::source("termination_regressions", "a_recursive_value_stored_in_a_tuple_field_is_a_cycle"),
-        "not proved terminating",
-    );
-}
-
 // ------------------------------ structural combinators by identity
 
 #[test]
@@ -1666,17 +1144,6 @@ fn a_user_classes_map_is_not_a_structural_combinator() {
         "user-class-map-not-structural",
         common::cinch_corpus::source("termination_regressions", "a_user_classes_map_is_not_a_structural_combinator"),
         "is a `spec`/`proof` definition and must terminate",
-    );
-}
-
-#[test]
-fn a_user_classes_map_that_descends_nothing_is_refused_for_a_runtime_definition_too() {
-    // The same shape without `spec`: a runtime definition must also be
-    // refused, and named as a runtime definition.
-    rejects(
-        "user-class-map-runtime",
-        common::cinch_corpus::source("termination_regressions", "a_user_classes_map_that_descends_nothing_is_refused_for_a_runtime_definition_too"),
-        "not proved terminating",
     );
 }
 
@@ -1706,138 +1173,12 @@ fn a_local_letrec_self_loop_inside_a_spec_is_refused() {
 }
 
 #[test]
-fn a_local_letrec_member_descending_structurally_is_admitted() {
-    // The positive half: a group member that really descends stays admitted.
-    accepts(
-        "local-letrec-structural",
-        common::cinch_corpus::source("termination_regressions", "a_local_letrec_member_descending_structurally_is_admitted"),
-    );
-}
-
-#[test]
-fn a_local_letrec_member_reaching_the_enclosing_definition_is_refused() {
-    // A group member that calls the enclosing definition at the same size is
-    // a cycle through the group. The enclosing definition supplies its own
-    // lambda's parameter as the argument, so the call passes a full telescope
-    // and descends nowhere.
-    rejects(
-        "local-letrec-into-enclosing",
-        common::cinch_corpus::source("termination_regressions", "a_local_letrec_member_reaching_the_enclosing_definition_is_refused"),
-        "not proved terminating",
-    );
-}
-
-#[test]
-fn a_local_letrec_member_that_only_passes_the_value_is_still_checked() {
-    // A group member that holds a reference to the enclosing definition and
-    // never calls it is admitted: the group check reads calls, and a stored
-    // reference is not one.
-    accepts(
-        "local-letrec-stored-reference",
-        common::cinch_corpus::source("termination_regressions", "a_local_letrec_member_that_only_passes_the_value_is_still_checked"),
-    );
-}
-
-// ---------------------------------------- method dispatch back edges
-
-#[test]
-fn a_call_back_through_a_user_instance_is_a_cycle() {
-    // `run` is a class method, and this instance's `run` calls `helper`,
-    // which calls `run` again. A method call dispatches to the selected
-    // instance's unit, so the back edge through it closes a real cycle.
-    rejects(
-        "instance-method-back-edge",
-        common::cinch_corpus::source("termination_regressions", "a_call_back_through_a_user_instance_is_a_cycle"),
-        "not proved terminating",
-    );
-}
-
-#[test]
-fn a_method_call_that_descends_is_still_admitted() {
-    // The positive half: an instance method whose recursion descends over
-    // its own argument is a structural cycle and stays admitted. The edge is
-    // read, and it descends.
-    accepts(
-        "instance-method-descends",
-        common::cinch_corpus::source("termination_regressions", "a_method_call_that_descends_is_still_admitted"),
-    );
-}
-
-// ------------------- dispatch edges keyed and resolved at solve time (F1)
-
-#[test]
-fn a_method_call_whose_instance_is_only_known_at_solve_time_is_a_cycle() {
-    // `Run ?lit` carries a free metavariable while the body is walked, so the
-    // walk resolves no instance and records no site. The literal's type is
-    // fixed only when wants solve, which is after the walk: the solve-time
-    // edge must therefore join the graph under the same key every other row
-    // uses, or the cycle is cut and the program is accepted.
-    rejects(
-        "dispatch-solve-time-key",
-        common::cinch_corpus::source("termination_regressions", "a_method_call_whose_instance_is_only_known_at_solve_time_is_a_cycle"),
-        "not proved terminating",
-    );
-}
-
-// ------------------------------ a method used as a value (F2)
-
-#[test]
-fn a_method_value_passed_as_an_argument_is_a_cycle() {
-    // `run` is passed to `apply` rather than called here, so the walk sees a
-    // bare `DictProj`. It still reaches the instance's unit: whatever holds
-    // the method can apply it, and the cycle through `helper` must be refused.
-    rejects(
-        "dispatch-method-value",
-        common::cinch_corpus::source("termination_regressions", "a_method_value_passed_as_an_argument_is_a_cycle"),
-        "not proved terminating",
-    );
-}
-
-// --------------------------------- letrec sibling calls (F3)
-
-#[test]
 fn a_local_letrec_sibling_cycle_is_refused() {
     // `ping` calls `pong` and `pong` calls `ping`: neither is the enclosing
     // definition, so only the group's own nodes carry the cycle.
     rejects(
         "letrec-sibling-cycle",
         common::cinch_corpus::source("termination_regressions", "a_local_letrec_sibling_cycle_is_refused"),
-        "not proved terminating",
-    );
-}
-
-#[test]
-fn a_local_letrec_member_passed_as_a_value_is_a_cycle() {
-    // The member is referenced as a value (`apply go n`), not called at this
-    // site, so the reference must still record an edge.
-    rejects(
-        "letrec-member-value",
-        common::cinch_corpus::source("termination_regressions", "a_local_letrec_member_passed_as_a_value_is_a_cycle"),
-        "not proved terminating",
-    );
-}
-
-#[test]
-fn a_local_letrec_member_that_captures_is_still_admitted() {
-    // The member reads an enclosing parameter, so its self-call carries that
-    // captured word before its own argument. The capture prefix is stripped,
-    // and the structural descent is read: the loop is total.
-    accepts(
-        "letrec-capture-admitted",
-        common::cinch_corpus::source("termination_regressions", "a_local_letrec_member_that_captures_is_still_admitted"),
-    );
-}
-
-// --------------------- a propagated dictionary's back edge (F5)
-
-#[test]
-fn a_method_call_through_a_propagated_dictionary_is_a_cycle() {
-    // `poly` takes the `Run` dictionary from its caller, and the instance's
-    // own `run` calls `poly`. The supply site is where the definition reaches
-    // the instance's method, so the back edge is a cycle.
-    rejects(
-        "dispatch-propagated-dictionary",
-        common::cinch_corpus::source("termination_regressions", "a_method_call_through_a_propagated_dictionary_is_a_cycle"),
         "not proved terminating",
     );
 }
@@ -1866,74 +1207,7 @@ fn a_mutual_local_group_stepping_a_wrapping_i64_is_refused() {
     );
 }
 
-// ---- a dictionary forwarded through a chain of definitions
-
-#[test]
-fn a_dictionary_forwarded_through_two_definitions_is_a_cycle() {
-    // `Run_T.run` supplies the `Run T` dictionary to `poly`, which forwards it
-    // to `poly2`, which dispatches `run` through it. The summary has to follow
-    // the forwarded binder, or the chain from the instance back to itself is
-    // invisible.
-    rejects(
-        "dispatch-forwarded-chain",
-        common::cinch_corpus::source("termination_regressions", "a_dictionary_forwarded_through_two_definitions_is_a_cycle"),
-        "not proved terminating",
-    );
-}
-
-#[test]
-fn a_local_letrec_member_calling_out_to_a_mutual_helper_is_a_cycle() {
-    // The member's call to `other` is the definition's call: a descent on the
-    // body's own `other q` must not hide the member's `other k`.
-    rejects(
-        "letrec-member-outside-mutual",
-        common::cinch_corpus::source("termination_regressions", "a_local_letrec_member_calling_out_to_a_mutual_helper_is_a_cycle"),
-        "not proved terminating",
-    );
-}
-
-// ---- an instance reached through its own sub-dictionary
-
-#[test]
-fn a_method_reached_through_an_instance_sub_dictionary_is_a_cycle() {
-    // `Run (List a)` is given `Run a` and its `run` dispatches `run` on an
-    // element, while `Run_T.run` hands itself to `poly`, which wraps an
-    // element and dispatches through `Run (List a)`. The sub-dictionary is
-    // resolved before lowering, so the cycle is read even though no separate
-    // `Run_List` unit is emitted.
-    rejects(
-        "dispatch-sub-dictionary",
-        common::cinch_corpus::source("termination_regressions", "a_method_reached_through_an_instance_sub_dictionary_is_a_cycle"),
-        "not proved terminating",
-    );
-}
-
-// ---- a helper that rewraps its argument before dispatching
-
-#[test]
-fn a_helper_that_rewraps_its_argument_before_dispatch_is_a_cycle() {
-    // `poly` passes `Ps p` to `run`, not `p`: the argument grows, so the
-    // dispatch edge is not an identity mapping and the cycle has no descent.
-    // An identity relation assumed by position would wrongly accept this.
-    rejects(
-        "dispatch-rewrap-argument",
-        common::cinch_corpus::source("termination_regressions", "a_helper_that_rewraps_its_argument_before_dispatch_is_a_cycle"),
-        "not proved terminating",
-    );
-}
-
-#[test]
-fn a_dictionary_helper_that_swaps_descending_and_non_descending_args_is_a_cycle() {
-    // `swap-args x a b` passes `a` (`q < p`) into `run2`'s unused 3rd arg
-    // and `b` (`Ps p`, growing!) into `run2`'s scrutinized 2nd arg.
-    // Flattening origins across arguments would bleed `q < p` into the
-    // 2nd arg and falsely admit this diverging recursion.
-    rejects(
-        "dispatch-swap-args-cycle",
-        common::cinch_corpus::source("termination_regressions", "a_dictionary_helper_that_swaps_descending_and_non_descending_args_is_a_cycle"),
-        "not proved terminating",
-    );
-}
+// ---- descent through a dictionary
 
 #[test]
 fn a_dictionary_helper_that_permutes_args_matching_callee_descent_is_admitted() {
@@ -1947,74 +1221,10 @@ fn a_dictionary_helper_that_permutes_args_matching_callee_descent_is_admitted() 
 }
 
 #[test]
-fn a_forwarded_dictionary_wrapper_that_grows_or_swaps_args_is_a_cycle() {
-    // `forward-grow` forwards the `Run a` binder to `leaf`, growing the Peano
-    // argument on the way; composition must erase descent and refuse the cycle.
-    rejects(
-        "dispatch-forwarded-grow",
-        common::cinch_corpus::source("termination_regressions", "a_forwarded_dictionary_wrapper_that_grows_or_swaps_args_is_a_cycle"),
-        "not proved terminating",
-    );
-}
-
-#[test]
-fn a_transitive_two_level_sub_dictionary_cycle_is_refused() {
-    // Two-level sub-dictionary: `Run (List (Box a))` dispatches via `Box`,
-    // which dispatches back to `Run_T.run` without descending.
-    rejects(
-        "dispatch-two-level-subdict-cycle",
-        common::cinch_corpus::source("termination_regressions", "a_transitive_two_level_sub_dictionary_cycle_is_refused"),
-        "not proved terminating",
-    );
-}
-
-#[test]
-fn repeated_class_constraints_dispatch_distinct_instances_and_catch_second_cycle() {
-    // Two `Run` constraints `(Run a, Run b)`: position 0 (`A`) is a leaf,
-    // position 1 (`B`) is in the cycle. Position lookup must not collapse both
-    // wants onto slot 0.
-    rejects(
-        "dispatch-repeated-class-second",
-        common::cinch_corpus::source("termination_regressions", "repeated_class_constraints_dispatch_distinct_instances_and_catch_second_cycle"),
-        "not proved terminating",
-    );
-}
-
-#[test]
-fn a_helper_with_one_descending_and_one_non_descending_call_to_same_slot_is_a_cycle() {
-    // `both-calls` invokes `run` twice on the same slot: once cleanly (`p`),
-    // once growing (`Ps p`). Deduplicating sites by slot alone would keep only
-    // the clean site and falsely admit the cycle.
-    rejects(
-        "dispatch-multi-site-same-slot",
-        common::cinch_corpus::source("termination_regressions", "a_helper_with_one_descending_and_one_non_descending_call_to_same_slot_is_a_cycle"),
-        "not proved terminating",
-    );
-}
-
-#[test]
 fn a_parameterized_instance_descending_through_sub_dict_is_admitted() {
     accepts(
         "dispatch-param-inst-descending",
         common::cinch_corpus::source("termination_regressions", "a_parameterized_instance_descending_through_sub_dict_is_admitted"),
-    );
-}
-
-#[test]
-fn a_computed_with_dictionary_in_a_cycle_fails_closed() {
-    rejects(
-        "with-computed-opaque-dict-cycle",
-        common::cinch_corpus::source("termination_regressions", "a_computed_with_dictionary_in_a_cycle_fails_closed"),
-        "not proved terminating",
-    );
-}
-
-#[test]
-fn calling_a_polymorphic_helper_twice_with_distinct_instances_catches_diverging_second() {
-    rejects(
-        "distinct-instances-same-callee",
-        common::cinch_corpus::source("termination_regressions", "calling_a_polymorphic_helper_twice_with_distinct_instances_catches_diverging_second"),
-        "not proved terminating",
     );
 }
 
@@ -2118,15 +1328,6 @@ fn method_with_own_constraint_still_receives_instance_sub_dictionary() {
     rejects(
         "method-own-constraint-and-subdict",
         common::cinch_corpus::source("termination_regressions", "method_with_own_constraint_still_receives_instance_sub_dictionary"),
-        "not proved terminating",
-    );
-}
-
-#[test]
-fn computed_with_dictionary_through_parameterized_instance_fails_closed() {
-    rejects(
-        "computed-with-param-inst-cycle",
-        common::cinch_corpus::source("termination_regressions", "computed_with_dictionary_through_parameterized_instance_fails_closed"),
         "not proved terminating",
     );
 }
@@ -3332,55 +2533,23 @@ fn check_fixture_output(source: &str) -> (bool, String) {
 
 #[test]
 fn inequality_let_shift_div_and_branch_facts_are_sound() {
-    // 1. Positive: `let q = wrapping-shr-u64 v 4 in if ne-u64 q 0 then recur q` (`write-u64-hex-back` shape).
-    accepts(
-        "ne-u64-let-shr-pos",
-        common::cinch_corpus::source("termination_regressions", "inequality_let_shift_div_and_branch_facts_are_sound"),
-    );
-
-    // 2. Positive: inline `if ne-u64 (raw-div-u64 v 10) 0` without `let`.
+    // Positive: inline `if ne-u64 (raw-div-u64 v 10) 0` without `let`.
     accepts(
         "ne-u64-inline-div-pos",
         common::cinch_corpus::source("termination_regressions", "inequality_let_shift_div_and_branch_facts_are_sound_2"),
     );
 
-    // 3. Negative: `wrapping-shr-u64 v 0` does NOT decrease `v` even when `ne-u64 q 0`.
-    rejects(
-        "ne-u64-let-shr-zero-neg",
-        common::cinch_corpus::source("termination_regressions", "inequality_let_shift_div_and_branch_facts_are_sound_3"),
-        "not proved terminating",
-    );
-
-    // 4. Negative: `ne-u64 q 1` leaves `q = 0` reachable (`v = 0` loops forever!).
-    rejects(
-        "ne-u64-one-allows-zero-neg",
-        common::cinch_corpus::source("termination_regressions", "inequality_let_shift_div_and_branch_facts_are_sound_4"),
-        "not proved terminating",
-    );
-
-    // 5. Positive: `let step = if c then a else b` (`repeat-double` shape with `filled > 0` guard).
-    accepts(
-        "let-if-branch-facts-pos",
-        common::cinch_corpus::source("termination_regressions", "inequality_let_shift_div_and_branch_facts_are_sound_5"),
-    );
-
-    // 6. Negative: `let step = if ...` without `filled > 0` guard (`filled = 0` loops forever!).
+    // Negative: `let step = if ...` without `filled > 0` guard (`filled = 0` loops forever!).
     rejects(
         "let-if-branch-facts-zero-neg",
         common::cinch_corpus::source("termination_regressions", "inequality_let_shift_div_and_branch_facts_are_sound_6"),
         "termination proof failed for `rep-double-bad`",
     );
 
-    // 7. Positive: parameter refinement + `case` pattern-bound field sort & refinement.
+    // Positive: parameter refinement + `case` pattern-bound field sort & refinement.
     accepts(
         "param-refine-and-case-field-sort-pos",
         common::cinch_corpus::source("termination_regressions", "inequality_let_shift_div_and_branch_facts_are_sound_7"),
-    );
-
-    // 8. Positive: `let lim = ...` guard bound synthesis (`bytes-len b - i` without `#[decreases]`).
-    accepts(
-        "let-bound-limit-guard-pos",
-        common::cinch_corpus::source("termination_regressions", "inequality_let_shift_div_and_branch_facts_are_sound_8"),
     );
 }
 

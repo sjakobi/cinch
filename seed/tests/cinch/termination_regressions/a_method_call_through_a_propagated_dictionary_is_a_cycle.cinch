@@ -1,4 +1,7 @@
 -- expect: refuse "not proved terminating"
+-- `poly` takes the `Run` dictionary from its caller, and the instance's own `run` calls
+-- `poly`. The supply site is where the definition reaches the instance's method, so the
+-- back edge is a cycle.
 signature Run a
   run: a -> Nat -> Int
 data T

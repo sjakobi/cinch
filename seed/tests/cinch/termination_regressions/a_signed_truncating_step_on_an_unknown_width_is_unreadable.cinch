@@ -1,3 +1,4 @@
+-- expect: refuse "#[decreases"
 #[decreases(n - i)]
 f: Isize -> Isize -> Isize
 f i n = if lt-isize i n then f (wrapping-sub-isize i 16) n else i

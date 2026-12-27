@@ -1,3 +1,7 @@
+-- expect: refuse "not proved terminating"
+-- `Run_T.run` supplies the `Run T` dictionary to `poly`, which forwards it to `poly2`,
+-- which dispatches `run` through it. The summary has to follow the forwarded binder, or
+-- the chain from the instance back to itself is invisible.
 
 signature Run a
   run: a -> Nat -> Int

@@ -1,3 +1,4 @@
+-- expect: refuse "not proved terminating"
 
 signature Step a
   step: a -> Nat -> Int

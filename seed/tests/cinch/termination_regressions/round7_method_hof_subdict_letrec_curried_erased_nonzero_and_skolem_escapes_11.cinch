@@ -1,3 +1,4 @@
+-- expect: refuse "variable" "escape"
 
 run-row: (forall (e: Row). (Unit -> [..e] Unit) -> Unit) -> Unit
 run-row _ = ()

@@ -1,3 +1,4 @@
+-- expect: refuse "must terminate"
 spec s: Nat -> Int
 s n = s n
 

@@ -1,3 +1,5 @@
+-- expect: refuse "not proved terminating"
+-- A tuple field holds the reference; a cycle that turns on the field is still a cycle.
 pair: (Nat -> Int, Nat)
 pair = (\n -> fst pair n, 0)
 

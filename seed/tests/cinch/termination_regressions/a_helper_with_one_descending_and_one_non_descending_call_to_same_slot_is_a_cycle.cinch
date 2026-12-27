@@ -1,3 +1,7 @@
+-- expect: refuse "not proved terminating"
+-- `both-calls` invokes `run` twice on the same slot: once cleanly (`p`), once growing
+-- (`Ps p`). Deduplicating sites by slot alone would keep only the clean site and
+-- falsely admit the cycle.
 
 data Peano | Pz | Ps Peano
 signature Run a

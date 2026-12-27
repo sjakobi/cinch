@@ -1,3 +1,4 @@
+-- expect: refuse "not proved terminating"
 
 data Peano | Pz | Ps Peano
 signature Run a

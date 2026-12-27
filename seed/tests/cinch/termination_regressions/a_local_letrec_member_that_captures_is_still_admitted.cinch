@@ -1,3 +1,7 @@
+-- expect: check
+-- The member reads an enclosing parameter, so its self-call carries that captured word
+-- before its own argument. The capture prefix is stripped, and the structural descent
+-- is read: the loop is total.
 data Peano
   | Pz
   | Ps Peano

@@ -1,3 +1,4 @@
+-- expect: refuse "#[decreases"
 nat-to-int: Nat -> Nat
 nat-to-int x = 0
 

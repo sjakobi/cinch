@@ -1,3 +1,5 @@
+-- expect: refuse "mutually recursive definitions"
+-- Two lambda values call each other without descending.
 va: Int -> Int
 va = \n -> if n == 0 then 0 else vb n
 vb: Int -> Int

@@ -1,3 +1,7 @@
+-- expect: check
+-- `wrapping-shr-u64 k 1` is `k / 2`, and `k / 2 < k` holds for every positive `k`,
+-- which the guard supplies. The measure is the counter itself, and the quotient is
+-- non-negative because `k` is.
 halve: U64 -> U64
 halve k = if gt-u64 k 0 then halve (wrapping-shr-u64 k 1) else 0
 

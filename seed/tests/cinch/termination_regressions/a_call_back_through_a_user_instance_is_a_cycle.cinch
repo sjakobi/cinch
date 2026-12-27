@@ -1,4 +1,7 @@
 -- expect: refuse "not proved terminating"
+-- `run` is a class method, and this instance's `run` calls `helper`, which calls `run`
+-- again. A method call dispatches to the selected instance's unit, so the back edge
+-- through it closes a real cycle.
 signature Run a
   run: a -> Nat -> Int
 

@@ -1,3 +1,4 @@
+-- expect: refuse "not proved terminating"
 
 data Box a | MkBox a
 data T | T0: T

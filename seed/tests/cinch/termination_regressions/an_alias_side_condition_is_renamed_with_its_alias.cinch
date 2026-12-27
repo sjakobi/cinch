@@ -1,3 +1,7 @@
+-- expect: refuse "not proved terminating"
+-- The rebound `b` is `a - b` under `b <= a`, and the recursive call passes the rebound
+-- `b` as the first argument. Without renaming the alias's exactness condition the proof
+-- reads the old `b` and accepts a loop that wraps at `f 1 5 5`.
 f: U64 -> U64 -> U64 -> U64
 f a b c =
   if gt-u64 a 0 && gt-u64 b 0 then
