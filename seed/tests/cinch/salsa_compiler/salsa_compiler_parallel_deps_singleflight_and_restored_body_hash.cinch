@@ -40,7 +40,7 @@ main = do
     else do
       st0 <- compiler-db-stats db
       if load checks SeqCst /= (1: U64) then 11
-        else if st0.stats-reparse-count /= (9: U64) then 12
+        else if st0.stats-reparse-count /= (8: U64) then 12
         else do
           -- 2. No-op set-file must NOT bump revision or dirty flag
           _ <- compiler-db-clear-dirty db
@@ -57,7 +57,7 @@ main = do
                 else do
                   st1 <- compiler-db-stats db
                   if load checks SeqCst /= (1: U64) then 31
-                    else if st1.stats-reparse-count /= (10: U64) then 32
+                    else if st1.stats-reparse-count /= (9: U64) then 32
                     else do
                       -- 4. Snapshot + restore: projs starts empty, compiler-db-body-hash must re-project on demand!
                       snap <- compiler-db-snapshot db

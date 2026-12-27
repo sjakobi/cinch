@@ -10,12 +10,11 @@
 --   * `QItemTree mod` -> parses `mod` (in parallel via `parMap` for multi-dep
 --     batches), projects span-free `ItemTree` + `BodyMap` + `SourceMap`, and
 --     backdates `changed_at` on identical `tree-hash`!
---   * `QItemBodyAst mod "$all"` -> O(1) span-free hash of all opaque `DFun` bodies
---   * `QItemBodyCore mod "$module"` -> depends on `mod`'s own `ItemTree` +
---     `BodyMap` and ONLY on `QItemTree dep` of each imported dependency `dep`
+--   * `QItemBodyCore mod "$module"` -> depends on `mod`'s own source
+--     and ONLY on `QItemTree dep` of each imported dependency `dep`
 --     (never on `dep`'s opaque function bodies!).
 --   * `QItemLlvmIr (scope <> ":" <> mod)` -> respects `LoweringScope`:
---       - `LoweringLocal` / `LoweringModule`: depends on the entry tree, bodies, check result and
+--       - `LoweringLocal` / `LoweringModule`: depends on the entry source, check result and
 --         `QItemTree dep` for each dependency (opaque body edit in `A` causes
 --         ZERO re-checks and ZERO re-emissions in downstream `B`).
 --       - `LoweringWhole`: also depends on `QSourceFile dep` (closed-world).
@@ -30,7 +29,7 @@ import cinch/lowering-scope (
 import cinch/parse (parse-program)
 import cinch/query/db
 import cinch/query/item-tree (
-  BodyMap, ItemTree, ModuleProjection, SourceMap, body-map-hash-of, item-body-hash, item-tree-hash,
+  BodyMap, ItemTree, ModuleProjection, SourceMap, item-body-hash, item-tree-hash,
   project-module
 )
 import cinch/query/types
@@ -45,7 +44,7 @@ export CompilerDb, CompilerDbStats (..), CompilerDbSnapshot (..)
 export compiler-db-new, compiler-db-revision, compiler-db-cancel, compiler-db-clear-cancel
 export compiler-db-is-dirty, compiler-db-clear-dirty
 export compiler-db-set-file, compiler-db-get-file, compiler-db-get-projection
-export compiler-db-item-tree-hash, compiler-db-body-map-hash, compiler-db-body-hash
+export compiler-db-item-tree-hash, compiler-db-body-hash
 export compiler-db-check-module, compiler-db-emit-ir, compiler-db-stats
 export compiler-db-snapshot, compiler-db-restore
 
@@ -178,25 +177,6 @@ compiler-db-item-tree-hash (MkCompilerDb qdb files projs reparses _ _) file-id =
                 let h = hash-str ("<parse-error:" <> src <> ">") in
                 (h, h, deps, DurLow))
 
--- | Salsa query: `QItemBodyAst file_id "$all"`.
--- Returns the O(1) span-free hash of all opaque `DFun` bodies in `file_id`.
--- Re-projects on demand if `projs` was empty (e.g. after on-disk restore).
-compiler-db-body-map-hash: forall r. CompilerDb -> String -> [Cancel r, MVar] QueryOutcome String
-compiler-db-body-map-hash db file-id =
-  case db of
-    MkCompilerDb qdb _ _ _ _ _ ->
-      case compiler-db-item-tree-hash db file-id of
-        QueryCanceled -> QueryCanceled
-        QueryCycle c -> QueryCycle c
-        _ ->
-          let deps = [query-key-id (QSourceFile file-id)] in
-          query-db-eval qdb [] (QItemBodyAst file-id "$all") (
-            case ensure-projection db file-id of
-              None -> ("<missing>", "<missing>", deps, DurLow)
-              Some proj ->
-                let bh = body-map-hash-of (proj.proj-body-map) in
-                (bh, bh, deps, DurLow))
-
 -- | Query the span-free body hash of a single `DefId` inside `file_id`.
 compiler-db-body-hash: forall r. CompilerDb -> String -> String -> [Cancel r, MVar] QueryOutcome (Option String)
 compiler-db-body-hash db file-id def-name =
@@ -265,8 +245,7 @@ ensure-dep-item-trees db deps acc = do
 
 -- | Salsa query: `QItemBodyCore file_id "$module"`.
 -- Depends on:
---   * `QItemTree file_id` + `QItemBodyAst file_id "$all"` (so whitespace-only
---     edits to `file_id` cut off completely!)
+--   * `QSourceFile file_id`, because checking and emission see its line numbers
 --   * `QItemTree dep` for every imported dependency `dep` (so opaque body
 --     edits in `dep` cut off completely and NEVER trigger re-checking `file_id`,
 --     while signature or `VisTransparent` edits in `dep` DO re-check `file_id`!)
@@ -274,34 +253,26 @@ compiler-db-check-module: forall r. CompilerDb -> String -> list/List String -> 
 compiler-db-check-module db file-id dep-files check-fn =
   case db of
     MkCompilerDb qdb files _ _ rechecks _ ->
-      case compiler-db-item-tree-hash db file-id of
+      case ensure-dep-item-trees db dep-files [] of
         QueryCanceled -> QueryCanceled
         QueryCycle c -> QueryCycle c
-        _ ->
-          case compiler-db-body-map-hash db file-id of
-            QueryCanceled -> QueryCanceled
-            QueryCycle c -> QueryCycle c
-            _ ->
-              case ensure-dep-item-trees db dep-files [] of
-                QueryCanceled -> QueryCanceled
-                QueryCycle c -> QueryCycle c
-                QueryHitFast dep-keys ->
-                  let deps = module-input-keys file-id dep-keys in
-                  query-db-eval qdb [] (QItemBodyCore file-id "$module") (do
-                    _ <- fetch-add rechecks (1: U64) SeqCst
-                    opt-src <- str-table-get files file-id
-                    let src = case opt-src of Some s -> s; None -> ""
-                    case check-fn src dep-files of
-                      Ok summary -> (summary, hash-str ("ok:" <> summary), deps, DurLow)
-                      Err err -> ("ERR:" <> err, hash-str ("err:" <> err), deps, DurLow))
-                _ -> QueryCanceled
+        QueryHitFast dep-keys ->
+          let deps = module-input-keys file-id dep-keys in
+          query-db-eval qdb [] (QItemBodyCore file-id "$module") (do
+            _ <- fetch-add rechecks (1: U64) SeqCst
+            opt-src <- str-table-get files file-id
+            let src = case opt-src of Some s -> s; None -> ""
+            case check-fn src dep-files of
+              Ok summary -> (summary, hash-str ("ok:" <> summary), deps, DurLow)
+              Err err -> ("ERR:" <> err, hash-str ("err:" <> err), deps, DurLow))
+        _ -> QueryCanceled
 
 dep-file-keys: list/List String -> list/List String
 dep-file-keys deps = list/map (\d -> query-key-id (QSourceFile d)) deps
 
 -- | Salsa query: `QItemLlvmIr (scope <> ":" <> file_id)`.
 -- Respects `LoweringScope`:
---   * `LoweringLocal` / `LoweringModule`: depends on the entry tree, bodies, check result and
+--   * `LoweringLocal` / `LoweringModule`: depends on the entry source, check result and
 --     `QItemTree dep` for each dependency. Opaque body edits in `dep`
 --     cause ZERO re-emissions of `file_id`!
 --   * `LoweringWhole`: also depends on `QSourceFile dep` so closed-world

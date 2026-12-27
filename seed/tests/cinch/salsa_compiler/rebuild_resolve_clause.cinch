@@ -1,0 +1,12 @@
+signature C policy a
+  tag: a -> Int
+
+data P
+  | MkP: P
+
+resolve instance C P a
+  | unit: a ~ Unit => tag _ = 1
+  | int: a ~ Int => tag _ = {{edit}}
+
+main: Int
+main = tag () * 10 + tag (3: Int)

@@ -1,0 +1,10 @@
+import data/int as int
+
+prim bump: I64 -> I64
+  llvm {
+    %r = add i64 %0, {{edit}}
+    ret i64 %r
+  }
+
+main: Int
+main = int/from-i64 (bump 10)

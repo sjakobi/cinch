@@ -110,7 +110,8 @@ import text/string-builder (sb-sink-push-str, with-string-sink-file)
 
 export WorkerProofs, BodiesOnly, CheckOnly, CompileAndRun, CompileOnly, EmitCore, EmitCoreAt, EmitOnly,
   EmitWithInterfaces, Eq_PipelineMode
-export compile-source-with-query-cache, emit-object-client-query-cached, query-cache-config-epoch
+export compile-source-with-query-cache, emit-object-client-query-cached, interfaces-hash,
+  query-cache-config-epoch
 export compile-object-lss-stats-tuned, compile-project-object-ir-tuned,
   compile-source-lss-stats-tuned
 export IncrementalStep, InterfacesOnly, IrOnly, ObjectOnly, PipelineMode, RuntimeOutput (..),
@@ -1787,8 +1788,35 @@ query-cache-config-epoch tuning profile inlining debug reclaim package-hash obje
                         (JObj "jpl" (JBool (tuning.jpl))
                           (JObj "replay_only" (JBool (tuning.replay-only))
                             (JObj "deny_todo" (JBool (tuning.deny-todo))
-                              (JObj "scope" (JStr scope-name) JObjEnd))))))))))) in
+                              (JObj "scope" (JStr scope-name)
+                                (JObj "proof_cache" (JStr (rows-hash (tuning.proof-cache))) JObjEnd)))))))))))) in
   compiler-epoch <> ":" <> sha256-hex (canonical-bytes cfg-json)
+
+-- | The epoch of a build whose metaprograms read `snapshots`.
+epoch-with-snapshots: String -> HashMap String Bytes -> String
+epoch-with-snapshots epoch snapshots =
+  epoch <> ":" <> rows-hash (list/map (\(name, bytes) -> (name, sha256-hex bytes)) (hash-map/to-list snapshots))
+
+rows-hash: list/List (String, String) -> String
+rows-hash rows = sha256-hex (canonical-bytes (foldr (\(name, value) rest -> JObj name (JStr value) rest) JObjEnd rows))
+
+-- | Identifies the interfaces that a program is checked against. An interface's
+-- own hash isn't enough: it leaves out the bodies that this build may inline.
+interfaces-hash: ValidatedInterfaces -> String
+interfaces-hash admitted =
+  rows-hash (list/map (\loaded -> ((loaded: LoadedInterface).name, sha256-hex (canonical-bytes (loaded.doc)))) (admitted.interfaces-members))
+
+-- | The files that the program's metaprograms can read, by name. None if it has
+-- no metaprograms, which include `deriving` and `#[allow]`, or doesn't parse.
+read-client-snapshots: CompileTuning -> ValidatedInterfaces -> String -> Bytes -> [IO] Option (HashMap String Bytes)
+read-client-snapshots tuning admitted source src =
+  let headers = module-name-index (interface-fixity-headers (admitted.interfaces-members)) in
+  case parse-for-tuning tuning source src headers of
+    Parsed prog [] | has-meta-work prog -> do
+      manifest <- load-manifest-into-snaps source empty
+      snapshots <- load-snapshot-files source (collect-snapshot-paths prog) manifest
+      Some snapshots
+    _ -> None
 
 -- | Run `checked-object-bytes` + `emit-target-program-tuned` through the
 -- persisted Salsa query cache (`<ir>.query-cache.json`) keyed by `cfg-epoch`.
@@ -1865,55 +1893,47 @@ emit-object-client-query-cached-core: String
   -> Bool
   -> ValidatedInterfaces
   -> RuntimeObject
+  -> HashMap String Bytes
   -> String
+  -> Bytes
   -> Path
-  -> [IO] (RuntimeOutput, Bool)
-emit-object-client-query-cached-core cfg-epoch tuning profile inlining debug reclaim admitted provider source ir = do
+  -> [IO] RuntimeOutput
+emit-object-client-query-cached-core cfg-epoch tuning profile inlining debug reclaim admitted provider snapshots source src-bytes ir = do
   let interfaces = admitted.interfaces-members
   let headers = module-name-index (interface-fixity-headers interfaces)
-  snapshots <- case read-compiler-source (from-string source) "bootstrap.object: cannot read source" of
-        Err _ -> empty
-        Ok initial-bytes -> case parse-for-tuning tuning source initial-bytes headers of
-          Parsed initial-prog [] ->
-            if has-meta-work initial-prog then do
-              snaps0 <- load-manifest-into-snaps source empty
-              load-snapshot-files source (collect-snapshot-paths initial-prog) snaps0
-            else empty
-          _ -> empty
   let scope = tuning-lowering-scope tuning
   let cache-path = to-string ir <> ".query-cache.json"
   let ctx = QueryClientCtx tuning profile inlining debug reclaim admitted headers provider snapshots source
-  (final-st, qres) <- query-cache-build-module-stateful cfg-epoch cache-path source [] scope empty-qcs
+  (final-st, qres) <- query-cache-build-module-stateful (epoch-with-snapshots cfg-epoch snapshots) cache-path source src-bytes [] scope empty-qcs
     (\st src deps -> run-qcc-check ctx st src deps)
     (\st sc src -> run-qcc-emit ctx st sc src)
   case qres of
     Ok tag ->
       case final-st.qcs-emitted of
-        Some fresh-bytes -> (RuntimeOutput fresh-bytes (to-bytes "") pipeline-ok, False)
+        Some fresh-bytes -> RuntimeOutput fresh-bytes (to-bytes "") pipeline-ok
         None -> do
           existing-hit <- case read ir of
                 Ok existing ->
                   if tag == "ir-sha256:" <> sha256-hex existing then Some existing else None
                 Err _ -> None
           case existing-hit of
-            Some existing -> (RuntimeOutput existing (to-bytes "") pipeline-ok, True)
+            Some existing -> RuntimeOutput existing (to-bytes "") pipeline-ok
             None ->
-              case read-compiler-source (from-string source) "bootstrap.object: cannot read source" of
-                Err (reason, code) -> (failure-output reason code, False)
-                Ok src-bytes ->
-                  case run-qcc-check-bytes ctx src-bytes of
-                    Err (msg, status) -> (failure-output msg status, False)
-                    Ok (view, checked) ->
-                      let recheck = \next-view -> check-object-client-tuned tuning profile src-bytes next-view admitted
-                          emit-ir = \c -> emit-target-program-tuned tuning profile inlining debug reclaim c (Some provider)
-                      in case emit-specialized-client tuning (Some provider) view recheck emit-ir checked of
-                        Err errors -> (failure-output (render-diagnostics errors) pipeline-emit-refused, False)
-                        Ok ir-text -> (RuntimeOutput (to-bytes ir-text) (to-bytes "") pipeline-ok, False)
+              case run-qcc-check-bytes ctx src-bytes of
+                Err (msg, status) -> failure-output msg status
+                Ok (view, checked) ->
+                  let recheck = \next-view -> check-object-client-tuned tuning profile src-bytes next-view admitted
+                      emit-ir = \c -> emit-target-program-tuned tuning profile inlining debug reclaim c (Some provider)
+                  in case emit-specialized-client tuning (Some provider) view recheck emit-ir checked of
+                    Err errors -> failure-output (render-diagnostics errors) pipeline-emit-refused
+                    Ok ir-text -> RuntimeOutput (to-bytes ir-text) (to-bytes "") pipeline-ok
     Err msg ->
       case final-st.qcs-err of
-        Some (exact-msg, status) -> (failure-output exact-msg status, False)
-        None -> (failure-output msg pipeline-check-refused, False)
+        Some (exact-msg, status) -> failure-output exact-msg status
+        None -> failure-output msg pipeline-check-refused
 
+-- | The IR of `written`, the contents of the file `source`. Also says whether
+-- those contents alone decide it, so that no other file needs to be compared.
 emit-object-client-query-cached: String
   -> CompileTuning
   -> TargetProfile
@@ -1923,30 +1943,16 @@ emit-object-client-query-cached: String
   -> ValidatedInterfaces
   -> RuntimeObject
   -> String
+  -> Bytes
   -> Path
-  -> [IO] RuntimeOutput
-emit-object-client-query-cached cfg-epoch tuning profile inlining debug reclaim admitted provider source ir =
-  case emit-object-client-query-cached-core cfg-epoch tuning profile inlining debug reclaim admitted provider source ir of
-    (output, _) -> output
-
--- | `--emit-ir-only` driver backed by the metadata-only Salsa query cache.
--- When `ir` on disk already matches the verified cache digest, skips
--- checking, IR emission, and rewriting `ir` (preserving its mtime).
-emit-object-client-ir-only-query-cached: String
-  -> CompileTuning
-  -> TargetProfile
-  -> Bool
-  -> Bool
-  -> Bool
-  -> ValidatedInterfaces
-  -> RuntimeObject
-  -> String
-  -> Path
-  -> [IO] Int
-emit-object-client-ir-only-query-cached cfg-epoch tuning profile inlining debug reclaim admitted provider source ir =
-  case emit-object-client-query-cached-core cfg-epoch tuning profile inlining debug reclaim admitted provider source ir of
-    (output, True) ->
-      case refresh-resident-file (refusal-path ir) (to-bytes "") (to-bytes "") of
-        Err _ -> pipeline-write-failed
-        Ok _ -> pipeline-ok
-    (output, False) -> write-runtime-output ir output
+  -> [IO] (RuntimeOutput, Bool)
+emit-object-client-query-cached cfg-epoch tuning profile inlining debug reclaim admitted provider source written ir =
+  case expand-syntax-islands source written of
+    Err message -> (failure-output message pipeline-check-refused, False)
+    Ok src -> do
+      snapshots <- read-client-snapshots tuning admitted source src
+      let (files, source-only) = case snapshots of
+            None -> (empty, src == written)
+            Some found -> (found, False)
+      output <- emit-object-client-query-cached-core cfg-epoch tuning profile inlining debug reclaim admitted provider files source src ir
+      (output, source-only)

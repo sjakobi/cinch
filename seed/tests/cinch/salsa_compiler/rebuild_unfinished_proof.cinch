@@ -1,0 +1,6 @@
+-- expect: run 0
+proof hole: (x: Nat) -> x > 0
+hole x = by todo "later"
+
+main: Int
+main = 0

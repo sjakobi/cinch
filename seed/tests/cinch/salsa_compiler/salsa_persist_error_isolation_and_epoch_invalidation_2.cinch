@@ -43,7 +43,7 @@ run-test = do
               if msg /= "type error boom" then 21 else
               if atomic/load emits SeqCst /= (1: U64) then 22 else
               -- 3. Revert source -> still hits clean persisted cache from step 1!
-              case fs/write (path/from-string entry) (to-bytes "answer: Int\nanswer = 42\n\n") of
+              case fs/write (path/from-string entry) (to-bytes "answer: Int\nanswer = 42\n") of
                 Err _ -> 23
                 Ok _ ->
                   case query-cache-build-module-for-epoch "e1" cache entry [] LoweringModule ok-check ok-emit of

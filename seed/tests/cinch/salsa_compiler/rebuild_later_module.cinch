@@ -1,0 +1,12 @@
+-- source: A.cinch
+tens: Int
+tens = 1
+-- source: B.cinch
+ones: Int
+ones = {{edit}}
+-- source: Main.cinch
+import A
+import B
+
+main: Int
+main = tens * 10 + ones

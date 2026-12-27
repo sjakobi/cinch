@@ -5,10 +5,10 @@
 //! `BodyMap` / `SourceMap` firewall (`Cinch.Query.ItemTree.project-module`), and
 //! Salsa red-green query engine (`Cinch.Query.Compiler`) across two modules `A` and `B`
 //! (`B` depends on `A`), proving:
-//!   1. Whitespace/comment edits in `A` cut off early -> 0 re-checks, 0 re-emissions in `B`.
-//!   2. Opaque function body edits in `A` (`VisOpaque` `DFun`) change `BodyMap(A)` while
-//!      leaving `ItemTree(A)` unchanged -> `A` re-checks, `B` verifies GREEN with
-//!      ZERO re-checks and ZERO re-emissions under `LoweringLocal`.
+//!   1. Whitespace/comment edits in `A` re-check only `A` -> 0 re-checks, 0 re-emissions in `B`.
+//!   2. Opaque function body edits in `A` (`VisOpaque` `DFun`) leave `ItemTree(A)`
+//!      unchanged -> `A` re-checks, `B` verifies GREEN with ZERO re-checks and
+//!      ZERO re-emissions under `LoweringLocal`.
 //!   3. `VisTransparent` (`spec` / `DSig`) edits in `A` change `ItemTree(A)` ->
 //!      `B` MUST re-check and re-emit (never weakening proofs/specs/signatures).
 //!   4. `LoweringWhole` depends on `QSourceFile A`, so opaque body edits in `A`
@@ -195,7 +195,7 @@ fn salsa_compiler_persists_query_db_across_separate_os_processes() {
         String::from_utf8_lossy(&out.stdout).trim().to_string()
     };
 
-    // Process 1: cold build populates on-disk query cache (schema 2, no raw source text)
+    // Process 1: cold build populates on-disk query cache (binary, no raw source text)
     std::fs::write(
         &file_a,
         common::cinch_corpus::source("salsa_compiler", "salsa_compiler_persists_query_db_across_separate_os_processes_2"),
@@ -208,14 +208,12 @@ fn salsa_compiler_persists_query_db_across_separate_os_processes() {
     .unwrap();
     assert_eq!(run_proc("process1_cold"), "checks=1,emits=1");
     assert!(cache.exists(), "query cache file must be written to disk");
-    let cache_text = std::fs::read_to_string(&cache).unwrap();
-    assert!(
-        cache_text.contains("\"schema\":2"),
-        "expected compact schema v2 query cache, got:\n{cache_text}"
-    );
+    let cache_bytes = std::fs::read(&cache).unwrap();
+    let cache_text = String::from_utf8_lossy(&cache_bytes);
+    assert!(cache_bytes.starts_with(b"CQC3"), "expected a binary query cache, got:\n{cache_text}");
     assert!(
         !cache_text.contains("helper x = x + 1"),
-        "source file text must NOT be duplicated in query cache JSON:\n{cache_text}"
+        "source file text must NOT be duplicated in the query cache:\n{cache_text}"
     );
     // Verify atomic rename left zero stray .tmp staging files
     let stray_tmps: Vec<_> = std::fs::read_dir(&dir)
@@ -503,4 +501,93 @@ fn salsa_persist_error_isolation_and_epoch_invalidation() {
     );
 }
 
+/// Building again to the same output must pick up every kind of edit and changed
+/// flag, although the self-hosted compiler reuses the previous IR when it can.
+#[test]
+fn rebuilding_picks_up_every_change() {
+    let Some(frontend) = common::external_frontend::configured().expect("frontend selection") else {
+        return; // The seed has its own cache.
+    };
+    let objects = std::env::var_os("CINCH_TEST_OBJECTS").expect("CINCH_TEST_OBJECTS");
+    let runtime = std::env::var_os("CINCH_TEST_RUNTIME_ARCHIVE").expect("CINCH_TEST_RUNTIME_ARCHIVE");
+    let config: serde_json::Value = serde_json::from_slice(&fs::read(&objects).unwrap()).unwrap();
+    // The compiler uses all of its caches only if the interfaces come from the
+    // package that belongs to the library object.
+    let package = config["metadata"].as_str().expect("library package path");
+    let clang = std::env::var("CINCH_CLANG").unwrap_or_else(|_| "clang".into());
 
+    // The exit code of the built program, or None if the build fails.
+    let build = |dir: &Path, flags: &[&str]| -> Option<i32> {
+        let built = Command::new(&frontend.compiler)
+            .current_dir(dir)
+            .args(["--interfaces", package, "--objects"])
+            .arg(&objects)
+            .args(flags)
+            .args(["build", "--clang", &clang])
+            .arg(&runtime)
+            .args(["program", "Main.cinch"])
+            .output()
+            .expect("run the compiler");
+        built.status.success().then(|| {
+            Command::new(dir.join("program.exe")).status().expect("run the program").code().expect("exit code")
+        })
+    };
+
+    for (case, before, after) in [
+        ("rebuild_later_module", ("2", 12), ("5", 15)),
+        ("rebuild_resolve_clause", ("2", 12), ("5", 15)),
+        ("rebuild_prim_body", ("1", 11), ("9", 19)),
+        // The program returns the line number in an error trace.
+        ("rebuild_comment_above_throw", ("", 6), ("-- A comment.\n", 7)),
+    ] {
+        let dir = scratch_dir(case);
+        for (edit, code) in [before, after] {
+            let text = common::cinch_corpus::fill(&common::cinch_corpus::source("salsa_compiler", case), &[("edit", edit)]);
+            fs::write(dir.join("Main.cinch"), text).unwrap();
+            assert_eq!(build(&dir, &[]), Some(code), "{case} with {edit:?}");
+        }
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    // Only the data file that the program reads changes.
+    let dir = scratch_dir("rebuild_snapshot");
+    fs::write(dir.join("Main.cinch"), common::cinch_corpus::source("salsa_compiler", "rebuild_snapshot")).unwrap();
+    fs::write(dir.join("rows.json"), r#"[{"name": "a"}]"#).unwrap();
+    assert_eq!(build(&dir, &[]), Some(0));
+    fs::write(dir.join("rows.json"), "not JSON").unwrap();
+    assert_eq!(build(&dir, &[]), None, "the edited snapshot must be read again");
+    let _ = fs::remove_dir_all(&dir);
+
+    let dir = scratch_dir("rebuild_unfinished_proof");
+    fs::write(dir.join("Main.cinch"), common::cinch_corpus::source("salsa_compiler", "rebuild_unfinished_proof")).unwrap();
+    assert_eq!(build(&dir, &[]), Some(0));
+    assert!(dir.join("program.ll.receipt").is_file(), "this test must cover the receipt too");
+    assert_eq!(build(&dir, &["--deny-todo"]), None, "the unfinished proof must be refused");
+    let _ = fs::remove_dir_all(&dir);
+
+    // Only the cached proofs change. `--emit-ir` stores them, `build` reads them.
+    let dir = scratch_dir("rebuild_cached_proof");
+    fs::write(
+        dir.join("Main.cinch"),
+        common::cinch_corpus::source("prim", "persistent_proof_cache_and_replay_only_fail_closed_on_tamper"),
+    )
+    .unwrap();
+    let cached = ["--proof-cache", "proofs"];
+    let stored = Command::new(&frontend.compiler)
+        .current_dir(&dir)
+        .arg("--emit-ir")
+        .args(cached)
+        .args(["--interfaces", package, "Main.cinch", "stored.ll"])
+        .status()
+        .expect("run the compiler");
+    assert!(stored.success());
+    assert_eq!(build(&dir, &cached), Some(0));
+    for entry in fs::read_dir(dir.join("proofs")).expect("proof cache") {
+        let path = entry.unwrap().path();
+        let mut proof: serde_json::Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+        proof["payload"] = "99999 0 0\n".into();
+        fs::write(&path, proof.to_string()).unwrap();
+    }
+    assert_eq!(build(&dir, &cached), None, "the invalid proof must be refused");
+    let _ = fs::remove_dir_all(&dir);
+}

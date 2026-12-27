@@ -1,0 +1,6 @@
+meta table Item = { name: String }
+
+snapshot items into Item = "rows.json"
+
+main: Int
+main = 0

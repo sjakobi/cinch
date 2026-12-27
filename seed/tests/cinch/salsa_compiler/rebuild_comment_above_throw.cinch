@@ -1,0 +1,13 @@
+{{edit}}import data/int as int
+import effect/throw (Throw, throw, Trace, MkTrace, TraceSegment, MkTraceSegment)
+
+run: Int
+run = try
+    throw (7: Int)
+  catch
+    e: Int with tr -> case tr of
+      MkTrace (MkTraceSegment _ line _ : _) -> int/from-i64 line
+      _ -> 0
+
+main: Int
+main = run

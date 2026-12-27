@@ -46,7 +46,7 @@ main = do
     else if load checks-a SeqCst /= (1: U64) || load checks-b SeqCst /= (1: U64) then 11
     else if load emits-b-local SeqCst /= (1: U64) || load emits-b-whole SeqCst /= (1: U64) then 12
     else do
-      -- 2. Whitespace + comment-only edit in A -> ItemTree(A) AND BodyMap(A) cut off!
+      -- 2. Whitespace + comment-only edit in A: only A re-checks, because its line numbers moved.
       let src-a1 = "-- leading comment\n\n-- another comment\nhelper: Int -> Int\nhelper x = x + 1\nspec magic: Int\nspec magic = 7\n"
       _ <- compiler-db-set-file db "A" src-a1 DurLow
       r-ca1 <- compiler-db-check-module db "A" [] (\s _ -> do
@@ -59,12 +59,12 @@ main = do
         _ <- fetch-add emits-b-local (1: U64) SeqCst
         Ok (lowering-scope-name sc <> ":" <> s))
       if bool/not (outcome-ok r-ca1 && outcome-ok r-cb1 && outcome-ok r-eb1) then 20
-        else if load checks-a SeqCst /= (1: U64) then 21
+        else if load checks-a SeqCst /= (2: U64) then 21
         else if load checks-b SeqCst /= (1: U64) then 22
         else if load emits-b-local SeqCst /= (1: U64) then 23
         else do
           -- 3. Opaque body-only edit in A (`x + 1` -> `x + 99`):
-          --    A re-checks (checks-a == 2), while ItemTree(A) cuts off early so
+          --    A re-checks (checks-a == 3), while ItemTree(A) cuts off early so
           --    B stays GREEN with ZERO re-checks (checks-b == 1) and ZERO re-emissions
           --    under LoweringLocal (emits-b-local == 1), while LoweringWhole DOES re-emit (emits-b-whole == 2)!
           let src-a2 = "helper: Int -> Int\nhelper x = x + 99\nspec magic: Int\nspec magic = 7\n\n"
@@ -82,7 +82,7 @@ main = do
             _ <- fetch-add emits-b-whole (1: U64) SeqCst
             Ok (lowering-scope-name sc <> ":" <> s))
           if bool/not (outcome-ok r-ca2 && outcome-ok r-cb2 && outcome-ok r-eb2 && outcome-ok r-ew2) then 30
-            else if load checks-a SeqCst /= (2: U64) then 31
+            else if load checks-a SeqCst /= (3: U64) then 31
             else if load checks-b SeqCst /= (1: U64) then 32
             else if load emits-b-local SeqCst /= (1: U64) then 33
             else if load emits-b-whole SeqCst /= (2: U64) then 34

@@ -13,7 +13,6 @@ import cinch/document
 import cinch/elaboration (CheckedProgram)
 import cinch/elaboration (elaboration-core)
 import cinch/elaboration/verify (elaboration-method-scope)
-import cinch/epoch (compiler-epoch)
 import cinch/export (export-object-interfaces, interface-hash)
 import cinch/inputs (
   InterfaceInputs, embedded-library-home, interface-package-file, read-interface-inputs,
@@ -44,7 +43,7 @@ import cinch/parallel (
 )
 import cinch/parse (parse-program-with-index-tuned)
 import cinch/pipeline/cli (
-  EmitOnly, ObjectOnly, load-object-client, load-object-view, manifest-target, object-field,
+  EmitOnly, ObjectOnly, load-object-client, load-object-view, object-field,
   object-input-overlaps, object-package-row
 )
 import cinch/pipeline/cli (
@@ -65,7 +64,7 @@ import cinch/pipeline/cli (
 )
 import cinch/pipeline/cli (
   emit-object-client-query-cached, emit-object-client-tuned, emit-source-interfaces-tuned,
-  emit-target-program-tuned, failure-output
+  emit-target-program-tuned, failure-output, interfaces-hash
 )
 import cinch/pipeline/cli (
   object-path-member, object-paths-distinct, object-set, overlay-interface-index, parse-for-tuning
@@ -233,15 +232,18 @@ link-uncached-client-after-source tuning inlining debug reclaim profile referenc
     Ok (checked, provider, metadata, object-path, object-bytes) ->
       if not (provider-matches-profile metadata profile) then write-failure ir "bootstrap.object: runtime object target mismatch" pipeline-interface-failed
       else if object-path-member (to-string (normalize (from-string object-path))) paths then pipeline-bad-args
-      else do
-        arena <- arena-new phase-arena-first-chunk
-        let cfg-epoch = query-cache-config-epoch tuning profile inlining debug reclaim (sha256-hex (canonical-bytes metadata)) (sha256-hex object-bytes)
-        output <- emit-object-client-query-cached cfg-epoch tuning profile inlining debug reclaim checked provider source ir
-        emitted <- write-runtime-output ir output
-        _ <- arena-leave arena
-        case emitted of
-          0 -> finish-native-build-tuned tuning ir executable object-copy runtime (profile.triple) object-bytes clang run
-          code -> code
+      else case read (from-string source) of
+        Err _ -> write-failure ir "bootstrap.object: cannot read source" pipeline-read-failed
+        Ok src -> do
+          arena <- arena-new phase-arena-first-chunk
+          let package-hash = sha256-hex (canonical-bytes metadata) <> ":" <> interfaces-hash checked
+          let cfg-epoch = query-cache-config-epoch tuning profile inlining debug reclaim package-hash (sha256-hex object-bytes)
+          (output, _) <- emit-object-client-query-cached cfg-epoch tuning profile inlining debug reclaim checked provider source src ir
+          emitted <- write-runtime-output ir output
+          _ <- arena-leave arena
+          case emitted of
+            0 -> finish-native-build-tuned tuning ir executable object-copy runtime (profile.triple) object-bytes clang run
+            code -> code
 
 prepare-packed-build: PackedClient -> TargetProfile -> Bool -> Bool -> Bool -> String -> Path -> Path -> [IO] Int
 prepare-packed-build packed profile inlining debug reclaim source ir receipt =
@@ -255,12 +257,9 @@ prepare-packed-build-tuned tuning packed profile inlining debug reclaim source i
       else case read (from-string source) of
         Err error -> write-failure ir "bootstrap.object: cannot read source" pipeline-read-failed
         Ok src ->
-          let key = sha256-hex (canonical-bytes (JObj "compiler" (JStr compiler-epoch)
-            (JObj "source" (JStr source) (JObj "source_sha256" (JStr (sha256-hex src))
-              (JObj "package" (JStr package-hash) (JObj "object" (JStr object-hash)
-                (JObj "profile" (manifest-target profile) (JObj "inline" (JBool inlining)
-                  (JObj "rc_debug" (JBool debug) (JObj "reclaim" (JBool reclaim)
-                    (JObj "release" (JBool (tuning-is-release tuning)) JObjEnd))))))))))) in
+          let cfg-epoch = query-cache-config-epoch tuning profile inlining debug reclaim package-hash object-hash
+              key = sha256-hex (canonical-bytes (JObj "epoch" (JStr cfg-epoch)
+                (JObj "source" (JStr source) (JObj "source_sha256" (JStr (sha256-hex src)) JObjEnd)))) in
           if cached-native-ir receipt key ir then
             (case refresh-resident-file (refusal-path ir) (to-bytes "") (to-bytes "") of
               Err error -> pipeline-write-failed
@@ -270,9 +269,10 @@ prepare-packed-build-tuned tuning packed profile inlining debug reclaim source i
             Ok (admitted, _, provider, metadata) -> if not (provider-matches-profile metadata profile)
               then write-failure ir "bootstrap.object: runtime object target mismatch" pipeline-interface-failed
               else do
-                let cfg-epoch = query-cache-config-epoch tuning profile inlining debug reclaim package-hash object-hash
-                output <- emit-object-client-query-cached cfg-epoch tuning profile inlining debug reclaim admitted provider source ir
-                write-native-ir ir receipt key output
+                (output, source-only) <- emit-object-client-query-cached cfg-epoch tuning profile inlining debug reclaim admitted provider source src ir
+                -- Besides the library, the receipt's key covers only the source.
+                if source-only then write-native-ir ir receipt key output
+                  else write-runtime-output ir output
   _ <- arena-leave arena
   status
 

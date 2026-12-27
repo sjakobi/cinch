@@ -86,12 +86,13 @@ query-key-id k = case k of
   QCguObject cgu -> "cgu:" <> cgu
   QCustom tag arg -> "custom:" <> tag <> ":" <> arg
 
--- | Checking and emitting both consume the entry's span-free declarations
--- and bodies. A successful check can return the same summary ("checked")
--- for different programs, so it cannot stand in for these inputs to emission.
+-- | Checking and emitting both consume the entry's exact source. Its line
+-- numbers reach the program (in error traces), so even a comment edit counts.
+-- A successful check can return the same summary ("checked") for different
+-- programs, so it cannot stand in for the source as an input to emission.
 module-input-keys: String -> list/List String -> list/List String
 module-input-keys file-id dep-tree-keys =
-  query-key-id (QItemTree file-id) : (query-key-id (QItemBodyAst file-id "$all") : dep-tree-keys)
+  query-key-id (QSourceFile file-id) : dep-tree-keys
 
 -- | Whether a declaration's body is part of its public semantic contract.
 -- `total`, `refine`, `spec`, `type family`, `stage`, and `machine` items

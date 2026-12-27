@@ -119,7 +119,7 @@ cinch --interfaces PACKAGE.cpk --objects CONFIG run [--clang PATH] RUNTIME PREFI
 ```
 
 - `--interfaces` accepts either a JSON manifest (`{"schema":1,"interfaces":[["Module","hash","path"]]}`) or a memory-mapped `.cpk` package. Transitive dependencies are verified before parsing so fixities come from checked interfaces.
-- Packed `build` and `run` link against the authenticated base object, write `PREFIX.exe`, and reuse `PREFIX.ll` when `PREFIX.ll.receipt` matches compiler, source, target, flags, and IR.
+- Packed `build` and `run` link against the authenticated base object, write `PREFIX.exe`, and reuse `PREFIX.ll` when `PREFIX.ll.receipt` matches compiler, source, target, flags, and IR. Programs with metaprograms (including `deriving` and `#[allow]`) or syntax islands may read other files, so they get no receipt and a rebuild goes through the query cache.
 - `--serve-ir` keeps decoded contracts and object metadata resident in memory across edits: wait for `ready` on stdout, send a newline on stdin after each save, and read the status line back. Close stdin to exit.
 - `--emit-object` emits `.o`, `.ll`, and `.cpk` outputs (pass `-` as `OBJECT` to emit IR plus the contract/ABI delta package for external linking).
 
