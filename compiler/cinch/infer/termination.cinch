@@ -1056,7 +1056,8 @@ group-failure tuning results st ds base-env scc-defs = case scc-defs of
       case group-sct-reason default-tuning results st base-env [single] of
         None -> None
         Some reason ->
-          if synth-group-ok base-env [single] || list-descent base-env single then None
+          -- `list-descent` does not see a method's calls to itself.
+          if synth-group-ok base-env [single] || not (is-method single.name) && list-descent base-env single then None
           else Some (quoted (single.name) <> " is not proved terminating"
             <> (if reason == "" then "" else ": " <> reason)
             <> "; supply " <> remedies scc-defs)

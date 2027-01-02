@@ -1,0 +1,11 @@
+-- expect: refuse "not proved terminating"
+signature Step a
+  step: a -> Nat -> Nat
+
+data T
+  | T: T
+
+instance Step_T: Step T
+  step t k = case k of
+    0 -> 0
+    _ -> step t k

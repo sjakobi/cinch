@@ -1,0 +1,17 @@
+-- expect: check
+signature Step a
+  step: a -> Nat -> Nat
+
+data T
+  | T: T
+
+#[diverges]
+spin: Nat -> Nat
+spin n = spin n
+
+instance Step_T: Step T
+  step t k = spin k
+
+#[diverges]
+drive: Nat -> Nat
+drive k = step T k
